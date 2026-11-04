@@ -26,6 +26,15 @@ func load_file(path: String) -> void:
 		by_id[id] = s
 
 
+## 도감 글(data/dex_ko.json: 몸길이·상태·설명, `05_도감 글.md`)을 종마다 sp["text"]에 붙인다. 없는 종은 빈 글.
+func load_text(path: String) -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var all: Dictionary = data.get("species", {})
+	for sp in list:
+		var t: Dictionary = all.get(sp["id"], {})
+		sp["text"] = {"length": String(t.get("length", "")), "status": String(t.get("status", "")), "desc": String(t.get("desc", ""))}
+
+
 ## 그림 크기(새 칸). pose: stand, swim, fly
 static func sprite_size(sp: Dictionary, pose: String) -> Vector2:
 	var t: Texture2D = sp["tex"]["stand"]

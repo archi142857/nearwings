@@ -1,5 +1,5 @@
 extends Node
-## 자체 시험 (--selftest): 실제 입력을 흉내 내서 가방 메뉴, 카메라, 셔터, 뷰파인더, 도감, 뒤로 가기를 차례로 해 본다.
+## 자체 시험 (--selftest): 실제 입력을 흉내 내서 가방 메뉴, 카메라, 셔터, 뷰파인더, 쌍안경, 도감, 뒤로 가기를 차례로 해 본다.
 ## 실행: tools/check.sh 가 가상 화면에서 돌린다. 하나라도 틀리면 종료 코드 1.
 ## --expect_set=<벌 이름>을 주면 그 화면에서 그 벌을 골랐는지도 본다. --rotate면 화면을 돌려 본다.
 ## --splash_live면 로딩 화면을 띄운 채 시작해서 눌러 넘기기부터 해 본다. 소리가 켜져 있으면(기본) 공원 음악과
@@ -109,10 +109,10 @@ func run(main_node: Node) -> void:
 	else:
 		var r: Rect2 = target.drawn_rect()
 		cu.move_finder_to((r.get_center() - main.view_rect().position) * main.bg_px)
-		var count_before: int = main.collection.found_count() + int(main.collection.entry(target.sp["id"]).get("count", 0))
+		var count_before := int(main.collection.entry(target.sp["id"]).get("photo", 0))
 		await _click(cu.shutter.get_rect().get_center())
-		var count_after: int = main.collection.found_count() + int(main.collection.entry(target.sp["id"]).get("count", 0))
-		_check(count_after > count_before, "셔터: %s 찍기" % target.sp["ko"])
+		var count_after := int(main.collection.entry(target.sp["id"]).get("photo", 0))
+		_check(count_after == count_before + 1 and main.collection.has_photo(target.sp["id"]), "셔터: %s 찍기 ('사진')" % target.sp["ko"])
 
 	# 8. 빈 곳을 짧게 누르면 뷰파인더가 그 자리로 온다
 	var fc0: Vector2 = cu.finder.get_rect().get_center()
@@ -157,7 +157,50 @@ func run(main_node: Node) -> void:
 	await _frames(2)
 	_check(main.tool == "" and not cu.finder.visible and not cu.shutter.visible, "뒤로 가기로 카메라를 넣는다")
 
-	# 13. (--rotate) 화면을 돌리면 벌과 가방 배치를 다시 고르고, 앉아 있던 새는 새 장면 안에 다시 앉는다
+	# 13. 쌍안경: 가방에서 꺼내면 장면이 2배가 되고, 끄는 방향으로 시야가 옮겨 가며, 새를 겨눈 곳에 1초쯤 두면 '봄'
+	await _open_bag(vs)
+	await _click(bag.item_center("binoculars"))
+	await _until(func() -> bool: return bag.is_closed() and main.bino_amount >= 0.999, 3.0)
+	_check(main.tool == "binoculars" and not cu.finder.visible and not cu.shutter.visible, "쌍안경을 들면 뷰파인더와 셔터가 없다")
+	_check(absf(main.camera.zoom.x - main.bg_px * Binoculars.ZOOM) < 0.01, "쌍안경 시야는 장면 2배 (%.2f, 배경 칸 %.2f화소)" % [main.camera.zoom.x, main.bg_px])
+	var aim0: Vector2 = main.bino_aim
+	await _drag(Vector2(vs.x * 0.4, vs.y * 0.45), Vector2(vs.x * 0.15, 0.0))
+	_check(main.bino_aim.x > aim0.x + 1.0 and bag.is_closed(), "끄는 방향으로 시야가 옮겨 간다 (%.1f → %.1f)" % [aim0.x, main.bino_aim.x])
+	await _drag(Vector2(vs.x * 0.5, vs.y * 0.6), Vector2(0.0, -vs.y * 0.3))
+	await _wait(0.4)
+	_check(bag.is_closed(), "쌍안경을 들었을 때 화면 가운데에서 위로 밀면 가방 대신 시야가 옮겨 간다")
+	var bird: Bird = null
+	var waited2 := 0.0
+	while bird == null and waited2 < 10.0:
+		for b in main.spawner.active_birds():
+			if b.state == Bird.State.PERCHED and main.play_rect().encloses(b.drawn_rect()):
+				bird = b
+				break
+		if bird == null:
+			await _wait(0.2)
+			waited2 += 0.2
+	if bird == null:
+		failures.append("쌍안경: 화면 안에 앉은 새가 없어 시험하지 못했다")
+	else:
+		main.bino_aim = bird.drawn_rect().get_center()
+		await _wait(Binoculars.HOLD_SEC * 0.5)
+		_check(not main.collection.has_seen(bird.sp["id"]), "쌍안경: 겨누자마자는 알아보지 않는다")
+		await _wait(Binoculars.HOLD_SEC * 0.8)
+		_check(main.collection.has_seen(bird.sp["id"]), "쌍안경: %s를 1초쯤 겨누면 '봄'" % bird.sp["ko"])
+		_check(main.bino_ui.tag_visible() and main.bino_ui.tag_name.text == bird.sp["ko"], "쌍안경: 이름표 '%s'" % main.bino_ui.tag_name.text)
+		await _wait(0.6)
+		_check(int(main.collection.entry(bird.sp["id"]).get("seen", 0)) == 1, "쌍안경: 계속 겨누고 있어도 한 번만 센다")
+	await _drag(Vector2(vs.x * 0.5, bag.hint_top_px() + 4.0), Vector2(0.0, -vs.y * 0.36))
+	await _until(func() -> bool: return bag.is_open() and not bag.is_settling(), 4.0)
+	_check(bag.is_open() and main.bino_amount < 0.01 and absf(main.camera.zoom.x - main.bg_px) < 0.01, "가방 자리에서 위로 밀면 가방이 열리고 쌍안경 시야가 걷힌다")
+	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _until(func() -> bool: return bag.is_closed() and main.bino_amount >= 0.999, 3.0)
+	_check(main.tool == "binoculars" and main.bino_amount >= 0.999, "가방을 닫으면 쌍안경을 그대로 들고 있다")
+	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _wait(Binoculars.RAISE_SEC + 0.2)
+	_check(main.tool == "" and main.bino_amount <= 0.0 and absf(main.camera.zoom.x - main.bg_px) < 0.01, "뒤로 가기로 쌍안경을 넣으면 맨눈으로 돌아온다")
+
+	# 14. (--rotate) 화면을 돌리면 벌과 가방 배치를 다시 고르고, 앉아 있던 새는 새 장면 안에 다시 앉는다
 	if App.args.has("rotate"):
 		var before_set: String = main.scene_set
 		var size: Vector2i = main.get_tree().root.size
@@ -177,7 +220,7 @@ func run(main_node: Node) -> void:
 		var br: Rect2 = bag.bag_rect_px()
 		_check(bag.is_open() and br.position.x >= 0.0 and br.end.x <= vs2.x + 1.0, "돌린 뒤 가방이 화면 안에 열린다: %s" % str(br))
 
-	# 14. 게임 시각은 기기 시계다 (결정 기록 2026-10-23). --hour로 멈춘 것을 풀면 기기 시각으로 간다
+	# 15. 게임 시각은 기기 시계다 (결정 기록 2026-10-23). --hour로 멈춘 것을 풀면 기기 시각으로 간다
 	main.clock_frozen = false
 	await _frames(2)
 	var dh := absf(main.clock_hour - TimeOfDay.real_hour())

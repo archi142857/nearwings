@@ -10,6 +10,9 @@ const SAND := Color("e8dfcc")
 const LINE := Color("c9b896")
 const BEIGE := [Color("f6f0e3"), Color("efe6d2"), Color("e2d5ba"), Color("d2c19f"), Color("bca985"), Color("a08d6c"), Color("6f6250")]
 const FONT_PATH := "res://assets/fonts/Galmuri11-ksx1001.ttf"
+## 도감 도장 색: '봄'(쌍안경)은 풀빛, '사진'(카메라)은 벽돌빛. 아직 없는 도장은 옅은 테두리만.
+const STAMP_SEEN := Color("4e7650")
+const STAMP_PHOTO := Color("a2553a")
 
 
 static func dp(v: float, density: float) -> int:
@@ -73,6 +76,38 @@ static func knob_texture(d: int) -> ImageTexture:
 			if dist <= r - 0.5:
 				img.set_pixel(x, y, INK if dist > r - maxf(2.0, d * 0.12) else PAPER)
 	return ImageTexture.create_from_image(img)
+
+
+## 한국어 글을 어절(띄어쓰기) 단위로 줄을 나눈 글. 라벨 자동 줄바꿈은 음절 사이에서도 끊어서('가/늘면') 직접 나눈다.
+static func wrap_words(text: String, size_px: int, width: float) -> String:
+	var font: Font = load(FONT_PATH)
+	var lines: Array[String] = []
+	var cur := ""
+	for word in text.split(" ", false):
+		var trial := word if cur == "" else cur + " " + word
+		if cur != "" and font.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x > width:
+			lines.append(cur)
+			cur = word
+		else:
+			cur = trial
+	if cur != "":
+		lines.append(cur)
+	return "\n".join(lines)
+
+
+## 도장 하나: 둥근 테두리 안에 글자. on이면 그 도장 색, 아니면 옅은 테두리만 (아직 없는 도장).
+static func stamp(text: String, color: Color, on: bool, size_px: int, density: float) -> Label:
+	var col := color if on else Color(LINE, 0.9)
+	var l := label(text, size_px, col if on else Color(BEIGE[5], 0.8))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var sb := box(Color(color, 0.08) if on else Color(0, 0, 0, 0), dp(99, density), dp(6, density))
+	sb.content_margin_left = dp(9, density)
+	sb.content_margin_right = dp(9, density)
+	sb.border_color = col
+	sb.set_border_width_all(dp(2, density))
+	l.add_theme_stylebox_override("normal", sb)
+	return l
 
 
 ## 화면 가장자리에서 시스템 영역(노치, 제스처 막대)을 뺀 여백: x=왼쪽, y=위, z=오른쪽, w=아래.

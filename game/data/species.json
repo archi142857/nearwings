@@ -1,9 +1,9 @@
 {
- "note": "0단계 10종. ID는 AviList v2025b 학명(소문자_밑줄). 몸길이와 칸 수는 디자인 캔버스 Pg_Lineup 기준(왜가리는 키). flight: undulating 파도형, direct 직선형, slow 느린 날갯짓. perches: 앉을 수 있는 횃대 종류.",
+ "note": "0단계 10종. ID는 AviList v2025b 학명(소문자_밑줄). 국명·영명·학명은 05_도감 글(국가생물종목록 2025, IOC v15.2)과 같다. 몸길이와 칸 수는 그림 크기 규칙에 쓰는 디자인 캔버스 Pg_Lineup 값이다(왜가리는 키). 화면에 보이는 몸길이·상태·설명은 dex_ko.json. flight: undulating 파도형, direct 직선형, slow 느린 날갯짓. perches: 앉을 수 있는 횃대 종류.",
  "species": [
   {"id": "pica_serica", "ko": "까치", "en": "Oriental Magpie", "sci": "Pica serica", "length_cm": 46, "cells": 41, "season": "R", "flight": "direct", "perches": ["branch", "lamp", "bench", "ground", "grass"]},
   {"id": "hypsipetes_amaurotis", "ko": "직박구리", "en": "Brown-eared Bulbul", "sci": "Hypsipetes amaurotis", "length_cm": 28, "cells": 29, "season": "R", "flight": "undulating", "perches": ["branch", "lamp", "reed"]},
-  {"id": "parus_minor", "ko": "박새", "en": "Japanese Tit", "sci": "Parus minor", "length_cm": 14, "cells": 18, "season": "R", "flight": "undulating", "perches": ["branch", "reed", "bench"]},
+  {"id": "parus_cinereus", "ko": "박새", "en": "Cinereous Tit", "sci": "Parus cinereus", "length_cm": 14, "cells": 18, "season": "R", "flight": "undulating", "perches": ["branch", "reed", "bench"]},
   {"id": "passer_montanus", "ko": "참새", "en": "Eurasian Tree Sparrow", "sci": "Passer montanus", "length_cm": 14, "cells": 18, "season": "R", "flight": "undulating", "perches": ["branch", "reed", "bench", "ground", "grass"]},
   {"id": "streptopelia_orientalis", "ko": "멧비둘기", "en": "Oriental Turtle Dove", "sci": "Streptopelia orientalis", "length_cm": 33, "cells": 32, "season": "R", "flight": "direct", "perches": ["branch", "lamp", "bench", "ground", "grass"]},
   {"id": "corvus_macrorhynchos", "ko": "큰부리까마귀", "en": "Large-billed Crow", "sci": "Corvus macrorhynchos", "length_cm": 57, "cells": 47, "season": "R", "flight": "direct", "perches": ["lamp", "branch", "ground", "grass"]},

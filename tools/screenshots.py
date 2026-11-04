@@ -32,11 +32,20 @@ DEVICES = [
 
 
 # 장면 말고 다른 화면도 찍어 본다: 이름, 기기, 게임 인자
-FOUND = "--found=pica_serica,parus_minor,anas_platyrhynchos,ardea_cinerea,passer_montanus"
+FOUND = "--found=pica_serica,parus_cinereus,anas_platyrhynchos,ardea_cinerea,passer_montanus"   # '사진'
+SEEN = "--seen=parus_cinereus,hypsipetes_amaurotis,ardea_cinerea,suthora_webbiana"                  # '봄'
 VARIANTS = [
-    ("dex_phone", "phone_1080x2400", ["--dex", FOUND, "--save=user://shot_save.json"]),
-    ("dex_fold_land", "fold_2400x2160", ["--dex", FOUND, "--save=user://shot_save.json"]),
-    ("detail_phone", "phone_1080x2400", ["--dex", "--detail=pica_serica", FOUND, "--save=user://shot_save.json"]),
+    # 도감: 칸마다 '봄'·'사진' 도장, 자세히(도감 글, 도장, 횟수). 박새·왜가리는 둘 다 있어 페이지 완성
+    ("dex_phone", "phone_1080x2400", ["--dex", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("dex_fold_land", "fold_2400x2160", ["--dex", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("detail_phone", "phone_1080x2400", ["--dex", "--detail=pica_serica", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("detail_done_phone", "phone_1080x2400", ["--dex", "--detail=parus_cinereus", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("detail_seen_cover", "cover_904x2316", ["--dex", "--detail=suthora_webbiana", FOUND, SEEN, "--save=user://shot_save.json"]),
+    # 쌍안경: 장면 2배, 두 원 시야, 겨눈 곳 고리, 알아본 새의 이름표('봄')와 처음 찾은 알림
+    ("binoculars_phone", "phone_1080x2400", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
+    ("binoculars_look_phone", "phone_1080x2400", ["--tool=binoculars"]),
+    ("binoculars_fold", "fold_2160x2400", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
+    ("binoculars_tablet_land", "tablet_2560x1600", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
     # 카메라를 든 화면 (뷰파인더·셔터), 찍은 뒤 알림
     ("camera_phone", "phone_1080x2400", ["--tool=camera"]),
     ("shoot_phone", "phone_1080x2400", ["--tool=camera", "--shoot", "--fresh", "--save=user://shot_save.json"]),

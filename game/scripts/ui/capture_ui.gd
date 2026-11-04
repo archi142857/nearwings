@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## 포착 화면: 뷰파인더, 셔터, 찍을 때 번쩍임, 결과 알림, 첫 안내.
-## 기본 화면에는 뷰파인더와 셔터가 없다(결정 기록 2026-10-22). 가방에서 카메라나 쌍안경을 꺼내면 나온다(set_active).
+## 기본 화면에는 뷰파인더와 셔터가 없다(결정 기록 2026-10-22). 가방에서 카메라를 꺼내면 나온다(set_active).
+## 알림(show_notes)은 쌍안경도 쓴다.
 ## 뷰파인더는 화면에 붙어 있다. 끌어서 옮기거나, 빈 곳을 짧게 누르면 그 자리로 온다.
 ## 뷰파인더 크기는 배경 칸 기준(64×64칸)이라 기기가 달라도 새와의 크기 비가 같다.
 ## 셔터는 화면 아래 가방 윗단·화살표 위에 둔다. 도감은 가방 속에 있다.
@@ -22,7 +23,7 @@ var toast_box: VBoxContainer
 var toast_tween: Tween
 var flash_tween: Tween
 var hint: Label
-var active := false     # 카메라나 쌍안경을 들고 있다
+var active := false     # 카메라를 들고 있다
 var hidden := false     # 가방이 움직이거나 열려 있다: 누를 수 없다
 var fade := 1.0         # 가방을 미는 만큼 사라진다 (밀기 첫 15%, BagMenu.ui_alpha)
 var hint_done := false   # 첫 안내를 보고 뷰파인더를 만졌다
@@ -83,7 +84,7 @@ func setup(main_node: Node) -> void:
 	_refresh()
 
 
-## 카메라나 쌍안경을 들었다(on) / 넣었다. 뷰파인더를 처음 만질 때까지 안내를 띄운다.
+## 카메라를 들었다(on) / 넣었다. 뷰파인더를 처음 만질 때까지 안내를 띄운다.
 func set_active(on: bool) -> void:
 	active = on
 	_refresh()
@@ -200,15 +201,19 @@ func flash_now() -> void:
 	flash_tween.tween_property(flash, "color:a", 0.0, 0.3)
 
 
-## results: [[종 정보, {"new":, "count":}], ...]. 비어 있으면 빈 사진.
-func show_results(results: Array, sharp_mat: Material) -> void:
+## 알림을 띄운다. rows: [[종 정보, 글], ...]. 글이 빈 줄은 건너뛰고, 다 비어 있으면 empty_text(있을 때만).
+## 카메라 셔터('사진')와 쌍안경('봄')이 함께 쓴다.
+func show_notes(rows: Array, sharp_mat: Material, empty_text := "") -> void:
+	var shown := rows.filter(func(r: Array) -> bool: return String(r[1]) != "")
+	if shown.is_empty() and empty_text == "":
+		return
 	for c in toast_box.get_children():
 		c.queue_free()
-	if results.is_empty():
-		toast_box.add_child(UiStyle.label("괄호 안에 새가 없어요"))
-	for r in results:
+	if shown.is_empty():
+		toast_box.add_child(UiStyle.label(empty_text))
+	for r in shown:
 		var sp: Dictionary = r[0]
-		var res: Dictionary = r[1]
+		var text: String = r[1]
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", dp(10))
 		var pic := TextureRect.new()
@@ -219,8 +224,8 @@ func show_results(results: Array, sharp_mat: Material) -> void:
 		pic.material = sharp_mat
 		pic.custom_minimum_size = Vector2(dp(56), dp(40))
 		row.add_child(pic)
-		var text := "새로 찾았다! %s" % sp["ko"] if res["new"] else "%s · %d번째 사진" % [sp["ko"], int(res["count"])]
-		var l := UiStyle.label(text, dp(15) if res["new"] else 0)
+		var big := text.begins_with("새로 찾았다") or text.ends_with("완성")
+		var l := UiStyle.label(text, dp(15) if big else 0)
 		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(l)
 		toast_box.add_child(row)

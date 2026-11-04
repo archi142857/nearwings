@@ -1,8 +1,8 @@
 extends CanvasLayer
 ## 도감: 0단계 10칸 격자. 찾은 새는 그림과 이름, 못 찾은 칸은 실루엣과 '???'.
-## 찾은 새를 누르면 자세히 본다. 열 수는 화면 너비에 따라 짝수로 정한다(폴더블 접는 선에서 깔끔하게 나뉘게).
-
-const SEASON := {"R": "텃새", "S": "여름철새", "W": "겨울철새", "P": "나그네새"}
+## 종마다 '봄'(쌍안경)과 '사진'(카메라) 도장이 있고, 하나만 있어도 도감에 오르며 둘 다 모이면 그 종 페이지가 완성된다
+## (결정 기록 2026-11-04). 찾은 새를 누르면 자세히 본다: 도장, 처음 본 날, 본·찍은 횟수, 국명·영명·학명, 몸길이·상태,
+## 짧은 설명(`05_도감 글.md`, data/dex_ko.json). 열 수는 화면 너비에 따라 짝수로 정한다(폴더블 접는 선에서 깔끔하게 나뉘게).
 
 var main: Node
 var dens := 1.0
@@ -103,6 +103,9 @@ func on_resized() -> void:
 
 func refresh() -> void:
 	title.text = "도감 %d/%d" % [collection.found_count(), db.list.size()]
+	var done := collection.complete_count()
+	if done > 0:
+		title.text += " · 완성 %d" % done
 	for c in grid.get_children():
 		c.queue_free()
 	var cols := _columns()
@@ -162,8 +165,8 @@ func _card_scale(tex_size: Vector2, card_w: float, pic_h: float) -> float:
 
 func _card(sp: Dictionary, card_w: float) -> Button:
 	var found := collection.is_found(sp["id"])
-	var card_h := card_w * 0.82
-	var label_h := float(dp(30))
+	var label_h := float(dp(30) + dp(30))   # 이름과 도장 줄
+	var card_h := card_w * 0.82 + dp(30)
 	var pic_h := card_h - dp(16) - label_h
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(card_w, card_h)
@@ -188,31 +191,78 @@ func _card(sp: Dictionary, card_w: float) -> Button:
 	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(nl)
+	if found:
+		box.add_child(_stamps(sp["id"], dp(10), false))
 	b.pressed.connect(func() -> void: show_detail(sp))
 	return b
+
+
+## '봄'·'사진' 도장 줄. big이면 자세히 화면 크기이고, 페이지가 완성되면 '완성'을 붙인다.
+func _stamps(id: String, size_px: int, big: bool) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_BEGIN if big else BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", dp(10) if big else dp(5))
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for st in [["봄", UiStyle.STAMP_SEEN, collection.has_seen(id)], ["사진", UiStyle.STAMP_PHOTO, collection.has_photo(id)]]:
+		var l := UiStyle.stamp(st[0], st[1], st[2], size_px, dens)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not big:
+			var sb: StyleBoxFlat = l.get_theme_stylebox("normal")
+			sb.set_content_margin_all(dp(2))
+			sb.content_margin_left = dp(6)
+			sb.content_margin_right = dp(6)
+			sb.set_border_width_all(maxi(1, dp(1)))
+		row.add_child(l)
+	if big and collection.is_complete(id):
+		var done := UiStyle.label("도감 페이지 완성", size_px, UiStyle.INK)
+		done.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(done)
+	return row
 
 
 func show_detail(sp: Dictionary) -> void:
 	for c in detail_box.get_children():
 		c.queue_free()
 	var e := collection.entry(sp["id"])
+	var w: float = minf(main.view_px.x * 0.7, dp(360))
+	# 그림 자리: 칸과 같은 규칙으로 키워(가장 큰 새 배율의 2배까지) 작은 새가 너무 크게 깨지지 않게, 발은 바닥에 맞춘다
+	var area := Control.new()
+	area.custom_minimum_size = Vector2(w, roundf(w * 0.62))
+	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pic := TextureRect.new()
 	pic.texture = sp["tex"]["stand"]
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.stretch_mode = TextureRect.STRETCH_SCALE
 	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	pic.material = sharp_mat
-	var w: float = minf(main.view_px.x * 0.7, dp(360))
-	pic.custom_minimum_size = Vector2(w, w * 0.62)
-	detail_box.add_child(pic)
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tex_size := Vector2(pic.texture.get_size())
+	pic.size = (tex_size * _card_scale(tex_size, w + dp(16), area.custom_minimum_size.y)).round()
+	pic.position = Vector2(round((w - pic.size.x) * 0.5), area.custom_minimum_size.y - pic.size.y)
+	area.add_child(pic)
+	detail_box.add_child(area)
 	detail_box.add_child(UiStyle.label(sp["ko"], dp(22)))
-	detail_box.add_child(UiStyle.label("%s · %s" % [sp["en"], sp["sci"]], dp(12), UiStyle.BEIGE[6]))
-	var size_word := "키" if sp["id"] == "ardea_cinerea" else "몸길이"
-	var length := float(sp["length_cm"])
-	var length_text := str(int(length)) if is_equal_approx(length, roundf(length)) else "%.1f" % length
-	detail_box.add_child(UiStyle.label("%s 약 %scm · %s" % [size_word, length_text, SEASON.get(sp["season"], "")]))
+	# 학명은 한 줄에 두고, 가운뎃점은 앞 말에 붙인다 (줄바꿈 없는 빈칸 U+00A0).
+	var sci := String(sp["sci"]).replace(" ", "\u00a0")
+	detail_box.add_child(UiStyle.label(UiStyle.wrap_words("%s\u00a0· %s" % [sp["en"], sci], dp(12), w), dp(12), UiStyle.BEIGE[6]))
+	var text: Dictionary = sp.get("text", {})
+	var facts: Array[String] = []
+	if String(text.get("length", "")) != "":
+		facts.append("몸길이 %s" % text["length"])
+	if String(text.get("status", "")) != "":
+		facts.append(String(text["status"]))
+	var body := dp(13)
+	if not facts.is_empty():
+		detail_box.add_child(UiStyle.label(UiStyle.wrap_words("\u00a0· ".join(facts), body, w), body, UiStyle.BEIGE[6]))
+	if String(text.get("desc", "")) != "":
+		detail_box.add_child(UiStyle.label(UiStyle.wrap_words(text["desc"], body, w), body))
+	detail_box.add_child(_stamps(sp["id"], dp(14), true))
 	if not e.is_empty():
-		detail_box.add_child(UiStyle.label("처음 찍은 날 %s · %d번 찍음" % [e["first"], int(e["count"])]))
+		var rec := ["처음 본 날 %s" % e["first"], "본 %d번" % int(e["seen"]), "찍은 %d번" % int(e["photo"])]
+		var parts: Array[String] = []
+		for r in rec:
+			parts.append(String(r).replace(" ", "\u00a0"))
+		detail_box.add_child(UiStyle.label(UiStyle.wrap_words("\u00a0· ".join(parts), dp(12), w), dp(12), UiStyle.BEIGE[6]))
 	var close := Button.new()
 	close.text = "닫기"
 	close.custom_minimum_size.y = dp(48)

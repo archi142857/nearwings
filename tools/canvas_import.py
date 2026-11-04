@@ -36,7 +36,7 @@ LINEUP = {  # 종 ID -> 캔버스 그림 id (Pg_Lineup)
     "pica_serica": "6155d5cb4dbb1d01816886aef979f4e5",
     "streptopelia_orientalis": "eeb0828813be4e99ae7559aa2098176c",
     "hypsipetes_amaurotis": "364d0b636b9c9c26687b10393176f216",
-    "parus_minor": "560428448115a0ccd71b54f7bb123192",
+    "parus_cinereus": "560428448115a0ccd71b54f7bb123192",
     "passer_montanus": "c42c398159b03bff2b49401fac7986a6",
     "poecile_palustris": "fadf66a25388c1a56b47ecb6b960ed86",
     "suthora_webbiana": "f534b2129f66b6f43469d1bfaacca750",

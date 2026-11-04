@@ -1,0 +1,68 @@
+class_name Binoculars
+extends RefCounted
+## 쌍안경 0단계(결정 기록 2026-11-04, `02_MVP 범위.md` '가방 도구별 기능'): 화면이 쌍안경 시야(두 원이 겹친 테두리)로
+## 바뀌고 장면을 2배로 키운다. 끌어서 시야를 옮기고, 새를 시야 가운데에 1초쯤 두면 이름표가 뜨며 처음 본 새면 도감에
+## '봄'이 찍힌다. 상태가 없는 함수만 둔다 (단위 시험 대상). 좌표는 배경 칸, 화면 값은 화면 화소.
+##
+## 겨눈 곳(aim): 맨눈으로 보이는 장면 어디든 겨눌 수 있다. 시야(카메라)는 겨눈 곳을 가운데에 두되 맨눈 장면 밖이
+## 보이지 않게 멈추고, 그 뒤로는 겨눈 곳(가운데 고리)이 화면 가운데에서 비켜난다. 그래서 장면 가장자리에 앉은 새도
+## 알아볼 수 있다. 끄는 방향으로 시야가 옮겨 간다(쌍안경을 그쪽으로 돌리는 것처럼).
+
+const ZOOM := 2.0             # 장면 배율 (정수배라 칸이 깨끗하다)
+const HOLD_SEC := 1.0         # 겨눈 곳에 이만큼 두면 알아본다
+const CENTER_MARGIN := 2.0    # 새 그림 둘레로 이만큼(배경 칸) 넉넉하게 '겨눈 곳에 있다'고 본다
+const RING_CELLS := 7.0       # 겨눈 곳 고리 반지름 (배경 칸)
+const RADIUS_SHARE := 0.44    # 시야 원 반지름 = 화면 높이 × 이 값 (세로로 긴 화면은 좌우가 잘린다)
+const GAP_SHARE := 0.56       # 두 원 가운데 사이의 반 = 반지름 × 이 값
+const RAISE_SEC := 0.2        # 쌍안경을 들고 내리는 시간
+
+
+## 겨눌 수 있는 곳: 맨눈으로 보이는 장면(view) 안.
+static func clamp_aim(a: Vector2, view: Rect2) -> Vector2:
+	return Vector2(clampf(a.x, view.position.x, view.end.x), clampf(a.y, view.position.y, view.end.y))
+
+
+## 시야 가운데: 겨눈 곳에 맞추되 시야(view/ZOOM)가 맨눈 장면 밖으로 나가지 않게 멈춘다.
+static func camera_center(a: Vector2, view: Rect2) -> Vector2:
+	var half := view.size / ZOOM * 0.5
+	var lo := view.position + half
+	var hi := view.end - half
+	return Vector2(clampf(a.x, lo.x, maxf(lo.x, hi.x)), clampf(a.y, lo.y, maxf(lo.y, hi.y)))
+
+
+## 손가락을 rel(화면 화소)만큼 끌었을 때의 새 겨눈 곳: 끄는 방향으로 시야가 옮겨 간다.
+## zoom_px: 쌍안경 시야에서 배경 한 칸이 화면 몇 화소인지.
+static func look(a: Vector2, rel: Vector2, zoom_px: float, view: Rect2) -> Vector2:
+	return clamp_aim(a + rel / maxf(zoom_px, 0.001), view)
+
+
+## 겨눈 곳에 있는 새: 그림(둘레 margin칸 넉넉하게)이 겨눈 점을 덮는 새 가운데, 그림 가운데가 가장 가까운 것.
+## rects: 새 그림 사각형들 (배경 칸). 없으면 -1.
+static func pick_centered(aim: Vector2, rects: Array, margin := CENTER_MARGIN) -> int:
+	var best := -1
+	var best_d := INF
+	for i in rects.size():
+		var r: Rect2 = rects[i]
+		if r.size.x <= 0.0 or not r.grow(margin).has_point(aim):
+			continue
+		var d := r.get_center().distance_squared_to(aim)
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
+
+
+## 화면에 그릴 두 원: {"left": 왼쪽 원 가운데, "right": 오른쪽 원 가운데, "radius": 반지름} (화면 화소).
+## 화면 가운데를 두고 좌우 대칭이다. 세로로 긴 폰에서는 두 원이 화면보다 넓어 좌우가 잘리고 위아래 가운데가 오목하다.
+static func circles(view_px: Vector2) -> Dictionary:
+	var r := RADIUS_SHARE * view_px.y
+	var gap := GAP_SHARE * r
+	var c := view_px * 0.5
+	return {"left": c - Vector2(gap, 0.0), "right": c + Vector2(gap, 0.0), "radius": r}
+
+
+## 화면 점 p가 시야 안인지 (두 원 가운데 하나라도 안이면).
+static func in_view(p: Vector2, view_px: Vector2) -> bool:
+	var cc := circles(view_px)
+	var r: float = cc["radius"]
+	return p.distance_to(cc["left"]) <= r or p.distance_to(cc["right"]) <= r
