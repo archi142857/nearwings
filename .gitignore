@@ -3,3 +3,5 @@ game/.godot/
 build/
 *.tmp
 __pycache__/
+# Gradle 빌드 템플릿(tools/build_aab.sh가 빌드할 때마다 깐다)
+game/android/

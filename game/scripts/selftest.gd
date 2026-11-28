@@ -157,7 +157,7 @@ func run(main_node: Node) -> void:
 	await _frames(2)
 	_check(main.tool == "" and not cu.finder.visible and not cu.shutter.visible, "뒤로 가기로 카메라를 넣는다")
 
-	# 13. 쌍안경: 가방에서 꺼내면 장면이 2배가 되고, 끄는 방향으로 시야가 옮겨 가며, 새를 겨눈 곳에 1초쯤 두면 '봄'
+	# 13. 쌍안경: 가방에서 꺼내면 장면이 2배가 되고, 끄는 방향으로 시야가 옮겨 가며, 새를 겨눈 곳에 1초쯤 두면 '동정'
 	await _open_bag(vs)
 	await _click(bag.item_center("binoculars"))
 	await _until(func() -> bool: return bag.is_closed() and main.bino_amount >= 0.999, 3.0)
@@ -186,8 +186,10 @@ func run(main_node: Node) -> void:
 		await _wait(Binoculars.HOLD_SEC * 0.5)
 		_check(not main.collection.has_seen(bird.sp["id"]), "쌍안경: 겨누자마자는 알아보지 않는다")
 		await _wait(Binoculars.HOLD_SEC * 0.8)
-		_check(main.collection.has_seen(bird.sp["id"]), "쌍안경: %s를 1초쯤 겨누면 '봄'" % bird.sp["ko"])
-		_check(main.bino_ui.tag_visible() and main.bino_ui.tag_name.text == bird.sp["ko"], "쌍안경: 이름표 '%s'" % main.bino_ui.tag_name.text)
+		_check(main.collection.has_seen(bird.sp["id"]), "쌍안경: %s를 1초쯤 겨누면 '동정'" % bird.sp["ko"])
+		await _wait(0.2)
+		_check(main.bino_ui.tag_visible() and main.bino_ui.tag.name_text == Texts.name(bird.sp), "쌍안경: 이름표 '%s'" % main.bino_ui.tag.name_text)
+		_check(main.bino_ring >= 1.0, "쌍안경: 동정한 새가 고리 안에 있는 동안 고리는 다 찬 채")
 		await _wait(0.6)
 		_check(int(main.collection.entry(bird.sp["id"]).get("seen", 0)) == 1, "쌍안경: 계속 겨누고 있어도 한 번만 센다")
 	await _drag(Vector2(vs.x * 0.5, bag.hint_top_px() + 4.0), Vector2(0.0, -vs.y * 0.36))

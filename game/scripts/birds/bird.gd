@@ -1,7 +1,8 @@
 class_name Bird
 extends Node2D
 ## 새 한 마리. position은 발끝(가지·땅에 닿는 점)이고 단위는 배경 칸이다.
-## 날 때도 그림 아래쪽 가운데를 같은 기준점으로 써서, 내려앉을 때 튀지 않게 한다.
+## 그림의 발끝 줄(SpeciesDB.feet_row, 꼬리가 아래로 내려가는 새)을 발끝에 맞춘다. 날 때도 같은 기준점을 써서
+## 내려앉을 때 튀지 않게 한다.
 ## 그림은 모두 왼쪽을 본다고 가정한다.
 
 enum State { ARRIVING, PERCHED, LEAVING, PASSING }
@@ -46,7 +47,8 @@ func speed() -> float:
 ## 그림이 차지하는 사각형 (월드 칸).
 static func rect_for(species: Dictionary, pose: String, at_feet: Vector2, cell: float) -> Rect2:
 	var size := SpeciesDB.sprite_size(species, pose) * cell
-	return Rect2(at_feet - Vector2(size.x * 0.5, size.y), size)
+	var below := SpeciesDB.below_feet(species, pose) * cell
+	return Rect2(at_feet - Vector2(size.x * 0.5, size.y - below), size)
 
 
 func arrive(from: Vector2, to: Vector2, perch_kind: String) -> void:
@@ -165,7 +167,9 @@ func _update() -> void:
 	var size := Vector2(tex.get_size())
 	sprite.scale = Vector2(bird_cell, bird_cell * squash)
 	sprite.flip_h = not facing_left
-	sprite.position = -Vector2(size.x * 0.5 * bird_cell, size.y * bird_cell * squash)
+	# 발끝 줄(feet_row) 아래로 내려가는 꼬리만큼 내려 그린다. 날 때도 같게 해서 내려앉을 때 튀지 않게 한다
+	var below := float(SpeciesDB.below_feet(sp, "swim" if tex == sp["tex"]["swim"] else "stand"))
+	sprite.position = -Vector2(size.x * 0.5 * bird_cell, (size.y - below) * bird_cell * squash)
 	# 그릴 때는 그림 왼쪽 위를 화소 단위(또는 새 칸 단위)에 맞춘다
 	var s := bird_cell if snap_cells else step
 	var top_left := (feet + sprite.position).snapped(Vector2(s, s))

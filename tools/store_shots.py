@@ -1,0 +1,110 @@
+"""Play 스토어 휴대전화 스크린샷 (`07_Play 스토어.md` '남은 일'): 9:16, 1800×3200(짧은 변 1080 이상), 알파 없는 24비트 PNG,
+디버그 표시 없이(--ui=0), 한국어판(ko-KR)과 영어판(en-GB)을 따로 찍는다. 화면은 게임을 그대로 찍은 것이다(글씨 덧붙임·기기 틀 없음).
+
+사용법: python3 -I tools/store_shots.py [장면 키 …]   → build/store/<ko|en>/<번호> <이름>.png
+1800×3200은 배경 한 칸 7.5화소, 새·UI 한 칸 6화소(정수)라 이름표·도장·도감 쪽이 깨끗하다. 1dp = 4.375화소(폭 411dp, 흔한 폰과 같다).
+움직임이 다 끝난 뒤를 찍으려고 프레임 대신 게임 시간(--at)으로 찍는다.
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "build" / "store"
+W, H, DENSITY = 1800, 3200, 4.375
+SAVE = "--save=user://store_save.json"
+FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea,suthora_webbiana"
+SEEN = "--seen=pica_serica,hypsipetes_amaurotis,parus_cinereus,streptopelia_orientalis,ardea_cinerea,suthora_webbiana,poecile_palustris"
+# (키, 한국어 이름, 영어 이름, 게임 인자). 순서가 스토어에 올릴 순서다
+SCENES = [
+    ("binoculars", "쌍안경으로 동정", "Binoculars ID",
+     ["--tool=binoculars", "--birds=hypsipetes_amaurotis", "--aim_at=0.6", "--at=2.6", "--fresh", SAVE, "--hour=10", "--seed=11"]),
+    ("camera", "카메라로 찍어 한 쪽 완성", "Camera photo",
+     ["--tool=camera", "--birds=pica_serica", "--seen=pica_serica", "--shoot_at=0.8", "--at=2.2", "--fresh", SAVE, "--hour=15", "--seed=4"]),
+    ("page", "도감 쪽", "Field guide page",
+     ["--dex", "--detail=pica_serica", FOUND, SEEN, "--fresh", SAVE, "--at=1.6"]),
+    ("plate", "수채 도판", "Watercolour plate",
+     ["--dex", "--detail=hypsipetes_amaurotis", "--plate", FOUND, SEEN, "--fresh", SAVE, "--at=1.6"]),
+    ("guide", "도감", "Field guide",
+     ["--dex", FOUND, SEEN, "--fresh", SAVE, "--at=1.0"]),
+    ("dusk", "해 질 녘 공원", "Park at dusk",
+     ["--birds=ardea_cinerea,anas_platyrhynchos", "--hour=18.4", "--at=1.2", "--seed=3"]),
+    ("bag", "가방", "Bag",
+     ["--bag=1", "--hour=11", "--at=1.0"]),
+]
+
+
+def godot_path() -> str:
+    import os
+    tools = os.environ.get("NEARWINGS_TOOLS") or ("/home/claude/tools" if Path("/home/claude").is_dir() else str(Path.home() / "nearwings-tools"))
+    return os.environ.get("GODOT") or f"{tools}/godot/Godot_v4.7.2-stable_linux.x86_64"
+
+
+def shoot(out: Path, lang: str, args: list[str]) -> list[str]:
+    if out.exists():
+        out.unlink()
+    cmd = ["xvfb-run", "-a", "-s", "-screen 0 3200x3200x24", godot_path(), "--path", str(ROOT / "game"),
+           "--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", f"{W}x{H}", "--position", "0,0", "--",
+           f"--capture={out}", f"--density={DENSITY}", "--seed=7", "--sound=0", "--ui=0", "--prewarm", f"--lang={lang}", *args]
+    if not any(a.startswith("--hour=") for a in args):
+        cmd.insert(cmd.index("--prewarm"), "--hour=12")
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=400)
+    errors = [l for l in (r.stdout + r.stderr).splitlines() if ("ERROR" in l or "SCRIPT ERROR" in l) and "ALSA" not in l and "audio" not in l.lower()]
+    if out.exists() and not flatten(out):
+        errors.append("ERROR 투명한 화소가 있다")
+    return errors
+
+
+## Play 스토어 스크린샷은 'JPEG 또는 24비트 PNG(알파 없음)'다. 게임 화면은 다 불투명하므로 알파만 떼어 낸다.
+def flatten(path: Path) -> bool:
+    im = Image.open(path)
+    if im.mode == "RGB":
+        return True
+    im = im.convert("RGBA")
+    opaque = im.getchannel("A").getextrema() == (255, 255)
+    im.convert("RGB").save(path, optimize=True)
+    return opaque
+
+
+def sheet() -> Path:
+    """한눈에 보는 그림: 위 줄 한국어, 아래 줄 영어 (4분의 1 크기). 스토어에는 올리지 않는다."""
+    from PIL import ImageDraw, ImageFont
+    th_w, th_h, gap, label = W // 4, H // 4, 24, 44
+    rows = [(lang, sorted((OUT / lang).glob("*.png"))) for lang in ["ko", "en"]]
+    n = max(len(files) for _, files in rows)
+    S = Image.new("RGB", (gap + n * (th_w + gap), gap + len(rows) * (th_h + label + gap)), (46, 41, 34))
+    d = ImageDraw.Draw(S)
+    font = ImageFont.truetype(str(ROOT / "game/assets/fonts/Galmuri11-ksx1001.ttf"), 22)
+    for r, (lang, files) in enumerate(rows):
+        y = gap + r * (th_h + label + gap)
+        for i, f in enumerate(files):
+            x = gap + i * (th_w + gap)
+            S.paste(Image.open(f).convert("RGB").resize((th_w, th_h), Image.BOX), (x, y))
+            d.text((x, y + th_h + 10), f.stem, fill=(246, 241, 230), font=font)
+    out = OUT / "00 한눈에.png"
+    S.save(out)
+    return out
+
+
+def main() -> int:
+    want = set(sys.argv[1:])
+    bad = 0
+    for lang in ["ko", "en"]:
+        d = OUT / lang
+        d.mkdir(parents=True, exist_ok=True)
+        for i, (key, ko, en, args) in enumerate(SCENES, 1):
+            if want and key not in want:
+                continue
+            out = d / f"{i:02d} {ko if lang == 'ko' else en}.png"
+            errors = shoot(out, lang, args)
+            ok = out.exists() and Image.open(out).size == (W, H) and Image.open(out).mode == "RGB" and out.stat().st_size < 8_000_000
+            bad += (not ok) or bool(errors)
+            print(("ok  " if ok and not errors else "!!  ") + f"{lang} {out.name} {out.stat().st_size // 1024 if out.exists() else 0}KB", *errors[:2])
+    print(f"한눈에: {sheet()}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

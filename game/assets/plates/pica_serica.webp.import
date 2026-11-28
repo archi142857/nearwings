@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://lq5gfbraiwel"
-path="res://.godot/imported/parus_minor.png-081acdc26fb6cb7a2a5457c70386b04f.ctex"
+uid="uid://dg1o0kfjlnxqw"
+path="res://.godot/imported/pica_serica.webp-9ec5ffa549b601f95510e460eb65149b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/birds/parus_minor.png"
-dest_files=["res://.godot/imported/parus_minor.png-081acdc26fb6cb7a2a5457c70386b04f.ctex"]
+source_file="res://assets/plates/pica_serica.webp"
+dest_files=["res://.godot/imported/pica_serica.webp-9ec5ffa549b601f95510e460eb65149b.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

@@ -64,7 +64,7 @@ func test_save_and_load_round_trip() -> void:
 	for id in saved["species"]:
 		var keys: Array = (saved["species"][id] as Dictionary).keys()
 		keys.sort()
-		eq(keys, ["first", "photo", "seen"], "%s: 날짜와 횟수만 (위치 값 없음)" % id)
+		eq(keys, ["first", "photo", "photo_first", "seen", "seen_first", "shown"], "%s: 날짜·횟수·도장 받은 날·보여 준 도장만 (위치 값 없음)" % id)
 
 
 func test_old_file_is_moved_to_new_form() -> void:
@@ -75,13 +75,16 @@ func test_old_file_is_moved_to_new_form() -> void:
 	eq(c.found_count(), 2, "옛 기록이 그대로 남는다")
 	check(not c.is_found("parus_minor") and c.is_found("parus_cinereus"), "박새는 새 ID로 옮긴다")
 	eq(int(c.entry("parus_cinereus")["photo"]), 3, "옛 횟수는 찍은 횟수")
-	eq(int(c.entry("parus_cinereus")["seen"]), 0, "'봄'은 없다")
+	eq(int(c.entry("parus_cinereus")["seen"]), 0, "'동정'은 없다")
 	eq(c.entry("parus_cinereus")["first"], "2026-10-22", "처음 본 날")
+	eq(c.entry("parus_cinereus")["photo_first"], "2026-10-22", "옛 기록은 사진을 처음 받은 날 = 처음 본 날")
+	eq(c.unshown("parus_cinereus"), ["photo"], "도감 쪽에서 아직 찍는 움직임을 보여 주지 않은 도장")
 	# 옛 ID와 새 ID가 함께 있으면 합친다
 	_write("{\"schema\": 2, \"species\": {\"parus_minor\": {\"first\": \"2026-10-20\", \"seen\": 0, \"photo\": 1}, \"parus_cinereus\": {\"first\": \"2026-11-04\", \"seen\": 2, \"photo\": 0}}}")
 	c.load_file(PATH)
 	eq(c.found_count(), 1, "한 종으로 합친다")
-	eq(c.entry("parus_cinereus"), {"first": "2026-10-20", "seen": 2, "photo": 1}, "횟수는 더하고 처음 본 날은 이른 쪽")
+	eq(c.entry("parus_cinereus"), {"first": "2026-10-20", "seen": 2, "photo": 1, "seen_first": "2026-11-04", "photo_first": "2026-10-20", "shown": []},
+		"횟수는 더하고 처음 본 날은 이른 쪽")
 	DirAccess.remove_absolute(PATH)
 
 
@@ -96,4 +99,24 @@ func test_broken_or_unknown_file_is_ignored() -> void:
 	_write("{\"schema\": 2, \"species\": {\"pica_serica\": {\"first\": \"2026-11-04\", \"seen\": 0, \"photo\": 0}, \"x\": 3}}")
 	c.load_file(PATH)
 	eq(c.found_count(), 0, "횟수가 없는 기록과 잘못된 항목은 건너뛴다")
+	DirAccess.remove_absolute(PATH)
+
+
+func test_stamp_dates_and_shown_flags() -> void:
+	var c := Collection.new()
+	c.path = PATH
+	c.photo("pica_serica", "2026-11-04")
+	c.see("pica_serica", "2026-11-05")
+	c.see("pica_serica", "2026-11-06")
+	var e := c.entry("pica_serica")
+	eq(e["photo_first"], "2026-11-04", "사진을 처음 받은 날")
+	eq(e["seen_first"], "2026-11-05", "동정을 처음 받은 날 (그다음 날짜로 바뀌지 않는다)")
+	eq(c.unshown("pica_serica"), ["seen", "photo"], "둘 다 아직 도감 쪽에서 찍지 않았다")
+	c.mark_shown("pica_serica", "seen")
+	eq(c.unshown("pica_serica"), ["photo"], "보여 준 도장은 빠진다")
+	c.save()
+	var d := Collection.new()
+	d.load_file(PATH)
+	eq(d.unshown("pica_serica"), ["photo"], "보여 준 도장은 저장된다")
+	eq(d.entry("pica_serica")["seen_first"], "2026-11-05", "받은 날도 저장된다")
 	DirAccess.remove_absolute(PATH)

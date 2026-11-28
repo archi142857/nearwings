@@ -1,0 +1,384 @@
+class_name PixelArt
+extends RefCounted
+## 칸 그림 만들기: 이름표, 도장, 겨눈 곳 고리, 안내, 도감 쪽을 'UI 칸'(1칸 = 1화소) Image로 그린다.
+## 화면에서는 UI 칸 화소(App.ui_cell, 1080×2400 폰은 4)만큼 가장 가까운 화소로 키워 그린다.
+## 모양과 값은 디자인 세션 원본 `art/binoculars/`(1104 쌍안경·도장, design_layout.json = 배치.json)을 따른다.
+## 글자는 갈무리 글꼴을 안티에일리어싱 없이 제 크기로 찍는다(굵게 12px·9 10px·7 8px, 1 글자 화소 = 1칸).
+## 그렇게 하면 디자인 원본과 화소까지 같다(tests/test_pixel_art.gd).
+
+const COL := {
+	"dark": Color("1d1a16"), "tag": Color("efe8d6"), "tag_lo": Color("d5ccb5"), "crease": Color("b2a482"),
+	"ink": Color("6f6250"), "ink_soft": Color("998b72"), "seal": Color("c25440"), "seal_hi": Color("d9806b"),
+	"photo": Color("44558a"), "photo_hi": Color("7686b0"), "paper": Color("f6f1e3"), "paper_lo": Color("e9e1cc"),
+	"rule": Color("e6dec8"), "slot": Color("d5ccb5"), "flash": Color("fffaf0"),
+}
+## 글꼴: 파일, 크기(px), 글자 높이(칸, 한글이 차지하는 줄 수). 글자 줄의 위끝 = 바탕선 - 높이.
+const FONTS := {
+	"b11": ["res://assets/fonts/Galmuri11-Bold-ksx1001.ttf", 12, 11],
+	"g11": ["res://assets/fonts/Galmuri11-ksx1001.ttf", 12, 11],
+	"g9": ["res://assets/fonts/Galmuri9-ksx1001.ttf", 10, 9],
+	"g7": ["res://assets/fonts/Galmuri7-ksx1001.ttf", 8, 7],
+}
+const UI_DIR := "res://assets/ui/"
+## 이름표 (배치값 '이름표'): 테두리 1칸, 여백 좌우 5·위아래 3, 맨 아래 줄 tag_lo, 작은 줄은 이름 위 2칸.
+const TAG_PAD_X := 5
+const TAG_PAD_Y := 3
+const TAG_LINE_GAP := 2
+const TAG_STAMP_GAP := 7        # 글자 오른끝에서 첫 도장까지
+const TAG_STAMP_OUT := 3        # 마지막 도장이 테두리 밖으로 나가는 칸
+const TAG_STAMP_SEP := 1        # 도장끼리
+const RING_R := 18              # 겨눈 곳 고리 바깥 반지름 (칸)
+
+static var _fonts := {}
+static var _images := {}
+
+
+static func font(key: String) -> FontFile:
+	if not _fonts.has(key):
+		var f := FontFile.new()
+		f.data = FileAccess.get_file_as_bytes(String(FONTS[key][0]))
+		f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+		f.hinting = TextServer.HINTING_NONE
+		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+		f.generate_mipmaps = false
+		f.allow_system_fallback = false
+		_fonts[key] = f
+	return _fonts[key]
+
+
+## 그림 파일(assets/ui/<name>.png)을 Image로 (한 번 읽어 둔다).
+static func image(name: String) -> Image:
+	if not _images.has(name):
+		var tex: Texture2D = load(UI_DIR + name + ".png")
+		var img := tex.get_image()
+		img.convert(Image.FORMAT_RGBA8)
+		_images[name] = img
+	return _images[name]
+
+
+## 글자 한 줄. 결과: img(바탕선이 asc 줄인 그림), x(잉크 왼끝), w(잉크 너비), top(글자 줄 위끝), h(글자 높이), adv.
+## 배치는 잉크 왼끝과 글자 줄 위끝에 맞춘다(디자인 원본과 같다). 영문의 아래로 내려가는 획(g, p)은 글자 줄 밑으로 나간다.
+static func text(key: String, s: String, color: Color) -> Dictionary:
+	var f := font(key)
+	var size: int = FONTS[key][1]
+	var box: int = FONTS[key][2]
+	var ts := TextServerManager.get_primary_interface()
+	var rid := f.get_rids()[0]
+	var sz := Vector2i(size, 0)
+	var asc := int(round(f.get_ascent(size)))
+	var desc := int(round(f.get_descent(size)))
+	var pen := 0
+	var glyphs := []
+	for ch in s:
+		var g := ts.font_get_glyph_index(rid, size, ch.unicode_at(0), 0)
+		ts.font_render_glyph(rid, sz, g)
+		glyphs.append([g, pen])
+		pen += int(round(ts.font_get_glyph_advance(rid, size, g).x))
+	var img := Image.create_empty(maxi(1, pen + 2), asc + desc + 1, false, Image.FORMAT_RGBA8)
+	var x0 := 1 << 20
+	var x1 := -1
+	for gp in glyphs:
+		var g: int = gp[0]
+		var ti := ts.font_get_glyph_texture_idx(rid, sz, g)
+		if ti < 0:
+			continue
+		var atlas := ts.font_get_texture_image(rid, sz, ti)
+		var uv := ts.font_get_glyph_uv_rect(rid, sz, g)
+		var off := ts.font_get_glyph_offset(rid, sz, g)
+		var la := atlas.get_format() == Image.FORMAT_LA8
+		for yy in int(uv.size.y):
+			for xx in int(uv.size.x):
+				var c := atlas.get_pixel(int(uv.position.x) + xx, int(uv.position.y) + yy)
+				if (c.a if la else c.r) > 0.5:
+					var px: int = int(gp[1]) + int(round(off.x)) + xx
+					var py := asc + int(round(off.y)) + yy
+					if px >= 0 and py >= 0 and px < img.get_width() and py < img.get_height():
+						img.set_pixel(px, py, color)
+						x0 = mini(x0, px)
+						x1 = maxi(x1, px)
+	if x1 < 0:
+		x0 = 0
+	return {"img": img, "x": x0, "w": maxi(0, x1 - x0 + 1), "top": asc - box, "h": box, "adv": pen}
+
+
+## 글자 한 줄을 dst에 찍는다: 잉크 왼끝 = x, 글자 줄 위끝 = y. scale이면 1 글자 화소 = scale칸.
+static func put_text(dst: Image, t: Dictionary, x: int, y: int, scale := 1) -> void:
+	var src: Image = t["img"]
+	if scale != 1:
+		src = src.duplicate()
+		src.resize(src.get_width() * scale, src.get_height() * scale, Image.INTERPOLATE_NEAREST)
+	var at := Vector2i(x - int(t["x"]) * scale, y - int(t["top"]) * scale)
+	dst.blit_rect_mask(src, src, Rect2i(Vector2i.ZERO, src.get_size()), at)
+
+
+## 그림 하나를 찍는다(불투명 칸만, 알파는 그대로).
+static func put(dst: Image, src: Image, at: Vector2i) -> void:
+	dst.blit_rect_mask(src, src, Rect2i(Vector2i.ZERO, src.get_size()), at)
+
+
+## 크림색 천 이름표 틀(가방 이름표와 같다): 테두리 crease 1칸(네 귀는 비움), 속 tag, 맨 아래 줄 tag_lo.
+static func tag_frame(dst: Image, r: Rect2i) -> void:
+	var x0 := r.position.x
+	var y0 := r.position.y
+	var w := r.size.x
+	var h := r.size.y
+	dst.fill_rect(Rect2i(x0 + 1, y0, w - 2, 1), COL["crease"])
+	dst.fill_rect(Rect2i(x0 + 1, y0 + h - 1, w - 2, 1), COL["crease"])
+	dst.fill_rect(Rect2i(x0, y0 + 1, 1, h - 2), COL["crease"])
+	dst.fill_rect(Rect2i(x0 + w - 1, y0 + 1, 1, h - 2), COL["crease"])
+	dst.fill_rect(Rect2i(x0 + 1, y0 + 1, w - 2, h - 2), COL["tag"])
+	dst.fill_rect(Rect2i(x0 + 1, y0 + h - 2, w - 2, 1), COL["tag_lo"])
+
+
+## 이름표: 이름(굵게), 그 위 작은 줄(9, 없으면 ""), 오른쪽 끝 도장들(Image, 왼쪽부터).
+## 결과: img, frame(틀 자리), stamps([Rect2i] 도장 자리). 도장이 있으면 마지막 도장이 틀 밖으로 3칸 나가고,
+## 그림 높이 = max(틀, 도장) + 2칸이다(배치값 '이름표').
+static func tag(name: String, small := "", stamps: Array = []) -> Dictionary:
+	var nm := text("b11", name, COL["ink"])
+	var sm := text("g9", small, COL["ink_soft"]) if small != "" else {}
+	var ink_w: int = nm["w"]
+	var content_h: int = nm["h"]
+	if small != "":
+		ink_w = maxi(ink_w, int(sm["w"]))
+		content_h += int(sm["h"]) + TAG_LINE_GAP
+	var fh := 1 + TAG_PAD_Y + content_h + TAG_PAD_Y + 1 + 1
+	var sw := 0
+	var sh := 0
+	for st: Image in stamps:
+		sw += st.get_width()
+		sh = maxi(sh, st.get_height())
+	sw += TAG_STAMP_SEP * maxi(0, stamps.size() - 1)
+	var fw := ink_w + 2 * (1 + TAG_PAD_X)
+	var iw := fw
+	var ih := fh
+	if not stamps.is_empty():
+		fw = ink_w + sw + 1 + TAG_PAD_X + TAG_STAMP_GAP - TAG_STAMP_OUT
+		iw = fw + TAG_STAMP_OUT
+		ih = maxi(fh, sh) + 2
+	var img := Image.create_empty(iw, ih, false, Image.FORMAT_RGBA8)
+	var fy := (ih - fh) / 2
+	var frame := Rect2i(0, fy, fw, fh)
+	tag_frame(img, frame)
+	var ty := fy + 1 + TAG_PAD_Y
+	if small != "":
+		put_text(img, sm, 1 + TAG_PAD_X, ty)
+		ty += int(sm["h"]) + TAG_LINE_GAP
+	put_text(img, nm, 1 + TAG_PAD_X, ty)
+	var rects: Array[Rect2i] = []
+	var sx := iw - sw
+	var cy := fy + fh / 2
+	for st: Image in stamps:
+		var r := Rect2i(sx, cy - st.get_height() / 2, st.get_width(), st.get_height())
+		put(img, st, r.position)
+		rects.append(r)
+		sx += st.get_width() + TAG_STAMP_SEP
+	return {"img": img, "frame": frame, "stamps": rects}
+
+
+## 가방 도구 이름표(가방 메뉴 원본과 같은 틀: 여백 좌우 5, 위 2·아래 3).
+static func bag_tag(name: String) -> Image:
+	var nm := text("b11", name, COL["ink"])
+	var fw: int = int(nm["w"]) + 2 * (1 + TAG_PAD_X)
+	var fh: int = 1 + 2 + int(nm["h"]) + 3 + 1 + 1
+	var img := Image.create_empty(fw, fh, false, Image.FORMAT_RGBA8)
+	tag_frame(img, Rect2i(0, 0, fw, fh))
+	put_text(img, nm, 1 + TAG_PAD_X, 3)
+	return img
+
+
+## 여러 줄 안내 이름표(가운데 맞춤, 9).
+static func note(lines: Array, key := "g9", color: Color = COL["ink"]) -> Image:
+	var ts := []
+	var w := 0
+	var h := 0
+	for l in lines:
+		var t := text(key, String(l), color)
+		ts.append(t)
+		w = maxi(w, int(t["w"]))
+		h += int(t["h"])
+	h += NOTE_LINE_GAP * maxi(0, lines.size() - 1)
+	var fw := w + 2 * (1 + NOTE_PAD_X)
+	var fh := 1 + NOTE_PAD_Y + h + NOTE_PAD_Y + 1 + 1
+	var img := Image.create_empty(fw, fh, false, Image.FORMAT_RGBA8)
+	tag_frame(img, Rect2i(0, 0, fw, fh))
+	var y := 1 + NOTE_PAD_Y
+	for t: Dictionary in ts:
+		put_text(img, t, (fw - int(t["w"])) / 2, y)
+		y += int(t["h"]) + NOTE_LINE_GAP
+	return img
+
+const NOTE_PAD_X := 5
+const NOTE_PAD_Y := 3
+const NOTE_LINE_GAP := 4
+
+
+## 겨눈 곳 고리(36×36칸): 평소 ink 60%, 12시부터 시계 방향으로 progress만큼 seal로 찬다(배치값 '고리').
+static func ring(progress: float) -> Image:
+	var mask := image("ring")
+	var img := Image.create_empty(mask.get_width(), mask.get_height(), false, Image.FORMAT_RGBA8)
+	var idle := Color(COL["ink"], 0.6)
+	var c := Vector2(RING_R, RING_R)
+	for y in mask.get_height():
+		for x in mask.get_width():
+			if mask.get_pixel(x, y).a <= 0.0:
+				continue
+			var d := Vector2(x + 0.5, y + 0.5) - c
+			var ang := fposmod(atan2(d.x, -d.y), TAU) / TAU
+			img.set_pixel(x, y, COL["seal"] if ang < progress else idle)
+	return img
+
+
+## 도장 그림. kind: "seen"(동정, 쌍안경) / "photo"(사진, 카메라).
+## style: "stamp"(받은 도장), "slot"(아직 없는 도장의 빈 칸), "mini"(도감 칸), "mini_off"(도감 칸, 아직 없음).
+## 영어 화면은 임시 영어 도장(ID·PHOTO, assets/ui/en/, tools/stamp_en.py가 원본 도장 틀로 만든다).
+static func stamp(kind: String, style := "stamp") -> Image:
+	var base: String = {"seen": "dongjeong", "photo": "photo"}[kind]
+	var file := "%s_%s" % [style, base]
+	if style == "mini_off":
+		file = "mini_%s_off" % base
+	return image(file if Texts.ko() else "en/" + file)
+
+
+## 한 줄 글을 폭 width(칸) 안에서 띄어쓰기마다 나눈 줄들 (한국어는 어절, 영어는 낱말).
+static func wrap_lines(key: String, s: String, width: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	var cur := ""
+	for word in s.split(" ", false):
+		var trial := word if cur == "" else cur + " " + word
+		if cur != "" and int(text(key, trial, Color.BLACK)["w"]) > width:
+			out.append(cur)
+			cur = word
+		else:
+			cur = trial
+	if cur != "":
+		out.append(cur)
+	return out
+
+
+## 새 그림(Image)을 칸마다 k칸으로 dst에 찍는다. silhouette이면 모양만 그 색으로.
+static func put_bird(dst: Image, tex: Texture2D, at: Vector2i, k: int, silhouette := Color(0, 0, 0, 0)) -> void:
+	var img := tex.get_image()
+	img.convert(Image.FORMAT_RGBA8)
+	if silhouette.a > 0.0:
+		for y in img.get_height():
+			for x in img.get_width():
+				if img.get_pixel(x, y).a > 0.0:
+					img.set_pixel(x, y, silhouette)
+	put(dst, scaled(img, k), at)
+
+
+## 도감 쪽 (배치값 '도감_쪽', 폰 270×600칸). W: 쪽 폭(칸), min_h: 쪽 높이 최소(칸, 화면 높이).
+## sp: 종, e: 기록(Collection.entry), number/total: 번호, pending: 아직 찍지 않을 도장(찍는 움직임을 따로 그린다).
+## 결과: img, back(돌아가기 이름표 자리), board(그림판), stamps({seen, photo}: 도장 자리), done(한 쪽 완성 글 자리).
+static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: int, min_h: int, pending: Array = []) -> Dictionary:
+	var M := 12
+	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
+	img.fill(COL["paper"])
+	# 위 띠: 0~34칸 paper_lo, 34칸에 crease 한 줄. 왼쪽 돌아가기 이름표, 오른쪽 번호
+	img.fill_rect(Rect2i(0, 0, W, 34), COL["paper_lo"])
+	img.fill_rect(Rect2i(0, 34, W, 1), COL["crease"])
+	var bt := text("g9", String(Texts.get_text("back_dex")), COL["ink"])
+	var back := Rect2i(M, 8, 1 + BACK_PAD_L + int(bt["w"]) + BACK_PAD_R + 1, 18)   # 틀 좌우 여백 4칸 (시안)
+	tag_frame(img, back)
+	put_text(img, bt, back.position.x + 1 + BACK_PAD_L, back.position.y + 4)
+	var num := text("g9", "%d / %d" % [number, total], COL["ink_soft"])
+	put_text(img, num, W - M - int(num["w"]), 13)
+	# 그림판: x 12~W-12, y 46~236. 새는 칸마다 3칸(판에 안 들어가면 2칸), 발끝 줄을 판 아래에서 18칸 위의 줄에 맞춘다
+	var board := Rect2i(M, 46, W - 2 * M, 190)
+	img.fill_rect(board, COL["crease"])
+	img.fill_rect(board.grow(-1), COL["paper_lo"])
+	var line_y := board.end.y - 18
+	var tex: Texture2D = sp["tex"]["stand"]
+	var bw := tex.get_width()
+	var above := SpeciesDB.feet_row(sp) + 1
+	var k := 3
+	if bw * k > board.size.x - 20 or above * k > line_y - board.position.y - 8:
+		k = 2
+	var cx := W / 2
+	var half := bw * k / 2 + 14
+	img.fill_rect(Rect2i(cx - half, line_y, half * 2, 1), COL["crease"])
+	put_bird(img, tex, Vector2i(cx - bw * k / 2, line_y - above * k), k)
+	# 글: 국명(굵게 2배), 7칸 아래부터 14칸 간격으로 '영명 · 학명', '몸길이 · 상태', 상태의 괄호 설명
+	var tx := M
+	var tw := W - 2 * M
+	var y := 248
+	for line in wrap_lines("b11", Texts.name(sp), tw / 2):
+		var nm := text("b11", line, COL["ink"])
+		put_text(img, nm, tx, y, 2)
+		y += int(nm["h"]) * 2 + 2
+	y += 7 - 2
+	var d := Texts.dex(sp)
+	var rows := []
+	for l in wrap_lines("g9", Texts.names_line(sp), tw):
+		rows.append([l, "ink_soft"])
+	var facts := []
+	if String(d.get("length", "")) != "":
+		facts.append(String(d["length"]))
+	if String(d.get("status", "")) != "":
+		facts.append(String(d["status"]))
+	if not facts.is_empty():
+		for l in wrap_lines("g9", " · ".join(facts), tw):
+			rows.append([l, "ink"])
+	if String(d.get("note", "")) != "":
+		for l in wrap_lines("g9", String(d["note"]), tw):
+			rows.append([l, "ink_soft"])
+	for r in rows:
+		put_text(img, text("g9", r[0], COL[r[1]]), tx, y)
+		y += LINE
+	# 6칸 띄고 점선(rule, 2칸 긋고 2칸 비움), 9칸 띄고 설명(폭 안에서 띄어쓰기마다 줄바꿈)
+	y += 6
+	var x := tx
+	while x < tx + tw:
+		img.fill_rect(Rect2i(x, y, mini(2, tx + tw - x), 1), COL["rule"])
+		x += 4
+	y += 1 + 8
+	for l in wrap_lines("g9", String(d.get("desc", "")), tw):
+		put_text(img, text("g9", l, COL["ink"]), tx, y)
+		y += LINE
+	# 도장: 위끝 = max(글 끝 + 24, 420). 가운데 x = 쪽 가운데 ∓ 66, 아래끝을 위끝 + 48에 맞춘다(도장 1칸 = 2칸)
+	var top := maxi(y + 24, 420)
+	var stamps := {}
+	for i in 2:
+		var kind: String = ["seen", "photo"][i]
+		var have := int(e.get(kind, 0)) > 0
+		var sx := cx + (-66 if i == 0 else 66)
+		var st := stamp(kind, "stamp" if have and not kind in pending else "slot")
+		var big := scaled(st, 2)
+		var r := Rect2i(sx - big.get_width() / 2, top + 48 - big.get_height(), big.get_width(), big.get_height())
+		stamps[kind] = r
+		put(img, big, r.position)
+		var cap_y := top + 48 + 8
+		if have:
+			var c1 := text("g9", Texts.fmt("seen_caption" if kind == "seen" else "photo_caption", int(e[kind])), COL["ink"])
+			put_text(img, c1, sx - int(c1["w"]) / 2, cap_y)
+			var first := String(e.get(kind + "_first", e.get("first", "")))
+			if first != "":
+				var c2 := text("g9", Texts.fmt("first", Texts.date(first)), COL["ink_soft"])
+				put_text(img, c2, sx - int(c2["w"]) / 2, cap_y + LINE)
+		else:
+			var c0 := text("g9", String(Texts.get_text("seen_empty" if kind == "seen" else "photo_empty")), COL["slot"])
+			put_text(img, c0, sx - int(c0["w"]) / 2, cap_y)
+	var done_rect := Rect2i()
+	if int(e.get("seen", 0)) > 0 and int(e.get("photo", 0)) > 0:
+		var dn := text("g9", String(Texts.get_text("complete")), COL["seal"])
+		done_rect = Rect2i(cx - int(dn["w"]) / 2, top + 96, int(dn["w"]), int(dn["h"]))
+		if pending.is_empty():
+			put_text(img, dn, done_rect.position.x, done_rect.position.y)
+	var h := maxi(min_h, top + 96 + LINE + 24)
+	return {"img": img.get_region(Rect2i(0, 0, W, h)), "back": back, "board": board, "stamps": stamps, "done": done_rect}
+
+const LINE := 14
+const BACK_PAD_L := 4
+const BACK_PAD_R := 4
+
+
+## 그림을 k배(가장 가까운 화소)로 키운 사본.
+static func scaled(img: Image, k: int) -> Image:
+	var out := img.duplicate()
+	if k != 1:
+		out.resize(img.get_width() * k, img.get_height() * k, Image.INTERPOLATE_NEAREST)
+	return out
+
+
+static func texture(img: Image) -> ImageTexture:
+	return ImageTexture.create_from_image(img)

@@ -91,17 +91,26 @@ func test_palettes_cover_every_set() -> void:
 
 func test_dex_text_for_every_species() -> void:
 	# 도감 글(`05_도감 글.md` → data/dex_ko.json): 종마다 몸길이·상태·설명이 있고, 설명은 두 문장 100자 안팎
+	# 영어(data/dex_en.json, 임시)도 종마다 몸길이·상태·두 문장 설명이 있다
 	var db := _db()
-	db.load_text("res://data/dex_ko.json")
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dex_ko.json"))
-	for id in data["species"]:
-		check(db.by_id.has(id), "도감 글의 %s가 종 목록에 있다" % id)
+	db.load_text("res://data/dex_ko.json", "ko")
+	db.load_text("res://data/dex_en.json", "en")
+	for path in ["res://data/dex_ko.json", "res://data/dex_en.json"]:
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for id in data["species"]:
+			check(db.by_id.has(id), "%s의 %s가 종 목록에 있다" % [path, id])
 	for sp in db.list:
-		var t: Dictionary = sp["text"]
+		var t: Dictionary = sp["text"]["ko"]
 		var id: String = sp["id"]
 		check(String(t["length"]).ends_with("cm"), "%s: 몸길이" % id)
-		check(String(t["status"]) != "", "%s: 상태" % id)
+		check(String(t["status"]) != "" and not String(t["status"]).contains("("), "%s: 상태(괄호 설명은 note로 나눈다)" % id)
+		check(String(t["note"]) == "" or String(t["note"]).begins_with("("), "%s: 상태의 괄호 설명" % id)
 		var desc := String(t["desc"])
 		check(desc.ends_with("다."), "%s: 설명은 '-다.'로 끝난다" % id)
 		check(desc.count("다. ") == 1, "%s: 설명은 두 문장" % id)
 		check(desc.length() >= 50 and desc.length() <= 110, "%s: 설명 길이 %d자" % [id, desc.length()])
+		var en: Dictionary = sp["text"]["en"]
+		check(String(en["length"]).ends_with(" cm"), "%s: 영어 몸길이" % id)
+		check(String(en["status"]) != "", "%s: 영어 상태" % id)
+		check(String(en["desc"]).ends_with(".") and String(en["desc"]).count(". ") == 1, "%s: 영어 설명은 두 문장" % id)
+		check((String(t["note"]) == "") == (String(en["note"]) == ""), "%s: 괄호 설명은 두 언어에 함께 있다" % id)

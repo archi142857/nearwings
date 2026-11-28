@@ -68,6 +68,18 @@ func find_spot(sp: Dictionary, inner: Rect2, tries := 40) -> Dictionary:
 ## 화면 캡처·자체 시험용: 한 마리는 앉혀 두고(오래 머물게) 한 마리는 지나가게 한다. 두 마리가 함께 있는 드문 때다.
 func prewarm() -> void:
 	var view: Rect2 = main.view_rect()
+	if App.args.has("birds"):   # 화면 캡처용(스토어 화면): 정한 종을 앉혀 두고 지나가는 새는 없다
+		for id in String(App.args["birds"]).split(","):
+			if not db.by_id.has(id):
+				continue
+			for tries in 40:
+				waiting = db.by_id[id]
+				var bb := _spawn(view, true)
+				if bb != null:
+					bb.stay = 600.0
+					break
+		waiting = {}
+		return
 	for tries in 40:
 		var b := _spawn(view, true)
 		if b != null:

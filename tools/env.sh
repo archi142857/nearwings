@@ -8,3 +8,4 @@ export NEARWINGS_TOOLS
 GODOT="${GODOT:-$NEARWINGS_TOOLS/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64}"
 ANDROID_SDK="$NEARWINGS_TOOLS/android-sdk"
 TEMPLATES="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+GRADLE_SDK="$NEARWINGS_TOOLS/android-sdk-gradle"   # Gradle 빌드(AAB)용 진짜 SDK. tools/setup_gradle.sh가 깐다

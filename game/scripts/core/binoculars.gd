@@ -2,7 +2,7 @@ class_name Binoculars
 extends RefCounted
 ## 쌍안경 0단계(결정 기록 2026-11-04, `02_MVP 범위.md` '가방 도구별 기능'): 화면이 쌍안경 시야(두 원이 겹친 테두리)로
 ## 바뀌고 장면을 2배로 키운다. 끌어서 시야를 옮기고, 새를 시야 가운데에 1초쯤 두면 이름표가 뜨며 처음 본 새면 도감에
-## '봄'이 찍힌다. 상태가 없는 함수만 둔다 (단위 시험 대상). 좌표는 배경 칸, 화면 값은 화면 화소.
+## '동정'이 찍힌다(0.1.7까지 '봄'). 상태가 없는 함수만 둔다 (단위 시험 대상). 좌표는 배경 칸, 화면 값은 화면 화소.
 ##
 ## 겨눈 곳(aim): 맨눈으로 보이는 장면 어디든 겨눌 수 있다. 시야(카메라)는 겨눈 곳을 가운데에 두되 맨눈 장면 밖이
 ## 보이지 않게 멈추고, 그 뒤로는 겨눈 곳(가운데 고리)이 화면 가운데에서 비켜난다. 그래서 장면 가장자리에 앉은 새도
@@ -15,6 +15,11 @@ const RING_CELLS := 7.0       # 겨눈 곳 고리 반지름 (배경 칸)
 const RADIUS_SHARE := 0.44    # 시야 원 반지름 = 화면 높이 × 이 값 (세로로 긴 화면은 좌우가 잘린다)
 const GAP_SHARE := 0.56       # 두 원 가운데 사이의 반 = 반지름 × 이 값
 const RAISE_SEC := 0.2        # 쌍안경을 들고 내리는 시간
+const SWITCH_SEC := 0.1       # 들기·내리기 가운데: 이때 2배와 맨눈이 바뀐다(가운데 그대로)
+const RAISE_FROM := 1.6       # 들기: 테두리가 원 크기 1.6배에서 1배로 닫힌다
+const LOWER_MID := 1.3        # 내리기: 1배 → 1.3배(맨눈으로 바뀜) → 1.6배
+const RING_DRAIN_SEC := 0.15  # 다 차기 전에 새가 벗어나면 고리가 이만큼 동안 빠진다
+const RING_RESUME_SEC := 0.25 # 그 안에 돌아오면 이어서 찬다
 
 
 ## 겨눌 수 있는 곳: 맨눈으로 보이는 장면(view) 안.
@@ -66,3 +71,25 @@ static func in_view(p: Vector2, view_px: Vector2) -> bool:
 	var cc := circles(view_px)
 	var r: float = cc["radius"]
 	return p.distance_to(cc["left"]) <= r or p.distance_to(cc["right"]) <= r
+
+
+static func ease_out_cubic(x: float) -> float:
+	var v := 1.0 - clampf(x, 0.0, 1.0)
+	return 1.0 - v * v * v
+
+
+## 들기(raising)·내리기를 시작하고 t초 지났을 때 (배치값 '움직임_s'):
+##   scale: 테두리 원 크기 배율, alpha: 어둠 알파, zoom: 장면 배율(1 또는 2), blur: 초점 흐림(가방 흐림과 같은 것, 0~1).
+## 들기: 0~0.10 맨눈 화면에 테두리가 닫힌다(1.6배 → 1배, 알파 0 → 1, ease-out cubic). 0.10에 2배로 바뀌고 0.10~0.20 초점이 맞는다.
+## 내리기: 0~0.10 테두리가 열린다(1배 → 1.3배, 알파 1 → 0.5). 0.10에 맨눈으로. 0.10~0.20 1.3 → 1.6배, 알파 0.5 → 0.
+static func raise_state(t: float, raising: bool) -> Dictionary:
+	var second := clampf((t - SWITCH_SEC) / (RAISE_SEC - SWITCH_SEC), 0.0, 1.0)
+	if raising:
+		if t < SWITCH_SEC:
+			var u := ease_out_cubic(t / SWITCH_SEC)
+			return {"scale": lerpf(RAISE_FROM, 1.0, u), "alpha": u, "zoom": 1.0, "blur": 0.0}
+		return {"scale": 1.0, "alpha": 1.0, "zoom": ZOOM, "blur": 1.0 - ease_out_cubic(second)}
+	if t < SWITCH_SEC:
+		var w := clampf(t / SWITCH_SEC, 0.0, 1.0)
+		return {"scale": lerpf(1.0, LOWER_MID, w), "alpha": lerpf(1.0, 0.5, w), "zoom": ZOOM, "blur": 0.0}
+	return {"scale": lerpf(LOWER_MID, RAISE_FROM, second), "alpha": lerpf(0.5, 0.0, second), "zoom": 1.0, "blur": 0.0}

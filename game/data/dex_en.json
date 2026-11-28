@@ -1,0 +1,66 @@
+{
+ "note": "도감 쪽의 영어 글(임시). 코드 세션이 `05_도감 글.md`의 한국어 글을 옮겼다(2026-11-28, 시험판 0.1.8·스토어 영어 화면용). 컨셉 세션이 1단계 공개 전에 영어 설명을 정하면 바꾼다. 영명·학명은 species.json, 영국 영어 철자(Play 기본 언어 en-GB).",
+ "source": "05_도감 글.md 2026-11-07 한국어 글을 옮김 (임시)",
+ "species": {
+  "pica_serica": {
+   "length": "46 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "A black bird with white shoulders, a white belly and a long tail about half its body length. Its black feathers shine blue in sunlight, and in early spring it builds a big nest of twigs high in a tree or on a utility pole."
+  },
+  "hypsipetes_amaurotis": {
+   "length": "c. 28 cm",
+   "status": "Resident",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "A grey bird marked by a chestnut patch around the ear. It calls often in a loud, noisy voice and moves through the treetops eating fruit and insects."
+  },
+  "parus_cinereus": {
+   "length": "14 cm",
+   "status": "Resident",
+   "note": "(some also arrive for the winter)",
+   "desc": "Look for the black head, white cheeks and the black necktie running from the throat down the belly. A broad tie means a male, a thin one a female."
+  },
+  "passer_montanus": {
+   "length": "14.5 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "Marked by a chestnut cap and a black spot on the white cheek, and males and females look alike. It lives close to people and nests in narrow gaps such as under eaves or between stones."
+  },
+  "streptopelia_orientalis": {
+   "length": "c. 33 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "Look for the striped patch on the side of the neck and the scaly pattern on the wings. It coos in a low 'coo-coo, coo-coo', builds a flimsy nest of a few loose twigs and lays only two eggs."
+  },
+  "corvus_macrorhynchos": {
+   "length": "c. 57 cm",
+   "status": "Resident",
+   "note": "(some also arrive for the winter)",
+   "desc": "Black all over, with a thick curved bill and a high, domed forehead. It eats almost anything from fruit to small animals and calls with a deep 'kaah'."
+  },
+  "poecile_palustris": {
+   "length": "c. 12.5 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "Smaller than the Cinereous Tit, with a black cap and a small bib but no tie down the belly. It hides food in many places, remembers each spot and comes back later to eat it."
+  },
+  "anas_platyrhynchos": {
+   "length": "c. 59 cm",
+   "status": "Winter visitor",
+   "note": "(some stay on to breed)",
+   "desc": "The male has a green head and a white neck ring, while the female is mottled brown. Most arrive in autumn and leave in spring, resting on the water by day and flying out to rice fields to feed in the evening."
+  },
+  "ardea_cinerea": {
+   "length": "c. 93 cm",
+   "status": "Summer visitor",
+   "note": "(many also stay through the winter)",
+   "desc": "The largest heron in Korea, with a white head, a black eyebrow stripe and a crest. It stands still at the water's edge to catch fish, and folds its neck into an S when it flies."
+  },
+  "suthora_webbiana": {
+   "length": "c. 13 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "A small bird with a short, stubby bill and a long tail. Flocks of dozens move through thickets and reed beds, and it is well known as the host whose nest the cuckoo secretly uses for its eggs."
+  }
+ }
+}

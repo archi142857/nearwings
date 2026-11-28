@@ -1,7 +1,8 @@
 extends CanvasLayer
-## 포착 화면: 뷰파인더, 셔터, 찍을 때 번쩍임, 결과 알림, 첫 안내.
+## 포착 화면: 뷰파인더, 셔터, 찍을 때 번쩍임, 찍은 새의 이름표('사진' 도장), 첫 안내.
 ## 기본 화면에는 뷰파인더와 셔터가 없다(결정 기록 2026-10-22). 가방에서 카메라를 꺼내면 나온다(set_active).
-## 알림(show_notes)은 쌍안경도 쓴다.
+## 이름표·번쩍임·안내는 디자인 원본(1104 쌍안경·도장)의 카메라 알림을 따른다: 위쪽 가운데(폰에서 틀 위끝 188화소),
+## 셔터 0초, 번쩍 0~0.12초, 이름표 0.10초에 출발해 0.30초에 닿고, 새 사진 도장은 0.50초에 닿는다. 닿고 2초 머문다.
 ## 뷰파인더는 화면에 붙어 있다. 끌어서 옮기거나, 빈 곳을 짧게 누르면 그 자리로 온다.
 ## 뷰파인더 크기는 배경 칸 기준(64×64칸)이라 기기가 달라도 새와의 크기 비가 같다.
 ## 셔터는 화면 아래 가방 윗단·화살표 위에 둔다. 도감은 가방 속에 있다.
@@ -18,11 +19,13 @@ var finder: Control
 var finder_frac := Vector2(0.5, 0.45)   # 뷰파인더 가운데 (화면 비율)
 var shutter: TextureButton
 var flash: ColorRect
-var toast: PanelContainer
-var toast_box: VBoxContainer
-var toast_tween: Tween
 var flash_tween: Tween
-var hint: Label
+var hint: TextureRect
+var tags: Array[TagView] = []
+const TAG_TOP := 47          # 이름표 틀 위끝 (UI 칸, 폰 188화소)
+const TAG_GAP := 2           # 두 마리 이상 찍으면 아래로 이어 놓는다
+const TAG_STAY := 2.0
+const TAG_START := 0.10
 var active := false     # 카메라를 들고 있다
 var hidden := false     # 가방이 움직이거나 열려 있다: 누를 수 없다
 var fade := 1.0         # 가방을 미는 만큼 사라진다 (밀기 첫 15%, BagMenu.ui_alpha)
@@ -47,7 +50,7 @@ func setup(main_node: Node) -> void:
 	root.add_child(finder)
 
 	flash = ColorRect.new()
-	flash.color = Color(1, 1, 1, 0)
+	flash.color = Color(PixelArt.COL["flash"], 0.0)
 	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(flash)
 
@@ -60,22 +63,12 @@ func setup(main_node: Node) -> void:
 	shutter.pressed.connect(func() -> void: shutter_pressed.emit())
 	root.add_child(shutter)
 
-	hint = UiStyle.label("괄호를 끌어 새를 넣고 셔터로 찍기")
-	hint.add_theme_stylebox_override("normal", UiStyle.box(Color(UiStyle.PAPER, 0.9), dp(16), dp(10)))
+	hint = TextureRect.new()
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hint.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hint.stretch_mode = TextureRect.STRETCH_SCALE
 	root.add_child(hint)
-
-	toast = PanelContainer.new()
-	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sb := UiStyle.box(Color(UiStyle.PAPER, 0.97), dp(14), dp(12))
-	sb.border_color = UiStyle.LINE
-	sb.set_border_width_all(maxi(1, dp(1)))
-	toast.add_theme_stylebox_override("panel", sb)
-	toast_box = VBoxContainer.new()
-	toast_box.add_theme_constant_override("separation", dp(6))
-	toast.add_child(toast_box)
-	toast.visible = false
-	root.add_child(toast)
 
 	if App.args.has("vf"):
 		var p: PackedStringArray = String(App.args["vf"]).split(",")
@@ -131,10 +124,13 @@ func on_resized() -> void:
 	shutter.size = Vector2.ONE * SHUTTER_CELLS * k
 	var bottom := minf(main.bag.hint_top_px() - dp(14), vs.y - ins.w - dp(20))
 	shutter.position = Vector2(round((vs.x - shutter.size.x) * 0.5), round(bottom - shutter.size.y))
-	hint.size = hint.get_combined_minimum_size()
+	var u: int = main.ui_cell()
+	var hint_img := PixelArt.note([Texts.get_text("camera_hint")])
+	hint.texture = PixelArt.texture(hint_img)
+	hint.size = Vector2(hint_img.get_size()) * u
 	hint.position = Vector2(round((vs.x - hint.size.x) * 0.5), shutter.position.y - dp(12) - hint.size.y)
 	_place_finder()
-	_place_toast()
+	_place_tags()
 
 
 ## 새를 찍을 수 있는 화면 띠 (위·아래 화면 요소를 뺀 곳, 화면 화소): x = 위, y = 아래.
@@ -155,10 +151,15 @@ func _place_finder() -> void:
 	finder.queue_redraw()
 
 
-func _place_toast() -> void:
+## 이름표 자리: 위쪽 가운데부터 아래로 이어 놓는다 (anchor = 그림 가운데 x, 틀 아래끝 y).
+func _place_tags() -> void:
 	var vs: Vector2 = main.view_px
-	toast.size = toast.get_combined_minimum_size()
-	toast.position = Vector2(round((vs.x - toast.size.x) * 0.5), UiStyle.insets().y + dp(60))
+	var u: int = main.ui_cell()
+	var top := UiStyle.insets().y + TAG_TOP * u
+	for tv in tags:
+		var f: Rect2i = tv.info.get("frame", Rect2i())
+		tv.anchor = Vector2(vs.x * 0.5, top + (f.size.y) * u)
+		top += tv.image_size().y + TAG_GAP * u
 
 
 ## 이 화면 점이 뷰파인더를 잡은 것인지 (손가락이라 조금 넉넉하게).
@@ -193,50 +194,39 @@ func hide_hint() -> void:
 	hint.visible = false
 
 
+## 셔터: 0~0.12초 번쩍 (flash 색 알파 0.8 → 0, ease-out).
 func flash_now() -> void:
 	if flash_tween:
 		flash_tween.kill()
-	flash.color = Color(1, 1, 1, 0.75)
+	flash.color = Color(PixelArt.COL["flash"], 0.8)
 	flash_tween = create_tween()
-	flash_tween.tween_property(flash, "color:a", 0.0, 0.3)
+	flash_tween.tween_property(flash, "color:a", 0.0, 0.12).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
 
-## 알림을 띄운다. rows: [[종 정보, 글], ...]. 글이 빈 줄은 건너뛰고, 다 비어 있으면 empty_text(있을 때만).
-## 카메라 셔터('사진')와 쌍안경('봄')이 함께 쓴다.
-func show_notes(rows: Array, sharp_mat: Material, empty_text := "") -> void:
-	var shown := rows.filter(func(r: Array) -> bool: return String(r[1]) != "")
-	if shown.is_empty() and empty_text == "":
-		return
-	for c in toast_box.get_children():
-		c.queue_free()
-	if shown.is_empty():
-		toast_box.add_child(UiStyle.label(empty_text))
-	for r in shown:
-		var sp: Dictionary = r[0]
-		var text: String = r[1]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", dp(10))
-		var pic := TextureRect.new()
-		pic.texture = sp["tex"]["stand"]
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		pic.material = sharp_mat
-		pic.custom_minimum_size = Vector2(dp(56), dp(40))
-		row.add_child(pic)
-		var big := text.begins_with("새로 찾았다") or text.ends_with("완성")
-		var l := UiStyle.label(text, dp(15) if big else 0)
-		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(l)
-		toast_box.add_child(row)
-	toast.visible = true
-	toast.modulate.a = 0.0
-	await get_tree().process_frame
-	_place_toast()
-	if toast_tween:
-		toast_tween.kill()
-	toast_tween = create_tween()
-	toast_tween.tween_property(toast, "modulate:a", 1.0, 0.15)
-	toast_tween.tween_interval(1.8)
-	toast_tween.tween_property(toast, "modulate:a", 0.0, 0.35)
-	toast_tween.tween_callback(func() -> void: toast.visible = false)
+## 찍은 새의 이름표를 띄운다. rows: [{"sp", "small", "stamps", "new"}, ...] (main._shot_rows). 비어 있으면 '괄호 안에 새가 없어요'.
+func show_shot(rows: Array) -> void:
+	for tv in tags:
+		tv.queue_free()
+	tags.clear()
+	var u: int = main.ui_cell()
+	if rows.is_empty():
+		var tv := _new_tag()
+		tv.start_note([Texts.get_text("no_bird")], u, TAG_START, TAG_STAY)
+	for r: Dictionary in rows:
+		var tv := _new_tag()
+		tv.start(Texts.name(r["sp"]), r["small"], r["stamps"], r["new"], u, TAG_START, TAG_STAY)
+	_place_tags()
+
+
+func _new_tag() -> TagView:
+	var tv := TagView.new()
+	root.add_child(tv)
+	tags.append(tv)
+	tv.finished.connect(func() -> void:
+		tags.erase(tv)
+		tv.queue_free())
+	return tv
+
+
+func tags_showing() -> int:
+	return tags.size()

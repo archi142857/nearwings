@@ -33,22 +33,29 @@ DEVICES = [
 
 # 장면 말고 다른 화면도 찍어 본다: 이름, 기기, 게임 인자
 FOUND = "--found=pica_serica,parus_cinereus,anas_platyrhynchos,ardea_cinerea,passer_montanus"   # '사진'
-SEEN = "--seen=parus_cinereus,hypsipetes_amaurotis,ardea_cinerea,suthora_webbiana"                  # '봄'
+SEEN = "--seen=parus_cinereus,hypsipetes_amaurotis,ardea_cinerea,suthora_webbiana"                  # '동정'
 VARIANTS = [
-    # 도감: 칸마다 '봄'·'사진' 도장, 자세히(도감 글, 도장, 횟수). 박새·왜가리는 둘 다 있어 페이지 완성
+    # 도감: 칸마다 '동정'·'사진' 작은 도장, 도감 쪽(도감 글, 큰 도장, 날짜·횟수). 박새·왜가리는 둘 다 있어 한 쪽 완성.
+    # 도감 쪽은 펼친 뒤 0.35·0.55초에 새 도장을 찍는다(--fresh라 모두 새 도장). 수채 도판, 영어 화면(임시 영어 글·도장)
     ("dex_phone", "phone_1080x2400", ["--dex", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("dex_fold_land", "fold_2400x2160", ["--dex", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("detail_phone", "phone_1080x2400", ["--dex", "--detail=pica_serica", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("detail_done_phone", "phone_1080x2400", ["--dex", "--detail=parus_cinereus", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("detail_seen_cover", "cover_904x2316", ["--dex", "--detail=suthora_webbiana", FOUND, SEEN, "--save=user://shot_save.json"]),
-    # 쌍안경: 장면 2배, 두 원 시야, 겨눈 곳 고리, 알아본 새의 이름표('봄')와 처음 찾은 알림
+    ("plate_phone", "phone_1080x2400", ["--dex", "--detail=hypsipetes_amaurotis", "--plate", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("plate_tablet_land", "tablet_2560x1600", ["--dex", "--detail=ardea_cinerea", "--plate", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("dex_en_phone", "phone_1080x2400", ["--lang=en", "--dex", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("detail_en_phone", "phone_1080x2400", ["--lang=en", "--dex", "--detail=parus_cinereus", FOUND, SEEN, "--save=user://shot_save.json"]),
+    # 쌍안경: 장면 2배, 두 원 시야(4px 칸 네 단 테두리), 겨눈 곳 고리, 알아본 새의 이름표('새로 찾았다!', 동정 도장)
     ("binoculars_phone", "phone_1080x2400", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
-    ("binoculars_look_phone", "phone_1080x2400", ["--tool=binoculars"]),
+    ("binoculars_look_phone", "phone_1080x2400", ["--tool=binoculars", "--ui=0"]),   # 테두리 검사용: fps·설정 없이
     ("binoculars_fold", "fold_2160x2400", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
     ("binoculars_tablet_land", "tablet_2560x1600", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
-    # 카메라를 든 화면 (뷰파인더·셔터), 찍은 뒤 알림
+    ("binoculars_en_phone", "phone_1080x2400", ["--lang=en", "--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
+    # 카메라를 든 화면 (뷰파인더·셔터), 찍은 뒤 이름표('새로 찾았다!', 사진 도장. 동정이 있던 새는 '한 쪽 완성!')
     ("camera_phone", "phone_1080x2400", ["--tool=camera"]),
     ("shoot_phone", "phone_1080x2400", ["--tool=camera", "--shoot", "--fresh", "--save=user://shot_save.json"]),
+    ("shoot_done_phone", "phone_1080x2400", ["--tool=camera", "--birds=pica_serica", "--seen=pica_serica", "--shoot_at=0.5", "--at=1.4", "--fresh", "--save=user://shot_save.json"]),
     # 가방 메뉴: 미는 중(25·50·75%), 다 연 것 (폰은 디자인 화면과 화소까지 같아야 한다), 넓은 화면은 도구가 한 줄,
     # 좁은 화면(폴더블 바깥 화면)은 가방을 줄인다
     ("bag_s25_phone", "phone_1080x2400", ["--bag=0.25"]),
@@ -61,6 +68,7 @@ VARIANTS = [
     ("bag_tablet", "tablet_1600x2560", ["--bag=1"]),
     ("bag_tablet_land", "tablet_2560x1600", ["--bag=1"]),
     ("bag_night_phone", "phone_1080x2400", ["--bag=1", "--hour=23"]),
+    ("bag_en_phone", "phone_1080x2400", ["--lang=en", "--bag=1"]),
     # 시간대: 기본 캡처는 정오(--hour=12)에 멈춰 찍고, 새벽·해 질 녘·밤은 따로 찍는다
     ("dawn_phone", "phone_1080x2400", ["--hour=5.75"]),
     ("dusk_phone", "phone_1080x2400", ["--hour=18.5"]),
@@ -92,7 +100,7 @@ def capture(name, w, h, dens, extra, scene_args=("--prewarm", "--hour=12")):
         out.unlink()
     cmd = ["xvfb-run", "-a", "-s", "-screen 0 3200x3200x24", godot_path(), "--path", str(ROOT / "game"),
            "--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", f"{w}x{h}", "--position", "0,0", "--",
-           f"--capture={out}", f"--density={dens}", "--seed=7", "--frames=40", "--sound=0", *scene_args, *extra]
+           f"--capture={out}", f"--density={dens}", "--seed=7", "--frames=40", "--sound=0", "--lang=ko", *scene_args, *extra]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
     errors = [l for l in (r.stdout + r.stderr).splitlines() if ("ERROR" in l or "SCRIPT ERROR" in l) and "ALSA" not in l and "audio" not in l.lower()]
     ok = out.exists() and Image.open(out).size == (w, h)
@@ -144,6 +152,25 @@ def bag_check():
     bad = int((diff & mask).sum())
     ok = bad == 0
     print(f"{'ok ' if ok else '!! '} 가방 확인: 폰에서 연 가방이 디자인 화면과 {'같다' if ok else f'{bad}화소 다르다'} (도감 자리 빼고)")
+    return ok
+
+
+def bino_frame_check():
+    """쌍안경 시야 테두리가 디자인 원본(art/binoculars/frame_phone_1080x2400_cells.png, 4px 칸 알파)과 같은지:
+    원본에서 다 어두운 칸(알파 255)은 캡처에서 #1d1a16, 시야 안 칸(알파 0)은 #1d1a16이 아니어야 한다.
+    가방 윗단·화살표(아래 160화소)와 고리·안내는 빼고 본다(binoculars_look_phone: 겨누지 않은 화면)."""
+    shot = np.array(Image.open(OUT / "binoculars_look_phone.png").convert("RGB")).astype(int)
+    ref = np.array(Image.open(ROOT / "art/binoculars/frame_phone_1080x2400_cells.png").convert("RGBA"))[:, :, 3].astype(int)
+    centre = shot[2::4, 2::4][: ref.shape[0], : ref.shape[1]]
+    dark = np.all(centre == (0x1D, 0x1A, 0x16), axis=-1)
+    use = np.ones_like(dark)
+    use[(2400 - 160) // 4:] = False
+    use[1200 // 4 - 12:1200 // 4 + 12, 540 // 4 - 12:540 // 4 + 12] = False   # 고리
+    use[2060 // 4:, :] = False                                                     # 안내
+    bad_dark = int(((ref == 255) & ~dark & use).sum())
+    bad_in = int(((ref == 0) & dark & use).sum())
+    ok = bad_dark == 0 and bad_in == 0
+    print(f"{'ok ' if ok else '!! '} 쌍안경 테두리: 디자인 원본과 " + ("칸까지 같다" if ok else f"다르다 (어두워야 할 칸 {bad_dark}, 밝아야 할 칸 {bad_in})"))
     return ok
 
 
@@ -256,6 +283,7 @@ def main():
         failed += not sprite_color_check()
         failed += not bag_check()
         failed += not ground_check()
+        failed += not bino_frame_check()
     size = {d[0]: d[1:3] for d in DEVICES + EXTRA_DEVICES}
     dev_of = {v[0]: v[1] for v in VARIANTS}
     labels = {}

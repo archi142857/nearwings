@@ -34,6 +34,9 @@ var bag_root: Node2D              # 가방 왼쪽 위, 가방 칸 단위 (scale 
 var shade: Node2D                 # 가방 둘레 바닥 그림자
 var bag_sprite: Sprite2D
 var arrows: Sprite2D
+var arrows_lit: Sprite2D          # 쌍안경을 들면 화살표가 어두운 띠 위에 있어 tag 색 알파 0.55로 그린다 (디자인 원본 1104)
+var dark_band := 0.0
+var tag_en := {}                  # 영어 화면: id → 임시 영어 이름표 그림 (PixelArt.bag_tag)
 var items := {}                   # id → {shadow, art, tag, rect}
 var order: Array[String] = []
 var tool_k := 0.8                 # 도구 한 칸 = 가방 몇 칸
@@ -86,6 +89,14 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 		order.append(id)
 	arrows = _sprite(_tex("arrows"), sharp_mat)
 	root.add_child(arrows)
+	var lit_mat: ShaderMaterial = shadow_mat.duplicate()
+	lit_mat.set_shader_parameter("silhouette_color", PixelArt.COL["tag"])
+	arrows_lit = _sprite(_tex("arrows"), lit_mat)
+	root.add_child(arrows_lit)
+	if not Texts.ko():   # 영어 화면: 같은 틀에 영어 이름 (임시, 디자인 세션이 영어 이름표를 정하면 바꾼다)
+		for id in order:
+			tag_en[id] = PixelArt.texture(PixelArt.bag_tag(String(Texts.BAG_TAGS_EN.get(id, id))))
+			items[id]["tag"].texture = tag_en[id]
 
 	if App.args.has("bag"):
 		frozen = true
@@ -125,6 +136,10 @@ func on_resized() -> void:
 		n["rect"] = it["art"].merge(it["tag"])
 		var art: Rect2 = it["art"]
 		var tag: Rect2 = it["tag"]
+		if tag_en.has(it["id"]):   # 영어 이름표는 폭이 달라 원래 이름표 가운데에 맞춘다
+			var w := float(tag_en[it["id"]].get_width()) * float(n["tag_k"])
+			tag = Rect2(tag.position.x + (tag.size.x - w) * 0.5, tag.position.y, w, tag.size.y)
+			n["rect"] = art.merge(tag)
 		n["art_pos"] = art.position
 		n["tag_pos"] = tag.position
 		for key in ["shadow", "art"]:
@@ -181,7 +196,11 @@ func _place() -> void:
 	var asz: Vector2 = lay["arrows_size"]
 	arrows.position = (Vector2(lay["arrows_pos"]) * px + Vector2(0.0, (open_pos.y - closed_pos.y) * px * lift)).round()   # 가방과 함께 올라간다
 	arrows.scale = Vector2.ONE * (asz.x * px / float(arrows.texture.get_width()))
-	arrows.modulate.a = ui_alpha()
+	arrows.modulate.a = ui_alpha() * (1.0 - dark_band)
+	arrows_lit.position = arrows.position
+	arrows_lit.scale = arrows.scale
+	arrows_lit.modulate.a = ui_alpha() * dark_band * 0.55
+	arrows_lit.visible = dark_band > 0.0
 
 
 func _process(delta: float) -> void:
@@ -223,6 +242,11 @@ static func _ease_out_cubic(u: float) -> float:
 
 
 # ---- main이 부르는 것 ----
+
+## 쌍안경 테두리의 어둠 알파 (화살표가 어두운 띠 위에 있는 정도).
+func set_dark_band(a: float) -> void:
+	dark_band = a
+
 
 func is_closed() -> bool:
 	return phase == Phase.CLOSED

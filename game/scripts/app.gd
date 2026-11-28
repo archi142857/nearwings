@@ -11,7 +11,11 @@ extends Node
 ##   --tool=<camera|binoculars>  도구를 들고 시작한다 (뷰파인더·셔터가 나온 화면)
 ##   --bag=<0~1>      가방 메뉴를 그만큼 연 채로 멈춘다 (화면 캡처용, 1 = 다 열림)
 ##   --sound=<0|1>    공원 음악(시간대 섞기 시험 줄기)을 켜고 끈다 (기본 켬)
-##   --bg_ratio=<r> --smooth=<0|1> --snap=<0|1> --ui=<0|1>
+##   --lang=<ko|en>   화면 글 언어 (기본은 기기 언어: 한국어면 ko, 그 밖은 en)
+##   --birds=<종,…>   --prewarm에서 이 종들을 앉혀 둔다 (지나가는 새 없음, 스토어 화면용)
+##   --at=<초>        --capture를 프레임 대신 게임 시간으로 찍는다. --shoot_at=<초>(셔터), --aim_at=<초>(쌍안경 겨누기)도 이 시간
+##   --dex --detail=<종> --plate  도감, 그 종의 도감 쪽, 수채 도판을 연 채로 시작한다
+##   --bg_ratio=<r> --smooth=<0|1> --snap=<0|1> --ui=<0|1>(0이면 fps·설정 버튼을 숨긴다)
 
 signal settings_changed
 
