@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- 새바라기 웹 첫 화면(손으로 쓴 파일, 컨셉 세션 update08). 처리방침·이용약관·문의는 tools/legal_pages.py 가 docs/legal/ 원문으로 만든다 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>새바라기 · NearWings</title>
+<meta name="description" content="내 주변에 실제로 사는 새를 쌍안경으로 알아보고 사진으로 남기는 탐조 도감 게임">
+<link rel="icon" href="icons/icon-128.png" sizes="128x128" type="image/png">
+<style>
+:root { color-scheme: light; --bg: #efe6d2; --card: #f6f1e3; --text: #2e2922; --text2: #4a4339; --text3: #6b6255; --line-strong: #8a7f6e; --focus: #c25440; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text2); font: 400 1rem/1.6rem -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+  "Noto Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: break-word; }
+.page { box-sizing: border-box; max-width: 44rem; margin: 0 auto; padding: 32px 20px 48px; text-align: center; }
+.bird { display: block; width: 267px; max-width: 70%; height: auto; margin: 0 auto 24px; image-rendering: pixelated; }
+.name { display: block; margin: 0 auto 8px; image-rendering: pixelated; }
+.en { margin: 0 0 16px; color: var(--text3); font-size: .875rem; letter-spacing: .04em; }
+.lead { margin: 0 auto 32px; max-width: 26rem; color: var(--text); }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
+nav a { display: inline-flex; align-items: center; min-height: 48px; color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+<img class="bird" src="icons/magpie.png" alt="날개를 펴고 날아오르는 까치" width="267" height="317">
+<h1 style="margin:0"><img class="name" src="icons/name-ko.png" alt="새바라기" width="184" height="44"></h1>
+<p class="en">NearWings</p>
+<p class="lead">내 주변에 실제로 사는 새를 쌍안경으로 알아보고 사진으로 남기는 탐조 도감 게임이에요.</p>
+<nav aria-label="안내"><a href="privacy/">개인정보 처리방침</a><a href="terms/">이용약관</a><a href="support/">문의</a></nav>
+</div>
+</body>
+</html>

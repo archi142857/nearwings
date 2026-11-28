@@ -27,6 +27,9 @@ Godot 4.7.2 프로젝트다. 계획과 결정은 claude.ai 프로젝트 문서(`
 | `art/bag/` | 가방 메뉴 원본: 디자인 세션이 넘긴 1칸 = 1화소 그림(가방·쌍안경·카메라·이름표·화살표)과 배치값(`design_layout.json`), 그 원본으로 그린 가방 속 화면(`bag_f4.png`, 검사 기준), 키트로 만든 도감 그림(`kit_dogam.png`) |
 | `art/splash/` | 로딩 화면·아이콘 원본: 디자인 세션이 넘긴 1칸 = 1화소 그림(까치 전체·앞 층, 아이콘 B, 이름 글자)과 배치값(`design_layout.json`), 디자인 캔버스 시안 화면(`design/`, 검사 기준) |
 | `art/ground/` | 디자인 세션이 벌마다 그린 발밑 바닥(색을 입힌 1칸 = 1화소) |
+| `docs/legal/` | 개인정보 처리방침(`privacy.md`)·이용약관(`terms.md`)·문의(`support.md`) 원문(컨셉 세션, TT Wizard와 같은 짜임). Play Console의 처리방침 칸과 스토어 연락처가 이 페이지 주소를 쓴다 |
+| `web/` | GitHub Pages로 올리는 웹 페이지(https://archi142857.github.io/nearwings/). 첫 화면 `index.html`(손으로 씀), `privacy/`·`terms/`·`support/`(`tools/legal_pages.py`가 만든 파일이라 고치지 않는다), `icons/`(아이콘 B, 이름 글자, 까치) |
+| `.github/workflows/pages.yml` | main에 푸시하면 페이지가 원문과 같은지 보고 `web/`을 GitHub Pages로 올린다. 처음 한 번은 레포 Settings → Pages → Source를 GitHub Actions로 바꾼다 |
 | `build/` | 만든 APK와 화면 캡처 (보관하지 않는다. 남길 것은 `..\시험판\`, `..\멀티 세션용 공유 폴더\화면 캡처\`에 둔다) |
 
 ## 명령 (코드 세션 작업 공간, 리눅스)
@@ -43,6 +46,7 @@ Godot 4.7.2 프로젝트다. 계획과 결정은 claude.ai 프로젝트 문서(`
 - `python3 tools/bag_import.py`: `art/bag/`의 디자인 원본과 배치값으로 `game/assets/bag/`의 그림과 `bag.json`을 만든다. 도감 그림을 바꾸려면 `art/bag/kit_dogam.png`(키트로 만든 1칸 = 1화소 그림)만 바꾸고 이 도구를 돌린다.
 - `python3 tools/splash_import.py`: `art/splash/`의 디자인 원본과 배치값으로 로딩 화면 그림(`game/assets/splash/`)과 앱 아이콘(`game/assets/icon/`, `game/icon.png`)을 만든다. 만들기 전에 아이콘 B가 앞 층의 창과 같은지, 원본으로 그린 폰 마지막 화면이 디자인 시안 화면과 화소까지 같은지 본다.
 - `python3 tools/ground_import.py`: `art/ground/`의 바닥 그림을 벌마다 색 번호(`ground_index.png`)로 바꾼다. 색표에 없는 색은 더한다. 이어서 `bake_palettes.py`(흐린 그림도 굽는다).
+- `python3 tools/legal_pages.py`: `docs/legal/`의 원문으로 `web/privacy/`·`web/terms/`·`web/support/` 페이지를 다시 만든다. `--check`는 만들지 않고 원문과 같은지만 본다(푸시할 때 Actions가 돌린다). 위치가 앱에 들어가는 판(1단계)에서는 안의 `LOCATION_IN_APP`을 켜고 처리방침을 시행일 7일 전에 알린다.
 
 Gradle 빌드(안드로이드 플러그인, 위젯)는 이 작업 공간에서 Google·Gradle 저장소가 막혀 있어 안 된다. 필요해지면 클라우드 빌드나 사용자 컴퓨터에서 빌드한다.
 
@@ -111,3 +115,9 @@ cd /d "D:\프로젝트 폴더\코딩\NearWings\nearwings"
 - 도감 글: 컨셉 세션 `05_도감 글.md`(2026-11-04, 사용자 확인 전). 영어 설명은 1단계 공개 전에 쓴다.
 - 글꼴: 갈무리11 부분 글꼴(OFL).
 - 패키지 이름은 Play Console 앱과 같은 `com.nearwings.app`이다(결정 기록 2026-10-23, 0.1.4까지는 `dev.nearwings.proto`). 디버그 서명 키(`tools/keys/`)는 시험용이라 공개 전에 바꾼다. Play에 올리려면 Gradle로 AAB를 만들어야 한다.
+
+## 라이선스
+
+- 코드(`game/`의 스크립트·셰이더·장면·시험 파일, `tools/`, `.github/`)는 MIT 라이선스(`LICENSE`)를 따른다.
+- 그림, 글, 소리, 도감 자료와 '새바라기'·'NearWings'라는 이름(`art/`, `game/assets/`, `game/data/`, `docs/legal/`, `web/`의 글과 그림)은 MIT 라이선스에 들지 않는다. 권리는 개발자에게 있고, 허락 없이 쓸 수 없다(이용약관 제8조: https://archi142857.github.io/nearwings/terms/).
+- 남에게서 받은 것(갈무리 글꼴 OFL-1.1, 소리의 CC0 악기 샘플 등)은 각자의 라이선스를 따른다. 도감 수채 도판을 넣으면 'Aves (Korea) 조류 도감'의 허락 범위를 따른다.

@@ -1,0 +1,48 @@
+# 웹 페이지(web/: 첫 화면, 개인정보 처리방침, 이용약관, 문의)를 GitHub Pages 로 올린다(컨셉 세션 update08, TT Wizard의 pages.yml 과 같다).
+# 주소: https://archi142857.github.io/nearwings/ (처리방침 …/privacy/, 이용약관 …/terms/, 문의 …/support/)
+# 켜는 법(한 번만): 레포 Settings → Pages → Build and deployment → Source 를 "GitHub Actions" 로.
+# 올리기 전에 web/ 의 페이지가 docs/legal/ 원문과 같은지 본다(tools/legal_pages.py --check). 다르면 멈춘다.
+
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "docs/legal/**"
+      - "tools/legal_pages.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check legal pages
+        # 표준 라이브러리만 쓴다. 원문을 고치고 다시 만들지 않았으면 여기서 멈춘다
+        run: python tools/legal_pages.py --check
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v5
