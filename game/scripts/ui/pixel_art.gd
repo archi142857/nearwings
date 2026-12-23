@@ -27,6 +27,7 @@ const TAG_LINE_GAP := 2
 const TAG_STAMP_GAP := 7        # 글자 오른끝에서 첫 도장까지
 const TAG_STAMP_OUT := 3        # 마지막 도장이 테두리 밖으로 나가는 칸
 const TAG_STAMP_SEP := 1        # 도장끼리
+const TAG_NAME_LINE := 13       # 이름이 두 줄일 때 줄 간격
 const RING_R := 18              # 겨눈 곳 고리 바깥 반지름 (칸)
 
 static var _fonts := {}
@@ -130,31 +131,33 @@ static func tag_frame(dst: Image, r: Rect2i) -> void:
 	dst.fill_rect(Rect2i(x0 + 1, y0 + h - 2, w - 2, 1), COL["tag_lo"])
 
 
-## 이름표: 이름(굵게), 그 위 작은 줄(9, 없으면 ""), 오른쪽 끝 도장들(Image, 왼쪽부터).
+## 이름표: 이름(굵게), 그 위 작은 줄(9, 없으면 ""), 오른쪽 끝 도장들(Image, 왼쪽부터). 그림이 max_w칸보다 넓어지면
+## 이름을 여러 줄로 나눈다(0이면 나누지 않는다).
 ## 결과: img, frame(틀 자리), stamps([Rect2i] 도장 자리). 도장이 있으면 마지막 도장이 틀 밖으로 3칸 나가고,
 ## 그림 높이 = max(틀, 도장) + 2칸이다(배치값 '이름표').
-static func tag(name: String, small := "", stamps: Array = []) -> Dictionary:
-	var nm := text("b11", name, COL["ink"])
-	var sm := text("g9", small, COL["ink_soft"]) if small != "" else {}
-	var ink_w: int = nm["w"]
-	var content_h: int = nm["h"]
-	if small != "":
-		ink_w = maxi(ink_w, int(sm["w"]))
-		content_h += int(sm["h"]) + TAG_LINE_GAP
-	var fh := 1 + TAG_PAD_Y + content_h + TAG_PAD_Y + 1 + 1
+static func tag(name: String, small := "", stamps: Array = [], max_w := 0) -> Dictionary:
 	var sw := 0
 	var sh := 0
 	for st: Image in stamps:
 		sw += st.get_width()
 		sh = maxi(sh, st.get_height())
 	sw += TAG_STAMP_SEP * maxi(0, stamps.size() - 1)
-	var fw := ink_w + 2 * (1 + TAG_PAD_X)
-	var iw := fw
-	var ih := fh
-	if not stamps.is_empty():
-		fw = ink_w + sw + 1 + TAG_PAD_X + TAG_STAMP_GAP - TAG_STAMP_OUT
-		iw = fw + TAG_STAMP_OUT
-		ih = maxi(fh, sh) + 2
+	var out := 0 if stamps.is_empty() else TAG_STAMP_OUT
+	var side := 2 * (1 + TAG_PAD_X) if stamps.is_empty() else 1 + TAG_PAD_X + TAG_STAMP_GAP + sw   # 글 말고 폭을 쓰는 칸
+	var names := []
+	var ink_w := 0
+	for l in name_lines(name, max_w - side) if max_w > 0 else PackedStringArray([name]):
+		names.append(text("b11", l, COL["ink"]))
+		ink_w = maxi(ink_w, int(names[-1]["w"]))
+	var sm := text("g9", small, COL["ink_soft"]) if small != "" else {}
+	var content_h: int = int(names[0]["h"]) + TAG_NAME_LINE * (names.size() - 1)
+	if small != "":
+		ink_w = maxi(ink_w, int(sm["w"]))
+		content_h += int(sm["h"]) + TAG_LINE_GAP
+	var fh := 1 + TAG_PAD_Y + content_h + TAG_PAD_Y + 1 + 1
+	var iw := ink_w + side
+	var fw := iw - out
+	var ih := fh if stamps.is_empty() else maxi(fh, sh) + 2
 	var img := Image.create_empty(iw, ih, false, Image.FORMAT_RGBA8)
 	var fy := (ih - fh) / 2
 	var frame := Rect2i(0, fy, fw, fh)
@@ -163,7 +166,8 @@ static func tag(name: String, small := "", stamps: Array = []) -> Dictionary:
 	if small != "":
 		put_text(img, sm, 1 + TAG_PAD_X, ty)
 		ty += int(sm["h"]) + TAG_LINE_GAP
-	put_text(img, nm, 1 + TAG_PAD_X, ty)
+	for i in names.size():
+		put_text(img, names[i], 1 + TAG_PAD_X, ty + TAG_NAME_LINE * i)
 	var rects: Array[Rect2i] = []
 	var sx := iw - sw
 	var cy := fy + fh / 2
@@ -173,6 +177,26 @@ static func tag(name: String, small := "", stamps: Array = []) -> Dictionary:
 		rects.append(r)
 		sx += st.get_width() + TAG_STAMP_SEP
 	return {"img": img, "frame": frame, "stamps": rects}
+
+
+## 이름을 폭 width칸에 맞춰 줄로 나눈다. 넘치는 줄마다 넓은 쪽이 가장 좁아지는 띄어쓰기에서 둘로 나눈다.
+static func name_lines(name: String, width: int) -> PackedStringArray:
+	var out := PackedStringArray([name])
+	var i := 0
+	while i < out.size():
+		var words := out[i].split(" ")
+		if words.size() < 2 or int(text("b11", out[i], Color.BLACK)["w"]) <= width:
+			i += 1
+			continue
+		var halves := []   # [넓은 쪽의 폭, 앞, 뒤]
+		for k in range(1, words.size()):
+			var a := " ".join(words.slice(0, k))
+			var b := " ".join(words.slice(k))
+			halves.append([maxi(int(text("b11", a, Color.BLACK)["w"]), int(text("b11", b, Color.BLACK)["w"])), a, b])
+		halves.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+		out[i] = halves[0][1]
+		out.insert(i + 1, halves[0][2])
+	return out
 
 
 ## 가방 도구 이름표(가방 메뉴 원본과 같은 틀: 여백 좌우 5, 위 2·아래 3).
@@ -237,11 +261,17 @@ static func centered_x(cx: int, w: int, W: int) -> int:
 	return clampi(cx - w / 2, SIDE_GAP, maxi(SIDE_GAP, W - SIDE_GAP - w))
 
 
-## 겨눈 곳 고리(36×36칸): 평소 ink 60%, 12시부터 시계 방향으로 progress만큼 seal로 찬다(배치값 '고리').
-static func ring(progress: float) -> Image:
+## 공원 위에 그리는 선(카메라 괄호, 쌍안경 고리)의 색. light: 0 = 먹색(낮), 1 = 이름표 색(어두울 때, TimeOfDay.is_dark).
+## 디자인 원본이 어두운 띠 위의 가방 화살표를 이름표 색으로 바꾸는 것과 같은 방식이다.
+static func line_color(light: float) -> Color:
+	return (COL["ink"] as Color).lerp(COL["tag"], light)
+
+
+## 겨눈 곳 고리(36×36칸): 평소 ink 60%(어두울 때는 이름표 색), 12시부터 시계 방향으로 progress만큼 seal로 찬다(배치값 '고리').
+static func ring(progress: float, light := 0.0) -> Image:
 	var mask := image("ring")
 	var img := Image.create_empty(mask.get_width(), mask.get_height(), false, Image.FORMAT_RGBA8)
-	var idle := Color(COL["ink"], 0.6)
+	var idle := Color(line_color(light), 0.6)
 	var c := Vector2(RING_R, RING_R)
 	for y in mask.get_height():
 		for x in mask.get_width():
@@ -255,7 +285,7 @@ static func ring(progress: float) -> Image:
 
 ## 도장 그림. kind: "seen"(동정, 쌍안경) / "photo"(사진, 카메라).
 ## style: "stamp"(받은 도장), "slot"(아직 없는 도장의 빈 칸), "mini"(도감 칸), "mini_off"(도감 칸, 아직 없음).
-## 영어 화면은 임시 영어 도장(ID·PHOTO, assets/ui/en/, tools/stamp_en.py가 원본 도장 틀로 만든다).
+## 영어 화면은 영어 도장(ID·PHOTO, assets/ui/en/).
 static func stamp(kind: String, style := "stamp") -> Image:
 	var base: String = {"seen": "dongjeong", "photo": "photo"}[kind]
 	var file := "%s_%s" % [style, base]
@@ -294,6 +324,7 @@ static func put_bird(dst: Image, tex: Texture2D, at: Vector2i, k: int, silhouett
 
 ## 도감 쪽 (배치값 '도감_쪽', 폰 270×600칸). W: 쪽 폭(칸), min_h: 쪽 높이 최소(칸, 화면 높이).
 ## sp: 종, e: 기록(Collection.entry), number/total: 번호, pending: 아직 찍지 않을 도장(찍는 움직임을 따로 그린다).
+## 수채 도판이 있는 종은 그림판 오른쪽 위에 표시(plate_mark)를 그린다: 그림판을 누르면 도판이 붙는다.
 ## 결과: img, back(돌아가기 이름표 자리), board(그림판), stamps({seen, photo}: 도장 자리), done(한 쪽 완성 글 자리).
 static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: int, min_h: int, pending: Array = []) -> Dictionary:
 	var M := 12
@@ -323,15 +354,17 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	var half := bw * k / 2 + 14
 	img.fill_rect(Rect2i(cx - half, line_y, half * 2, 1), COL["crease"])
 	put_bird(img, tex, Vector2i(cx - bw * k / 2, line_y - above * k), k)
-	# 글: 국명(굵게 2배), 7칸 아래부터 14칸 간격으로 '영명 · 학명', '몸길이 · 상태', 상태의 괄호 설명
+	if sp["plate"] != "":
+		var mark := image("plate_mark")
+		put(img, mark, Vector2i(board.end.x - 5 - mark.get_width(), board.position.y + 5))
+	# 글: 국명(굵게 2배, 두 줄이면 28칸 간격), 7칸 아래부터 14칸 간격으로 '영명 · 학명', '몸길이 · 상태', 상태의 괄호 설명
 	var tx := M
 	var tw := W - 2 * M
 	var y := 248
 	for line in wrap_lines("b11", Texts.name(sp), tw / 2):
-		var nm := text("b11", line, COL["ink"])
-		put_text(img, nm, tx, y, 2)
-		y += int(nm["h"]) * 2 + 2
-	y += 7 - 2
+		put_text(img, text("b11", line, COL["ink"]), tx, y, 2)
+		y += 28
+	y += 1
 	var d := Texts.dex(sp)
 	var rows := []
 	for l in wrap_lines("g9", Texts.names_line(sp), tw):
@@ -396,6 +429,43 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 const LINE := 14
 const BACK_PAD_L := 4
 const BACK_PAD_R := 4
+
+
+## 도감 쪽의 그림판 자리에 수채 도판을 붙이는 종이 (배치값 art/plates/design_layout.json '수채 도판').
+## W: 쪽 폭(칸), size: 도판 그림 크기. 종이는 도판 자리만 뚫려 있고(도판은 이 그림 아래에 그린다) 네 귀의 끼우개가 도판을 덮는다.
+## 결과: img(그림자 포함), pos(쪽에서 종이의 왼쪽 위), pic(종이 안 도판 자리).
+static func plate_card(W: int, size: Vector2i) -> Dictionary:
+	var pw := mini(PLATE_W, W - 28)
+	var ph := roundi(pw * float(size.y) / size.x)
+	var credit := credit_lines(String(Texts.get_text("plate_credit")), pw)
+	var credit_h := 9 + PLATE_CREDIT_LINE * (credit.size() - 1)
+	var spare := (PLATE_CARD_H - (PLATE_SIDE + ph + 10 + credit_h + 11)) / 3   # 남는 높이는 도판 위, 도판과 출처 사이, 출처 아래에 고루
+	var pic := Rect2i(PLATE_SIDE, PLATE_SIDE + spare, pw, ph)
+	var cw := pw + 2 * PLATE_SIDE
+	var img := Image.create_empty(cw + 2, PLATE_CARD_H + 3, false, Image.FORMAT_RGBA8)
+	img.fill_rect(Rect2i(2, 3, cw, PLATE_CARD_H), COL["tag_lo"])   # 그림자
+	img.fill_rect(Rect2i(0, 0, cw, PLATE_CARD_H), COL["crease"])
+	img.fill_rect(Rect2i(1, 1, cw - 2, PLATE_CARD_H - 2), COL["paper"])
+	img.fill_rect(Rect2i(1, PLATE_CARD_H - 2, cw - 2, 1), COL["rule"])
+	img.fill_rect(pic.grow(1), COL["crease"])
+	img.fill_rect(pic, Color(0, 0, 0, 0))
+	for i in credit.size():
+		var t := text("g9", credit[i], COL["ink_soft"])
+		put_text(img, t, (cw - int(t["w"])) / 2, pic.end.y + 10 + spare + PLATE_CREDIT_LINE * i)
+	var box := pic.grow(2)   # 끼우개: 도판 밖으로 2칸 나간 네 귀의 직각삼각형, 빗변은 진한 칸
+	for y in PLATE_CORNER:
+		for x in PLATE_CORNER - y:
+			var c: Color = COL["ink_soft"] if x + y == PLATE_CORNER - 1 else COL["crease"]
+			for px in [box.position.x + x, box.end.x - 1 - x]:
+				for py in [box.position.y + y, box.end.y - 1 - y]:
+					img.set_pixel(px, py, c)
+	return {"img": img, "pos": Vector2i((W - cw) / 2, 43), "pic": pic}
+
+const PLATE_W := 242            # 도판 폭 (좁은 화면은 쪽 폭 - 28)
+const PLATE_SIDE := 6           # 도판 옆과 위의 종이
+const PLATE_CARD_H := 197       # 종이 높이: 그림판(46~236칸)을 덮고 아래 이름에 닿지 않는다
+const PLATE_CREDIT_LINE := 12   # 출처가 두 줄일 때 줄 간격
+const PLATE_CORNER := 13        # 끼우개 크기
 
 
 ## 그림을 k배(가장 가까운 화소)로 키운 사본.

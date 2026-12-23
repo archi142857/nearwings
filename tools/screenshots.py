@@ -37,14 +37,17 @@ FOUND = "--found=pica_serica,parus_cinereus,anas_platyrhynchos,ardea_cinerea,pas
 SEEN = "--seen=parus_cinereus,hypsipetes_amaurotis,ardea_cinerea,suthora_webbiana"                  # '동정'
 VARIANTS = [
     # 도감: 칸마다 '동정'·'사진' 작은 도장, 도감 쪽(도감 글, 큰 도장, 날짜·횟수). 박새·왜가리는 둘 다 있어 한 쪽 완성.
-    # 도감 쪽은 펼친 뒤 0.35·0.55초에 새 도장을 찍는다(--fresh라 모두 새 도장). 수채 도판, 영어 화면(임시 영어 글·도장)
+    # 도감 쪽은 펼친 뒤 0.35·0.55초에 새 도장을 찍는다(--fresh라 모두 새 도장). 그림판에 붙인 수채 도판, 영어 화면
     ("dex_phone", "phone_1080x2400", ["--dex", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("dex_fold_land", "fold_2400x2160", ["--dex", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("detail_phone", "phone_1080x2400", ["--dex", "--detail=pica_serica", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("detail_done_phone", "phone_1080x2400", ["--dex", "--detail=parus_cinereus", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("detail_seen_cover", "cover_904x2316", ["--dex", "--detail=suthora_webbiana", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("plate_phone", "phone_1080x2400", ["--dex", "--detail=hypsipetes_amaurotis", "--plate", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("plate_cover", "cover_904x2316", ["--dex", "--detail=pica_serica", "--plate", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("plate_fold", "fold_2160x2400", ["--dex", "--detail=parus_cinereus", "--plate", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("plate_tablet_land", "tablet_2560x1600", ["--dex", "--detail=ardea_cinerea", "--plate", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("plate_en_phone", "phone_1080x2400", ["--lang=en", "--dex", "--detail=suthora_webbiana", "--plate", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("dex_en_phone", "phone_1080x2400", ["--lang=en", "--dex", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("detail_en_phone", "phone_1080x2400", ["--lang=en", "--dex", "--detail=parus_cinereus", FOUND, SEEN, "--save=user://shot_save.json"]),
     # 쌍안경: 장면 2배, 두 원 시야(4px 칸 네 단 테두리), 겨눈 곳 고리, 알아본 새의 이름표('새로 찾았다!', 동정 도장)
@@ -53,10 +56,17 @@ VARIANTS = [
     ("binoculars_fold", "fold_2160x2400", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
     ("binoculars_tablet_land", "tablet_2560x1600", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
     ("binoculars_en_phone", "phone_1080x2400", ["--lang=en", "--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
+    ("binoculars_en_cover", "cover_904x2316", ["--lang=en", "--tool=binoculars", "--birds=suthora_webbiana", "--aim", "--fresh", "--save=user://shot_save.json"]),
     # 카메라를 든 화면 (뷰파인더·셔터), 찍은 뒤 이름표('새로 찾았다!', 사진 도장. 동정이 있던 새는 '한 쪽 완성!')
     ("camera_phone", "phone_1080x2400", ["--tool=camera"]),
+    # 밤에는 괄호, 고리, 가방 화살표를 밝은 색으로 그린다
+    ("camera_night_phone", "phone_1080x2400", ["--tool=camera", "--hour=22"]),
+    ("binoculars_night_phone", "phone_1080x2400", ["--tool=binoculars", "--hour=22"]),
     ("shoot_phone", "phone_1080x2400", ["--tool=camera", "--shoot", "--fresh", "--save=user://shot_save.json"]),
     ("shoot_done_phone", "phone_1080x2400", ["--tool=camera", "--birds=pica_serica", "--seen=pica_serica", "--shoot_at=0.5", "--at=1.4", "--fresh", "--save=user://shot_save.json"]),
+    # 날개 그림: 한 마리는 앉아 있고 한 마리는 지나간다
+    ("fly_phone", "phone_1080x2400", ["--birds=parus_cinereus", "--pass=anas_platyrhynchos", "--at=0.3"]),
+    ("fly_tablet_land", "tablet_2560x1600", ["--birds=pica_serica", "--pass=ardea_cinerea", "--at=0.3"]),
     # 가방 메뉴: 미는 중(25·50·75%), 다 연 것 (폰은 디자인 화면과 화소까지 같아야 한다), 넓은 화면은 도구가 한 줄,
     # 좁은 화면(폴더블 바깥 화면)은 가방을 줄인다
     ("bag_s25_phone", "phone_1080x2400", ["--bag=0.25"]),

@@ -1,0 +1,31 @@
+# 소리
+
+사운드 세션이 만든 공원 소리 한 벌이다(2026-12-24). 49가지, 파일 98개. 원본(무손실)과 들어 보는 파일은 사용자 컴퓨터 `멀티 세션용 공유 폴더\사운드\1224 공원 소리 한 벌\`에 있다.
+
+| 위치 | 내용 |
+|---|---|
+| `music/` | 공원 곡 다섯 줄기(바탕, 새벽, 낮, 해 질 녘, 밤. 133초 루프)와 도감 곡(53초 루프) |
+| `ambience/` | 강물과 먼 도시, 바람, 풀벌레 루프와 가끔 나는 먼 소리(자전거, 발소리, 물고기, 갈대) |
+| `jingle/` | 로딩, '새로 찾았다!', '한 쪽 완성!' |
+| `sfx/` | 가방, 도구, 셔터, 도장, 도감, 날갯짓, 내려앉는 소리 |
+| `sounds.json` | 소리마다의 값(버스, 음량, 무작위 음높이, 루프와 박자, 언제 트는지, 출처)과 섞는 규칙 |
+
+- 게임은 `sounds.json`을 읽어서 소리를 튼다(`scripts/core/sound_bank.gd`). 음량이나 섞는 규칙은 코드를 고치지 않고 이 파일로 바꾼다.
+- 새로 받으면 `tools/sound_import.py "<넘겨받은 폴더>"`를 돌린다. 파일과 `sounds.json`을 옮기고 가져오기 설정(루프, 박자)을 맞춘다. 이어서 `tools/check.sh`.
+- 새 울음소리는 넣지 않는다(결정 기록 2026-10-23).
+
+## 출처와 라이선스
+
+모두 상업 이용, 수정, 재배포가 되고 출처를 적지 않아도 된다. 남의 녹음과 악기 샘플은 CC0 1.0만 썼고, 나머지는 직접 합성했다. 파일마다 무엇을 썼는지는 `sounds.json`의 `source`에 있다. 받은 날(2026-12-24)의 안내 쪽 사본은 위 폴더의 `약관 사본\`에 있다.
+
+| 이름 | 만든이 | 쓴 곳 |
+|---|---|---|
+| [VCSL](https://github.com/sgossner/VCSL) (커밋 c1ea7bc) | Versilian Studios | 피아노, 포크 하프, 비브라폰, 리코더 |
+| [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) (커밋 4403009) | Versilian Studios | 첼로, 비올라, 하프, 플루트, 클라리넷 |
+| [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | Kenney | 가방, 책, 도구 |
+| [202 More Sound Effects](https://opengameart.org/content/202-more-sound-effects) | OwlishMedia | 가방, 카메라 |
+| [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | 셔터, 도장, 종이 |
+| [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | rubberduck | 물 |
+| [42 Snow and Gravel Footsteps](https://opengameart.org/content/42-snow-and-gravel-footsteps) | Corsica_S | 발소리, 땅에 앉는 소리 |
+| [Bicycle Sounds](https://opengameart.org/content/bicycle-sounds) | AntumDeluge | 자전거 |
+| [Sea and river wave sounds (VistulaShort)](https://opengameart.org/content/sea-and-river-wave-sounds) | RandomMind | 강물 |

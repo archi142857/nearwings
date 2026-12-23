@@ -8,14 +8,16 @@ const KEYS := [
 	[0.0, "night"], [4.5, "night"], [5.75, "dawn"], [7.0, "day"],
 	[17.0, "day"], [18.5, "evening"], [20.0, "night"], [24.0, "night"],
 ]
-## 새도 배경처럼 조금 물들인다 (임시. 새 색표가 생기면 바꾼다)
+## 새도 배경처럼 조금 물들인다: 새 그림에 곱하는 색 (디자인 세션, 2026-12-24)
 const BIRD_TINT := {
 	"day": Color(1.0, 1.0, 1.0),
-	"dawn": Color(0.93, 0.86, 0.89),
-	"evening": Color(0.86, 0.76, 0.70),
-	"night": Color(0.60, 0.64, 0.80),
+	"dawn": Color(0.94, 0.90, 0.95),
+	"evening": Color(0.96, 0.86, 0.80),
+	"night": Color(0.66, 0.70, 0.86),
 }
 const LABELS := {"night": "밤", "dawn": "새벽", "day": "낮", "evening": "저녁"}
+## 밤이 이만큼 섞이면(19:03쯤~5:18쯤) 공원 위의 선을 밝은 색으로 그린다. 먹색과 밝은 색이 똑같이 잘 보이는 때다 (is_dark)
+const DARK_FROM := 0.3
 
 
 ## [색표 a, 색표 b, 섞는 정도 0~1].
@@ -39,6 +41,18 @@ static func bird_tint(hour: float) -> Color:
 static func phase(hour: float) -> String:
 	var b := blend(hour)
 	return b[0] if b[2] < 0.5 else b[1]
+
+
+## 공원이 어두운 때인지. 먹색 선(가방 화살표, 카메라 괄호, 쌍안경 고리)은 밤 공원과 밝기가 같아서 안 보이므로
+## 이때는 이름표 색으로 그린다 (main.line_light, PixelArt.line_color).
+static func is_dark(hour: float) -> bool:
+	var b := blend(hour)
+	var night := 0.0
+	if b[0] == "night":
+		night += 1.0 - float(b[2])
+	if b[1] == "night":
+		night += float(b[2])
+	return night >= DARK_FROM
 
 
 ## 기기 시계의 지금 시각 (0~24).

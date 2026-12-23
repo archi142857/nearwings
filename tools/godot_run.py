@@ -6,6 +6,7 @@
   사용자의 마우스가 시험에 끼어들지 않는다. 창 위치를 화면 밖으로 주는 것은 안 된다(Godot가 화면 안으로 끌어온다).
   창이 모니터보다 커도 잘리지 않으려면 테두리가 없어야 하는데 창이 생기기 전에 정해지는 설정이라,
   게임 사본에 override.cfg를 넣고 그 사본을 돌린다(game/은 그대로다).
+  이 바탕 화면에는 맞출 모니터가 없어서 수직 동기화를 켜 두면 한 장에 40ms쯤을 그냥 기다린다. 그래서 끈다(게임은 그대로 60fps까지).
 
 사용법: python3 -I tools/godot_run.py <Godot 인자 ...>   (--path는 여기서 붙인다)
 """
@@ -43,8 +44,12 @@ def run(args: list[str], timeout: float = 300) -> subprocess.CompletedProcess:
         return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
     with tempfile.TemporaryDirectory(prefix="nearwings_") as tmp:
         log = Path(tmp) / "out.log"
-        cmd = [godot_path(), "--path", str(_game_copy()), *args]
-        code = _run_on_own_desktop(cmd, log, timeout)
+        cmd = [godot_path(), "--disable-vsync", "--path", str(_game_copy()), *args]
+        try:
+            code = _run_on_own_desktop(cmd, log, timeout)
+        except subprocess.TimeoutExpired as e:
+            e.output = log.read_text(encoding="utf-8", errors="replace")   # 왜 멈췄는지 볼 수 있게
+            raise
         return subprocess.CompletedProcess(cmd, code, log.read_text(encoding="utf-8", errors="replace"))
 
 
@@ -126,7 +131,11 @@ def _run_on_own_desktop(cmd: list[str], log: Path, timeout: float) -> int:
 
 
 def main() -> None:
-    r = run(sys.argv[1:], timeout=float(os.environ.get("NEARWINGS_TIMEOUT", "300")))
+    try:
+        r = run(sys.argv[1:], timeout=float(os.environ.get("NEARWINGS_TIMEOUT", "300")))
+    except subprocess.TimeoutExpired as e:
+        print(e.output or "", end="")
+        sys.exit(f"{e.timeout:.0f}초 안에 끝나지 않았다")
     print(r.stdout, end="")
     sys.exit(r.returncode)
 

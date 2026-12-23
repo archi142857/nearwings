@@ -1,14 +1,19 @@
 class_name Bird
 extends Node2D
 ## 새 한 마리. position은 발끝(가지·땅에 닿는 점)이고 단위는 배경 칸이다.
-## 그림의 발끝 줄(SpeciesDB.feet_row, 꼬리가 아래로 내려가는 새)을 발끝에 맞춘다. 날 때도 같은 기준점을 써서
-## 내려앉을 때 튀지 않게 한다.
+## 그림의 발끝 줄(SpeciesDB.below_feet: 꼬리나 내린 날개는 그 아래로 내려간다)을 발끝에 맞춘다. 날 때도 같은
+## 기준점을 써서 내려앉을 때 튀지 않게 한다. 날 때는 날개 올림·내림 두 장을 번갈아 그린다.
 ## 그림은 모두 왼쪽을 본다고 가정한다.
+
+signal sounded(what: String)   # 소리 낼 때 (Sound.play_bird): in, land, out, pass
 
 enum State { ARRIVING, PERCHED, LEAVING, PASSING }
 
 const SPEED := {"undulating": 58.0, "direct": 72.0, "slow": 40.0}  # 배경 칸/초
 const FLAP_HZ := {"undulating": 9.0, "direct": 6.0, "slow": 2.2}
+const WING := {State.ARRIVING: "in", State.LEAVING: "out", State.PASSING: "pass"}
+const WING_IN_SEC := 1.0        # 날아드는 소리는 1초이고 끝이 앉는 순간이다
+const WING_PASS_MID := 1.1      # 지나가는 소리는 2.2초이고 가운데가 가장 크다. 화면 가운데를 지날 때에 맞춘다
 
 var sp: Dictionary
 var state := State.ARRIVING
@@ -23,6 +28,7 @@ var idle_left := 2.0
 var kind := ""                  # 앉은 횃대 종류
 var facing_left := true
 var flap := 0.0
+var wing_at := -1.0             # 이 비행에서 날갯짓 소리를 낼 때 (t, 냈으면 -1)
 var offscreen := 0.0            # 앉은 채로 화면 밖에 있던 시간
 var spot := Rect2()             # 앉을 자리 (겹침 검사용, 월드 칸)
 var bird_cell := 0.8            # 새 한 칸 = 배경 몇 칸 (배경 칸 1.25배면 0.8)
@@ -95,6 +101,13 @@ func _fly(s: State, a: Vector2, c: Vector2, b: Vector2) -> void:
 	p2 = b
 	t = 0.0
 	dur = maxf(1.0, _arc_length() / speed())
+	match s:
+		State.ARRIVING:
+			wing_at = dur - WING_IN_SEC
+		State.PASSING:
+			wing_at = maxf(0.0, dur * 0.5 - WING_PASS_MID)
+		_:
+			wing_at = 0.0
 	feet = a
 	facing_left = b.x < a.x
 	_update()
@@ -125,6 +138,9 @@ func _process(delta: float) -> void:
 				facing_left = not facing_left
 	else:
 		t += delta
+		if wing_at >= 0.0 and t >= wing_at:
+			wing_at = -1.0
+			sounded.emit(WING[state])
 		var x := clampf(t / dur, 0.0, 1.0)
 		var u := x
 		if state == State.ARRIVING:
@@ -144,6 +160,7 @@ func _process(delta: float) -> void:
 			if state == State.ARRIVING:
 				perch_now(p2, kind)
 				facing_left = p2.x < p0.x
+				sounded.emit("land")
 			else:
 				queue_free()
 				return
@@ -151,25 +168,20 @@ func _process(delta: float) -> void:
 
 
 func _update() -> void:
+	var pose := "stand"
 	var tex: Texture2D = sp["tex"]["stand"]
-	var squash := 1.0
 	if is_flying():
-		var frames: Array = sp["tex"]["fly"]
-		if frames.size() >= 2:
-			tex = frames[int(flap * 2.0) % 2]
-		elif frames.size() == 1:
-			tex = frames[0]
-		else:
-			squash = 0.88 if int(flap * 2.0) % 2 == 0 else 1.0   # 임시: 날개 그림이 없을 때 날갯짓 흉내
+		pose = "fly"
+		tex = sp["tex"]["fly"][int(flap * 2.0) % 2]
 	elif kind == "water" and sp["tex"]["swim"] != null:
+		pose = "swim"
 		tex = sp["tex"]["swim"]
 	sprite.texture = tex
 	var size := Vector2(tex.get_size())
-	sprite.scale = Vector2(bird_cell, bird_cell * squash)
+	sprite.scale = Vector2(bird_cell, bird_cell)
 	sprite.flip_h = not facing_left
-	# 발끝 줄(feet_row) 아래로 내려가는 꼬리만큼 내려 그린다. 날 때도 같게 해서 내려앉을 때 튀지 않게 한다
-	var below := float(SpeciesDB.below_feet(sp, "swim" if tex == sp["tex"]["swim"] else "stand"))
-	sprite.position = -Vector2(size.x * 0.5 * bird_cell, (size.y - below) * bird_cell * squash)
+	# 발끝 줄 아래로 내려가는 꼬리나 날개만큼 내려 그린다
+	sprite.position = -Vector2(size.x * 0.5, size.y - SpeciesDB.below_feet(sp, pose)) * bird_cell
 	# 그릴 때는 그림 왼쪽 위를 화소 단위(또는 새 칸 단위)에 맞춘다
 	var s := bird_cell if snap_cells else step
 	var top_left := (feet + sprite.position).snapped(Vector2(s, s))

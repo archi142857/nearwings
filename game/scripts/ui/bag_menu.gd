@@ -21,6 +21,7 @@ const SETTLE_SEC := 0.26
 const SETTLE_CELLS := 3.0         # 떴다 앉는 높이 (도구 칸, 반 칸 단위로 맞춘다)
 const TAG_IN_SEC := 0.32          # 이름표가 나타나는 시간
 const PRESS_CELLS := 1.0          # 누르면 도구가 한 칸(도구 칸) 떠오른다
+const TAKE_SEC := 0.1             # 도구를 꺼내는 소리는 누르고 이만큼 뒤에 난다
 const UI_FADE := 0.15             # 화살표·뷰파인더·셔터는 밀기 첫 15% 동안 사라진다
 
 var main: Node
@@ -34,9 +35,9 @@ var bag_root: Node2D              # 가방 왼쪽 위, 가방 칸 단위 (scale 
 var shade: Node2D                 # 가방 둘레 바닥 그림자
 var bag_sprite: Sprite2D
 var arrows: Sprite2D
-var arrows_lit: Sprite2D          # 쌍안경을 들면 화살표가 어두운 띠 위에 있어 tag 색 알파 0.55로 그린다 (디자인 원본 1104)
+var arrows_lit: Sprite2D          # 어두운 곳(쌍안경 띠, 밤 공원) 위에서는 화살표를 tag 색 알파 0.55로 그린다 (디자인 원본 1104)
 var dark_band := 0.0
-var tag_en := {}                  # 영어 화면: id → 임시 영어 이름표 그림 (PixelArt.bag_tag)
+var tag_en := {}                  # 영어 화면: id → 영어 이름표 그림 (PixelArt.bag_tag)
 var items := {}                   # id → {shadow, art, tag, rect}
 var order: Array[String] = []
 var tool_k := 0.8                 # 도구 한 칸 = 가방 몇 칸
@@ -50,6 +51,8 @@ var anim_t := 0.0
 var from_look := 0.0
 var settle_t := -1.0              # 열린 뒤 도구가 떴다 앉는 시간 (끝나면 -1)
 var pressed := ""
+var press_t := 0.0                # 누르고 지난 시간
+var was_open := false             # 마지막에 멈춘 자리가 열린 가방인지 (밀다가 되돌아온 것은 여닫는 소리가 없다)
 var frozen := false               # --bag=<0~1>: 화면 캡처용으로 그 자리에 멈춘다
 
 
@@ -61,7 +64,7 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 	shadow_mat.set_shader_parameter("silhouette", 1.0)
 	data = JSON.parse_string(FileAccess.get_file_as_string(DIR + "/bag.json"))
 	shadow_mat.set_shader_parameter("silhouette_color", Color(String(data["tool_shadow"]["color"])))
-	base_img = (load(DIR + "/" + String(data["bag"]["file"])) as Texture2D).get_image()
+	base_img = _load(data["bag"]).get_image()
 	tool_k = float(data["tool_cell_px"]) / BagLayout.DESIGN_PX
 
 	root = Node2D.new()
@@ -93,7 +96,7 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 	lit_mat.set_shader_parameter("silhouette_color", PixelArt.COL["tag"])
 	arrows_lit = _sprite(_tex("arrows"), lit_mat)
 	root.add_child(arrows_lit)
-	if not Texts.ko():   # 영어 화면: 같은 틀에 영어 이름 (임시, 디자인 세션이 영어 이름표를 정하면 바꾼다)
+	if not Texts.ko():   # 영어 화면: 같은 틀에 영어 이름
 		for id in order:
 			tag_en[id] = PixelArt.texture(PixelArt.bag_tag(String(Texts.BAG_TAGS_EN.get(id, id))))
 			items[id]["tag"].texture = tag_en[id]
@@ -107,7 +110,13 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 
 
 func _tex(key: String) -> Texture2D:
-	return load(DIR + "/" + String(data["pieces"][key]["file"]))
+	return _load(data["pieces"][key])
+
+
+## 그림 하나. 글자가 들어 있는 그림은 영어 화면에서 file_en을 쓴다 (가방 라벨, 도감 표지).
+func _load(piece: Dictionary) -> Texture2D:
+	var file := String(piece["file"])
+	return load(DIR + "/" + (file if Texts.ko() else String(piece.get("file_en", file))))
 
 
 ## 이 그림 한 칸이 가방 몇 칸인지 (도구·이름표 0.8).
@@ -204,6 +213,7 @@ func _place() -> void:
 
 
 func _process(delta: float) -> void:
+	press_t += delta
 	if frozen:
 		_place()
 		return
@@ -217,6 +227,10 @@ func _process(delta: float) -> void:
 				phase = Phase.OPEN
 				settle_t = 0.0
 				tags_a = 1.0
+				if not was_open:
+					main.sound.play("sfx_bag_open")
+				main.sound.play("sfx_tool_settle")
+				was_open = true
 		Phase.OPEN:
 			if settle_t >= 0.0:
 				settle_t += delta
@@ -232,6 +246,9 @@ func _process(delta: float) -> void:
 				look = 0.0
 				phase = Phase.CLOSED
 				settle_t = -1.0
+				if was_open:
+					main.sound.play("sfx_bag_close")
+				was_open = false
 				closed.emit()
 	lift = BagLayout.bag_progress(look)
 	_place()
@@ -243,7 +260,7 @@ static func _ease_out_cubic(u: float) -> float:
 
 # ---- main이 부르는 것 ----
 
-## 쌍안경 테두리의 어둠 알파 (화살표가 어두운 띠 위에 있는 정도).
+## 화살표가 어두운 곳 위에 있는 정도 (쌍안경 테두리의 어둠 알파, 밤 공원이면 1).
 func set_dark_band(a: float) -> void:
 	dark_band = a
 
@@ -272,6 +289,7 @@ func begin_drag() -> void:
 	settle_t = -1.0
 	tags_a = 0.0
 	pressed = ""
+	main.sound.play("sfx_bag_drag")
 
 
 ## p: 밀기 정도 (0 = 닫힘, 1 = 열림). 가방은 BagLayout.bag_progress대로 조금 늦게 따라온다.
@@ -345,6 +363,8 @@ func hint_top_px() -> float:
 
 func press(id: String) -> void:
 	pressed = id
+	press_t = 0.0
+	main.sound.play("sfx_tool_press")
 
 
 ## 누른 도구에서 손을 뗐다. on_item이면 고른 것으로 친다.
@@ -352,6 +372,7 @@ func release(on_item: bool) -> void:
 	var id := pressed
 	pressed = ""
 	if on_item and id != "":
+		main.sound.play("sfx_take_" + id, TAKE_SEC - press_t)
 		chosen.emit(id)
 
 

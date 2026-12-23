@@ -128,7 +128,7 @@ func _build_panel() -> void:
 
 	box.add_child(_toggle("칸 경계 섞기", "smooth_edges"))
 	box.add_child(_toggle("칸 단위로 움직이기", "snap_motion"))
-	box.add_child(_toggle("소리 (시간대 섞기 시험 곡)", "sound"))
+	box.add_child(_toggle("소리", "sound"))
 
 	info_label = UiStyle.label("", dp(11))
 	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

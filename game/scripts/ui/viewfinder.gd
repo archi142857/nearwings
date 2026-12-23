@@ -2,7 +2,7 @@ extends Control
 ## 뷰파인더: 네 귀퉁이 괄호(디자인 시안과 같은 모양). 선 굵기와 팔 길이는 배경 칸 기준이다.
 
 var cell_px := 5.0
-var color := Color("6f6250")
+var color := PixelArt.line_color(0.0)   # 어두울 때는 밝은 색 (capture_ui.set_line)
 
 
 func _draw() -> void:

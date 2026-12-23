@@ -1,0 +1,180 @@
+extends Node
+## 게임 소리: 버스, 효과음·징글·새 소리(play), 공원 음악과 도감 곡(park_music.gd), 환경음(ambience.gd).
+## 소리와 값은 사운드 세션의 '1224 공원 소리 한 벌'이고 sounds.json에서 읽는다(SoundBank). 언제 트는지도 그 문서를 따른다.
+##
+## 버스: Master(HardLimiter −1dB) ← World(저역 통과) ← Music, Ambience, Birds / Master ← SFX, Stinger.
+## 가방을 들여다보면 World만 먹먹해지고, 가방·도감 소리와 징글은 그대로 앞에 들린다.
+## 소리는 기본으로 켜고(M6 재미 시험, 결정 기록 2026-10-23), 시험용 설정 '소리'나 --sound=0으로 모두 끈다.
+
+const MINOR := ["sfx_photo_again", "sfx_photo_empty"]   # 앞 징글이 울리는 동안에는 겹쳐 내지 않는다
+const SAME_SEC := 0.03     # 이 안에 겹친 같은 소리는 하나만 낸다 (두 마리를 찍어 도장이 같이 닿을 때)
+const POLYPHONY := 3
+
+var main: Node
+var bank: SoundBank
+var music: Node
+var ambience: Node
+var enabled := false
+var park_open := false     # 로딩 화면이 걷히기 시작했다 (그때부터 음악과 환경음이 커진다)
+var players := {}          # id → AudioStreamPlayer
+var waiting: Array[Dictionary] = []   # 조금 뒤에 틀 소리 {id, left}
+var clock := 0.0
+var last_at := {}          # id → 마지막으로 튼 때
+var played := {}           # id → 튼 횟수 (자체 시험용)
+
+
+static func ensure_buses() -> void:
+	var master := 0
+	var has_limiter := false
+	for i in AudioServer.get_bus_effect_count(master):
+		has_limiter = has_limiter or AudioServer.get_bus_effect(master, i) is AudioEffectHardLimiter
+	if not has_limiter:
+		var lim := AudioEffectHardLimiter.new()
+		lim.ceiling_db = -1.0
+		AudioServer.add_bus_effect(master, lim)
+	if _add_bus("World", "Master"):
+		var lp := AudioEffectLowPassFilter.new()
+		lp.cutoff_hz = SoundMix.OPEN_HZ
+		lp.db = AudioEffectFilter.FILTER_12DB
+		AudioServer.add_bus_effect(AudioServer.get_bus_index("World"), lp)
+	for b: String in SoundMix.WORLD_BUSES:
+		_add_bus(b, "World")
+	for b: String in SoundMix.DIRECT_BUSES:
+		_add_bus(b, "Master")
+
+
+static func _add_bus(bus: String, send: String) -> bool:
+	if AudioServer.get_bus_index(bus) >= 0:
+		return false
+	AudioServer.add_bus()
+	var i := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(i, bus)
+	AudioServer.set_bus_send(i, send)
+	return true
+
+
+func setup(main_node: Node) -> void:
+	main = main_node
+	add_to_group("sound_players")   # App.quit()이 끝내기 전에 stop_now()를 부른다
+	ensure_buses()
+	bank = SoundBank.new()
+	music = preload("res://scripts/audio/park_music.gd").new()
+	add_child(music)
+	music.setup(main, bank)
+	ambience = preload("res://scripts/audio/ambience.gd").new()
+	add_child(ambience)
+	ambience.setup(main, self)
+
+
+func set_enabled(on: bool) -> void:
+	enabled = on
+	if on:
+		if main.splash and not park_open:
+			bank.stream("jingle_launch")   # 로딩 화면이 움직이자마자 울린다: 이것만 먼저 읽는다
+		bank.request()
+	else:
+		waiting.clear()
+		for id: String in players:
+			players[id].stop()
+	_refresh()
+
+
+## 로딩 화면이 걷히고 공원이 보이기 시작한다.
+func open_park() -> void:
+	park_open = true
+	_refresh()
+
+
+func _refresh() -> void:
+	music.on = enabled and park_open
+	ambience.on = enabled and park_open
+
+
+## 소리 하나를 튼다 (after초 뒤에).
+func play(id: String, after := 0.0) -> void:
+	if not enabled:
+		return
+	if after > 0.0:
+		waiting.append({"id": id, "left": after})
+		return
+	if clock - float(last_at.get(id, -1.0)) < SAME_SEC or (id in MINOR and music.duck_left > 0.0):
+		return
+	last_at[id] = clock
+	played[id] = int(played.get(id, 0)) + 1
+	_player(id).play()
+	music.duck_for(float(bank.duck_hold.get(id, 0.0)))
+
+
+## 새가 내는 소리: in(앉기 1초 전), land(앉음), out(날아감), pass(지나감).
+func play_bird(b: Bird, what: String) -> void:
+	if what == "land":
+		play("sfx_land_%s" % bank.land[b.kind])
+	else:
+		play("sfx_wing_%s_%s" % [bank.wing[b.sp["flight"]], what])
+
+
+## 울리고 있는 소리를 sec초에 걸쳐 줄여 멈춘다.
+func fade_out(id: String, sec: float) -> void:
+	if not players.has(id):
+		return
+	var p: AudioStreamPlayer = players[id]
+	var full := p.volume_db
+	var tw := create_tween()
+	tw.tween_property(p, "volume_linear", SoundMix.FLOOR, sec)
+	tw.tween_callback(func() -> void:
+		p.stop()
+		p.volume_db = full)
+
+
+func _player(id: String) -> AudioStreamPlayer:
+	if not players.has(id):
+		var p := AudioStreamPlayer.new()
+		p.stream = bank.stream(id)
+		p.bus = bank.sounds[id]["bus"]
+		p.volume_db = float(bank.sounds[id]["volume_db"])
+		p.max_polyphony = POLYPHONY
+		add_child(p)
+		players[id] = p
+	return players[id]
+
+
+func _process(delta: float) -> void:
+	bank.collect()
+	clock += delta
+	for w in waiting.duplicate():
+		w["left"] -= delta
+		if w["left"] <= 0.0:
+			waiting.erase(w)
+			play(w["id"])
+	# 가방을 열면 먹먹해진다. 도감은 가방 위에 펼치지만 도감 곡은 또렷해야 해서, 도감으로 넘어간 만큼 걷는다
+	var f := SoundMix.world_filter(main.bag.focus() * (1.0 - music.book), bank.muffle)
+	var world := AudioServer.get_bus_index("World")
+	(AudioServer.get_bus_effect(world, 0) as AudioEffectLowPassFilter).cutoff_hz = f.x
+	AudioServer.set_bus_volume_db(world, f.y)
+	# 대신 도감을 보는 동안에는 공원의 환경음과 새가 오가는 소리를 작게 물린다
+	var aside := linear_to_db(lerpf(1.0, db_to_linear(bank.dex_ambience_db), music.book))
+	for b: String in ["Ambience", "Birds"]:
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b), aside)
+
+
+## 앱이 뒤로 가면(홈 버튼, 다른 앱) 멈추고, 돌아오면 그 자리부터 잇는다 (안드로이드·iOS).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
+		for p: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
+			p.stream_paused = what == NOTIFICATION_APPLICATION_PAUSED
+
+
+## 바로 멈춘다 (앱을 끝낼 때).
+func stop_now() -> void:
+	set_enabled(false)
+	music.stop_now()
+	ambience.stop_now()
+	bank.finish()
+
+
+func _exit_tree() -> void:
+	# 재생을 멈추고 소리를 놓는다. 앱은 App.quit()으로 끝내야 오디오 서버가 재생을 치운 뒤 끝난다.
+	# 무비 메이커(--quit-after)처럼 엔진이 바로 끝나면 '자원이 남았다' 알림이 뜬다(tools/audio_check.py가 거른다).
+	for p: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
+		p.stop()
+		p.stream = null

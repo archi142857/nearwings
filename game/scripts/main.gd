@@ -1,12 +1,12 @@
 extends Node2D
-## 0단계 시험판: 로딩 화면, 배경, 새, 가방 메뉴, 뷰파인더와 셔터, 도감, 공원 음악(시험 줄기), 시험용 설정.
+## 0단계 시험판: 로딩 화면, 배경, 새, 가방 메뉴, 뷰파인더와 셔터, 쌍안경, 도감, 소리, 시험용 설정.
 ## 배경은 서식지마다 세로형·정사각형·가로형 세 벌이고, 화면 비율에 가장 가까운 벌을 화면에 꽉 차게 그린다
 ## (결정 기록 2026-10-22). 화면은 고정이고 밀어서 둘러보지 않는다. 회전·접기·창 크기가 바뀌면 벌을 다시 고른다.
 ## 배경과 새 빛깔은 시간대(새벽·낮·저녁·밤)를 따른다. 게임 시간은 기기 시계다(결정 기록 2026-10-23).
 ## 기본 화면은 맨눈이다. 위로 밀어 가방을 열고 도구를 꺼낸다(결정 기록 2026-11-04 '가방 도구별 기능'):
 ## 카메라는 뷰파인더와 셔터로 찍어 '사진'을, 쌍안경은 장면을 2배로 키운 시야에서 새를 가운데에 1초쯤 두어 '동정'을 남긴다.
 ## 이름표·도장·쌍안경 시야·도감 쪽의 모양과 움직임은 디자인 세션 원본(1104 쌍안경·도장)을 따른다(0.1.8).
-## 글은 기기 언어가 한국어면 한국어, 그 밖은 영어(Texts, 영어는 임시).
+## 글은 기기 언어가 한국어면 한국어, 그 밖은 영어(Texts).
 ## 장면 좌표 단위는 배경 칸이고, 카메라 확대 배율이 곧 '배경 한 칸 = 몇 화소'다(쌍안경을 들면 그 2배).
 
 const HABITAT := "res://assets/habitats/urban_river_park"
@@ -20,7 +20,9 @@ const CAMERA := "camera"                         # 뷰파인더와 셔터: '사�
 const BINO := "binoculars"                       # 쌍안경 시야: '동정'
 const HAND_TOOLS := [CAMERA, BINO]               # 들고 공원으로 돌아가는 도구 (도감은 가방 위에 연다)
 const BAG_ZONE_DP := 24.0                        # 쌍안경을 들었을 때: 닫힌 가방 화살표에서 이만큼 위까지가 가방을 여는 자리
+const LINE_SEC := 0.5                            # 어두워지거나 밝아질 때 공원 위 선의 색을 바꾸는 시간
 const SPLASH := preload("res://scripts/ui/splash.gd")
+const SKIP_JINGLE_SEC := 0.3                     # 로딩 화면을 눌러 넘기면 징글을 이만큼에 걸쳐 줄인다
 
 enum Touch { NONE, PENDING, FINDER, OPEN_DRAG, CLOSE_DRAG, TOOL, PAN }
 
@@ -38,7 +40,7 @@ var bag: CanvasLayer
 var dex_ui: CanvasLayer
 var debug_ui: CanvasLayer
 var splash: CanvasLayer = null      # 로딩 화면 (켤 때 한 번, 끝나면 스스로 사라진다)
-var music: Node                     # 공원 음악 (시험 줄기, 시험용 설정에서 끌 수 있다)
+var sound: Node                     # 음악·환경음·효과음 (시험용 설정에서 끌 수 있다)
 var set_sizes := {}                 # 벌 이름 → 장면 크기(칸)
 var set_perches := {}               # 벌 이름 → Perches
 var scene_set := ""                 # 지금 쓰는 벌
@@ -66,6 +68,7 @@ var bino_target: Bird = null        # 겨눈 곳에 있는 새
 var bino_hold := 0.0                # 그 새를 겨눈 곳에 둔 시간
 var clock_hour := 12.0              # 게임 시각 (0~24시) = 기기 시계
 var clock_frozen := false           # --hour: 그 시각에 멈춤 (화면 캡처·시험용)
+var line_light := 0.0               # 공원 위 선(가방 화살표, 카메라 괄호, 쌍안경 고리)의 색: 0 = 먹색, 1 = 밝은 색 (TimeOfDay.is_dark)
 
 
 func _ready() -> void:
@@ -74,6 +77,15 @@ func _ready() -> void:
 		splash = SPLASH.new()
 		add_child(splash)
 		splash.draw_now()
+	sound = preload("res://scripts/audio/sound.gd").new()
+	add_child(sound)
+	sound.setup(self)
+	if splash:
+		splash.started.connect(func() -> void: sound.play("jingle_launch"))
+		splash.leaving.connect(_on_splash_leaving)
+	else:
+		sound.open_park()
+
 	sharp_mat = ShaderMaterial.new()
 	sharp_mat.shader = preload("res://shaders/sharp_sprite.gdshader")
 	bird_mat = sharp_mat.duplicate()
@@ -138,16 +150,13 @@ func _ready() -> void:
 	add_child(debug_ui)
 	debug_ui.setup(self)
 
-	music = preload("res://scripts/audio/park_music.gd").new()
-	add_child(music)
-	music.setup(self)
-
 	# 시간: 기기 시계 (화면 캡처·시험은 --hour로 멈춘다)
 	if App.args.has("hour"):
 		clock_hour = float(App.args["hour"])
 		clock_frozen = true
 	else:
 		clock_hour = TimeOfDay.real_hour()
+	line_light = float(TimeOfDay.is_dark(clock_hour))
 
 	get_tree().root.size_changed.connect(_on_resized)
 	App.settings_changed.connect(_apply_settings)
@@ -165,8 +174,8 @@ func _ready() -> void:
 		_open_dex()
 		if App.args.has("detail"):
 			dex_ui.show_detail(db.by_id[String(App.args["detail"])])
-			if App.args.has("plate"):   # 화면 캡처용: 수채 도판까지 띄운다
-				dex_ui.show_plate(db.by_id[String(App.args["detail"])])
+			if App.args.has("plate"):   # 화면 캡처용: 수채 도판까지 붙인다
+				dex_ui.show_plate()
 	if App.args.has("capture"):
 		capture_left = int(App.args.get("frames", "40"))
 	if App.args.has("selftest"):
@@ -244,8 +253,15 @@ func _apply_settings() -> void:
 	bird_mat.set_shader_parameter("smooth_edges", bool(App.settings["smooth_edges"]))
 	dex_ui.shadow_mat.set_shader_parameter("smooth_edges", bool(App.settings["smooth_edges"]))
 	bag.shadow_mat.set_shader_parameter("smooth_edges", bool(App.settings["smooth_edges"]))
-	music.set_enabled(bool(App.settings["sound"]))
+	sound.set_enabled(bool(App.settings["sound"]))
 	_place_camera()
+
+
+## 로딩 화면이 걷히기 시작한다: 공원 음악과 환경음이 커진다. 징글의 꼬리는 공원까지 이어진다.
+func _on_splash_leaving(skipped: bool) -> void:
+	if skipped:
+		sound.fade_out("jingle_launch", SKIP_JINGLE_SEC)
+	sound.open_park()
 
 
 ## 시각을 기기 시계에 맞추고, 배경과 새 빛깔을 그 시각에 맞춘다.
@@ -264,7 +280,7 @@ func _apply_time() -> void:
 	var blur := maxf(a, float(bino_state["blur"]))   # 쌍안경을 들 때 초점이 맞는 것도 가방과 같은 흐림
 	background.modulate = Color(dark, dark, dark)
 	background.set_focus(blur, LOOK_DESAT * a)
-	birds_layer.modulate = TimeOfDay.bird_tint(clock_hour) * Color(dark, dark, dark)   # 임시: 새도 배경처럼 조금 물들인다
+	birds_layer.modulate = TimeOfDay.bird_tint(clock_hour) * Color(dark, dark, dark)
 	bird_mat.set_shader_parameter("desat", LOOK_DESAT * a)
 	bird_mat.set_shader_parameter("blur", BIRD_BLUR * blur)
 
@@ -300,11 +316,15 @@ func to_screen(p: Vector2) -> Vector2:
 func _on_shutter() -> void:
 	var frame: Rect2 = capture_ui.finder_world_rect()
 	var rows := []
+	var results := []
 	for b in spawner.active_birds():
 		var r := b.drawn_rect()
 		if r.get_area() > 0.0 and r.intersection(frame).get_area() / r.get_area() >= CAPTURE_SHARE:
 			var res := collection.photo(b.sp["id"], Collection.today())
 			rows.append(_shot_row(b.sp, res, "photo"))
+			results.append(res)
+	sound.play("sfx_shutter")
+	sound.play(SoundMix.shot_sound(results), capture_ui.TAG_START + TagView.IN_SEC)   # 이름표가 닿을 때
 	capture_ui.flash_now()
 	capture_ui.hide_hint()   # 셔터를 눌러 봤다: 첫 안내는 다시 띄우지 않는다
 	if not rows.is_empty():
@@ -378,6 +398,7 @@ func _notification(what: int) -> void:
 		if dex_ui.back() or debug_ui.back() or bag.back():
 			return
 		if tool != "":
+			sound.play("sfx_ui_back")
 			_hold("")
 			return
 		App.quit()
@@ -503,9 +524,11 @@ func _process(delta: float) -> void:
 	_apply_time()
 	bino_ui.set_frame(float(bino_state["scale"]), bino_amount)
 	bino_ui.set_shown(bino_ready(), bag.ui_alpha())
-	bag.set_dark_band(bino_amount)
+	line_light = move_toward(line_light, float(TimeOfDay.is_dark(clock_hour)), delta / LINE_SEC)
+	bag.set_dark_band(maxf(bino_amount, line_light))
+	capture_ui.set_line(line_light)
 	_tick_binoculars(delta)
-	bino_ui.place_ring(to_screen(bino_aim), bino_ring)
+	bino_ui.place_ring(to_screen(bino_aim), bino_ring, line_light)
 	if bag.is_busy() and not capture_ui.hidden:
 		capture_ui.set_hidden(true)
 	capture_ui.set_fade(bag.ui_alpha())
@@ -592,6 +615,10 @@ func _identify(b: Bird) -> void:
 	collection.save()
 	b.set_meta("seen", true)
 	bino_ring = 1.0
+	if res["complete"]:
+		sound.play("jingle_page", TagView.IN_SEC)   # 이름표가 닿을 때
+	else:
+		sound.play("sfx_binoculars_id")
 	var row := _shot_row(b.sp, res, "seen")
 	bino_ui.show_tag(b.sp, row["small"], row["stamps"], row["new"])
 	bino_ui.hide_hint()

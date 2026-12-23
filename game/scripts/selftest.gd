@@ -1,9 +1,10 @@
 extends Node
-## 자체 시험 (--selftest): 실제 입력을 흉내 내서 가방 메뉴, 카메라, 셔터, 뷰파인더, 쌍안경, 도감, 뒤로 가기를 차례로 해 본다.
+## 자체 시험 (--selftest): 실제 입력을 흉내 내서 가방 메뉴, 카메라, 셔터, 뷰파인더, 쌍안경, 도감, 수채 도판, 뒤로 가기를
+## 차례로 해 보고, 그때마다 맞는 소리가 났는지 본다(_heard).
 ## 실행: tools/check.sh 가 가상 화면에서 돌린다. 하나라도 틀리면 종료 코드 1.
 ## --expect_set=<벌 이름>을 주면 그 화면에서 그 벌을 골랐는지도 본다. --rotate면 화면을 돌려 본다.
-## --splash_live면 로딩 화면을 띄운 채 시작해서 눌러 넘기기부터 해 본다. 소리가 켜져 있으면(기본) 공원 음악과
-## 가방 먹먹함도 보고, --sound=0이면 음악이 돌지 않는지 본다. 끝으로 게임 시각이 기기 시계를 따르는지 본다.
+## --splash_live면 로딩 화면을 띄운 채 시작해서 눌러 넘기기부터 해 본다. 소리가 켜져 있으면(기본) 음악과 가방 먹먹함도
+## 보고, --sound=0이면 아무 소리도 나지 않는지 본다. 끝으로 게임 시각이 기기 시계를 따르는지 본다.
 
 var main: Node
 var failures: Array[String] = []
@@ -21,17 +22,22 @@ func run(main_node: Node) -> void:
 		await _frames(4)
 		_check(is_instance_valid(sp) and sp.t < SplashPlan.FADE_START, "켜면 로딩 화면이 덮여 있다")
 		var frames := 0
+		var sec := 0.0   # 로딩 화면이 세는 시간 (느린 프레임은 1/30초로 친다)
 		_press(Vector2(vs.x * 0.5, vs.y * 0.62), true)
 		while is_instance_valid(sp) and frames < 60:
 			await _frames(1)
 			frames += 1
+			sec += minf(get_process_delta_time(), 1.0 / 30.0)
 			if frames <= 6:
 				_move(Vector2(vs.x * 0.5, vs.y * (0.62 - 0.06 * frames)), Vector2(0.0, -vs.y * 0.06))
 		_press(Vector2(vs.x * 0.5, vs.y * 0.26), false)
 		_check(not is_instance_valid(sp), "누르면 로딩 화면이 사라진다 (%d프레임)" % frames)
-		_check(frames <= ceili(SplashPlan.SKIP_FADE * 30.0) + 3, "누르고 %.2f초 안에 사라진다 (%d프레임)" % [SplashPlan.SKIP_FADE, frames])
+		_check(sec <= SplashPlan.SKIP_FADE + 0.1, "누르면 %.2f초에 걸쳐 바로 사라진다 (%d프레임, %.2f초)" % [SplashPlan.SKIP_FADE, frames, sec])
 		await _wait(0.6)
 		_check(bag.is_closed(), "로딩 화면을 누른 손가락으로 가방이 열리지 않는다")
+		_heard("로딩 화면", ["jingle_launch"])
+		if bool(App.settings["sound"]):
+			_check(not main.sound.players["jingle_launch"].playing, "소리: 넘기면 로딩 징글이 줄어 멈춘다")
 	await _frames(15)
 
 	# 1. 기본 화면에는 뷰파인더와 셔터가 없고, 맨 아래에 가방 윗단이 보인다
@@ -62,6 +68,7 @@ func run(main_node: Node) -> void:
 	await _drag(Vector2(vs.x * 0.5, vs.y - 3.0), Vector2(0.0, -vs.y * 0.4))
 	await _wait(0.6)
 	_check(bag.is_closed(), "맨 아래 가장자리에서 시작한 밀기는 받지 않는다 (홈 제스처 자리)")
+	_heard("덜 밀고 놓기", ["sfx_bag_drag"], ["sfx_bag_open", "sfx_bag_close"])
 
 	# 4. 위로 밀면 가방이 열리고 시선이 화면 높이만큼 내려간다
 	await _open_bag(vs)
@@ -69,29 +76,50 @@ func run(main_node: Node) -> void:
 	_check(absf(main.camera.position.y - main.cam_base.y - main.view_cells.y) < 1.0, "시선이 화면 높이만큼 내려갔다")
 	var top_share: float = bag.top_px() / vs.y
 	_check(top_share > 0.4 and top_share < 0.6, "열린 가방은 화면 아래쪽 반쯤 (윗단 %.2f)" % top_share)
-	if bool(App.settings["sound"]):   # 공원 음악이 돌고, 가방을 열면 World 버스가 먹먹해진다
-		_check(main.music.player.playing, "소리: 공원 음악이 돈다")
-		var lp := AudioServer.get_bus_effect(AudioServer.get_bus_index("World"), 0) as AudioEffectLowPassFilter
-		_check(lp != null and lp.cutoff_hz < 1500.0, "소리: 가방을 열면 공원 소리가 먹먹하다 (%s Hz)" % (str(lp.cutoff_hz) if lp else "-"))
+	_heard("가방 열기", ["sfx_bag_drag", "sfx_bag_open", "sfx_tool_settle"], ["sfx_bag_close"])
+	if bool(App.settings["sound"]):   # 공원 음악과 환경음이 돌고, 가방을 열면 World 버스가 먹먹해진다
+		_check(main.sound.music.park.playing, "소리: 공원 음악이 돈다")
+		_check(main.sound.ambience.loops["amb_urban_river_park_bed"].playing, "소리: 환경음이 돈다")
+		_check(not main.sound.ambience.loops["amb_urban_river_park_night"].playing, "소리: 낮에는 풀벌레를 돌리지 않는다")
+		_check(_world_hz() < 1500.0, "소리: 가방을 열면 공원 소리가 먹먹하다 (%.0f Hz)" % _world_hz())
 	else:
-		_check(not main.music.player.playing, "소리를 끄면 공원 음악이 돌지 않는다")
+		_check(main.sound.music.park == null and main.sound.ambience.loops.is_empty(), "소리를 끄면 음악과 환경음을 만들지도 않는다")
 
 	# 5. 가방에서 도감을 누르면 도감이 열리고, 뒤로 가기로 닫으면 가방이 그대로 있다
 	await _click(bag.item_center("dogam"))
-	await _frames(3)
+	await _wait(main.sound.music.bank.dex_sec + 0.3)
 	_check(main.dex_ui.is_open(), "가방에서 도감 열기")
+	_heard("도감 열기", ["sfx_tool_press", "sfx_take_dogam", "sfx_dex_open"])
+	if bool(App.settings["sound"]):
+		_check(main.sound.music.dex.playing and main.sound.music.park.stream_paused, "소리: 도감을 펴면 도감 곡으로 바뀐다")
+		_check(_world_hz() > 15000.0, "소리: 도감 곡은 먹먹하지 않다 (%.0f Hz)" % _world_hz())
+		for b in ["Ambience", "Birds"]:
+			_check(_bus_db(b) < -15.0, "소리: 도감을 보는 동안 공원 소리는 작다 (%s %.0fdB)" % [b, _bus_db(b)])
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _frames(2)
 	_check(not main.dex_ui.is_open() and bag.is_open(), "뒤로 가기로 도감만 닫힌다")
+	await _wait(main.sound.music.bank.dex_sec + 0.2)
+	_heard("도감 덮기", ["sfx_dex_close"])
+	if bool(App.settings["sound"]):
+		_check(not main.sound.music.dex.playing and not main.sound.music.park.stream_paused, "소리: 도감을 덮으면 공원 음악으로 돌아온다")
+		_check(_world_hz() < 1500.0, "소리: 다시 가방 속처럼 먹먹하다 (%.0f Hz)" % _world_hz())
+		_check(_bus_db("Birds") > -0.1, "소리: 공원 소리가 제 크기로 돌아온다")
 
 	# 6. 카메라를 누르면 가방이 닫히고 뷰파인더와 셔터가 나온다
 	await _click(bag.item_center("camera"))
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
 	_check(main.tool == "camera" and cu.finder.visible and cu.shutter.visible, "카메라를 꺼내면 뷰파인더와 셔터가 나온다")
+	_heard("카메라 꺼내기", ["sfx_tool_press", "sfx_take_camera", "sfx_bag_close"])
 	if bool(App.settings["sound"]):
-		var lp2 := AudioServer.get_bus_effect(AudioServer.get_bus_index("World"), 0) as AudioEffectLowPassFilter
-		_check(lp2 != null and lp2.cutoff_hz > 15000.0, "소리: 가방을 닫으면 다시 또렷하다 (%s Hz)" % (str(lp2.cutoff_hz) if lp2 else "-"))
+		_check(_world_hz() > 15000.0, "소리: 가방을 닫으면 다시 또렷하다 (%.0f Hz)" % _world_hz())
 	_check(cu.shutter.get_rect().end.y <= bag.hint_top_px() + 1.0, "셔터는 가방 윗단·화살표 위에 있다")
+	var day_hour: float = main.clock_hour   # 해가 지면 괄호와 화살표가 밝은 색으로 바뀌고, 날이 밝으면 돌아온다
+	main.clock_hour = 22.0
+	await _wait(main.LINE_SEC + 0.2)
+	_check(cu.finder.color.is_equal_approx(PixelArt.COL["tag"]) and bag.arrows_lit.visible and bag.arrows.modulate.a < 0.01, "밤에는 괄호와 화살표가 밝다")
+	main.clock_hour = day_hour
+	await _wait(main.LINE_SEC + 0.2)
+	_check(cu.finder.color.is_equal_approx(PixelArt.COL["ink"]) and not bag.arrows_lit.visible, "낮에는 괄호와 화살표가 먹색이다")
 
 	# 7. 앉은 새에 맞추고 셔터를 누르면 도감에 오른다 (앉은 새가 보일 때까지 최대 10초 기다린다)
 	var target: Bird = null
@@ -113,6 +141,8 @@ func run(main_node: Node) -> void:
 		await _click(cu.shutter.get_rect().get_center())
 		var count_after := int(main.collection.entry(target.sp["id"]).get("photo", 0))
 		_check(count_after == count_before + 1 and main.collection.has_photo(target.sp["id"]), "셔터: %s 찍기 ('사진')" % target.sp["ko"])
+		await _wait(0.6)
+		_heard("새로 찾은 새 찍기", ["sfx_shutter", "jingle_new", "sfx_stamp"], ["sfx_photo_again", "sfx_photo_empty", "jingle_page"])
 
 	# 8. 빈 곳을 짧게 누르면 뷰파인더가 그 자리로 온다
 	var fc0: Vector2 = cu.finder.get_rect().get_center()
@@ -156,6 +186,7 @@ func run(main_node: Node) -> void:
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _frames(2)
 	_check(main.tool == "" and not cu.finder.visible and not cu.shutter.visible, "뒤로 가기로 카메라를 넣는다")
+	_heard("카메라 넣기", ["sfx_ui_back"])
 
 	# 13. 쌍안경: 가방에서 꺼내면 장면이 2배가 되고, 끄는 방향으로 시야가 옮겨 가며, 새를 겨눈 곳에 1초쯤 두면 '동정'
 	await _open_bag(vs)
@@ -182,6 +213,7 @@ func run(main_node: Node) -> void:
 	if bird == null:
 		failures.append("쌍안경: 화면 안에 앉은 새가 없어 시험하지 못했다")
 	else:
+		var photographed: bool = main.collection.has_photo(bird.sp["id"])
 		main.bino_aim = bird.drawn_rect().get_center()
 		await _wait(Binoculars.HOLD_SEC * 0.5)
 		_check(not main.collection.has_seen(bird.sp["id"]), "쌍안경: 겨누자마자는 알아보지 않는다")
@@ -192,6 +224,7 @@ func run(main_node: Node) -> void:
 		_check(main.bino_ring >= 1.0, "쌍안경: 동정한 새가 고리 안에 있는 동안 고리는 다 찬 채")
 		await _wait(0.6)
 		_check(int(main.collection.entry(bird.sp["id"]).get("seen", 0)) == 1, "쌍안경: 계속 겨누고 있어도 한 번만 센다")
+		_heard("쌍안경으로 알아보기", ["jingle_page" if photographed else "sfx_binoculars_id", "sfx_stamp"])
 	await _drag(Vector2(vs.x * 0.5, bag.hint_top_px() + 4.0), Vector2(0.0, -vs.y * 0.36))
 	await _until(func() -> bool: return bag.is_open() and not bag.is_settling(), 4.0)
 	_check(bag.is_open() and main.bino_amount < 0.01 and absf(main.camera.zoom.x - main.bg_px) < 0.01, "가방 자리에서 위로 밀면 가방이 열리고 쌍안경 시야가 걷힌다")
@@ -202,7 +235,41 @@ func run(main_node: Node) -> void:
 	await _wait(Binoculars.RAISE_SEC + 0.2)
 	_check(main.tool == "" and main.bino_amount <= 0.0 and absf(main.camera.zoom.x - main.bg_px) < 0.01, "뒤로 가기로 쌍안경을 넣으면 맨눈으로 돌아온다")
 
-	# 14. (--rotate) 화면을 돌리면 벌과 가방 배치를 다시 고르고, 앉아 있던 새는 새 장면 안에 다시 앉는다
+	# 14. 도감 쪽: 찾은 새의 칸을 누르면 펼쳐지고 받은 도장이 찍힌다. 그림판을 누르면 수채 도판이 붙고, 다시 누르거나
+	#     뒤로 가면 도판만 떨어진다. 도판이 붙은 채 '‹ 도감'을 누르면 격자로 돌아간다
+	var dex: CanvasLayer = main.dex_ui
+	await _open_bag(vs)
+	await _click(bag.item_center("dogam"))
+	await _frames(5)
+	main.sound.played.clear()
+	await _open_page()
+	_check(dex.page_open() and not dex.plate_open(), "도감: 찾은 새의 칸을 누르면 도감 쪽이 펼쳐진다")
+	await _wait(0.8)
+	_heard("도감 쪽 펼치기", ["sfx_dex_card", "sfx_dex_detail", "sfx_stamp"])
+	var board: Vector2 = Rect2(dex.page["board"]).get_center() * dex.u
+	await _click(board)
+	await _wait(0.3)
+	var paper: Rect2 = dex.plate_card.get_global_rect()
+	_check(dex.plate_open() and dex.plate.modulate.a == 1.0, "도판: 그림판을 누르면 붙는다")
+	_check(paper.has_point(board) and paper.position.x >= 0.0 and paper.end.x <= vs.x, "도판: 그림판 자리에, 화면 폭 안에 붙는다 %s" % str(paper))
+	_heard("도판 붙이기", ["sfx_dex_detail"])
+	await _click(board)
+	await _wait(0.4)
+	_check(dex.page_open() and not dex.plate_open() and not dex.plate.visible, "도판: 다시 누르면 떨어진다")
+	_heard("도판 떼기", ["sfx_ui_back"])
+	await _click(board)
+	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _wait(0.4)
+	_check(dex.page_open() and not dex.plate_open() and not dex.plate.visible, "도판: 뒤로 가기로 도판만 떨어진다")
+	await _click(board)
+	await _click(Rect2(dex.page["back"]).get_center() * dex.u)
+	_check(dex.is_open() and not dex.page_open() and not dex.plate.visible, "도판이 붙어 있어도 '‹ 도감'을 누르면 격자로 돌아간다")
+	await _click(dex.band_back.get_center())
+	_check(not dex.is_open() and bag.is_open(), "'‹ 가방'을 누르면 도감을 덮는다")
+	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _until(func() -> bool: return bag.is_closed(), 3.0)
+
+	# 15. (--rotate) 화면을 돌리면 벌과 가방 배치를 다시 고르고, 앉아 있던 새는 새 장면 안에 다시 앉는다
 	if App.args.has("rotate"):
 		var before_set: String = main.scene_set
 		var size: Vector2i = main.get_tree().root.size
@@ -221,13 +288,22 @@ func run(main_node: Node) -> void:
 		await _open_bag(vs2)
 		var br: Rect2 = bag.bag_rect_px()
 		_check(bag.is_open() and br.position.x >= 0.0 and br.end.x <= vs2.x + 1.0, "돌린 뒤 가방이 화면 안에 열린다: %s" % str(br))
+		await _click(bag.item_center("dogam"))   # 도판을 붙인 채 돌리면 새 화면 폭에 맞춰 다시 붙는다
+		await _frames(5)
+		await _open_page()
+		await _click(Rect2(dex.page["board"]).get_center() * dex.u)
+		main.get_tree().root.size = size
+		await _wait(0.3)
+		var again: Rect2 = dex.plate_card.get_global_rect()
+		_check(dex.plate_open() and again.has_point(Rect2(dex.page["board"]).get_center() * dex.u) and again.end.x <= size.x, "도판을 붙인 채 돌려도 그림판 자리에 있다: %s" % str(again))
 
-	# 15. 게임 시각은 기기 시계다 (결정 기록 2026-10-23). --hour로 멈춘 것을 풀면 기기 시각으로 간다
+	# 16. 게임 시각은 기기 시계다 (결정 기록 2026-10-23). --hour로 멈춘 것을 풀면 기기 시각으로 간다
 	main.clock_frozen = false
 	await _frames(2)
 	var dh := absf(main.clock_hour - TimeOfDay.real_hour())
 	_check(minf(dh, 24.0 - dh) < 1.0 / 60.0, "게임 시각은 기기 시계 (%s, 기기 %s)" % [TimeOfDay.format(main.clock_hour), TimeOfDay.format(TimeOfDay.real_hour())])
 
+	_heard("끝", [])
 	for f in failures:
 		printerr("자체 시험 실패: " + f)
 	print("자체 시험 %s (배경 %s)" % ["통과" if failures.is_empty() else "실패 %d건" % failures.size(), main.scene_set])
@@ -237,6 +313,40 @@ func run(main_node: Node) -> void:
 func _open_bag(vs: Vector2) -> void:
 	await _drag(Vector2(vs.x * 0.5, vs.y * 0.62), Vector2(0.0, -vs.y * 0.36))
 	await _until(func() -> bool: return main.bag.is_open() and not main.bag.is_settling(), 4.0)
+
+
+## 도감 격자에서 찾은 새 가운데 첫 칸을 누른다.
+func _open_page() -> void:
+	var dex: CanvasLayer = main.dex_ui
+	for i in main.db.list.size():
+		if main.collection.is_found(main.db.list[i]["id"]):
+			var card: Control = dex.grid.get_child(i)
+			dex.scroll.ensure_control_visible(card)
+			await _frames(2)
+			await _click(card.get_global_rect().get_center())
+			return
+
+
+## 앞에서 부른 뒤로 want의 소리가 모두 났고 no의 소리는 나지 않았는지. 소리를 끈 판이면 아무 소리도 없어야 한다.
+func _heard(what: String, want: Array, no: Array = []) -> void:
+	var played: Dictionary = main.sound.played
+	if bool(App.settings["sound"]):
+		for id: String in want:
+			_check(played.has(id), "소리 (%s): %s가 나야 한다" % [what, id])
+		for id: String in no:
+			_check(not played.has(id), "소리 (%s): %s가 나면 안 된다" % [what, id])
+	else:
+		_check(played.is_empty(), "소리를 끄면 아무 소리도 나지 않는다 (%s: %s)" % [what, str(played.keys())])
+	played.clear()
+
+
+## 공원 소리의 저역 통과 (가방을 열면 내려간다).
+func _world_hz() -> float:
+	return (AudioServer.get_bus_effect(AudioServer.get_bus_index("World"), 0) as AudioEffectLowPassFilter).cutoff_hz
+
+
+func _bus_db(bus: String) -> float:
+	return AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus))
 
 
 func _check(cond: bool, what: String) -> void:

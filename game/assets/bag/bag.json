@@ -1,5 +1,5 @@
 {
- "note": "디자인 세션 원본(1칸 = 1화소, 2026-10-22)과 배치값(art/bag/design_layout.json)에서 tools/bag_import.py가 만들었다. 도감 그림은 키트로 만든 그림(art/bag/kit_dogam.png). 좌표는 1080×2400 폰 화소.",
+ "note": "디자인 세션 원본(1칸 = 1화소, 2026-10-22)과 배치값(art/bag/design_layout.json)에서 tools/bag_import.py가 만들었다. 도감 그림은 키트로 만든 그림(art/bag/kit_dogam.png). file_en은 영어 화면에서 쓰는 그림. 좌표는 1080×2400 폰 화소.",
  "design_px": [
   1080,
   2400
@@ -8,6 +8,7 @@
  "tool_cell_px": 4,
  "bag": {
   "file": "bag.png",
+  "file_en": "bag_en.png",
   "size": [
    206,
    248
@@ -390,10 +391,10 @@
   "col_runs": [
    [
     42,
-    68
+    56
    ],
    [
-    129,
+    141,
     155
    ]
   ],
@@ -482,6 +483,7 @@
   },
   "dogam": {
    "file": "dogam.png",
+   "file_en": "dogam_en.png",
    "size": [
     67,
     89

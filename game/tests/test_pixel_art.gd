@@ -1,11 +1,11 @@
 extends "res://tests/test_case.gd"
-## 칸 그림(PixelArt)이 디자인 세션 원본(art/binoculars/, 1104 쌍안경·도장)과 화소까지 같은지.
+## 칸 그림(PixelArt)이 디자인 세션 원본(art/binoculars/ = 1104 쌍안경·도장, art/plates/ = 1224 영어판·수채 도판)과 화소까지 같은지.
 
-const ART := "res://../art/binoculars/"
+const ART := "res://../art/"
 
 
-func _ref(name: String) -> Image:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(ART + name))
+func _ref(name: String, dir := "binoculars/") -> Image:
+	var img := Image.load_from_file(ProjectSettings.globalize_path(ART + dir + name))
 	img.convert(Image.FORMAT_RGBA8)
 	return img
 
@@ -39,6 +39,55 @@ func test_tags_match_design() -> void:
 	same(PixelArt.tag("왜가리", "3번째 사진", [ph])["img"], _ref("tag_again_photo_waegari_1x.png"), "또 찍음")
 	same(PixelArt.tag("왜가리", "새로 찾았다!", [ph])["img"], _ref("tag_new_photo_waegari_1x.png"), "새로 찾았다 + 사진")
 	same(PixelArt.tag("붉은머리오목눈이", "새로 찾았다!", [dj])["img"], _ref("tag_long_bulgeunmeori_1x.png"), "긴 이름")
+
+
+## 긴 영어 이름: 폰(270칸)에서는 한 줄, 폴더블 바깥 화면(226칸)에서는 두 줄.
+func test_long_name_tags_match_design() -> void:
+	Texts.lang = "en"
+	var stamps := [PixelArt.stamp("seen"), PixelArt.stamp("photo")]
+	var small := String(Texts.get_text("complete_line"))
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	for row in [["passer_montanus", "sparrow"], ["suthora_webbiana", "parrotbill"]]:
+		for W in [270, 226]:
+			var got: Image = PixelArt.tag(Texts.name(db.by_id[row[0]]), small, stamps, W - 8)["img"]
+			same(got, _ref("tag_%s_%d.png" % [row[1], W], "plates/"), "%s 이름표 %d칸" % [row[1], W])
+	var two := []   # 좁은 화면에서 도장이 둘일 때 두 줄이 되는 종
+	for sp in db.list:
+		for W in [270, 226]:
+			var tag := PixelArt.tag(Texts.name(sp), small, stamps, W - 8)
+			check(tag["img"].get_width() <= W - 8, "%s 이름표가 %d칸 화면에 들어간다 (%d칸)" % [sp["en"], W, tag["img"].get_width()])
+			if (tag["frame"] as Rect2i).size.y > 31:
+				check(W == 226, "%s: 폰에서는 한 줄" % sp["en"])
+				two.append(sp["id"])
+	eq(two, ["passer_montanus", "streptopelia_orientalis", "suthora_webbiana"], "좁은 화면에서 두 줄인 종")
+	eq(Array(PixelArt.name_lines("Vinous-throated Parrotbill", 40)), ["Vinous-throated", "Parrotbill"], "더 나눌 띄어쓰기가 없으면 그대로 둔다")
+	eq(PixelArt.name_lines("Eurasian Tree Sparrow", 60).size(), 3, "두 줄로도 넘치면 한 줄 더")
+	Texts.lang = ""
+
+
+## 수채 도판을 붙이는 종이: 디자인 기준과 같고, 어느 폭에서나 열 종의 도판이 비율대로 들어가며 그림판의 새를 다 덮는다.
+func test_plate_cards_match_design() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	for lang in ["ko", "en"]:
+		Texts.lang = lang
+		for row in [["hypsipetes_amaurotis", "bulbul"], ["suthora_webbiana", "parrotbill"]]:
+			var size := Vector2i((load(db.by_id[row[0]]["plate"]) as Texture2D).get_size())
+			for W in [270, 226]:
+				same(PixelArt.plate_card(W, size)["img"], _ref("card_%s_%d_%s.png" % [lang, W, row[1]], "plates/"), "도판 종이 %s %d칸 %s" % [lang, W, row[1]])
+		for sp in db.list:
+			var size := Vector2i((load(sp["plate"]) as Texture2D).get_size())
+			for W in [226, 240, 270, 300, 453, 640]:
+				var card := PixelArt.plate_card(W, size)
+				var pic: Rect2i = card["pic"]
+				var what := "%s 도판 %s %d칸" % [sp["ko"], lang, W]
+				var credit := PixelArt.credit_lines(String(Texts.get_text("plate_credit")), pic.size.x).size()
+				check(pic.end.y + 10 + 9 + PixelArt.PLATE_CREDIT_LINE * (credit - 1) + 11 <= PixelArt.PLATE_CARD_H, "%s: 출처 %d줄까지 종이에 들어간다 (도판 %s)" % [what, credit, str(pic)])
+				check(absf(pic.size.x * float(size.y) / size.x - pic.size.y) <= 0.5, "%s: 비율" % what)
+				var at := Rect2i(card["pos"], (card["img"] as Image).get_size())
+				check(at.position.x >= 4 and at.end.x <= W - 4 and at.end.y < 248, "%s: 쪽 안에 들어가고 이름에 닿지 않는다 %s" % [what, str(at)])
+	Texts.lang = ""
 
 
 func test_hint_and_ring_match_design() -> void:
@@ -81,6 +130,20 @@ func test_dex_pages_match_design() -> void:
 	Texts.lang = ""
 
 
+## 1080×2400 폰(270×600칸)에서는 두 언어 모두 열 종의 도감 쪽이 한 화면에 들어간다(영어 이름이 두 줄이어도).
+func test_dex_pages_fit_phone() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	db.load_text("res://data/dex_ko.json", "ko")
+	db.load_text("res://data/dex_en.json", "en")
+	var e := {"first": "2026-11-28", "seen": 12, "photo": 12, "seen_first": "2026-11-28", "photo_first": "2026-11-28"}
+	for lang in ["ko", "en"]:
+		Texts.lang = lang
+		for sp in db.list:
+			eq((PixelArt.dex_page(sp, e, 1, 10, 270, 600)["img"] as Image).get_height(), 600, "%s 도감 쪽 %s" % [lang, sp["ko"]])
+	Texts.lang = ""
+
+
 ## 가장 좁은 화면(폴더블 바깥 화면 904×2316, UI 칸 4화소 → 226칸)에서도 한국어·영어 글이 잘리지 않는지.
 func test_texts_fit_narrow_screen() -> void:
 	var db := SpeciesDB.new()
@@ -96,7 +159,7 @@ func test_texts_fit_narrow_screen() -> void:
 		check(PixelArt.note_lines(hint, 20).size() > 1, "%s 카메라 안내: 아주 좁아도 끝난다" % lang)
 		var credit := String(Texts.get_text("plate_credit"))
 		check(PixelArt.credit_lines(credit, 242).size() == 1, "%s 도판 출처: 폰에서 한 줄" % lang)
-		for l in PixelArt.credit_lines(credit, 226 - 28):   # dex_ui.show_plate: 화면 226칸에서 도판 폭
+		for l in PixelArt.credit_lines(credit, 226 - 28):   # plate_card: 화면 226칸에서 도판 폭
 			var w: int = PixelArt.text("g9", l, Color.BLACK)["w"]
 			check(w <= 226 - 28, "%s 도판 출처: 좁은 화면에서 %d칸" % [lang, w])
 		# 도장 아래 글: 세 자리 횟수와 날짜, 아직 없는 도장 둘 다

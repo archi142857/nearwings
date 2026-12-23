@@ -26,6 +26,24 @@ func test_species_ids_and_sprites() -> void:
 		eq(String(sp["sci"]).to_lower().replace(" ", "_"), id, "%s: ID = 학명" % id)
 		check(sp["tex"]["stand"] != null, "%s: 기본 자세 그림" % id)
 		check(sp["flight"] in SpeciesDB.FLIGHT_TYPES, "%s: 비행 유형" % id)
+		check(sp["plate"] != "", "%s: 수채 도판" % id)
+
+
+## 날개 두 장은 크기가 같아야 번갈아 그려도 몸이 떨리지 않고, 앉은 그림의 발끝 줄과 맞출 줄이 있어야 앉을 때 튀지 않는다.
+func test_wing_sprites() -> void:
+	for sp in _db().list:
+		var id: String = sp["id"]
+		var up: Texture2D = sp["tex"]["fly"][0]
+		var down: Texture2D = sp["tex"]["fly"][1]
+		eq(up.get_size(), down.get_size(), "%s: 날개 올림과 내림의 크기" % id)
+		var h := up.get_height()
+		var row := int(sp["fly_feet_row"])
+		check(row > h / 2 and row < h, "%s: fly_feet_row %d (그림 높이 %d)" % [id, row, h])
+		eq(SpeciesDB.below_feet(sp, "fly"), h - 1 - row, "%s: 발끝 줄 아래로 내려가는 날개" % id)
+		# 날개 올린 그림에서는 몸이 발끝 줄 근처에서 끝난다 (왜가리는 다리를 뒤로 뻗어 몸이 더 위에 있다)
+		var used := up.get_image().get_used_rect()
+		var gap := row - (used.end.y - 1)
+		check(gap >= 0 and gap <= (20 if id == "ardea_cinerea" else 2), "%s: 몸 아랫줄이 발끝 줄에서 %d칸 위" % [id, gap])
 
 
 func test_three_sets_exist_with_right_shapes() -> void:

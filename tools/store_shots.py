@@ -6,6 +6,7 @@
 움직임이 다 끝난 뒤를 찍으려고 프레임 대신 게임 시간(--at)으로 찍는다.
 """
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image
@@ -31,15 +32,18 @@ SCENES = [
     ("guide", "도감", "Field guide",
      ["--dex", FOUND, SEEN, "--fresh", SAVE, "--at=1.0"]),
     ("dusk", "해 질 녘 공원", "Park at dusk",
-     ["--birds=ardea_cinerea,anas_platyrhynchos", "--hour=18.4", "--at=1.2", "--seed=3"]),
+     ["--birds=ardea_cinerea", "--pass=anas_platyrhynchos", "--hour=18.4", "--at=0.8", "--seed=3"]),
     ("bag", "가방", "Bag",
      ["--bag=1", "--hour=11", "--at=1.0"]),
+    ("night", "밤 공원", "Park at night",
+     ["--birds=anas_platyrhynchos,streptopelia_orientalis", "--hour=22", "--at=1.0", "--seed=16"]),
 ]
 
 
 def shoot(out: Path, lang: str, args: list[str]) -> list[str]:
     if out.exists():
         out.unlink()
+    args = [a.replace("store_save", f"store_{lang}_{out.stem[:2]}") for a in args]   # 여럿을 같이 찍어도 기록이 섞이지 않게
     cmd = ["--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", f"{W}x{H}", "--position", "0,0", "--",
            f"--capture={out}", f"--density={DENSITY}", "--seed=7", "--sound=0", "--ui=0", "--prewarm", f"--lang={lang}", *args]
     if not any(a.startswith("--hour=") for a in args):
@@ -85,14 +89,14 @@ def sheet() -> Path:
 def main() -> int:
     want = set(sys.argv[1:])
     bad = 0
+    jobs = []
     for lang in ["ko", "en"]:
         d = OUT / lang
         d.mkdir(parents=True, exist_ok=True)
-        for i, (key, ko, en, args) in enumerate(SCENES, 1):
-            if want and key not in want:
-                continue
-            out = d / f"{i:02d} {ko if lang == 'ko' else en}.png"
-            errors = shoot(out, lang, args)
+        jobs += [(d / f"{i:02d} {ko if lang == 'ko' else en}.png", lang, args)
+                 for i, (key, ko, en, args) in enumerate(SCENES, 1) if not want or key in want]
+    with ThreadPoolExecutor(godot_run.JOBS) as pool:
+        for (out, lang, _), errors in zip(jobs, pool.map(lambda j: shoot(*j), jobs)):
             ok = out.exists() and Image.open(out).size == (W, H) and Image.open(out).mode == "RGB" and out.stat().st_size < 8_000_000
             bad += (not ok) or bool(errors)
             print(("ok  " if ok and not errors else "!!  ") + f"{lang} {out.name} {out.stat().st_size // 1024 if out.exists() else 0}KB", *errors[:2])

@@ -97,6 +97,14 @@ func set_fade(a: float) -> void:
 	_refresh()
 
 
+## 뷰파인더 괄호의 색 (0 = 먹색, 1 = 밝은 색. main.line_light).
+func set_line(light: float) -> void:
+	var c := PixelArt.line_color(light)
+	if not c.is_equal_approx(finder.color):
+		finder.color = c
+		finder.queue_redraw()
+
+
 func _refresh() -> void:
 	var show := active and fade > 0.0
 	for n in [finder, shutter, hint]:
@@ -220,8 +228,10 @@ func show_shot(rows: Array) -> void:
 
 func _new_tag() -> TagView:
 	var tv := TagView.new()
+	tv.fit_width(main.view_px.x, main.ui_cell())
 	root.add_child(tv)
 	tags.append(tv)
+	tv.stamped.connect(func() -> void: main.sound.play("sfx_stamp"))
 	tv.finished.connect(func() -> void:
 		tags.erase(tv)
 		tv.queue_free())

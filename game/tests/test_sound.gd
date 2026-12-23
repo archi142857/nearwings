@@ -1,5 +1,72 @@
 extends "res://tests/test_case.gd"
-## 소리 섞기 (SoundMix, 04_사운드 계획 '넘겨주기')와 시간대 섞기 시험 줄기.
+## 소리: 넘겨받은 파일과 값(SoundBank), 섞기 계산(SoundMix, 04_사운드 계획 '넘겨주기'), 음악과 환경음의 움직임.
+
+const MUSIC := preload("res://scripts/audio/park_music.gd")
+const AMBIENCE := preload("res://scripts/audio/ambience.gd")
+
+
+func test_files_match_sounds_json() -> void:
+	var bank := SoundBank.new()
+	eq(bank.sounds.size(), 49, "소리 가짓수")
+	var buses: Array = SoundMix.WORLD_BUSES + SoundMix.DIRECT_BUSES
+	for id: String in bank.sounds:
+		var s: Dictionary = bank.sounds[id]
+		check(s["bus"] in buses, "%s 버스 %s" % [id, s["bus"]])
+		for i in s["files"].size():
+			var f: String = s["files"][i]
+			var st: AudioStream = load(SoundBank.DIR + f)
+			check(st != null, "%s가 있다" % f)
+			if st == null:
+				continue
+			near(st.get_length(), float(s["sec"][i]), 0.002, "%s 길이" % f)
+			if st is AudioStreamOggVorbis:
+				eq(st.loop, s["loop"], "%s 루프" % f)
+				eq(st.loop_offset, 0.0, "%s 루프 자리" % f)
+				eq(st.bpm, float(s.get("bpm", 0)), "%s bpm" % f)
+				eq(st.beat_count, int(s.get("beat_count", 0)), "%s 박 수" % f)
+				if s.has("bpm"):
+					near(st.get_length(), st.beat_count * 60.0 / st.bpm, 1e-3, "%s 길이 = 박자 길이" % f)
+			else:
+				eq((st as AudioStreamWAV).loop_mode, AudioStreamWAV.LOOP_DISABLED, "%s 루프" % f)
+		var out := bank.stream(id)
+		if out is AudioStreamRandomizer:
+			eq(out.streams_count, s["files"].size(), "%s 변형 수" % id)
+			near(out.random_pitch_semitones, float(s.get("random_pitch_semitones", 0.0)), 1e-4, "%s 무작위 음높이" % id)
+			near(out.random_volume_offset_db, float(s.get("random_volume_db", 0.0)), 1e-4, "%s 무작위 음량" % id)
+
+
+func test_loading_in_background() -> void:
+	var bank := SoundBank.new()
+	check(not bank.is_ready("sfx_shutter"), "읽으라고 하기 전에는 준비되지 않았다")
+	bank.request()
+	bank.finish()
+	for id: String in bank.sounds:
+		check(bank.is_ready(id) and bank.stream(id) != null, "%s를 뒤에서 읽었다" % id)
+
+
+func test_no_old_files() -> void:
+	# 목록에 없는 소리가 앱에 따라 들어가지 않는다
+	var listed := {}
+	var bank := SoundBank.new()
+	for id: String in bank.sounds:
+		for f: String in bank.sounds[id]["files"]:
+			listed[f] = true
+	for dir in DirAccess.get_directories_at(SoundBank.DIR):
+		for f in DirAccess.get_files_at(SoundBank.DIR + dir):
+			if f.get_extension() in ["ogg", "wav"]:
+				check(listed.has(dir + "/" + f), "%s/%s가 sounds.json에 있다" % [dir, f])
+
+
+func test_every_bird_and_perch_has_a_sound() -> void:
+	var bank := SoundBank.new()
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	for sp in db.list:
+		for what in ["in", "out", "pass"]:
+			var id := "sfx_wing_%s_%s" % [bank.wing.get(sp["flight"], "?"), what]
+			check(bank.sounds.has(id), "%s 날갯짓 %s" % [sp["ko"], id])
+	for kind: String in Perches.KINDS:
+		check(bank.sounds.has("sfx_land_%s" % bank.land.get(kind, "?")), "%s에 앉는 소리" % kind)
 
 
 func test_phase_weights_follow_background() -> void:
@@ -24,36 +91,104 @@ func test_equal_power_and_no_nan() -> void:
 		var power := 0.0
 		for i in range(1, 5):
 			power += pow(SoundMix.stem_gain(w[i]), 2.0)
-		near(power, 1.0, 1e-5, "%.2f시 색깔 층 세기 합" % h)
-		for v in SoundMix.stem_db(h):
-			check(is_finite(v) and v >= -80.01 and v <= 0.0001, "%.2f시 음량 %s" % [h, str(v)])
+		near(power, 1.0, 1e-5, "%.2f시 시간대 층 세기 합" % h)
+		for colour in [1.0, 0.7, 0.0]:
+			for v in SoundMix.stem_db(h, colour):
+				check(is_finite(v) and v >= -80.01 and v <= 0.0001, "%.2f시 음량 %s" % [h, str(v)])
 		h += 0.05
 
 
+func test_colour_layers_step_back() -> void:
+	var bank := SoundBank.new()
+	near(SoundMix.colour_gain(0.0, 0.0, bank.bird_db), 1.0, 1e-6, "새가 없으면 그대로")
+	near(linear_to_db(SoundMix.colour_gain(1.0, 0.0, bank.bird_db)), -3.0, 1e-3, "새가 있으면 −3dB")
+	near(SoundMix.colour_gain(1.0, 1.0, bank.bird_db), 0.0, 1e-6, "도구를 들면 끈다")
+	near(SoundMix.stem_db(12.0, 0.0)[0], 0.0, 1e-6, "그래도 바탕은 0dB")
+	near(SoundMix.stem_db(12.0, 0.0)[2], -80.0, 0.01, "낮 층은 꺼진다")
+
+
+func test_ambience_follows_hour() -> void:
+	var bank := SoundBank.new()
+	var breeze: Dictionary = bank.sounds["amb_urban_river_park_breeze"]["time_of_day_db"]
+	var insects: Dictionary = bank.sounds["amb_urban_river_park_night"]["time_of_day_db"]
+	near(SoundMix.phase_gain(12.0, breeze), 1.0, 1e-6, "낮 바람 0dB")
+	near(linear_to_db(SoundMix.phase_gain(0.0, breeze)), -5.0, 1e-3, "밤 바람 −5dB")
+	eq(SoundMix.phase_gain(12.0, insects), 0.0, "낮에는 풀벌레가 없다")
+	near(SoundMix.phase_gain(23.0, insects), 1.0, 1e-6, "밤 풀벌레 0dB")
+	near(linear_to_db(SoundMix.phase_gain(5.75, insects)), -10.0, 1e-3, "새벽 풀벌레 −10dB")
+
+
+func test_far_sounds_at_night() -> void:
+	var bank := SoundBank.new()
+	eq(AMBIENCE.shot_choices(bank, false, "").size(), 5, "낮에는 다섯 가지")
+	var night := AMBIENCE.shot_choices(bank, true, "")
+	night.sort()
+	eq(night, ["amb_shot_plop", "amb_shot_reeds"] as Array[String], "밤에는 물고기와 갈대만")
+	eq(AMBIENCE.shot_choices(bank, true, "amb_shot_plop"), ["amb_shot_reeds"] as Array[String], "앞에 난 것은 뺀다")
+
+
 func test_world_filter() -> void:
-	var closed := SoundMix.world_filter(0.0)
+	var end := SoundBank.new().muffle
+	eq(end, Vector2(1200.0, -5.0), "다 연 가방의 끝값 (사운드 세션, 2026-12-24)")
+	var closed := SoundMix.world_filter(0.0, end)
 	near(closed.x, 20000.0, 1e-3, "닫힌 가방: 저역 통과 없음")
 	near(closed.y, 0.0, 1e-6, "닫힌 가방: 음량 그대로")
-	var open := SoundMix.world_filter(1.0)
-	near(open.x, SoundMix.MUFFLE_HZ, 1e-3, "다 연 가방: 끝값")
-	near(open.y, SoundMix.MUFFLE_DB, 1e-6, "다 연 가방: 끝 음량")
-	near(SoundMix.world_filter(0.5).x, sqrt(20000.0 * SoundMix.MUFFLE_HZ), 1e-2, "가운데는 기하 평균")
-	check(SoundMix.MUFFLE_HZ >= 700.0 and SoundMix.MUFFLE_HZ <= 2000.0, "끝값은 사운드 세션 범위 0.7~2kHz")
-	check(SoundMix.MUFFLE_DB <= -3.0 and SoundMix.MUFFLE_DB >= -9.0, "끝 음량은 −3~−9dB")
+	var open := SoundMix.world_filter(1.0, end)
+	near(open.x, end.x, 1e-3, "다 연 가방: 끝값")
+	near(open.y, end.y, 1e-6, "다 연 가방: 끝 음량")
+	near(SoundMix.world_filter(0.5, end).x, sqrt(20000.0 * end.x), 1e-2, "가운데는 기하 평균")
 
 
-func test_demo_stems_loop_together() -> void:
-	# 다섯 줄기는 길이·박자가 같고 루프여야 함께 돈다 (가져오기 설정: loop, bpm 72, 64박)
-	var length := -1.0
-	for name in SoundMix.STEMS:
-		var s: AudioStreamOggVorbis = load("res://assets/audio/tod_demo/bgm_tod_demo_%s.ogg" % name)
-		check(s != null, "%s 줄기가 있다" % name)
-		if s == null:
-			continue
-		check(s.loop and s.loop_offset == 0.0, "%s 루프" % name)
-		eq(s.bpm, 72.0, "%s bpm" % name)
-		eq(s.beat_count, 64, "%s 박 수" % name)
-		near(s.get_length(), 64.0 * 60.0 / 72.0, 1e-3, "%s 길이 = 16마디" % name)
-		if length < 0.0:
-			length = s.get_length()
-		near(s.get_length(), length, 1e-6, "%s 길이가 다른 줄기와 같다" % name)
+func test_one_sound_after_shutter() -> void:
+	var new := {"new": true, "complete": false}
+	var done := {"new": false, "complete": true}
+	var again := {"new": false, "complete": false}
+	eq(SoundMix.shot_sound([]), "sfx_photo_empty", "빈 사진")
+	eq(SoundMix.shot_sound([again]), "sfx_photo_again", "이미 찾은 새")
+	eq(SoundMix.shot_sound([new, again]), "jingle_new", "새로 찾은 새가 먼저")
+	eq(SoundMix.shot_sound([again, new]), "jingle_new", "차례가 바뀌어도")
+	eq(SoundMix.shot_sound([new, done]), "jingle_page", "한 쪽 완성이 가장 먼저")
+
+
+func test_music_ducks_for_jingles() -> void:
+	var m: Node = MUSIC.new()
+	m.bank = SoundBank.new()
+	m.duck_for(m.bank.duck_hold["jingle_new"])
+	var t := 0.0
+	var seen := {}
+	while t < 3.2:
+		m.tick_duck(0.01)
+		t += 0.01
+		seen[snappedf(t, 0.01)] = m.duck
+	near(seen[0.06], 0.5, 0.06, "0.06초에 반쯤 내려간다")
+	near(seen[0.13], 1.0, 1e-6, "0.12초에 다 내려간다")
+	near(seen[1.79], 1.0, 1e-6, "1.8초까지 내려 둔다")
+	near(seen[2.25], 0.5, 0.03, "0.9초에 걸쳐 돌아온다")
+	near(seen[2.75], 0.0, 1e-6, "다 돌아왔다")
+	m.duck_for(m.bank.duck_hold["sfx_photo_again"])
+	m.tick_duck(0.01)
+	eq(m.duck, 0.0, "작은 확인음에는 내리지 않는다")
+	m.free()
+
+
+func test_music_rests_after_long_stay() -> void:
+	var m: Node = MUSIC.new()
+	m.bank = SoundBank.new()
+	var t := 0.0
+	while m.rest < 1.0 and t < 1200.0:
+		m.tick_rest(0.1)
+		t += 0.1
+	check(t > 8.0 * 60.0 + 7.9 and t < 8.0 * 60.0 + 10.2, "8분 뒤 8~10초에 걸쳐 끈다 (%.1f초)" % t)
+	var quiet := 0.0
+	while m.rest >= 1.0 and quiet < 1200.0:
+		m.tick_rest(0.1)
+		quiet += 0.1
+	check(quiet > 59.0 and quiet < 181.0, "1~3분 쉰다 (%.1f초)" % quiet)
+	var part := 32.0 * 60.0 / 72.0
+	near(fposmod(m.start_at / part + 0.5, 1.0), 0.5, 1e-4, "여덟 마디 경계에서 다시 들어온다 (%.2f초)" % m.start_at)
+	check(m.start_at < 133.0, "곡 안에서")
+	while m.rest > 0.0 and quiet < 1200.0:
+		m.tick_rest(0.1)
+		quiet += 0.1
+	eq(m.rest, 0.0, "다시 다 켜진다")
+	m.free()

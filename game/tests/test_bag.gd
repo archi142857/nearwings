@@ -82,17 +82,19 @@ func _check_items(d: Dictionary, lay: Dictionary, name: String) -> void:
 func test_index_map_keeps_pattern() -> void:
 	var d := _data()
 	var st: Dictionary = d["stretch"]
-	var img := (load("res://assets/bag/bag.png") as Texture2D).get_image()
-	var same := BagLayout.index_map(img.get_width(), 8, st["col_runs"], [0, 0])
-	eq(same.size(), img.get_width(), "그대로면 칸 수가 같다")
-	for plan in [[3, 3], [1, 0], [0, 2]]:
-		var map := BagLayout.index_map(img.get_width(), 8, st["col_runs"], plan)
-		eq(map.size(), img.get_width() + 8 * (plan[0] + plan[1]), "8칸 묶음을 더한 만큼 넓어진다 %s" % str(plan))
-		_continuous(img, map, true, "칸 %s" % str(plan))
-	for plan in [[-3, -3, -3], [2, 0, -1], [0, 4, 0]]:
-		var map := BagLayout.index_map(img.get_height(), 12, st["row_runs"], plan)
-		eq(map.size(), img.get_height() + 12 * (plan[0] + plan[1] + plan[2]), "12줄 묶음 %s" % str(plan))
-		_continuous(img, map, false, "줄 %s" % str(plan))
+	for file in [d["bag"]["file"], d["bag"]["file_en"]]:   # 영어 가방은 라벨이 더 넓다
+		var img := (load("res://assets/bag/" + String(file)) as Texture2D).get_image()
+		eq(Vector2(img.get_size()), Vector2(d["bag"]["size"][0], d["bag"]["size"][1]), "%s 크기" % file)
+		var same := BagLayout.index_map(img.get_width(), 8, st["col_runs"], [0, 0])
+		eq(same.size(), img.get_width(), "그대로면 칸 수가 같다")
+		for plan in [[3, 3], [1, 0], [0, 2]]:
+			var map := BagLayout.index_map(img.get_width(), 8, st["col_runs"], plan)
+			eq(map.size(), img.get_width() + 8 * (plan[0] + plan[1]), "8칸 묶음을 더한 만큼 넓어진다 %s" % str(plan))
+			_continuous(img, map, true, "%s 칸 %s" % [file, str(plan)])
+		for plan in [[-3, -3, -3], [2, 0, -1], [0, 4, 0]]:
+			var map := BagLayout.index_map(img.get_height(), 12, st["row_runs"], plan)
+			eq(map.size(), img.get_height() + 12 * (plan[0] + plan[1] + plan[2]), "12줄 묶음 %s" % str(plan))
+			_continuous(img, map, false, "%s 줄 %s" % [file, str(plan)])
 
 
 ## 새 그림에서 이웃한 두 줄(칸)이 원본에서도 이웃한 줄과 같은 내용이다 (늘이거나 줄인 곳에 이음매가 없다).

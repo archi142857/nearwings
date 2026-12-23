@@ -7,6 +7,7 @@ extends Control
 ## 쌍안경은 t0 = 0, stay 1.5초. 카메라는 t0 = 0.10(번쩍인 뒤), stay 2.0초.
 ## 자리(anchor)는 틀 아래 가운데가 아니라 '그림 가운데 x, 틀 아래끝 y'다(화면 화소).
 
+signal stamped    # 새 도장이 닿았다
 signal finished
 
 const DROP := 6
@@ -29,6 +30,7 @@ var out := -1.0
 var alpha_mul := 1.0
 var anchor := Vector2.ZERO
 var clamp_rect := Rect2()      # 그림이 들어가야 할 곳 (화면 화소, 비어 있으면 안 막는다)
+var max_w := 0                 # 이보다 넓으면(칸) 이름을 여러 줄로 나눈다. fit_width로 정한다
 var pic: TextureRect
 var fly: TextureRect
 
@@ -49,6 +51,11 @@ func _rect() -> TextureRect:
 	return r
 
 
+## 이름표가 화면 양옆에서 4칸은 떨어지게 한다. view_w: 화면 폭(화소), cell: UI 칸. start보다 먼저 부른다.
+func fit_width(view_w: float, cell: int) -> void:
+	max_w = int(view_w) / cell - 8
+
+
 ## name: 이름(굵게), small: 작은 줄, stamps: 보일 도장 그림들, new_i: 이번에 찍는 도장 번호(-1 = 없음).
 func start(name: String, small: String, stamps: Array, new_i: int, cell: int, start_at: float, stay_sec: float) -> void:
 	u = cell
@@ -56,13 +63,13 @@ func start(name: String, small: String, stamps: Array, new_i: int, cell: int, st
 	stay = stay_sec
 	new_index = new_i
 	name_text = name
-	info = PixelArt.tag(name, small, stamps)
+	info = PixelArt.tag(name, small, stamps, max_w)
 	var shown: Image = info["img"]
 	if new_i >= 0:   # 새 도장은 따로 찍는다: 이름표 그림에서는 그 자리를 비운다
 		var bare: Array = stamps.duplicate()
 		var st: Image = stamps[new_i]
 		bare[new_i] = Image.create_empty(st.get_width(), st.get_height(), false, Image.FORMAT_RGBA8)
-		shown = PixelArt.tag(name, small, bare)["img"]
+		shown = PixelArt.tag(name, small, bare, max_w)["img"]
 		fly.texture = PixelArt.texture(st)
 	pic.texture = PixelArt.texture(shown)
 	pic.size = Vector2(shown.get_size()) * u
@@ -105,7 +112,10 @@ func frame_bottom_offset() -> float:
 func _process(delta: float) -> void:
 	if info.is_empty():
 		return
+	var before := t - t0
 	t += delta
+	if new_index >= 0 and before < STAMP_LAND and t - t0 >= STAMP_LAND:
+		stamped.emit()
 	if out < 0.0 and not held and t >= land_time() + stay:
 		out = 0.0
 	var a := clampf((t - t0) / FADE_IN, 0.0, 1.0)
@@ -132,7 +142,9 @@ func _layout() -> void:
 	var x := anchor.x - pic.size.x * 0.5
 	var y := anchor.y - frame_bottom_offset()
 	if clamp_rect.size.x > 0.0:
-		x = clampf(x, clamp_rect.position.x, maxf(clamp_rect.position.x, clamp_rect.end.x - pic.size.x))
+		var right := clamp_rect.end.x - pic.size.x
+		x = clampf(x, clamp_rect.position.x, right) if right >= clamp_rect.position.x \
+				else (clamp_rect.position.x + right) * 0.5   # 들어갈 곳보다 넓으면 가운데
 		y = maxf(y, clamp_rect.position.y)
 	pic.position = Vector2(round(x / u) * u, round(y / u) * u + (press - drop) * u)
 	pic.visible = lt >= 0.0

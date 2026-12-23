@@ -15,7 +15,7 @@ var root: Control
 var shade: ColorRect
 var mat: ShaderMaterial
 var ring: TextureRect
-var ring_shown := -1.0
+var ring_shown := Vector2(-1.0, 0.0)   # 지금 그려 둔 고리: 채운 정도, 선의 밝기
 var tag: TagView
 var hint: TextureRect
 var hint_done := false
@@ -40,6 +40,7 @@ func setup(main_node: Node) -> void:
 	hint = _rect()
 	tag = TagView.new()
 	tag.visible = false
+	tag.stamped.connect(func() -> void: main.sound.play("sfx_stamp"))
 	root.add_child(tag)
 	set_frame(1.0, 0.0)
 
@@ -79,8 +80,9 @@ func on_resized() -> void:
 	var cusp: float = vs.y * 0.5 + sqrt(maxf(0.0, r * r - g * g))
 	var cy := minf(cusp + 75.0 * u / 4.0, main.bag.hint_top_px() - 6.0 * u - hint.size.y * 0.5)
 	hint.position = Vector2(round((vs.x - hint.size.x) * 0.5), round(cy - hint.size.y * 0.5))
-	ring_shown = -1.0
+	ring_shown = Vector2(-1.0, 0.0)
 	tag.clamp_rect = Rect2(SIDE * u, UiStyle.insets().y + SIDE * u, vs.x - 2 * SIDE * u, vs.y)
+	tag.fit_width(vs.x, u)
 
 
 ## 테두리: 원 크기 배율과 어둠 알파 (들고 내릴 때 Binoculars.raise_state, 가방을 밀면 함께 걷힌다).
@@ -102,12 +104,12 @@ func set_shown(on: bool, a: float) -> void:
 	tag.alpha_mul = a if on else 0.0
 
 
-## 겨눈 곳 고리: 가운데 화면 점과 채운 정도(0~1).
-func place_ring(at: Vector2, progress: float) -> void:
-	var p := clampf(progress, 0.0, 1.0)
-	if not is_equal_approx(p, ring_shown):
-		ring_shown = p
-		_set_image(ring, PixelArt.ring(p))
+## 겨눈 곳 고리: 가운데 화면 점, 채운 정도(0~1), 선의 밝기(main.line_light).
+func place_ring(at: Vector2, progress: float, light: float) -> void:
+	var want := Vector2(clampf(progress, 0.0, 1.0), light)
+	if not want.is_equal_approx(ring_shown):
+		ring_shown = want
+		_set_image(ring, PixelArt.ring(want.x, want.y))
 	ring.position = (at - ring.size * 0.5).round()
 
 

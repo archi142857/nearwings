@@ -1,124 +1,121 @@
 extends Node
-## 공원 음악 (시험): 다섯 줄기를 AudioStreamSynchronized 하나로 함께 돌리며 시간대 무게로 섞고(SoundMix),
-## 가방을 들여다보는 만큼 World 버스에서 먹먹하게 한다.
-## 지금 줄기는 사운드 세션의 '시간대 섞기 시험'(사용자 컴퓨터 `멀티 세션용 공유 폴더\사운드\1023 시간대 섞기 시험\`)이고
-## 게임 곡이 아니다. M6 재미 시험부터 소리를 넣으므로(결정 기록 2026-10-23) 기본으로 켜고, 시험용 설정에서 끌 수 있다(--sound=0).
-##
-## 버스(`04_사운드 계획.md` '넘겨주기' 제안): Master(HardLimiter −1dB) ← World(저역 통과) ← Music.
-## 환경음·새 소리가 생기면 World로, 효과음·UI는 Master로 바로 보낸다(먹먹해지지 않게).
+## 공원 음악과 도감 곡. 공원 곡은 다섯 줄기를 AudioStreamSynchronized 하나로 함께 돌리며 섞는다(SoundMix).
+##   새가 없을 때: 바탕 + 시간대 층. 새가 있으면 시간대 층만 조금 물러난다.
+##   쌍안경이나 카메라를 들면 시간대 층을 끄고 바탕만 둔다.
+##   징글이 울리는 동안 음악 전체를 내린다. 도감을 펴면 도감 곡으로 바꾸고 덮으면 공원 곡으로 돌아온다.
+##   오래 머물면 음악을 잠깐 쉬고, 곡의 다른 부분에서 다시 들어온다.
+## 얼마나, 몇 초에 걸쳐 바꾸는지는 모두 sounds.json 값이다(SoundBank).
 
-const DIR := "res://assets/audio/tod_demo"
-const FADE_IN := 1.5      # 켤 때 (초)
-const FADE_OUT := 0.5     # 끌 때
+const FADE_IN := 1.5       # 켤 때 (초)
+const FADE_OUT := 0.5      # 끌 때
+const PART_BEATS := 32     # 공원 곡은 여덟 마디씩 다섯 부분이다. 쉬었다 들어올 때는 그 경계에서 시작한다
 
 var main: Node
-var player: AudioStreamPlayer
+var bank: SoundBank
+var rng := RandomNumberGenerator.new()   # 새 움직임(App.rng)과 따로 둔다
+var park: AudioStreamPlayer
 var sync: AudioStreamSynchronized
-var enabled := false
-var level := 0.0          # 0~1, 켜고 끌 때 부드럽게
+var dex: AudioStreamPlayer
+var on := false
+var level := 0.0           # 켜고 끄기 (0~1)
+var bird := 0.0            # 새가 있는 정도
+var tool := 0.0            # 도구를 든 정도
+var book := 0.0            # 도감 곡으로 넘어간 정도
+var duck := 0.0            # 징글 때문에 내린 정도
+var duck_left := 0.0       # 앞으로 더 내려 둘 시간
+var rest := 0.0            # 오래 머물러 쉬는 정도 (1 = 음악 없음)
+var rest_left := 0.0       # 앞으로 더 쉴 시간
+var rest_fade := 8.0
+var stay := 0.0            # 쉬지 않고 머문 시간
+var start_at := 0.0        # 공원 곡을 다시 틀 때 시작할 자리 (초)
 
 
-static func ensure_buses() -> void:
-	var master := 0
-	var has_limiter := false
-	for i in AudioServer.get_bus_effect_count(master):
-		has_limiter = has_limiter or AudioServer.get_bus_effect(master, i) is AudioEffectHardLimiter
-	if not has_limiter:
-		var lim := AudioEffectHardLimiter.new()
-		lim.ceiling_db = -1.0
-		AudioServer.add_bus_effect(master, lim)
-	if AudioServer.get_bus_index("World") < 0:
-		AudioServer.add_bus()
-		var w := AudioServer.bus_count - 1
-		AudioServer.set_bus_name(w, "World")
-		AudioServer.set_bus_send(w, "Master")
-		var lp := AudioEffectLowPassFilter.new()
-		lp.cutoff_hz = SoundMix.OPEN_HZ
-		lp.db = AudioEffectFilter.FILTER_12DB
-		AudioServer.add_bus_effect(w, lp)
-	if AudioServer.get_bus_index("Music") < 0:
-		AudioServer.add_bus()
-		var m := AudioServer.bus_count - 1
-		AudioServer.set_bus_name(m, "Music")
-		AudioServer.set_bus_send(m, "World")
-
-
-## World 버스를 가방 흐림 정도 a에 맞춘다.
-static func set_world(a: float) -> void:
-	var w := AudioServer.get_bus_index("World")
-	if w < 0:
-		return
-	var f := SoundMix.world_filter(a)
-	var lp := AudioServer.get_bus_effect(w, 0) as AudioEffectLowPassFilter
-	if lp:
-		lp.cutoff_hz = f.x
-	AudioServer.set_bus_volume_db(w, f.y)
-
-
-func setup(main_node: Node) -> void:
+func setup(main_node: Node, sound_bank: SoundBank) -> void:
 	main = main_node
-	add_to_group("sound_players")   # App.quit()이 끝내기 전에 stop_now()를 부른다
-	ensure_buses()
+	bank = sound_bank
+
+
+## 파일을 다 읽었으면 재생 노드를 만든다. 아직이면 다음 프레임에 다시 본다.
+func _build() -> bool:
+	var ids := SoundMix.STEMS.map(func(s: String) -> String: return "bgm_park_" + s)
+	if not (ids + ["bgm_dex"]).all(bank.is_ready):
+		return false
 	sync = AudioStreamSynchronized.new()
-	sync.stream_count = SoundMix.STEMS.size()
-	for i in SoundMix.STEMS.size():
-		sync.set_sync_stream(i, load("%s/bgm_tod_demo_%s.ogg" % [DIR, SoundMix.STEMS[i]]))
-	player = AudioStreamPlayer.new()
-	player.stream = sync
-	player.bus = "Music"
-	player.volume_db = linear_to_db(SoundMix.FLOOR)
-	add_child(player)
+	sync.stream_count = ids.size()
+	for i in ids.size():
+		sync.set_sync_stream(i, bank.stream(ids[i]))
+	park = _player(sync)
+	dex = _player(bank.stream("bgm_dex"))
+	return true
 
 
-func set_enabled(on: bool) -> void:
-	enabled = on
-	if on and not player.playing:
-		_mix()
-		player.play()
+func _player(stream: AudioStream) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.bus = "Music"
+	add_child(p)
+	return p
+
+
+## 징글이 울린다: sec초 동안 음악을 내려 둔다.
+func duck_for(sec: float) -> void:
+	duck_left = maxf(duck_left, sec)
 
 
 func _process(delta: float) -> void:
-	if not player:
+	if not park and not (on and _build()):
 		return
-	var target := 1.0 if enabled else 0.0
-	level = move_toward(level, target, delta / (FADE_IN if enabled else FADE_OUT))
-	if player.playing:
-		if level <= 0.0 and not enabled:
-			player.stop()
-		else:
-			_mix()
-	player.volume_db = linear_to_db(maxf(level, SoundMix.FLOOR))
-	set_world(main.bag.focus() if main.bag else 0.0)
+	level = move_toward(level, 1.0 if on else 0.0, delta / (FADE_IN if on else FADE_OUT))
+	bird = move_toward(bird, 1.0 if main.spawner.bird_present() else 0.0, delta / bank.bird_sec)
+	var held: bool = main.tool != ""
+	tool = move_toward(tool, 1.0 if held else 0.0, delta / (bank.tool_off_sec if held else bank.tool_on_sec))
+	book = move_toward(book, 1.0 if main.dex_ui.is_open() else 0.0, delta / bank.dex_sec)
+	tick_duck(delta)
+	tick_rest(delta)
 
-
-func _mix() -> void:
-	var db := SoundMix.stem_db(main.clock_hour)
+	var db := SoundMix.stem_db(main.clock_hour, SoundMix.colour_gain(bird, tool, bank.bird_db))
 	for i in db.size():
 		sync.set_sync_stream_volume(i, db[i])
+	var gain := level * db_to_linear(bank.duck_db * duck)
+	_run(park, level > 0.0 and rest < 1.0, gain * (1.0 - rest) * cos(book * PI * 0.5), start_at)
+	park.stream_paused = book >= 1.0   # 도감을 보는 동안 멈춰 두었다가 그 자리부터 잇는다
+	_run(dex, level > 0.0 and book > 0.0, gain * sin(book * PI * 0.5), 0.0)
 
 
-## 앱이 뒤로 가면(홈 버튼, 다른 앱) 음악을 멈추고, 돌아오면 그 자리부터 잇는다 (안드로이드·iOS).
-func _notification(what: int) -> void:
-	if not player:
+func _run(p: AudioStreamPlayer, wanted: bool, gain: float, from: float) -> void:
+	p.volume_db = SoundMix.to_db(gain)
+	if wanted and not p.has_stream_playback():
+		p.play(from)
+	elif not wanted and p.has_stream_playback():
+		p.stop()
+
+
+func tick_duck(delta: float) -> void:
+	var down := duck_left > 0.0
+	duck = move_toward(duck, 1.0 if down else 0.0, delta / (bank.duck_in if down else bank.duck_out))
+	duck_left = maxf(0.0, duck_left - delta)
+
+
+## 공원에 오래 머물면 음악을 천천히 끄고 1~3분 쉬었다가 다시 켠다. 도감을 보는 시간은 세지 않는다.
+func tick_rest(delta: float) -> void:
+	if rest_left > 0.0:
+		rest = move_toward(rest, 1.0, delta / rest_fade)
+		if rest >= 1.0:
+			rest_left -= delta
 		return
-	if what == NOTIFICATION_APPLICATION_PAUSED:
-		player.stream_paused = true
-	elif what == NOTIFICATION_APPLICATION_RESUMED:
-		player.stream_paused = false
+	rest = move_toward(rest, 0.0, delta / rest_fade)
+	if book <= 0.0:
+		stay += delta
+	if stay >= bank.stay_sec:
+		stay = 0.0
+		rest_left = rng.randf_range(bank.rest_sec.x, bank.rest_sec.y)
+		rest_fade = rng.randf_range(bank.rest_fade.x, bank.rest_fade.y)
+		var s: Dictionary = bank.sounds["bgm_park_bed"]
+		start_at = rng.randi_range(0, int(s["beat_count"]) / PART_BEATS - 1) * PART_BEATS * 60.0 / float(s["bpm"])
 
 
-## 바로 멈춘다 (앱을 끝낼 때).
 func stop_now() -> void:
-	enabled = false
 	level = 0.0
-	if player:
-		player.stop()
-
-
-func _exit_tree() -> void:
-	# 재생을 멈추고 줄기를 놓는다. 앱은 App.quit()으로 끝내야 오디오 서버가 재생을 치운 뒤 끝난다.
-	# 무비 메이커(--quit-after)처럼 엔진이 바로 끝나면 '자원이 남았다' 알림이 뜬다(tools/audio_check.py가 거른다).
-	if player:
-		player.stop()
-		player.stream = null
-	sync = null
+	for p in [park, dex]:
+		if p:
+			p.stop()

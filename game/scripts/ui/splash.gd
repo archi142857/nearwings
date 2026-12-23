@@ -12,6 +12,8 @@ extends CanvasLayer
 ##   --lang=ko|en(이름 언어), --splash_live(--selftest에서도 그대로 띄움). --capture·--selftest로 돌릴 때는
 ##   이 인자들을 주지 않으면 나오지 않는다.
 
+signal started                  # 움직이기 시작했다 (징글이 이때 울린다)
+signal leaving(skipped: bool)   # 걷히기 시작해 공원이 보인다. skipped: 눌러서 넘겼다
 signal finished
 
 const DATA_PATH := "res://assets/splash/splash.json"
@@ -32,6 +34,8 @@ var name_tex: Texture2D
 var item_bg := RID()
 var item_name := RID()
 var done := false
+var begun := false
+var left := false
 var recording := ""
 var rec_frame := 0
 
@@ -122,7 +126,14 @@ func _process(delta: float) -> void:
 	if wait > 0:
 		wait -= 1
 		return
+	if not begun:
+		begun = true
+		if not left:
+			started.emit()
 	t += minf(delta, 1.0 / 30.0)   # 느린 프레임에서도 건너뛰지 않고 조금 느려질 뿐
+	if not left and t >= SplashPlan.FADE_START:
+		left = true
+		leaving.emit(false)
 	_apply()
 	if SplashPlan.fade(t, skip_at, skip_from) <= 0.0:
 		_finish()
@@ -135,6 +146,9 @@ func skip() -> void:
 	skip_from = SplashPlan.fade(t, skip_at, skip_from)
 	skip_at = t
 	wait = 0
+	if not left:
+		left = true
+		leaving.emit(true)
 
 
 func _input(event: InputEvent) -> void:

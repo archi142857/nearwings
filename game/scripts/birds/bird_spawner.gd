@@ -40,6 +40,11 @@ func active_birds() -> Array[Bird]:
 	return out
 
 
+## 새가 와 있는지 (날아가는 새는 뺀다). 음악의 시간대 층이 물러날 때를 정한다.
+func bird_present() -> bool:
+	return active_birds().any(func(b: Bird) -> bool: return b.state != Bird.State.LEAVING)
+
+
 ## 다음에 올 새: 화면과 상관없이 종 목록에서 고른다. 지금은 모두 같은 확률이고, 출현표가 생기면 그 무게를 쓴다.
 func next_species() -> Dictionary:
 	return db.list[App.rng.randi_range(0, db.list.size() - 1)]
@@ -68,10 +73,8 @@ func find_spot(sp: Dictionary, inner: Rect2, tries := 40) -> Dictionary:
 ## 화면 캡처·자체 시험용: 한 마리는 앉혀 두고(오래 머물게) 한 마리는 지나가게 한다. 두 마리가 함께 있는 드문 때다.
 func prewarm() -> void:
 	var view: Rect2 = main.view_rect()
-	if App.args.has("birds"):   # 화면 캡처용(스토어 화면): 정한 종을 앉혀 두고 지나가는 새는 없다
-		for id in String(App.args["birds"]).split(","):
-			if not db.by_id.has(id):
-				continue
+	if App.args.has("birds") or App.args.has("pass"):   # 화면 캡처용: 정한 종만 앉혀 두고(--birds) 지나가게 한다(--pass)
+		for id in String(App.args.get("birds", "")).split(",", false):
 			for tries in 40:
 				waiting = db.by_id[id]
 				var bb := _spawn(view, true)
@@ -79,16 +82,21 @@ func prewarm() -> void:
 					bb.stay = 600.0
 					break
 		waiting = {}
+		for id in String(App.args.get("pass", "")).split(",", false):
+			_pass_midway(_spawn_passer(view, db.by_id[id]))
 		return
 	for tries in 40:
 		var b := _spawn(view, true)
 		if b != null:
 			b.stay = 60.0
 			break
-	var p := _spawn_passer(view)
-	if p != null:
-		p.t = p.dur * 0.45
-		p._process(0.0)
+	_pass_midway(_spawn_passer(view, next_species()))
+
+
+## 지나가는 새를 화면 가운데쯤 와 있게 한다.
+func _pass_midway(b: Bird) -> void:
+	b.t = b.dur * 0.45
+	b._process(0.0)
 
 
 ## 벌이 바뀌었을 때(회전·접기·창 크기): 앉아 있던 새는 새 장면에서 자리를 다시 찾아 그대로 앉히고, 날던 새는 치운다.
@@ -144,7 +152,7 @@ func _process(delta: float) -> void:
 			_spawn(view, false)
 	elif App.rng.randf() < BirdRules.arrival_rate(present) * delta:
 		if App.rng.randf() < BirdRules.PASS_CHANCE:
-			_spawn_passer(view)
+			_spawn_passer(view, next_species())
 		else:
 			retry = RETRY
 			_spawn(view, false)
@@ -168,8 +176,7 @@ func _spawn(view: Rect2, instant: bool) -> Bird:
 	return b
 
 
-func _spawn_passer(view: Rect2) -> Bird:
-	var sp := next_species()
+func _spawn_passer(view: Rect2, sp: Dictionary) -> Bird:
 	var from_left := App.rng.randf() < 0.5
 	var y := App.rng.randf_range(view.position.y + 20.0, view.position.y + view.size.y * 0.6)
 	var a := Vector2(view.position.x - 40.0 if from_left else view.end.x + 40.0, y)
@@ -185,6 +192,7 @@ func _make(sp: Dictionary) -> Bird:
 	b.bird_cell = main.bird_cell()
 	b.step = main.pixel_step()
 	b.snap_cells = bool(App.settings["snap_motion"])
+	b.sounded.connect(func(what: String) -> void: main.sound.play_bird(b, what))
 	layer.add_child(b)
 	return b
 

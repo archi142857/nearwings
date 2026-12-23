@@ -31,6 +31,39 @@ func test_blend_t_in_range() -> void:
 		check(b[2] >= 0.0 and b[2] <= 1.0, "%.2f시 섞는 정도 %.3f" % [i * 0.25, b[2]])
 
 
+## 공원 위의 선(가방 화살표, 카메라 괄호, 쌍안경 고리)은 어느 시각에나 배경과 밝기가 달라야 보인다. 벌마다 구운 그림에서
+## 선이 놓이는 곳(괄호와 고리는 화면 가운데, 화살표는 아래 잔디)의 대비(WCAG) 가운데값을 잰다. 가장 낮은 때는 색이 바뀌는 19:03, 5:18쯤이다.
+func test_lines_are_visible_all_day() -> void:
+	for s in Layout.SET_NAMES:
+		var baked := {}
+		for p in TimeOfDay.BIRD_TINT:
+			baked[p] = (load("res://assets/habitats/urban_river_park/%s/baked_%s.png" % [s, p]) as Texture2D).get_image()
+		var size: Vector2 = baked["day"].get_size()
+		for i in 96:
+			var hour := i * 0.25
+			var c := PixelArt.line_color(float(TimeOfDay.is_dark(hour)))
+			var arrow := Color(c, 0.55 if TimeOfDay.is_dark(hour) else 1.0)
+			for row in [["괄호", Rect2(0.1, 0.25, 0.8, 0.5), c, 2.0], ["고리", Rect2(0.1, 0.25, 0.8, 0.5), Color(c, 0.6), 1.5],
+					["화살표", Rect2(0.45, 0.93, 0.1, 0.05), arrow, 1.6]]:
+				var got := _contrast(baked, hour, Rect2((row[1] as Rect2).position * size, (row[1] as Rect2).size * size), row[2])
+				check(got >= float(row[3]), "%s %s %s: 대비 %.2f (%.1f 이상이어야 보인다)" % [s, TimeOfDay.format(hour), row[0], got, row[3]])
+
+
+## 이 시각의 배경에서 area 안의 점들과 그 위에 line을 얹은 색의 대비 가운데값.
+func _contrast(baked: Dictionary, hour: float, area: Rect2, line: Color) -> float:
+	var b := TimeOfDay.blend(hour)
+	var out := []
+	for y in 12:
+		for x in 12:
+			var p := Vector2i(area.position + area.size * Vector2(x, y) / 12.0)
+			var bg: Color = (baked[b[0]] as Image).get_pixelv(p).lerp((baked[b[1]] as Image).get_pixelv(p), b[2])
+			var l0 := bg.srgb_to_linear().get_luminance()
+			var l1 := bg.lerp(Color(line, 1.0), line.a).srgb_to_linear().get_luminance()
+			out.append((maxf(l0, l1) + 0.05) / (minf(l0, l1) + 0.05))
+	out.sort()
+	return out[out.size() / 2]
+
+
 func test_real_hour_is_device_clock() -> void:
 	var t := Time.get_time_dict_from_system()
 	var h := TimeOfDay.real_hour()

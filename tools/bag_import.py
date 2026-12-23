@@ -9,10 +9,13 @@
   - tag_*_1x.png, chevron_1x.png  이름표와 기본 화면 화살표 (새 칸)
   - design_layout.json    디자인 세션의 배치값(`배치.json`): 폰 화면 자리, 그림자, 움직임
   - kit_dogam.png         키트로 만든 도감 그림(1칸 = 1화소). 게임의 도감은 이 그림을 쓴다. 이 파일만 바꾸면 도감 그림이 바뀐다
+  - bag_en.png, dogam_en.png  영어 화면의 가방(라벨만 다르다)과 도감(표지 글자만 다르다). 크기와 자리는 한국어 그림과 같다
+                          (`디자인 원본\\1224 영어판·수채 도판\\`, 2026-12-24)
   - bag_f4.png            원본과 배치값으로 그린 가방 속 화면 (tools/screenshots.py가 견주는 기준)
 출력 (game/assets/bag/):
   - bag.png               가방 (206×248칸)
   - dogam.png, binoculars.png, camera.png, arrows.png, tag_*.png  (새 칸 = 1화소, 배경 투명)
+  - bag_en.png, dogam_en.png  영어 화면에서 bag.png, dogam.png 대신 쓴다 (bag.json의 file_en)
   - bag.json              폰(1080×2400) 화면 자리, 늘이고 줄일 수 있는 줄·칸, 그림자
 
 시안 좌표: 가방 한 칸 = 5화소(배경 칸), 도구 한 칸 = 4화소(새 칸). 가방 윗단은 다 열었을 때 화면 위에서 1160화소.
@@ -91,8 +94,14 @@ def main() -> None:
     top, bottom = rows[0], rows[-1]
     left = [int(np.where(lining[y])[0].min()) for y in range(top, bottom + 1)]
     right = [int(np.where(lining[y])[0].max()) for y in range(top, bottom + 1)]
-    col_runs = [r for r in periodic_runs(bag, 8, 1) if r[1] - r[0] >= 16]
+    # 옆으로 늘일 칸은 라벨이 더 넓은 영어 가방으로 잰다. 한국어 가방에서도 무늬가 이어져야 한다
+    bag_en = np.array(Image.open(ART / "bag_en.png").convert("RGB"))
+    assert bag_en.shape == bag.shape, "영어 가방은 한국어 가방과 크기가 같아야 한다"
+    Image.fromarray(bag_en, "RGB").save(OUT / "bag_en.png")
+    col_runs = [r for r in periodic_runs(bag_en, 8, 1) if r[1] - r[0] >= 14]
+    assert all((bag[:, i] == bag[:, i + 8]).all() for a, b in col_runs for i in range(a, b + 1))
     row_runs = [r for r in periodic_runs(bag, 12, 0) if r[1] - r[0] >= 24]
+    assert all((bag_en[i] == bag_en[i + 12]).all() for a, b in row_runs for i in range(a, b + 1))
 
     tools = lay["tools"]
     pieces = {
@@ -105,11 +114,14 @@ def main() -> None:
     # 도감: 키트 그림을 그대로 쓰고, 그림이 있는 부분의 가운데를 DOGAM_CENTER에 4화소 칸으로 맞춘다
     dogam = np.array(Image.open(ART / "kit_dogam.png").convert("RGBA"))
     Image.fromarray(dogam, "RGBA").save(OUT / "dogam.png")
+    dogam_en = np.array(Image.open(ART / "dogam_en.png").convert("RGBA"))
+    assert (dogam_en[..., 3] == dogam[..., 3]).all(), "영어 도감은 한국어 도감과 모양이 같아야 한다"
+    Image.fromarray(dogam_en, "RGBA").save(OUT / "dogam_en.png")
     ys, xs = np.where(dogam[..., 3] > 0)
     vis = (int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1))
     vis_tl = [math.floor((DOGAM_CENTER[i] - vis[i] * TOOL_CELL / 2) / TOOL_CELL + 0.5) * TOOL_CELL for i in (0, 1)]
     dogam_tl = [vis_tl[0] - int(xs.min()) * TOOL_CELL, vis_tl[1] - int(ys.min()) * TOOL_CELL]
-    pieces["dogam"] = {"file": "dogam.png", "size": [int(dogam.shape[1]), int(dogam.shape[0])], "tl_px": dogam_tl,
+    pieces["dogam"] = {"file": "dogam.png", "file_en": "dogam_en.png", "size": [int(dogam.shape[1]), int(dogam.shape[0])], "tl_px": dogam_tl,
                        "px_per_cell": TOOL_CELL}
     # 이름표는 그림(빈 둘레 포함) 아래 8화소, 가운데 맞춤 (키트의 미리보기와 같다)
     tag, (l, t, r, b) = opaque(ART / "tag_dogam_1x.png")
@@ -133,11 +145,11 @@ def main() -> None:
     bag_shadow = lay["motion"]["bag_shadow_on_ground"]
     data = {
         "note": "디자인 세션 원본(1칸 = 1화소, 2026-10-22)과 배치값(art/bag/design_layout.json)에서 tools/bag_import.py가 만들었다. "
-                "도감 그림은 키트로 만든 그림(art/bag/kit_dogam.png). 좌표는 1080×2400 폰 화소.",
+                "도감 그림은 키트로 만든 그림(art/bag/kit_dogam.png). file_en은 영어 화면에서 쓰는 그림. 좌표는 1080×2400 폰 화소.",
         "design_px": lay["screen_px"],
         "bag_cell_px": BAG_CELL,
         "tool_cell_px": TOOL_CELL,
-        "bag": {"file": "bag.png", "size": [bag_w, bag_h], "tl_px": bag_tl},
+        "bag": {"file": "bag.png", "file_en": "bag_en.png", "size": [bag_w, bag_h], "tl_px": bag_tl},
         "lining": {"top": top, "bottom": bottom, "left": left, "right": right},
         "stretch": {"col_period": 8, "col_runs": col_runs, "row_period": 12, "row_runs": row_runs},
         "hint_rows": HINT_PX // BAG_CELL,
@@ -155,7 +167,7 @@ def main() -> None:
                        "strength": 0.28, "min_focus": 0.25},
     }
     assert "0.28*max(a, 0.25)" in bag_shadow["strength"], "그림자 세기 식이 바뀌었으면 위 값도 고친다"
-    (OUT / "bag.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    (OUT / "bag.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     print(f"가방 {bag_w}×{bag_h}칸, 안감 {top}~{bottom}행, 늘일 칸 {col_runs}, 늘일 줄 {row_runs}")
     for k, v in pieces.items():
         print(f"  {k}: {v['size'][0]}×{v['size'][1]} (한 칸 {v['px_per_cell']}화소), 왼쪽 위 {v['tl_px']}화소")

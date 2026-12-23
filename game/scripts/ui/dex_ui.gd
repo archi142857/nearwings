@@ -4,7 +4,8 @@ extends CanvasLayer
 ##   못 찾은 칸은 실루엣과 '???'. 열 수는 화면 폭에 따라 짝수(폴더블 접는 선에서 깔끔하게 나뉘게).
 ## 도감 쪽: 그림판(새), 국명, 영명·학명, 몸길이·상태, 설명(`05_도감 글.md`), 큰 도장 두 칸과 날짜·횟수, '한 쪽 완성'.
 ##   그동안 새로 받은 도장은 쪽을 펼친 뒤 0.35초·0.55초에 찍힌다(찍힘 0.10초, 도장 칸 2 → 1.5 → 1배).
-##   그림판의 새를 누르면 수채 도판('Aves (Korea) 조류 도감', 결정 기록 2026-11-06·07)이 뜬다. 누르거나 뒤로 가면 닫힌다.
+##   그림판을 누르면 수채 도판('Aves (Korea) 조류 도감', 결정 기록 2026-11-06·07)이 그 자리에 붙고, 다시 누르거나 뒤로
+##   가면 떨어진다. 쪽과 함께 넘어가서 설명을 읽으며 볼 수 있다(디자인 원본 1224).
 ## 그림은 UI 칸(main.ui_cell(), 폰 4화소)으로 그리고 정수배로 키운다. 새 그림만 칸 경계 섞기 재질로 그린다.
 
 const PAGE_MAX := 300            # 쪽의 글·그림 폭 (칸). 넓은 화면은 가운데에 둔다
@@ -13,7 +14,10 @@ const CARD_MIN := 116            # 격자 칸 최소 폭 (칸)
 const CARD_LINE := 76            # 격자 칸: 발끝 줄 (칸 위끝에서)
 const STAMP_AT := [0.35, 0.55]   # 도감 쪽: 새 도장이 닿는 때
 const STAMP_SEC := 0.10
-const PLATE_DIR := "res://assets/plates/"
+const PLATE_DROP := 6            # 수채 도판은 이만큼(칸) 위에서 내려와 붙는다
+const PLATE_DROP_SEC := 0.20
+const PLATE_IN_SEC := 0.12       # 붙을 때와 뗄 때 알파
+const PLATE_OUT_SEC := 0.25
 
 var main: Node
 var db: SpeciesDB
@@ -35,9 +39,12 @@ var page_x := 0.0                # 쪽 그림의 화면 왼쪽 (화소)
 var page_t := -1.0               # 쪽을 펼친 뒤 지난 시간 (도장 찍는 움직임)
 var pending: Array[String] = []  # 이번에 찍는 도장
 var fly := {}                    # 도장 종류 → TextureRect
-var plate: Control
+var plate: Control               # 수채 도판. 쪽 그림 위에 있어서 쪽을 넘기면 같이 움직인다
 var plate_pic: TextureRect
-var plate_card: TextureRect
+var plate_card: TextureRect      # 도판 자리만 뚫린 종이 (도판 위, PixelArt.plate_card)
+var plate_on := false            # 붙어 있다 (떼면 바로 false이고, 그림은 잠깐 남아 사라진다)
+var plate_t := 0.0               # 붙이고 지난 시간
+var plate_at := Vector2.ZERO     # 붙은 자리 (쪽 안, 화소)
 var press_at := Vector2.ZERO
 
 
@@ -85,22 +92,12 @@ func setup(main_node: Node, species_db: SpeciesDB, coll: Collection, mat: Shader
 		fly[kind] = _rect(page_box)
 
 	plate = Control.new()
-	plate.mouse_filter = Control.MOUSE_FILTER_STOP
-	plate.visible = false
-	plate.gui_input.connect(_on_plate_input)
-	root.add_child(plate)
-	var dim := ColorRect.new()
-	dim.color = Color(PixelArt.COL["dark"], 0.72)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plate.add_child(dim)
-	plate_card = _rect(plate)
-	plate_pic = TextureRect.new()
-	plate_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plate_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	plate_pic.stretch_mode = TextureRect.STRETCH_SCALE
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE   # 누르기와 넘기기는 아래의 쪽 그림이 받는다
+	page_box.add_child(plate)
+	plate_pic = _rect(plate)
 	plate_pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	plate.add_child(plate_pic)
+	plate_card = _rect(plate)
+	_clear_plate()
 	visible = false
 
 
@@ -130,27 +127,29 @@ func page_open() -> bool:
 
 
 func plate_open() -> bool:
-	return visible and plate.visible
+	return page_open() and plate_on
 
 
 func open() -> void:
+	main.sound.play("sfx_dex_open")
 	visible = true
 	page_scroll.visible = false
-	plate.visible = false
+	_clear_plate()
 	refresh()
 
 
 func close() -> void:
+	main.sound.play("sfx_dex_close")
 	visible = false
 	page_scroll.visible = false
-	plate.visible = false
+	_clear_plate()
 	page_t = -1.0
 
 
 ## 뒤로 가기: 수채 도판 → 도감 쪽 → 격자 차례로 닫는다. 닫은 것이 있으면 true.
 func back() -> bool:
-	if plate.visible:
-		plate.visible = false
+	if plate_open():
+		hide_plate()
 		return true
 	if page_scroll.visible:
 		close_page()
@@ -168,7 +167,7 @@ func on_resized() -> void:
 	if page_scroll.visible and not page_sp.is_empty():
 		_render_page(page_sp, false)
 		if plate.visible:
-			show_plate(page_sp)
+			_lay_plate()
 
 
 func _cells() -> Vector2i:
@@ -293,7 +292,10 @@ func _card(sp: Dictionary, card_w: int, card_h: int) -> TextureButton:
 	pic.size = (tex_size * k).round()
 	pic.position = Vector2(round((card_w * u - pic.size.x) * 0.5), round(CARD_LINE * u - (SpeciesDB.feet_row(sp) + 1) * k))
 	btn.add_child(pic)
-	btn.pressed.connect(func() -> void: show_detail(sp))
+	btn.pressed.connect(func() -> void:   # 끌어서 넘기려고 짚은 것일 수 있어, 소리는 뗄 때 낸다
+		main.sound.play("sfx_dex_card")
+		main.sound.play("sfx_dex_detail")
+		show_detail(sp))
 	return btn
 
 
@@ -307,7 +309,7 @@ func _on_band_input(ev: InputEvent) -> void:
 
 ## 종의 도감 쪽을 펼친다. animate면 그동안 새로 받은 도장을 찍는 움직임을 보인다.
 func show_detail(sp: Dictionary, animate := true) -> void:
-	plate.visible = false
+	_clear_plate()
 	page_scroll.scroll_vertical = 0
 	_render_page(sp, animate)
 
@@ -338,15 +340,23 @@ func _render_page(sp: Dictionary, animate: bool) -> void:
 
 
 func close_page() -> void:
+	main.sound.play("sfx_ui_back")
 	page_scroll.visible = false
-	plate.visible = false
+	_clear_plate()
 	page_t = -1.0
 	refresh()
 
 
 func _process(delta: float) -> void:
-	if page_t < 0.0 or not page_scroll.visible:
+	if not page_open():
 		return
+	_move_plate(delta)
+	if page_t >= 0.0:
+		_move_stamps(delta)
+
+
+func _move_stamps(delta: float) -> void:
+	var before := page_t
 	page_t += delta
 	var landed := 0
 	for i in pending.size():
@@ -364,6 +374,8 @@ func _process(delta: float) -> void:
 			k = 1.5
 		else:
 			landed += 1
+			if before < at:
+				main.sound.play("sfx_stamp")
 		t.visible = true
 		var sz := Vector2(r.size) * u * k
 		t.size = sz.round()
@@ -387,58 +399,59 @@ func _on_page_input(ev: InputEvent) -> void:
 	if ev.position.distance_to(press_at) > UiStyle.dp(12, App.density()):
 		return   # 끌어서 넘긴 것
 	var p: Vector2 = ev.position / u
-	var back: Rect2i = page["back"]
-	if Rect2(back).grow(2.0).has_point(p):
+	if Rect2(page["back"]).grow(2.0).has_point(p):
 		close_page()
-	elif Rect2(page["board"]).has_point(p):
-		show_plate(page_sp)
+	elif Rect2(page["board"]).grow(4.0).has_point(p):   # 붙은 도판 종이의 폭과 같다 (폰)
+		if plate_on:
+			hide_plate()
+		else:
+			show_plate()
 
 
 # ---- 수채 도판 ----
 
-func has_plate(sp: Dictionary) -> bool:
-	return ResourceLoader.exists(PLATE_DIR + String(sp["id"]) + ".webp")
-
-
-## 수채 도판을 도감 쪽 위에 붙인 그림처럼 띄운다(종이 둘레, 아래에 출처). 모양은 디자인 세션이 정하기 전의 임시.
-func show_plate(sp: Dictionary) -> void:
-	if not has_plate(sp):
+## 지금 펼친 쪽의 그림판 자리에 수채 도판을 붙인다. 도판이 없는 종은 그대로 둔다.
+func show_plate() -> void:
+	if page_sp["plate"] == "":
 		return
-	var tex: Texture2D = load(PLATE_DIR + String(sp["id"]) + ".webp")
-	var vs: Vector2 = main.view_px
-	var cells := _cells()
-	var pad := 6
-	var credit_text := String(Texts.get_text("plate_credit"))
-	var avail_w := mini(cells.x - 2 * 8, PAGE_MAX - 8)
-	var pw := maxi(avail_w - 2 * pad, int(PixelArt.text("g9", credit_text, PixelArt.COL["ink_soft"])["w"]) + 4)
-	pw = mini(pw, cells.x - 16 - 2 * pad)
-	var credits := []   # 출처: 좁은 화면(폴더블 바깥 화면)에서는 두 줄
-	for l in PixelArt.credit_lines(credit_text, pw):
-		credits.append(PixelArt.text("g9", l, PixelArt.COL["ink_soft"]))
-	var credit_h := int(credits[0]["h"]) + PixelArt.LINE * (credits.size() - 1)
-	var ph := int(round(pw * float(tex.get_height()) / float(tex.get_width())))
-	var max_ph := cells.y - 2 * 24 - 2 * pad - 24 - PixelArt.LINE * (credits.size() - 1)
-	if ph > max_ph:
-		ph = max_ph
-		pw = int(round(ph * float(tex.get_width()) / float(tex.get_height())))
-	var cw := pw + 2 * pad
-	var ch := pad + ph + 8 + credit_h + pad + 2
-	var img := Image.create_empty(cw, ch, false, Image.FORMAT_RGBA8)
-	img.fill(PixelArt.COL["crease"])
-	img.fill_rect(Rect2i(1, 1, cw - 2, ch - 2), PixelArt.COL["paper"])
-	img.fill_rect(Rect2i(pad - 1, pad - 1, pw + 2, ph + 2), PixelArt.COL["crease"])
-	for i in credits.size():
-		PixelArt.put_text(img, credits[i], (cw - int(credits[i]["w"])) / 2, pad + ph + 8 + PixelArt.LINE * i)
-	_show(plate_card, img)
-	plate.position = Vector2.ZERO
-	plate.size = vs
-	plate_card.position = (((vs - plate_card.size) * 0.5) / u).round() * u
-	plate_pic.texture = tex
-	plate_pic.position = plate_card.position + Vector2(pad, pad) * u
-	plate_pic.size = Vector2(pw, ph) * u
+	plate_pic.texture = load(page_sp["plate"])
+	_lay_plate()
+	plate_on = true
+	plate_t = 0.0
 	plate.visible = true
+	main.sound.play("sfx_dex_detail")
 
 
-func _on_plate_input(ev: InputEvent) -> void:
-	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed:
-		plate.visible = false
+## 도판을 뗀다. 0.25초 동안 사라진다.
+func hide_plate() -> void:
+	plate_on = false
+	main.sound.play("sfx_ui_back")
+
+
+## 움직임 없이 바로 치운다 (쪽을 닫거나 다른 쪽을 펼 때).
+func _clear_plate() -> void:
+	plate_on = false
+	plate.visible = false
+	plate.modulate.a = 0.0
+
+
+## 종이와 도판을 지금 화면 폭에 맞춰 놓는다.
+func _lay_plate() -> void:
+	var card := PixelArt.plate_card(_cells().x, plate_pic.texture.get_size())
+	var pic: Rect2i = card["pic"]
+	_show(plate_card, card["img"])
+	plate_pic.position = Vector2(pic.position) * u
+	plate_pic.size = Vector2(pic.size) * u
+	plate_at = Vector2(card["pos"]) * u
+	plate.position = plate_at
+
+
+func _move_plate(delta: float) -> void:
+	if not plate.visible:
+		return
+	plate_t += delta
+	plate.modulate.a = move_toward(plate.modulate.a, 1.0 if plate_on else 0.0, delta / (PLATE_IN_SEC if plate_on else PLATE_OUT_SEC))
+	plate.visible = plate_on or plate.modulate.a > 0.0
+	if plate_on:
+		var drop := (1.0 - Binoculars.ease_out_cubic(minf(plate_t / PLATE_DROP_SEC, 1.0))) * PLATE_DROP
+		plate.position = plate_at - Vector2(0.0, round(drop * u))
