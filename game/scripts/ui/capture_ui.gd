@@ -125,7 +125,7 @@ func on_resized() -> void:
 	var bottom := minf(main.bag.hint_top_px() - dp(14), vs.y - ins.w - dp(20))
 	shutter.position = Vector2(round((vs.x - shutter.size.x) * 0.5), round(bottom - shutter.size.y))
 	var u: int = main.ui_cell()
-	var hint_img := PixelArt.note([Texts.get_text("camera_hint")])
+	var hint_img := PixelArt.note(PixelArt.note_lines(String(Texts.get_text("camera_hint")), int(vs.x) / u))
 	hint.texture = PixelArt.texture(hint_img)
 	hint.size = Vector2(hint_img.get_size()) * u
 	hint.position = Vector2(round((vs.x - hint.size.x) * 0.5), shutter.position.y - dp(12) - hint.size.y)

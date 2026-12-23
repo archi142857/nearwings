@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""기기 크기별 화면 캡처. 가상 화면(xvfb)에서 Godot를 소프트웨어 OpenGL로 띄워 찍는다.
+"""기기 크기별 화면 캡처. 사용자 화면에 띄우지 않고 찍는다(tools/godot_run.py).
 
 결과: build/shots/<기기>.png 와 한눈에 보는 build/shots/sheet.png
 사용법: python3 tools/screenshots.py [기기 이름 ...] [-- 게임 인자 ...]
 """
 import math
-import os
-import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))   # -I 로 돌리면 이 폴더가 빠진다
+import godot_run
 OUT = ROOT / "build" / "shots"
 
 # 이름, 너비, 높이, 1dp 화소 수
@@ -89,20 +90,17 @@ VARIANTS = [
 EXTRA_DEVICES = [("qhd_1440x3120", 1440, 3120, 3.5)]
 
 
-def godot_path():
-    tools = os.environ.get("NEARWINGS_TOOLS") or ("/home/claude/tools" if Path("/home/claude").is_dir() else str(Path.home() / "nearwings-tools"))
-    return os.environ.get("GODOT") or f"{tools}/godot/Godot_v4.7.2-stable_linux.x86_64"
-
-
 def capture(name, w, h, dens, extra, scene_args=("--prewarm", "--hour=12")):
     out = OUT / f"{name}.png"
     if out.exists():
         out.unlink()
-    cmd = ["xvfb-run", "-a", "-s", "-screen 0 3200x3200x24", godot_path(), "--path", str(ROOT / "game"),
-           "--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", f"{w}x{h}", "--position", "0,0", "--",
-           f"--capture={out}", f"--density={dens}", "--seed=7", "--frames=40", "--sound=0", "--lang=ko", *scene_args, *extra]
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
-    errors = [l for l in (r.stdout + r.stderr).splitlines() if ("ERROR" in l or "SCRIPT ERROR" in l) and "ALSA" not in l and "audio" not in l.lower()]
+    # 여럿을 같이 찍어도 도감 기록이 섞이지 않게 저장 파일을 따로 쓰고, 지난번 기록이 남지 않게 빈 도감에서 시작한다
+    args = [a.replace("shot_save", f"shot_{name}") for a in (*scene_args, *extra)]
+    if any(a.startswith("--save=") for a in args) and "--fresh" not in args:
+        args.append("--fresh")
+    r = godot_run.run(["--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", f"{w}x{h}", "--position", "0,0", "--",
+                       f"--capture={out}", f"--density={dens}", "--seed=7", "--frames=40", "--sound=0", "--lang=ko", *args])
+    errors = [l for l in r.stdout.splitlines() if ("ERROR" in l or "SCRIPT ERROR" in l) and "ALSA" not in l and "audio" not in l.lower()]
     ok = out.exists() and Image.open(out).size == (w, h)
     return ok, errors
 
@@ -262,20 +260,18 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     chosen = [d for d in DEVICES if not args or d[0] in args]
     failed = 0
-    for name, w, h, dens in chosen:
-        ok, errors = capture(name, w, h, dens, extra)
-        print(f"{'ok ' if ok and not errors else '!! '} {name} {w}x{h} @{dens}" + (f"  오류 {len(errors)}건: {errors[0]}" if errors else ""))
-        failed += (not ok) or bool(errors)
-    names = [d[0] for d in chosen]
+    jobs = [(name, f"{w}x{h} @{dens}", (name, w, h, dens, extra)) for name, w, h, dens in chosen]
     if not args:
         size = {d[0]: d[1:] for d in DEVICES + EXTRA_DEVICES}
         for name, dev, vargs in VARIANTS:
             w, h, dens = size[dev]
             hour = [] if any(a.startswith("--hour=") for a in vargs) else ["--hour=12"]
-            ok, errors = capture(name, w, h, dens, extra, ("--prewarm", *hour, *vargs))
-            print(f"{'ok ' if ok and not errors else '!! '} {name} ({dev})" + (f"  오류 {len(errors)}건: {errors[0]}" if errors else ""))
+            jobs.append((name, f"({dev})", (name, w, h, dens, extra, ("--prewarm", *hour, *vargs))))
+    with ThreadPoolExecutor(godot_run.JOBS) as pool:
+        for (name, what, _), (ok, errors) in zip(jobs, pool.map(lambda j: capture(*j[2]), jobs)):
+            print(f"{'ok ' if ok and not errors else '!! '} {name} {what}" + (f"  오류 {len(errors)}건: {errors[0]}" if errors else ""))
             failed += (not ok) or bool(errors)
-            names.append(name)
+    names = [j[0] for j in jobs]
     if not extra and any(d[0] == "phone_1080x2400" for d in chosen):
         failed += not color_check()
     if not args and not extra:

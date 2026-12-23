@@ -8,32 +8,26 @@
 
 사용법: python3 tools/audio_check.py
 """
-import os
-import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
 
 ROOT = Path(__file__).resolve().parent.parent
-
-
-def godot_path():
-    tools = os.environ.get("NEARWINGS_TOOLS") or ("/home/claude/tools" if Path("/home/claude").is_dir() else str(Path.home() / "nearwings-tools"))
-    return os.environ.get("GODOT") or f"{tools}/godot/Godot_v4.7.2-stable_linux.x86_64"
+sys.path.insert(0, str(ROOT / "tools"))   # -I 로 돌리면 이 폴더가 빠진다
+import godot_run
 
 
 def record(out_dir: Path, bag: str) -> Path:
     out = out_dir / bag / "f.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["xvfb-run", "-a", "-s", "-screen 0 1200x1400x24", godot_path(), "--path", str(ROOT / "game"),
-           "--rendering-driver", "opengl3", "--resolution", "270x600", "--write-movie", str(out),
-           "--fixed-fps", "30", "--quit-after", "180", "--",
-           "--density=0.65", "--seed=7", "--hour=12", "--sound=1", "--nosplash", f"--bag={bag}"]
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
-    errors = [l for l in (r.stdout + r.stderr).splitlines()
+    r = godot_run.run(["--rendering-driver", "opengl3", "--resolution", "270x600", "--write-movie", str(out),
+                       "--fixed-fps", "30", "--quit-after", "180", "--",
+                       "--density=0.65", "--seed=7", "--hour=12", "--sound=1", "--nosplash", f"--bag={bag}"], timeout=600)
+    errors = [l for l in r.stdout.splitlines()
               if ("ERROR" in l or "SCRIPT ERROR" in l) and "resources still in use at exit" not in l and "ALSA" not in l]
     if errors:
         raise SystemExit("엔진 오류: " + errors[0])
@@ -58,8 +52,8 @@ def measure(path: Path):
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        closed = measure(record(tmp, "0"))
-        opened = measure(record(tmp, "1"))
+        with ThreadPoolExecutor(godot_run.JOBS) as pool:
+            closed, opened = pool.map(lambda bag: measure(record(tmp, bag)), ("0", "1"))
     print(f"가방 닫음: RMS {closed[0]:.1f}dBFS, 피크 {closed[1]:.1f}dBFS, 2kHz 위 {closed[2] * 100:.3f}%")
     print(f"가방 엶:   RMS {opened[0]:.1f}dBFS, 피크 {opened[1]:.1f}dBFS, 2kHz 위 {opened[2] * 100:.3f}%")
     ok = (-27.0 <= closed[0] <= -17.0 and closed[1] <= -1.0

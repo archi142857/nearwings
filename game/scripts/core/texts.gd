@@ -1,26 +1,26 @@
 class_name Texts
 extends RefCounted
 ## 화면 글. 기기 언어가 한국어면 한국어, 그 밖은 영어(로딩 화면 이름과 같은 규칙, 실행 인자 --lang=ko|en).
-## 영어 글은 1단계 공개 전에 컨셉 세션·디자인 세션이 정한다. 지금 영어는 코드 세션이 임시로 옮긴 것이다(0.1.8).
+## 영어 글은 컨셉 세션이 정한 것이다(`05_도감 글.md` '영어 화면 글', 2026-12-24). 영어 도장과 가방 이름표는 아직 임시다.
 
 const T := {
-	"new": ["새로 찾았다!", "New find!"],
+	"new": ["새로 찾았다!", "New bird!"],
 	"complete_line": ["한 쪽 완성!", "Page complete!"],
 	"bino_hint": [["새를 가운데 고리에 잠깐 두면 이름이 떠요", "끌어서 둘러보기"], ["Hold a bird in the ring to see its name", "Drag to look around"]],
-	"camera_hint": ["괄호를 끌어 새를 넣고 셔터로 찍기", "Drag the brackets onto a bird and shoot"],
-	"no_bird": ["괄호 안에 새가 없어요", "No bird in the brackets"],
+	"camera_hint": ["괄호를 끌어 새를 넣고 셔터로 찍기", "Drag to frame a bird, then tap the shutter"],
+	"no_bird": ["괄호 안에 새가 없어요", "No bird in the frame"],
 	"dex": ["도감", "Field guide"],
 	"back_bag": ["‹ 가방", "‹ Bag"],
 	"back_dex": ["‹ 도감", "‹ Guide"],
 	"done_count": ["완성 %d", "%d complete"],
 	"unknown": ["???", "???"],
-	"seen_caption": ["동정 · %d번", "ID · %d"],
-	"photo_caption": ["사진 · %d번", "Photo · %d"],
-	"first": ["처음 %s", "First %s"],
-	"seen_empty": ["쌍안경으로 동정하기", "Use binoculars"],
+	"seen_caption": ["동정 · %d번", "Identified × %d"],
+	"photo_caption": ["사진 · %d번", "Photographed × %d"],
+	"first": ["처음 %s", "First on %s"],
+	"seen_empty": ["쌍안경으로 동정하기", "Use the binoculars"],
 	"photo_empty": ["카메라로 찍기", "Use the camera"],
 	"complete": ["한 쪽 완성", "Page complete"],
-	"plate_credit": ["수채 도판: Aves (Korea) 조류 도감 · 생성형 AI 그림", "Watercolour: Aves (Korea) · generative AI"],
+	"plate_credit": ["수채 도판: Aves (Korea) 조류 도감 · 생성형 AI 그림", "Watercolour: Aves (Korea) · AI-generated"],
 	"close": ["닫기", "Close"],
 }
 const MONTHS_EN := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

@@ -5,13 +5,14 @@
 1800×3200은 배경 한 칸 7.5화소, 새·UI 한 칸 6화소(정수)라 이름표·도장·도감 쪽이 깨끗하다. 1dp = 4.375화소(폭 411dp, 흔한 폰과 같다).
 움직임이 다 끝난 뒤를 찍으려고 프레임 대신 게임 시간(--at)으로 찍는다.
 """
-import subprocess
 import sys
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))   # -I 로 돌리면 이 폴더가 빠진다
+import godot_run
 OUT = ROOT / "build" / "store"
 W, H, DENSITY = 1800, 3200, 4.375
 SAVE = "--save=user://store_save.json"
@@ -36,22 +37,15 @@ SCENES = [
 ]
 
 
-def godot_path() -> str:
-    import os
-    tools = os.environ.get("NEARWINGS_TOOLS") or ("/home/claude/tools" if Path("/home/claude").is_dir() else str(Path.home() / "nearwings-tools"))
-    return os.environ.get("GODOT") or f"{tools}/godot/Godot_v4.7.2-stable_linux.x86_64"
-
-
 def shoot(out: Path, lang: str, args: list[str]) -> list[str]:
     if out.exists():
         out.unlink()
-    cmd = ["xvfb-run", "-a", "-s", "-screen 0 3200x3200x24", godot_path(), "--path", str(ROOT / "game"),
-           "--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", f"{W}x{H}", "--position", "0,0", "--",
+    cmd = ["--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", f"{W}x{H}", "--position", "0,0", "--",
            f"--capture={out}", f"--density={DENSITY}", "--seed=7", "--sound=0", "--ui=0", "--prewarm", f"--lang={lang}", *args]
     if not any(a.startswith("--hour=") for a in args):
         cmd.insert(cmd.index("--prewarm"), "--hour=12")
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=400)
-    errors = [l for l in (r.stdout + r.stderr).splitlines() if ("ERROR" in l or "SCRIPT ERROR" in l) and "ALSA" not in l and "audio" not in l.lower()]
+    r = godot_run.run(cmd, timeout=400)
+    errors = [l for l in r.stdout.splitlines() if ("ERROR" in l or "SCRIPT ERROR" in l) and "ALSA" not in l and "audio" not in l.lower()]
     if out.exists() and not flatten(out):
         errors.append("ERROR 투명한 화소가 있다")
     return errors

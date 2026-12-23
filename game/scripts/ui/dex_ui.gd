@@ -408,22 +408,27 @@ func show_plate(sp: Dictionary) -> void:
 	var vs: Vector2 = main.view_px
 	var cells := _cells()
 	var pad := 6
-	var credit := PixelArt.text("g9", String(Texts.get_text("plate_credit")), PixelArt.COL["ink_soft"])
+	var credit_text := String(Texts.get_text("plate_credit"))
 	var avail_w := mini(cells.x - 2 * 8, PAGE_MAX - 8)
-	var pw := maxi(avail_w - 2 * pad, int(credit["w"]) + 4)
+	var pw := maxi(avail_w - 2 * pad, int(PixelArt.text("g9", credit_text, PixelArt.COL["ink_soft"])["w"]) + 4)
 	pw = mini(pw, cells.x - 16 - 2 * pad)
+	var credits := []   # 출처: 좁은 화면(폴더블 바깥 화면)에서는 두 줄
+	for l in PixelArt.credit_lines(credit_text, pw):
+		credits.append(PixelArt.text("g9", l, PixelArt.COL["ink_soft"]))
+	var credit_h := int(credits[0]["h"]) + PixelArt.LINE * (credits.size() - 1)
 	var ph := int(round(pw * float(tex.get_height()) / float(tex.get_width())))
-	var max_ph := cells.y - 2 * 24 - 2 * pad - 24
+	var max_ph := cells.y - 2 * 24 - 2 * pad - 24 - PixelArt.LINE * (credits.size() - 1)
 	if ph > max_ph:
 		ph = max_ph
 		pw = int(round(ph * float(tex.get_width()) / float(tex.get_height())))
 	var cw := pw + 2 * pad
-	var ch := pad + ph + 8 + int(credit["h"]) + pad + 2
+	var ch := pad + ph + 8 + credit_h + pad + 2
 	var img := Image.create_empty(cw, ch, false, Image.FORMAT_RGBA8)
 	img.fill(PixelArt.COL["crease"])
 	img.fill_rect(Rect2i(1, 1, cw - 2, ch - 2), PixelArt.COL["paper"])
 	img.fill_rect(Rect2i(pad - 1, pad - 1, pw + 2, ph + 2), PixelArt.COL["crease"])
-	PixelArt.put_text(img, credit, (cw - int(credit["w"])) / 2, pad + ph + 8)
+	for i in credits.size():
+		PixelArt.put_text(img, credits[i], (cw - int(credits[i]["w"])) / 2, pad + ph + 8 + PixelArt.LINE * i)
 	_show(plate_card, img)
 	plate.position = Vector2.ZERO
 	plate.size = vs

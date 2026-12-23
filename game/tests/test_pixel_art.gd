@@ -79,3 +79,56 @@ func test_dex_pages_match_design() -> void:
 	var page2 := PixelArt.dex_page(db.by_id["ardea_cinerea"], e2, 9, 10, 270, 600)
 	_same_outside_board(page2["img"], _ref("dex_waegari_photo_1x.png"), "도감 쪽 사진만(왜가리)")
 	Texts.lang = ""
+
+
+## 가장 좁은 화면(폴더블 바깥 화면 904×2316, UI 칸 4화소 → 226칸)에서도 한국어·영어 글이 잘리지 않는지.
+func test_texts_fit_narrow_screen() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	db.load_text("res://data/dex_ko.json", "ko")
+	db.load_text("res://data/dex_en.json", "en")
+	for lang in ["ko", "en"]:
+		Texts.lang = lang
+		var hint := String(Texts.get_text("camera_hint"))
+		check(PixelArt.note_lines(hint, 270).size() == 1, "%s 카메라 안내: 폰에서 한 줄" % lang)
+		var narrow := PixelArt.note(PixelArt.note_lines(hint, 226)).get_width()
+		check(narrow <= 226 - 2 * PixelArt.SIDE_GAP, "%s 카메라 안내: 좁은 화면에서 %d칸" % [lang, narrow])
+		check(PixelArt.note_lines(hint, 20).size() > 1, "%s 카메라 안내: 아주 좁아도 끝난다" % lang)
+		var credit := String(Texts.get_text("plate_credit"))
+		check(PixelArt.credit_lines(credit, 242).size() == 1, "%s 도판 출처: 폰에서 한 줄" % lang)
+		for l in PixelArt.credit_lines(credit, 226 - 28):   # dex_ui.show_plate: 화면 226칸에서 도판 폭
+			var w: int = PixelArt.text("g9", l, Color.BLACK)["w"]
+			check(w <= 226 - 28, "%s 도판 출처: 좁은 화면에서 %d칸" % [lang, w])
+		# 도장 아래 글: 세 자리 횟수와 날짜, 아직 없는 도장 둘 다
+		for n in [128, 0]:
+			var e := {"seen": n, "photo": n, "seen_first": "2026-11-28", "photo_first": "2026-11-28"}
+			var page := PixelArt.dex_page(db.by_id["pica_serica"], e, 1, 10, 226, 579)
+			var img: Image = page["img"]
+			for kind in ["seen", "photo"]:
+				var r: Rect2i = page["stamps"][kind]
+				check(r.position.x >= PixelArt.SIDE_GAP and r.end.x <= 226 - PixelArt.SIDE_GAP, "%s 도장 %s: 좁은 화면 안 (x %d~%d)" % [lang, kind, r.position.x, r.end.x])
+			var y0: int = page["stamps"]["seen"].end.y
+			var spill := 0
+			for y in range(y0, y0 + 36):
+				for x in [0, 1, 2, 3, 222, 223, 224, 225]:
+					spill += int(img.get_pixel(x, y) != PixelArt.COL["paper"])
+			check(spill == 0, "%s 도장 아래 글(%d번): 쪽 끝을 %d칸 넘는다" % [lang, n, spill])
+	Texts.lang = ""
+
+
+## 화면 글과 도감 글에 글꼴에 없는 글자가 없는지.
+func test_fonts_have_every_letter() -> void:
+	var all := ""
+	for key in Texts.T:
+		all += str(Texts.T[key])
+	for path in ["res://data/dex_ko.json", "res://data/dex_en.json"]:
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for id in data["species"]:
+			for v in data["species"][id].values():
+				all += str(v)
+	for key in ["g9", "b11"]:
+		var missing := ""
+		for ch in all:
+			if not PixelArt.font(key).has_char(ch.unicode_at(0)) and not missing.contains(ch):
+				missing += ch
+		check(missing == "", "%s 글꼴에 없는 글자: %s" % [key, missing])

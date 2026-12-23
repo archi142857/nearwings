@@ -91,7 +91,7 @@ func test_palettes_cover_every_set() -> void:
 
 func test_dex_text_for_every_species() -> void:
 	# 도감 글(`05_도감 글.md` → data/dex_ko.json): 종마다 몸길이·상태·설명이 있고, 설명은 두 문장 100자 안팎
-	# 영어(data/dex_en.json, 임시)도 종마다 몸길이·상태·두 문장 설명이 있다
+	# 영어(`05_도감 글.md` → data/dex_en.json)도 종마다 몸길이·상태·두 문장 설명이 있다
 	var db := _db()
 	db.load_text("res://data/dex_ko.json", "ko")
 	db.load_text("res://data/dex_en.json", "en")
