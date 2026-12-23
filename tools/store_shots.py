@@ -20,11 +20,13 @@ SAVE = "--save=user://store_save.json"
 FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea,suthora_webbiana"
 SEEN = "--seen=pica_serica,hypsipetes_amaurotis,parus_cinereus,streptopelia_orientalis,ardea_cinerea,suthora_webbiana,poecile_palustris"
 # (키, 한국어 이름, 영어 이름, 게임 인자). 순서가 스토어에 올릴 순서다
+# 새가 앉는 자리는 --seed가 정한다. 새를 앉히는 셈(bird_spawner.gd)이나 횃대를 고치면 자리가 바뀌니 씨앗을 다시 고른다
+# 앉은 새는 1.5초 뒤부터 돌아설 수 있어서(bird.gd) 그 전에 찍는다. 그래야 두 언어의 그림이 같다
 SCENES = [
-    ("binoculars", "쌍안경으로 동정", "Binoculars ID",
-     ["--tool=binoculars", "--birds=hypsipetes_amaurotis", "--aim_at=0.6", "--at=2.6", "--fresh", SAVE, "--hour=10", "--seed=11"]),
-    ("camera", "카메라로 찍어 한 쪽 완성", "Camera photo",
-     ["--tool=camera", "--birds=pica_serica", "--seen=pica_serica", "--shoot_at=0.8", "--at=2.2", "--fresh", SAVE, "--hour=15", "--seed=4"]),
+    ("binoculars", "쌍안경으로 동정", "Binoculars ID",   # 아래쪽 나뭇가지 (도감 글이 '나무 위'라고 한다)
+     ["--tool=binoculars", "--birds=hypsipetes_amaurotis", "--aim_at=0.3", "--at=1.4", "--fresh", SAVE, "--hour=10", "--seed=7"]),
+    ("camera", "카메라로 찍어 한 쪽 완성", "Camera photo",   # 가로등 (위쪽 가지에서는 이름표가 카메라 괄호를 가린다)
+     ["--tool=camera", "--birds=pica_serica", "--seen=pica_serica", "--shoot_at=0.4", "--at=1.4", "--fresh", SAVE, "--hour=15", "--seed=11"]),
     ("page", "도감 쪽", "Field guide page",
      ["--dex", "--detail=pica_serica", FOUND, SEEN, "--fresh", SAVE, "--at=1.6"]),
     ("plate", "수채 도판", "Watercolour plate",
@@ -33,10 +35,10 @@ SCENES = [
      ["--dex", FOUND, SEEN, "--fresh", SAVE, "--at=1.0"]),
     ("dusk", "해 질 녘 공원", "Park at dusk",
      ["--birds=ardea_cinerea", "--pass=anas_platyrhynchos", "--hour=18.4", "--at=0.8", "--seed=3"]),
+    ("night", "밤 공원", "Park at night",   # 한 마리만 (두 마리는 드물고 앞 장면에 이미 둘이다)
+     ["--birds=anas_platyrhynchos", "--hour=22", "--at=1.0", "--seed=7"]),
     ("bag", "가방", "Bag",
      ["--bag=1", "--hour=11", "--at=1.0"]),
-    ("night", "밤 공원", "Park at night",
-     ["--birds=anas_platyrhynchos,streptopelia_orientalis", "--hour=22", "--at=1.0", "--seed=16"]),
 ]
 
 
@@ -93,8 +95,11 @@ def main() -> int:
     for lang in ["ko", "en"]:
         d = OUT / lang
         d.mkdir(parents=True, exist_ok=True)
-        jobs += [(d / f"{i:02d} {ko if lang == 'ko' else en}.png", lang, args)
-                 for i, (key, ko, en, args) in enumerate(SCENES, 1) if not want or key in want]
+        names = [f"{i:02d} {ko if lang == 'ko' else en}.png" for i, (_, ko, en, _) in enumerate(SCENES, 1)]
+        for old in d.glob("*.png"):   # 순서나 이름이 바뀌기 전에 찍은 것이 한눈에 그림에 섞이지 않게 치운다
+            if old.name not in names:
+                old.unlink()
+        jobs += [(d / name, lang, scene[3]) for name, scene in zip(names, SCENES) if not want or scene[0] in want]
     with ThreadPoolExecutor(godot_run.JOBS) as pool:
         for (out, lang, _), errors in zip(jobs, pool.map(lambda j: shoot(*j), jobs)):
             ok = out.exists() and Image.open(out).size == (W, H) and Image.open(out).mode == "RGB" and out.stat().st_size < 8_000_000

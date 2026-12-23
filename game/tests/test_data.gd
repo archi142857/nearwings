@@ -46,6 +46,28 @@ func test_wing_sprites() -> void:
 		check(gap >= 0 and gap <= (20 if id == "ardea_cinerea" else 2), "%s: 몸 아랫줄이 발끝 줄에서 %d칸 위" % [id, gap])
 
 
+## 두 발의 가운데(feet_x)가 횃대의 앉을 점에 온다. 발끝 줄에서 그 점의 양옆 한 칸 안에 발이 있어야 갈대처럼 가는 줄기에 걸친다.
+## 날 때와 헤엄칠 때도 같은 만큼 옮겨야 내려앉을 때 튀지 않고, 오른쪽을 볼 때는 좌우가 바뀐다.
+func test_feet_on_the_perch_point() -> void:
+	for sp in _db().list:
+		var id: String = sp["id"]
+		var img: Image = (sp["tex"]["stand"] as Texture2D).get_image()
+		var row := SpeciesDB.feet_row(sp)
+		var x := float(sp["feet_x"])
+		var left := false
+		var right := false
+		for c in img.get_width():
+			if img.get_pixel(c, row).a > 0.5:
+				left = left or (c < x and c + 1.0 >= x - 1.0)
+				right = right or (c + 1.0 > x and c <= x + 1.0)
+		check(left and right, "%s: feet_x %.1f 양옆에 발이 있다" % [id, x])
+		near(SpeciesDB.feet_point(sp, "stand", true).x, x, 1e-6, "%s: 왼쪽을 볼 때" % id)
+		near(SpeciesDB.feet_point(sp, "stand", false).x, img.get_width() - x, 1e-6, "%s: 오른쪽을 볼 때" % id)
+		for pose in ["fly", "swim"]:
+			var middle := SpeciesDB.sprite_size(sp, pose).x * 0.5
+			near(SpeciesDB.feet_point(sp, pose, true).x - middle, x - img.get_width() * 0.5, 1e-6, "%s: %s 그림도 같은 만큼" % [id, pose])
+
+
 func test_three_sets_exist_with_right_shapes() -> void:
 	for set_name in Layout.SET_NAMES:
 		var img: Image = (load("%s/%s/index.png" % [HABITAT, set_name]) as Texture2D).get_image()
@@ -87,6 +109,10 @@ func test_perches_inside_scene() -> void:
 			check(scene.encloses(Perches.bounds(p)), "%s/%s: 장면 안" % [set_name, p["id"]])
 			for i in 20:
 				check(Perches.bounds(p).grow(0.001).has_point(Perches.point_on(p, rng)), "%s/%s: 고른 점이 횃대 위" % [set_name, p["id"]])
+			if p["shape"] == "area":   # 넓은 자리는 양 끝을 줄여서 고를 수 있다
+				for i in 20:
+					var at := Perches.point_on(p, rng, 4.0)
+					check(at.x >= p["rect"][0] + 4.0 and at.x <= p["rect"][2] - 4.0, "%s/%s: 양 끝을 줄이고 고른다" % [set_name, p["id"]])
 
 
 func test_palettes_cover_every_set() -> void:

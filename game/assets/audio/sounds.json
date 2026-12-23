@@ -1,5 +1,5 @@
 {
- "version": "2026-12-24",
+ "version": "2026-12-24 (2)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -37,9 +37,16 @@
     "sfx_photo_again": 0
    }
   },
+  "start": {
+   "after_splash_sec": 1.467,
+   "fade_sec": 0.05,
+   "note": "공원 곡은 처음부터 튼다. 로딩 화면이 걷히기 시작하고(0.70초) 1.467초 뒤 = 징글의 센 박(0.50초)에서 두 박 뒤. 눌러 넘겼거나 로딩 화면이 없으면 바로. 환경음은 지금처럼 걷히기 시작할 때부터 1.5초에 걸쳐 커진다"
+  },
   "dex": {
-   "crossfade_sec": 1.0,
-   "ambience_db": -16
+   "crossfade_sec": 0.7,
+   "start_sec": 52.633,
+   "ambience_db": -16,
+   "note": "도감 곡을 늘 start_sec 부터 튼다(루프 끝에서 crossfade_sec 앞). 다 바뀌는 순간에 첫 박이 온다"
   },
   "long_stay": {
    "after_min": 8,
@@ -50,7 +57,9 @@
    "fade_sec": [
     8,
     10
-   ]
+   ],
+   "part_beats": 32,
+   "note": "다시 들어올 때는 부분(여덟 마디)의 처음보다 커지는 시간만큼 앞에서 튼다. 다 커졌을 때 그 부분이 시작한다"
   }
  },
  "flight_to_wing": {
@@ -203,7 +212,7 @@
    "beat_count": 64,
    "bar_beats": 4,
    "when": "도감을 보는 동안",
-   "sync": "도감을 펼 때 공원 음악과 1초에 걸쳐 바꾼다. 덮을 때도 1초",
+   "sync": "도감을 펼 때 공원 음악과 0.7초에 걸쳐 바꾼다. 52.633초부터 틀면 다 바뀌는 순간에 첫 박이 온다. 덮을 때도 0.7초",
    "source": [
     "포크 하프 VCSL (CC0 1.0, 커밋 c1ea7bc)",
     "피아노 VCSL (CC0 1.0, 커밋 c1ea7bc)",
@@ -903,6 +912,59 @@
     0.35,
     0.331,
     0.348
+   ]
+  },
+  {
+   "id": "sfx_plate_on",
+   "files": [
+    "sfx/sfx_plate_on_01.wav",
+    "sfx/sfx_plate_on_02.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.7,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.163,
+    0.164
+   ],
+   "when": "도감 쪽에 수채 도판을 붙임",
+   "sync": "붙기 시작할 때(0초). 종이가 '톡' 닿는 소리는 0.16초",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '50 RPG sound effects' Kenney (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.257,
+    0.264
+   ]
+  },
+  {
+   "id": "sfx_plate_off",
+   "files": [
+    "sfx/sfx_plate_off_01.wav",
+    "sfx/sfx_plate_off_02.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.7,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.15,
+    0.095
+   ],
+   "when": "수채 도판을 뗌",
+   "sync": "떼기 시작할 때(0초)",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '50 RPG sound effects' Kenney (CC0)"
+   ],
+   "sec": [
+    0.246,
+    0.234
    ]
   },
   {

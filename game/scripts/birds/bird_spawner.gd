@@ -61,9 +61,11 @@ func find_spot(sp: Dictionary, inner: Rect2, tries := 40) -> Dictionary:
 	if cands.is_empty():
 		return {}
 	var cell: float = main.bird_cell()
+	# 땅과 물 자리는 그림 가운데를 놓아도 앞에 선 나무나 가로등과 안 겹치게 잡은 것이라, 발이 벗어난 만큼 양 끝을 줄인다
+	var inset := absf(SpeciesDB.feet_ahead(sp)) * cell
 	for i in tries:
 		var p: Dictionary = cands[App.rng.randi_range(0, cands.size() - 1)]
-		var at := Perches.point_on(p, App.rng) + Vector2(0.0, 0.6)   # 발이 가지 윗면에 살짝 걸치게
+		var at := Perches.point_on(p, App.rng, inset) + Vector2(0.0, 0.6)   # 발이 가지 윗면에 살짝 걸치게
 		var r := Bird.rect_for(sp, "swim" if p["kind"] == "water" else "stand", at, cell)
 		if inner.encloses(r) and not _occupied(r):
 			return {"at": at, "perch": p, "rect": r}

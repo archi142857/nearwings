@@ -80,8 +80,9 @@ func set_enabled(on: bool) -> void:
 
 
 ## 로딩 화면이 걷히고 공원이 보이기 시작한다.
-func open_park() -> void:
+func open_park(after_jingle := false) -> void:
 	park_open = true
+	music.wait = bank.start_after if after_jingle else 0.0
 	_refresh()
 
 

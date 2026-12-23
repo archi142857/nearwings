@@ -64,6 +64,19 @@ static func below_feet(sp: Dictionary, pose := "stand") -> int:
 	return t.get_height() - 1 - feet_row(sp)
 
 
+## 두 발의 가운데가 그림 가운데보다 부리 쪽으로 나간 칸(새 칸, 꼬리 쪽이면 음수): 앉은 그림의 feet_x(species.json)로 셈한다.
+## 나는 그림과 헤엄치는 그림은 앉은 그림과 몸 자리를 맞춰 그렸으니 같은 값을 쓴다. 그래야 내려앉을 때 옆으로 튀지 않는다.
+static func feet_ahead(sp: Dictionary) -> float:
+	return sprite_size(sp, "stand").x * 0.5 - float(sp["feet_x"])
+
+
+## 그림 왼쪽 위에서 발끝 점까지 (새 칸). 이 점이 횃대의 앉을 점에 온다. 그림은 모두 왼쪽을 보니 오른쪽을 볼 때는 좌우를 바꾼다.
+static func feet_point(sp: Dictionary, pose: String, facing_left: bool) -> Vector2:
+	var size := sprite_size(sp, pose)
+	var ahead := feet_ahead(sp)
+	return Vector2(size.x * 0.5 - (ahead if facing_left else -ahead), size.y - below_feet(sp, pose))
+
+
 ## 그림 크기(새 칸). pose: stand, swim, fly
 static func sprite_size(sp: Dictionary, pose: String) -> Vector2:
 	var t: Texture2D = sp["tex"]["stand"]

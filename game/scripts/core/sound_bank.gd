@@ -4,7 +4,7 @@ extends RefCounted
 ## 소리마다 파일·버스·무작위 음높이와 음량, 환경음의 시간대별 세기, 횃대·비행 유형과 소리의 짝, 음악을 섞는 규칙이
 ## 모두 그 파일에서 나온다. 값을 바꿀 때는 그 파일을 다시 받아 옮긴다.
 ##
-## 파일은 뒤에서(스레드) 읽는다. 켤 때 다 읽고 시작하면 로딩 화면이 그만큼 늦게 움직인다(98개, PC에서 0.2초).
+## 파일은 뒤에서(스레드) 읽는다. 켤 때 다 읽고 시작하면 로딩 화면이 그만큼 늦게 움직인다(102개, PC에서 0.2초).
 
 const DIR := "res://assets/audio/"
 
@@ -20,11 +20,15 @@ var duck_db := 0.0            # 징글이 울리는 동안 음악을 내린다
 var duck_in := 1.0
 var duck_out := 1.0
 var duck_hold := {}           # 징글 id → 내려 두는 시간 (0이면 내리지 않는다)
-var dex_sec := 1.0            # 도감 곡과 바꾸는 시간, 도감을 보는 동안의 환경음
+var start_after := 0.0        # 로딩 화면이 걷히기 시작하고 이만큼 뒤에 공원 곡이 첫 박부터 들어온다 (징글의 센 박에서 두 박 뒤)
+var start_fade := 1.0         # 공원 곡을 틀 때 커지는 시간 (첫 음이 묻히지 않게 짧다)
+var dex_sec := 1.0            # 도감 곡과 바꾸는 시간, 도감 곡을 트는 자리, 도감을 보는 동안의 환경음
+var dex_start := 0.0
 var dex_ambience_db := 0.0
 var stay_sec := 0.0           # 공원에 이만큼 머물면 음악을 쉰다
 var rest_sec := Vector2.ZERO  # 쉬는 시간 (짧게, 길게)
 var rest_fade := Vector2.ONE  # 쉴 때 끄고 켜는 시간 (짧게, 길게)
+var part_beats := 32          # 공원 곡의 한 부분 (박)
 
 var _streams := {}            # id → 꺼내 둔 소리
 var _pending: Array[String] = []   # 뒤에서 읽으라고 하고 아직 꺼내지 않은 소리
@@ -46,9 +50,13 @@ func _init() -> void:
 	duck_in = r["stinger_duck"]["attack_sec"]
 	duck_out = r["stinger_duck"]["release_sec"]
 	duck_hold = r["stinger_duck"]["hold_sec"]
+	start_after = r["start"]["after_splash_sec"]
+	start_fade = r["start"]["fade_sec"]
 	dex_sec = r["dex"]["crossfade_sec"]
+	dex_start = r["dex"]["start_sec"]
 	dex_ambience_db = r["dex"]["ambience_db"]
 	stay_sec = float(r["long_stay"]["after_min"]) * 60.0
+	part_beats = int(r["long_stay"]["part_beats"])
 	rest_sec = Vector2(r["long_stay"]["rest_min"][0], r["long_stay"]["rest_min"][1]) * 60.0
 	rest_fade = Vector2(r["long_stay"]["fade_sec"][0], r["long_stay"]["fade_sec"][1])
 

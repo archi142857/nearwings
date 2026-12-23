@@ -64,6 +64,7 @@ def load(habitat: Path):
     for sp in species:
         birds = GAME / "assets" / "birds"
         sp["stand"] = png_size(birds / f"{sp['id']}.png")
+        sp["ahead"] = abs(sp["stand"][0] / 2 - sp["feet_x"])   # 두 발의 가운데가 그림 가운데에서 벗어난 칸 (species_db.gd feet_ahead)
         swim = birds / f"{sp['id']}_swim.png"
         sp["swim"] = png_size(swim) if swim.exists() else None
     return sets, species
@@ -109,7 +110,7 @@ def bounds(p):
     return (p["a"][0], p["a"][1], p["a"][0], p["a"][1])
 
 
-def point_on(p, rng):
+def point_on(p, rng, inset):
     if p["shape"] == "point":
         return tuple(p["a"])
     if p["shape"] == "segment":
@@ -117,7 +118,8 @@ def point_on(p, rng):
         a, b = p["a"], p["b"]
         return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
     r = p["rect"]
-    return (rng.uniform(r[0], r[2]), rng.uniform(r[1], r[3]))
+    side = min(inset, (r[2] - r[0]) / 2)
+    return (rng.uniform(r[0] + side, r[2] - side), rng.uniform(r[1], r[3]))
 
 
 def spots(sp, perches, inner, rng, tries=300):
@@ -134,10 +136,12 @@ def spots(sp, perches, inner, rng, tries=300):
         if not (inner[0] < g[2] and g[0] < inner[2] and inner[1] < g[3] and g[1] < inner[3]):
             continue
         sw, sh = sp["swim"] if water else sp["stand"]
+        below = 0 if water else sh - 1 - sp.get("feet_row", sh - 1)   # 발끝 줄 아래로 내려가는 꼬리
+        half = (sw / 2 + sp["ahead"]) * BIRD_CELL                     # 발을 둔 채 어느 쪽을 봐도 들어가는 반폭 (bird.gd rect_for)
         for _ in range(tries):
-            x, y = point_on(p, rng)
+            x, y = point_on(p, rng, sp["ahead"] * BIRD_CELL)
             y += 0.6
-            r = (x - sw * BIRD_CELL / 2, y - sh * BIRD_CELL, x + sw * BIRD_CELL / 2, y)
+            r = (x - half, y - (sh - below) * BIRD_CELL, x + half, y + below * BIRD_CELL)
             if r[0] >= inner[0] and r[1] >= inner[1] and r[2] <= inner[2] and r[3] <= inner[3]:
                 out.append(p["id"])
                 break

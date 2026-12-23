@@ -1,8 +1,8 @@
 class_name Bird
 extends Node2D
 ## 새 한 마리. position은 발끝(가지·땅에 닿는 점)이고 단위는 배경 칸이다.
-## 그림의 발끝 줄(SpeciesDB.below_feet: 꼬리나 내린 날개는 그 아래로 내려간다)을 발끝에 맞춘다. 날 때도 같은
-## 기준점을 써서 내려앉을 때 튀지 않게 한다. 날 때는 날개 올림·내림 두 장을 번갈아 그린다.
+## 그림에서 두 발의 가운데와 발끝 줄이 만나는 점(SpeciesDB.feet_point)을 발끝에 맞춘다. 꼬리나 내린 날개는 그 아래로 내려간다.
+## 날 때도 같은 기준점을 써서 내려앉을 때 튀지 않고, 돌아설 때는 발이 제자리에 남는다. 날 때는 날개 올림·내림 두 장을 번갈아 그린다.
 ## 그림은 모두 왼쪽을 본다고 가정한다.
 
 signal sounded(what: String)   # 소리 낼 때 (Sound.play_bird): in, land, out, pass
@@ -50,11 +50,11 @@ func speed() -> float:
 	return float(sp.get("speed", SPEED.get(sp["flight"], 60.0)))
 
 
-## 그림이 차지하는 사각형 (월드 칸).
+## 앉은 새의 자리 (월드 칸). 앉아 있는 동안 발을 둔 채 돌아서기도 하니 왼쪽을 볼 때와 오른쪽을 볼 때를 다 덮는다.
 static func rect_for(species: Dictionary, pose: String, at_feet: Vector2, cell: float) -> Rect2:
 	var size := SpeciesDB.sprite_size(species, pose) * cell
-	var below := SpeciesDB.below_feet(species, pose) * cell
-	return Rect2(at_feet - Vector2(size.x * 0.5, size.y - below), size)
+	var left := Rect2(at_feet - SpeciesDB.feet_point(species, pose, true) * cell, size)
+	return left.merge(Rect2(at_feet - SpeciesDB.feet_point(species, pose, false) * cell, size))
 
 
 func arrive(from: Vector2, to: Vector2, perch_kind: String) -> void:
@@ -177,11 +177,9 @@ func _update() -> void:
 		pose = "swim"
 		tex = sp["tex"]["swim"]
 	sprite.texture = tex
-	var size := Vector2(tex.get_size())
 	sprite.scale = Vector2(bird_cell, bird_cell)
 	sprite.flip_h = not facing_left
-	# 발끝 줄 아래로 내려가는 꼬리나 날개만큼 내려 그린다
-	sprite.position = -Vector2(size.x * 0.5, size.y - SpeciesDB.below_feet(sp, pose)) * bird_cell
+	sprite.position = -SpeciesDB.feet_point(sp, pose, facing_left) * bird_cell
 	# 그릴 때는 그림 왼쪽 위를 화소 단위(또는 새 칸 단위)에 맞춘다
 	var s := bird_cell if snap_cells else step
 	var top_left := (feet + sprite.position).snapped(Vector2(s, s))

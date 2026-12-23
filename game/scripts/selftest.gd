@@ -135,6 +135,7 @@ func run(main_node: Node) -> void:
 	if target == null:
 		failures.append("셔터: 화면 안에 앉은 새가 없어 시험하지 못했다")
 	else:
+		_check(_feet_on_perch(target), "앉은 %s의 발이 앉은 점에 있다" % target.sp["ko"])
 		var r: Rect2 = target.drawn_rect()
 		cu.move_finder_to((r.get_center() - main.view_rect().position) * main.bg_px)
 		var count_before := int(main.collection.entry(target.sp["id"]).get("photo", 0))
@@ -213,6 +214,7 @@ func run(main_node: Node) -> void:
 	if bird == null:
 		failures.append("쌍안경: 화면 안에 앉은 새가 없어 시험하지 못했다")
 	else:
+		_check(_feet_on_perch(bird), "앉은 %s의 발이 앉은 점에 있다" % bird.sp["ko"])
 		var photographed: bool = main.collection.has_photo(bird.sp["id"])
 		main.bino_aim = bird.drawn_rect().get_center()
 		await _wait(Binoculars.HOLD_SEC * 0.5)
@@ -252,11 +254,11 @@ func run(main_node: Node) -> void:
 	var paper: Rect2 = dex.plate_card.get_global_rect()
 	_check(dex.plate_open() and dex.plate.modulate.a == 1.0, "도판: 그림판을 누르면 붙는다")
 	_check(paper.has_point(board) and paper.position.x >= 0.0 and paper.end.x <= vs.x, "도판: 그림판 자리에, 화면 폭 안에 붙는다 %s" % str(paper))
-	_heard("도판 붙이기", ["sfx_dex_detail"])
+	_heard("도판 붙이기", ["sfx_plate_on"])
 	await _click(board)
 	await _wait(0.4)
 	_check(dex.page_open() and not dex.plate_open() and not dex.plate.visible, "도판: 다시 누르면 떨어진다")
-	_heard("도판 떼기", ["sfx_ui_back"])
+	_heard("도판 떼기", ["sfx_plate_off"])
 	await _click(board)
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _wait(0.4)
@@ -325,6 +327,22 @@ func _open_page() -> void:
 			await _frames(2)
 			await _click(card.get_global_rect().get_center())
 			return
+
+
+## 그려진 그림의 발끝 줄에서 앉은 점의 양옆 두 칸 안에 발이 있는지 (좌우를 뒤집은 그림도). 헤엄치는 새는 발이 물속이라 보지 않는다.
+func _feet_on_perch(b: Bird) -> bool:
+	if b.sprite.texture != b.sp["tex"]["stand"]:
+		return true
+	var img: Image = b.sprite.texture.get_image()
+	var w := img.get_width()
+	var left := false
+	var right := false
+	for c in w:
+		if img.get_pixel(w - 1 - c if b.sprite.flip_h else c, SpeciesDB.feet_row(b.sp)).a > 0.5:
+			var off: float = (b.position.x + b.sprite.position.x - b.feet.x) / b.bird_cell + c + 0.5
+			left = left or (off < 0.3 and off > -2.0)
+			right = right or (off > -0.3 and off < 2.0)
+	return left and right
 
 
 ## 앞에서 부른 뒤로 want의 소리가 모두 났고 no의 소리는 나지 않았는지. 소리를 끈 판이면 아무 소리도 없어야 한다.

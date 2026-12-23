@@ -261,7 +261,7 @@ func _apply_settings() -> void:
 func _on_splash_leaving(skipped: bool) -> void:
 	if skipped:
 		sound.fade_out("jingle_launch", SKIP_JINGLE_SEC)
-	sound.open_park()
+	sound.open_park(not skipped)
 
 
 ## 시각을 기기 시계에 맞추고, 배경과 새 빛깔을 그 시각에 맞춘다.

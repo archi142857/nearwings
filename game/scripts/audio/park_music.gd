@@ -6,9 +6,7 @@ extends Node
 ##   오래 머물면 음악을 잠깐 쉬고, 곡의 다른 부분에서 다시 들어온다.
 ## 얼마나, 몇 초에 걸쳐 바꾸는지는 모두 sounds.json 값이다(SoundBank).
 
-const FADE_IN := 1.5       # 켤 때 (초)
-const FADE_OUT := 0.5      # 끌 때
-const PART_BEATS := 32     # 공원 곡은 여덟 마디씩 다섯 부분이다. 쉬었다 들어올 때는 그 경계에서 시작한다
+const FADE_OUT := 0.5      # 끌 때 (초)
 
 var main: Node
 var bank: SoundBank
@@ -17,6 +15,7 @@ var park: AudioStreamPlayer
 var sync: AudioStreamSynchronized
 var dex: AudioStreamPlayer
 var on := false
+var wait := 0.0            # 켠 뒤 이만큼 기다렸다 튼다 (초)
 var level := 0.0           # 켜고 끄기 (0~1)
 var bird := 0.0            # 새가 있는 정도
 var tool := 0.0            # 도구를 든 정도
@@ -63,9 +62,11 @@ func duck_for(sec: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if on:
+		wait = maxf(0.0, wait - delta)
 	if not park and not (on and _build()):
 		return
-	level = move_toward(level, 1.0 if on else 0.0, delta / (FADE_IN if on else FADE_OUT))
+	level = move_toward(level, 1.0 if on and wait <= 0.0 else 0.0, delta / (bank.start_fade if on else FADE_OUT))
 	bird = move_toward(bird, 1.0 if main.spawner.bird_present() else 0.0, delta / bank.bird_sec)
 	var held: bool = main.tool != ""
 	tool = move_toward(tool, 1.0 if held else 0.0, delta / (bank.tool_off_sec if held else bank.tool_on_sec))
@@ -79,7 +80,7 @@ func _process(delta: float) -> void:
 	var gain := level * db_to_linear(bank.duck_db * duck)
 	_run(park, level > 0.0 and rest < 1.0, gain * (1.0 - rest) * cos(book * PI * 0.5), start_at)
 	park.stream_paused = book >= 1.0   # 도감을 보는 동안 멈춰 두었다가 그 자리부터 잇는다
-	_run(dex, level > 0.0 and book > 0.0, gain * sin(book * PI * 0.5), 0.0)
+	_run(dex, level > 0.0 and book > 0.0, gain * sin(book * PI * 0.5), bank.dex_start)   # 다 바뀌는 순간에 첫 박이 온다
 
 
 func _run(p: AudioStreamPlayer, wanted: bool, gain: float, from: float) -> void:
@@ -111,7 +112,9 @@ func tick_rest(delta: float) -> void:
 		rest_left = rng.randf_range(bank.rest_sec.x, bank.rest_sec.y)
 		rest_fade = rng.randf_range(bank.rest_fade.x, bank.rest_fade.y)
 		var s: Dictionary = bank.sounds["bgm_park_bed"]
-		start_at = rng.randi_range(0, int(s["beat_count"]) / PART_BEATS - 1) * PART_BEATS * 60.0 / float(s["bpm"])
+		var beats := int(s["beat_count"])
+		var part := rng.randi_range(0, beats / bank.part_beats - 1) * bank.part_beats
+		start_at = fposmod(part * 60.0 / float(s["bpm"]) - rest_fade, beats * 60.0 / float(s["bpm"]))   # 다 커졌을 때 그 부분이 시작한다
 
 
 func stop_now() -> void:

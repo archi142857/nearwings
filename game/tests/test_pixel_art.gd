@@ -169,13 +169,17 @@ func test_texts_fit_narrow_screen() -> void:
 			var img: Image = page["img"]
 			for kind in ["seen", "photo"]:
 				var r: Rect2i = page["stamps"][kind]
-				check(r.position.x >= PixelArt.SIDE_GAP and r.end.x <= 226 - PixelArt.SIDE_GAP, "%s 도장 %s: 좁은 화면 안 (x %d~%d)" % [lang, kind, r.position.x, r.end.x])
+				check(r.position.x >= 12 and r.end.x <= 226 - 12, "%s 도장 %s: 좁은 화면에서도 본문 여백 안 (x %d~%d)" % [lang, kind, r.position.x, r.end.x])
 			var y0: int = page["stamps"]["seen"].end.y
 			var spill := 0
+			var touch := 0
 			for y in range(y0, y0 + 36):
-				for x in [0, 1, 2, 3, 222, 223, 224, 225]:
-					spill += int(img.get_pixel(x, y) != PixelArt.COL["paper"])
-			check(spill == 0, "%s 도장 아래 글(%d번): 쪽 끝을 %d칸 넘는다" % [lang, n, spill])
+				for x in 12:   # 본문과 같은 여백 12칸 안에 있고, 두 도장의 글이 가운데에서 서로 닿지 않는다
+					spill += int(img.get_pixel(x, y) != PixelArt.COL["paper"]) + int(img.get_pixel(225 - x, y) != PixelArt.COL["paper"])
+				for x in range(111, 115):
+					touch += int(img.get_pixel(x, y) != PixelArt.COL["paper"])
+			check(spill == 0, "%s 도장 아래 글(%d번): 본문 여백을 %d칸 넘는다" % [lang, n, spill])
+			check(touch == 0, "%s 도장 아래 글(%d번): 가운데에서 %d칸 닿는다" % [lang, n, touch])
 	Texts.lang = ""
 
 

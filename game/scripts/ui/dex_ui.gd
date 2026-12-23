@@ -419,13 +419,13 @@ func show_plate() -> void:
 	plate_on = true
 	plate_t = 0.0
 	plate.visible = true
-	main.sound.play("sfx_dex_detail")
+	main.sound.play("sfx_plate_on")
 
 
 ## 도판을 뗀다. 0.25초 동안 사라진다.
 func hide_plate() -> void:
 	plate_on = false
-	main.sound.play("sfx_ui_back")
+	main.sound.play("sfx_plate_off")
 
 
 ## 움직임 없이 바로 치운다 (쪽을 닫거나 다른 쪽을 펼 때).

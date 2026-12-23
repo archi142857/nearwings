@@ -29,6 +29,7 @@ const TAG_STAMP_OUT := 3        # 마지막 도장이 테두리 밖으로 나가
 const TAG_STAMP_SEP := 1        # 도장끼리
 const TAG_NAME_LINE := 13       # 이름이 두 줄일 때 줄 간격
 const RING_R := 18              # 겨눈 곳 고리 바깥 반지름 (칸)
+const RING_LIT := Color("ee8a72")   # 어두울 때 고리가 차오르는 색: 밤 배경에서 seal은 대비가 1.5뿐이라 차오를수록 어두워 보인다
 
 static var _fonts := {}
 static var _images := {}
@@ -234,7 +235,7 @@ static func note(lines: Array, key := "g9", color: Color = COL["ink"]) -> Image:
 const NOTE_PAD_X := 5
 const NOTE_PAD_Y := 3
 const NOTE_LINE_GAP := 4
-const SIDE_GAP := 4   # 안내와 도장 아래 글이 화면 끝에서 떨어지는 칸
+const SIDE_GAP := 4   # 안내가 화면 끝에서 떨어지는 칸
 
 
 ## 안내 글을 폭 W칸 화면에 맞춰 줄로 나눈다(note의 lines). 다 들어가면 한 줄이고, 안 들어가면(폴더블 바깥 화면)
@@ -256,9 +257,9 @@ static func credit_lines(s: String, width: int) -> Array:
 	return [s] if int(text("g9", s, Color.BLACK)["w"]) <= width else Array(s.split(" · "))
 
 
-## 가운데가 cx인 폭 w칸 그림이나 글의 왼쪽 자리. 폭 W칸 쪽의 끝을 넘지 않게 민다.
-static func centered_x(cx: int, w: int, W: int) -> int:
-	return clampi(cx - w / 2, SIDE_GAP, maxi(SIDE_GAP, W - SIDE_GAP - w))
+## 가운데가 cx인 폭 w칸 그림이나 글의 왼쪽 자리. 폭 W칸 쪽의 끝에서 side칸 안으로 민다.
+static func centered_x(cx: int, w: int, W: int, side: int) -> int:
+	return clampi(cx - w / 2, side, maxi(side, W - side - w))
 
 
 ## 공원 위에 그리는 선(카메라 괄호, 쌍안경 고리)의 색. light: 0 = 먹색(낮), 1 = 이름표 색(어두울 때, TimeOfDay.is_dark).
@@ -267,11 +268,17 @@ static func line_color(light: float) -> Color:
 	return (COL["ink"] as Color).lerp(COL["tag"], light)
 
 
-## 겨눈 곳 고리(36×36칸): 평소 ink 60%(어두울 때는 이름표 색), 12시부터 시계 방향으로 progress만큼 seal로 찬다(배치값 '고리').
+## 고리가 차오르는 색. light는 line_color와 같다.
+static func ring_color(light: float) -> Color:
+	return (COL["seal"] as Color).lerp(RING_LIT, light)
+
+
+## 겨눈 곳 고리(36×36칸): 평소 ink 60%(어두울 때는 이름표 색), 12시부터 시계 방향으로 progress만큼 ring_color로 찬다(배치값 '고리').
 static func ring(progress: float, light := 0.0) -> Image:
 	var mask := image("ring")
 	var img := Image.create_empty(mask.get_width(), mask.get_height(), false, Image.FORMAT_RGBA8)
 	var idle := Color(line_color(light), 0.6)
+	var full := ring_color(light)
 	var c := Vector2(RING_R, RING_R)
 	for y in mask.get_height():
 		for x in mask.get_width():
@@ -279,7 +286,7 @@ static func ring(progress: float, light := 0.0) -> Image:
 				continue
 			var d := Vector2(x + 0.5, y + 0.5) - c
 			var ang := fposmod(atan2(d.x, -d.y), TAU) / TAU
-			img.set_pixel(x, y, COL["seal"] if ang < progress else idle)
+			img.set_pixel(x, y, full if ang < progress else idle)
 	return img
 
 
@@ -393,30 +400,31 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	for l in wrap_lines("g9", String(d.get("desc", "")), tw):
 		put_text(img, text("g9", l, COL["ink"]), tx, y)
 		y += LINE
-	# 도장: 위끝 = max(글 끝 + 24, 420). 가운데 x = 쪽 가운데 ∓ 66, 아래끝을 위끝 + 48에 맞춘다(도장 1칸 = 2칸)
+	# 도장: 위끝 = max(글 끝 + 24, 420). 가운데 x = 쪽 가운데 ∓ 66(좁은 쪽은 가운데로 모은다), 아래끝을 위끝 + 48에 맞춘다(도장 1칸 = 2칸)
+	var apart := mini(66, W / 2 - 57)
 	var top := maxi(y + 24, 420)
 	var stamps := {}
 	for i in 2:
 		var kind: String = ["seen", "photo"][i]
 		var have := int(e.get(kind, 0)) > 0
-		var sx := cx + (-66 if i == 0 else 66)
+		var sx := cx + (-apart if i == 0 else apart)
 		var st := stamp(kind, "stamp" if have and not kind in pending else "slot")
 		var big := scaled(st, 2)
-		sx = centered_x(sx, big.get_width(), W) + big.get_width() / 2   # 좁은 화면에서는 넓은 도장(PHOTO)이 안쪽으로 온다
+		sx = centered_x(sx, big.get_width(), W, M) + big.get_width() / 2   # 좁은 화면에서는 넓은 도장(PHOTO)이 안쪽으로 온다
 		var r := Rect2i(sx - big.get_width() / 2, top + 48 - big.get_height(), big.get_width(), big.get_height())
 		stamps[kind] = r
 		put(img, big, r.position)
 		var cap_y := top + 48 + 8
 		if have:
 			var c1 := text("g9", Texts.fmt("seen_caption" if kind == "seen" else "photo_caption", int(e[kind])), COL["ink"])
-			put_text(img, c1, centered_x(sx, int(c1["w"]), W), cap_y)
+			put_text(img, c1, centered_x(sx, int(c1["w"]), W, M), cap_y)
 			var first := String(e.get(kind + "_first", e.get("first", "")))
 			if first != "":
 				var c2 := text("g9", Texts.fmt("first", Texts.date(first)), COL["ink_soft"])
-				put_text(img, c2, centered_x(sx, int(c2["w"]), W), cap_y + LINE)
+				put_text(img, c2, centered_x(sx, int(c2["w"]), W, M), cap_y + LINE)
 		else:
 			var c0 := text("g9", String(Texts.get_text("seen_empty" if kind == "seen" else "photo_empty")), COL["slot"])
-			put_text(img, c0, centered_x(sx, int(c0["w"]), W), cap_y)
+			put_text(img, c0, centered_x(sx, int(c0["w"]), W, M), cap_y)
 	var done_rect := Rect2i()
 	if int(e.get("seen", 0)) > 0 and int(e.get("photo", 0)) > 0:
 		var dn := text("g9", String(Texts.get_text("complete")), COL["seal"])

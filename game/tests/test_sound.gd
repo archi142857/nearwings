@@ -7,7 +7,7 @@ const AMBIENCE := preload("res://scripts/audio/ambience.gd")
 
 func test_files_match_sounds_json() -> void:
 	var bank := SoundBank.new()
-	eq(bank.sounds.size(), 49, "소리 가짓수")
+	eq(bank.sounds.size(), 51, "소리 가짓수")
 	var buses: Array = SoundMix.WORLD_BUSES + SoundMix.DIRECT_BUSES
 	for id: String in bank.sounds:
 		var s: Dictionary = bank.sounds[id]
@@ -185,8 +185,8 @@ func test_music_rests_after_long_stay() -> void:
 		quiet += 0.1
 	check(quiet > 59.0 and quiet < 181.0, "1~3분 쉰다 (%.1f초)" % quiet)
 	var part := 32.0 * 60.0 / 72.0
-	near(fposmod(m.start_at / part + 0.5, 1.0), 0.5, 1e-4, "여덟 마디 경계에서 다시 들어온다 (%.2f초)" % m.start_at)
-	check(m.start_at < 133.0, "곡 안에서")
+	near(fposmod((m.start_at + m.rest_fade) / part + 0.5, 1.0), 0.5, 1e-4, "다 커졌을 때 여덟 마디 경계가 온다 (%.2f초부터)" % m.start_at)
+	check(m.start_at >= 0.0 and m.start_at < 133.3, "곡 안에서")
 	while m.rest > 0.0 and quiet < 1200.0:
 		m.tick_rest(0.1)
 		quiet += 0.1

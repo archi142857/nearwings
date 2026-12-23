@@ -22,8 +22,8 @@ func for_species(sp: Dictionary, width_cells: float) -> Array[Dictionary]:
 	return out
 
 
-## 횃대 위의 한 점(발끝 자리)을 고른다.
-static func point_on(p: Dictionary, rng: RandomNumberGenerator) -> Vector2:
+## 횃대 위의 한 점(발끝 자리)을 고른다. inset: 넓은 자리(땅과 물)는 왼쪽과 오른쪽 끝을 이만큼 줄이고 고른다.
+static func point_on(p: Dictionary, rng: RandomNumberGenerator, inset := 0.0) -> Vector2:
 	match p["shape"]:
 		"point":
 			return Vector2(p["a"][0], p["a"][1])
@@ -33,7 +33,8 @@ static func point_on(p: Dictionary, rng: RandomNumberGenerator) -> Vector2:
 			return a.lerp(b, rng.randf())
 		"area":
 			var r: Array = p["rect"]
-			return Vector2(rng.randf_range(r[0], r[2]), rng.randf_range(r[1], r[3]))
+			var side := minf(inset, (r[2] - r[0]) * 0.5)
+			return Vector2(rng.randf_range(r[0] + side, r[2] - side), rng.randf_range(r[1], r[3]))
 	return Vector2.ZERO
 
 

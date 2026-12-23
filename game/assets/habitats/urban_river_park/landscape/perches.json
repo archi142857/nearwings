@@ -108,7 +108,7 @@
    "kind": "water",
    "shape": "area",
    "rect": [
-    90,
+    92,
     145,
     186,
     164
@@ -132,7 +132,7 @@
    "kind": "shallow",
    "shape": "area",
    "rect": [
-    240,
+    246,
     166,
     344,
     170

@@ -41,10 +41,15 @@ func test_lines_are_visible_all_day() -> void:
 		var size: Vector2 = baked["day"].get_size()
 		for i in 96:
 			var hour := i * 0.25
-			var c := PixelArt.line_color(float(TimeOfDay.is_dark(hour)))
+			var light := float(TimeOfDay.is_dark(hour))
+			var c := PixelArt.line_color(light)
 			var arrow := Color(c, 0.55 if TimeOfDay.is_dark(hour) else 1.0)
-			for row in [["괄호", Rect2(0.1, 0.25, 0.8, 0.5), c, 2.0], ["고리", Rect2(0.1, 0.25, 0.8, 0.5), Color(c, 0.6), 1.5],
-					["화살표", Rect2(0.45, 0.93, 0.1, 0.05), arrow, 1.6]]:
+			var rows := [["괄호", Rect2(0.1, 0.25, 0.8, 0.5), c, 2.0], ["고리", Rect2(0.1, 0.25, 0.8, 0.5), Color(c, 0.6), 1.5],
+					["화살표", Rect2(0.45, 0.93, 0.1, 0.05), arrow, 1.6]]
+			var b := TimeOfDay.blend(hour)
+			if b[0] == b[1]:   # 고리가 차오르는 색은 붉어서, 색이 바뀌는 새벽과 해 질 녘에는 밝기가 비슷해도 빛깔로 갈린다(ΔE 35 이상)
+				rows.append(["차오른 고리", Rect2(0.1, 0.25, 0.8, 0.5), PixelArt.ring_color(light), 2.2])
+			for row in rows:
 				var got := _contrast(baked, hour, Rect2((row[1] as Rect2).position * size, (row[1] as Rect2).size * size), row[2])
 				check(got >= float(row[3]), "%s %s %s: 대비 %.2f (%.1f 이상이어야 보인다)" % [s, TimeOfDay.format(hour), row[0], got, row[3]])
 
