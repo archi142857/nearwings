@@ -23,5 +23,6 @@ export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_
 "$GODOT" --headless --path game --export-debug "Android" "$OUT" 2>&1 | grep -E "ERROR|error|Exporting" | grep -v -i "adb stub" || true
 apksigner verify "$OUT"
 if py -c "import androguard" 2>/dev/null; then py "$ROOT/tools/apk_check.py" "$OUT"; else echo "androguard가 없어 APK 내용 확인은 건너뜀"; fi
+py "$ROOT/tools/apk_selftest.py" "$OUT"   # 내보낼 때 빠진 파일이 없는지
 ls -la "$OUT"
 echo "$OUT"

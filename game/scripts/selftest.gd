@@ -39,6 +39,8 @@ func run(main_node: Node) -> void:
 		if bool(App.settings["sound"]):
 			_check(not main.sound.players["jingle_launch"].playing, "소리: 넘기면 로딩 징글이 줄어 멈춘다")
 	await _frames(15)
+	for key: String in PixelArt.FONTS:   # 내보낸 앱에는 .ttf가 없다. 글꼴을 원본에서 읽으면 이름표와 도감 글이 비어 나온다 (0.1.8~0.1.10)
+		_check(int(PixelArt.text(key, "새 Bird", Color.BLACK)["w"]) > 0, "글꼴 %s로 글이 그려진다" % key)
 
 	# 1. 기본 화면에는 뷰파인더와 셔터가 없고, 맨 아래에 가방 윗단이 보인다
 	_check(not cu.finder.visible and not cu.shutter.visible, "기본 화면에는 뷰파인더와 셔터가 없다")

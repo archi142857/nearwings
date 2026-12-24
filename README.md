@@ -51,7 +51,7 @@ Godot 4.7.2 프로젝트다. 계획과 결정은 `..\멀티 세션용 공유 폴
 - `python3 tools/store_shots.py`: Play 스토어 휴대전화 스크린샷(9:16, 1800×3200, 알파 없는 24비트 PNG, 디버그 표시 없음)을 한국어·영어로 여덟 장씩 찍는다(`build/store/<ko|en>/`, 번호가 올리는 순서). 한눈에 보는 그림은 `build/store/00 한눈에.png`(올리지 않는다).
 - `python3 tools/sound_import.py "<넘겨받은 폴더>"`: 사운드 세션이 넘긴 소리와 값을 `game/assets/audio/`로 옮긴다.
 - `python3 tools/font_subset.py <갈무리 dist>`: 갈무리 굵게·9·7 부분 글꼴을 다시 만든다.
-- `tools/build_apk.sh`: 디버그 APK를 만든다(`build/nearwings-<버전>-<번호>.apk`). 같은 서명 키라 이전 시험판 위에 덮어 깔린다(0.1.5부터 패키지 이름이 바뀌어 0.1.4까지와는 다른 앱). 시스템 스플래시 바탕색을 박은 템플릿 사본을 쓰고(`tools/splash_theme.py`), 다 만들면 `tools/apk_check.py`로 이름·아이콘·스플래시 설정을 확인한다.
+- `tools/build_apk.sh`: 디버그 APK를 만든다(`build/nearwings-<버전>-<번호>.apk`). 같은 서명 키라 이전 시험판 위에 덮어 깔린다(0.1.5부터 패키지 이름이 바뀌어 0.1.4까지와는 다른 앱). 시스템 스플래시 바탕색을 박은 템플릿 사본을 쓰고(`tools/splash_theme.py`), 다 만들면 `tools/apk_check.py`로 이름·아이콘·스플래시 설정을 확인한다. 이어서 `tools/apk_selftest.py`가 APK에 든 파일만으로 자체 시험을 돌린다. 내보낼 때 원본 파일(.ttf, .png, .wav)은 빠지므로, 저장소에서는 되는데 앱에서는 안 되는 것을 여기서 찾는다.
 - `python3 tools/bake_palettes.py`: 색표(`palettes.json`)나 `index.png`를 고친 뒤 벌마다 구운 배경을 다시 만든다.
 - `python3 tools/perch_check.py`: 여러 기기 화면(18가지)마다 고른 벌에서 10종이 모두 앉을 자리가 있는지 보고, 벌마다 늘 보이는 '새 놓을 곳'(안전 영역)을 알려 준다. 기기마다 새 오는 확률이 같으려면 통과해야 한다.
 - `python3 tools/bag_import.py`: `art/bag/`의 디자인 원본과 배치값으로 `game/assets/bag/`의 그림과 `bag.json`을 만든다. 도감 그림을 바꾸려면 `art/bag/kit_dogam.png`(키트로 만든 1칸 = 1화소 그림)만 바꾸고 이 도구를 돌린다.

@@ -38,7 +38,7 @@ static var _images := {}
 static func font(key: String) -> FontFile:
 	if not _fonts.has(key):
 		var f := FontFile.new()
-		f.data = FileAccess.get_file_as_bytes(String(FONTS[key][0]))
+		f.data = (load(String(FONTS[key][0])) as FontFile).data   # .ttf는 내보낸 앱에 들어가지 않는다. 가져온 글꼴에서 꺼낸다
 		f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 		f.hinting = TextServer.HINTING_NONE
 		f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED

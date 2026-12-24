@@ -40,7 +40,7 @@ def godot_path() -> str:
 def run(args: list[str], timeout: float = 300) -> subprocess.CompletedProcess:
     """게임을 args로 돌리고 끝날 때까지 기다린다. stdout에 표준 출력과 오류가 같이 들어 있다."""
     if not WINDOWS:
-        cmd = ["xvfb-run", "-a", "-s", f"-screen 0 {SCREEN}", godot_path(), "--path", str(ROOT / "game"), *args]
+        cmd = ["xvfb-run", "-a", "-s", f"-screen 0 {SCREEN}", godot_path(), "--path", str(_copy or ROOT / "game"), *args]
         return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
     with tempfile.TemporaryDirectory(prefix="nearwings_") as tmp:
         log = Path(tmp) / "out.log"
@@ -51,6 +51,14 @@ def run(args: list[str], timeout: float = 300) -> subprocess.CompletedProcess:
             e.output = log.read_text(encoding="utf-8", errors="replace")   # 왜 멈췄는지 볼 수 있게
             raise
         return subprocess.CompletedProcess(cmd, code, log.read_text(encoding="utf-8", errors="replace"))
+
+
+def use_game(folder: Path) -> None:
+    """game/ 대신 이 폴더를 돌린다 (tools/apk_selftest.py: APK에서 꺼낸 게임)."""
+    global _copy
+    if WINDOWS:
+        (folder / "override.cfg").write_text(OVERRIDE, encoding="utf-8")
+    _copy = folder
 
 
 def _game_copy() -> Path:
