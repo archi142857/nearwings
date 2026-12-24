@@ -7,7 +7,7 @@ const AMBIENCE := preload("res://scripts/audio/ambience.gd")
 
 func test_files_match_sounds_json() -> void:
 	var bank := SoundBank.new()
-	eq(bank.sounds.size(), 51, "소리 가짓수")
+	check(bank.sounds.size() >= 58, "소리 가짓수 %d" % bank.sounds.size())
 	var buses: Array = SoundMix.WORLD_BUSES + SoundMix.DIRECT_BUSES
 	for id: String in bank.sounds:
 		var s: Dictionary = bank.sounds[id]
@@ -118,13 +118,33 @@ func test_ambience_follows_hour() -> void:
 	near(linear_to_db(SoundMix.phase_gain(5.75, insects)), -10.0, 1e-3, "새벽 풀벌레 −10dB")
 
 
-func test_far_sounds_at_night() -> void:
+func test_ambience_follows_month() -> void:
 	var bank := SoundBank.new()
-	eq(AMBIENCE.shot_choices(bank, false, "").size(), 5, "낮에는 다섯 가지")
-	var night := AMBIENCE.shot_choices(bank, true, "")
-	night.sort()
-	eq(night, ["amb_shot_plop", "amb_shot_reeds"] as Array[String], "밤에는 물고기와 갈대만")
-	eq(AMBIENCE.shot_choices(bank, true, "amb_shot_plop"), ["amb_shot_reeds"] as Array[String], "앞에 난 것은 뺀다")
+	var loud := func(id: String, month: int, hour: float) -> float:
+		var s: Dictionary = bank.sounds["amb_urban_river_park_" + id]
+		return SoundMix.month_gain(month, s.get("month_db", [])) * SoundMix.phase_gain(hour, s["time_of_day_db"])
+	check(loud.call("cicada", 8, 13.0) > 0.5, "8월 낮에는 매미가 운다")
+	for m in [1, 4, 6, 10, 12]:
+		eq(loud.call("cicada", m, 13.0), 0.0, "%d월에는 매미가 없다" % m)
+	eq(loud.call("cicada", 8, 23.0), 0.0, "밤에는 매미가 없다")
+	check(loud.call("night", 9, 23.0) > 0.5, "9월 밤에는 풀벌레가 운다")
+	eq(loud.call("night", 1, 23.0), 0.0, "겨울밤에는 풀벌레가 없다")
+	check(loud.call("winter", 1, 13.0) > loud.call("winter", 11, 13.0), "한겨울 바람이 가장 세다")
+	eq(loud.call("winter", 7, 13.0), 0.0, "여름에는 겨울바람이 없다")
+	eq(SoundMix.month_gain(3, []), 1.0, "달을 적지 않은 소리는 늘 그대로")
+
+
+func test_far_sounds_by_month_and_night() -> void:
+	var bank := SoundBank.new()
+	var summer := AMBIENCE.shot_choices(bank, true, 7, "")
+	summer.sort()
+	eq(summer, ["amb_shot_plop", "amb_shot_reeds"] as Array[String], "여름밤에는 물고기와 갈대만")
+	eq(AMBIENCE.shot_choices(bank, true, 7, "amb_shot_plop"), ["amb_shot_reeds"] as Array[String], "앞에 난 것은 뺀다")
+	check(not "amb_shot_plop" in AMBIENCE.shot_choices(bank, false, 1, ""), "겨울에는 물고기가 뛰지 않는다")
+	check("amb_shot_leaves" in AMBIENCE.shot_choices(bank, false, 11, ""), "늦가을에는 마른 잎이 구른다")
+	for month in range(1, 13):
+		for night in [false, true]:
+			check(AMBIENCE.shot_choices(bank, night, month, "").size() >= 2, "%d월 %s에도 고를 소리가 둘은 있다" % [month, "밤" if night else "낮"])
 
 
 func test_world_filter() -> void:

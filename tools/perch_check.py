@@ -133,16 +133,21 @@ def spots(sp, perches, inner, rng, tries=300):
             continue
         b = bounds(p)
         g = (b[0] - 1, b[1] - 1, b[2] + 1, b[3] + 1)
-        if not (inner[0] < g[2] and g[0] < inner[2] and inner[1] < g[3] and g[1] < inner[3]):
+        if not (inner[0] - MARGIN < g[2] and g[0] < inner[2] + MARGIN and inner[1] < g[3] and g[1] < inner[3]):
             continue
         sw, sh = sp["swim"] if water else sp["stand"]
         below = 0 if water else sh - 1 - sp.get("feet_row", sh - 1)   # 발끝 줄 아래로 내려가는 꼬리
-        half = (sw / 2 + sp["ahead"]) * BIRD_CELL                     # 발을 둔 채 어느 쪽을 봐도 들어가는 반폭 (bird.gd rect_for)
+        # 발에서 그림 왼쪽·오른쪽 끝까지 (bird.gd spot_on). 발을 둔 채 돌아서도 들어가야 하니 넓은 쪽으로 재고, 줄기에서는 줄기를 보는 쪽만
+        back = sp["feet_x"] - sp["stand"][0] / 2 + sw / 2
+        wide = max(back, sw - back)
+        lw, rw = {"left": (back, sw - back), "right": (sw - back, back)}.get(p.get("face"), (wide, wide))
+        x0 = inner[0] - MARGIN * (p.get("face") == "left")    # 줄기 쪽은 화면 끝까지 (bird_spawner.gd _room)
+        x1 = inner[2] + MARGIN * (p.get("face") == "right")
         for _ in range(tries):
             x, y = point_on(p, rng, sp["ahead"] * BIRD_CELL)
-            y += 0.6
-            r = (x - half, y - (sh - below) * BIRD_CELL, x + half, y + below * BIRD_CELL)
-            if r[0] >= inner[0] and r[1] >= inner[1] and r[2] <= inner[2] and r[3] <= inner[3]:
+            y += 0.0 if "face" in p else 0.6
+            r = (x - lw * BIRD_CELL, y - (sh - below) * BIRD_CELL, x + rw * BIRD_CELL, y + below * BIRD_CELL)
+            if r[0] >= x0 and r[1] >= inner[1] and r[2] <= x1 and r[3] <= inner[3]:
                 out.append(p["id"])
                 break
     return out
@@ -173,7 +178,7 @@ def check(habitat: Path) -> int:
         everywhere = [sp["ko"] for sp in species if not spots(sp, sets[s]["perches"], r, rng)]
         print(f"  {LABEL[s]} {size[0]}×{size[1]}: x {r[0]:.0f}~{r[2]:.0f}, y {r[1]:.0f}~{r[3]:.0f}"
               f" ({(r[2] - r[0]) / size[0] * 100:.0f}%×{(r[3] - r[1]) / size[1] * 100:.0f}%)"
-              + (f", 이 안에 자리가 없는 종: {', '.join(everywhere)}" if everywhere else ", 10종 모두 자리 있음"))
+              + (f", 이 안에 자리가 없는 종: {', '.join(everywhere)}" if everywhere else f", {len(species)}종 모두 자리 있음"))
     if DRAW:
         draw(habitat, sets, safe, DRAW)
     return bad
@@ -186,7 +191,7 @@ def draw(habitat: Path, sets, safe, out: Path, k: int = 2) -> None:
     for s in SETS:
         if s not in sets:
             continue
-        im = Image.open(habitat / s / "baked_day.png").convert("RGB")
+        im = Image.open(habitat / s / "baked_summer_day.png").convert("RGB")
         im = im.resize((im.width * k, im.height * k), Image.NEAREST)
         d = ImageDraw.Draw(im)
         for p in sets[s]["perches"]:

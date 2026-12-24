@@ -1,6 +1,7 @@
 class_name BirdSpawner
 extends Node
-## 새가 오고 가는 것을 맡는다. 몇 마리가 얼마나 자주 오는지는 BirdRules(한 화면 0~2마리, 2마리는 드물게)를 따른다.
+## 새가 오고 가는 것을 맡는다. 몇 마리가 얼마나 자주 오는지는 BirdRules(한 화면 0~2마리, 2마리는 드물게)를 따르고,
+## 누가 오는지는 출현표(Arrivals: 달과 시간대)를 따른다.
 ## 어떤 새가 언제 오는지는 화면과 상관없이 정한다. 그래야 기기마다 새가 오는 확률이 같다(결정 기록 2026-10-22).
 ## 온 새는 지금 보이는 횃대 가운데 그 새가 앉을 수 있는 곳에 앉고, 자리가 없으면 다른 새로 바꾸지 않고 기다린다.
 ## 그래서 배경 세 벌 모두 화면에 늘 보이는 곳(안전 영역)에 그 서식지 새들이 앉을 횃대가 다 있어야 한다(tools/perch_check.py).
@@ -9,6 +10,7 @@ const MARGIN := 3.0             # 화면 가장자리에서 띄울 칸
 const OFFSCREEN_LIMIT := 8.0    # 앉은 새가 화면 밖에 이만큼 있으면 치운다 (초)
 const RETRY := 1.0              # 오기로 정한 새가 앉을 자리를 다시 찾는 간격 (초)
 const WAIT_LIMIT := 20.0        # 앉을 자리를 이만큼 못 찾으면 그 새는 안 온 것으로 친다 (초, 자료가 틀렸을 때만)
+const HOVER_SEC := [4.5, 7.5]   # 정지비행으로 멈춰 있는 시간
 
 var main: Node                  # view_rect(), play_rect(), bird_cell(), pixel_step() 제공
 var layer: Node2D
@@ -18,6 +20,7 @@ var mat: ShaderMaterial
 var waiting: Dictionary = {}    # 오기로 정했지만 아직 앉을 자리를 못 찾은 새 (종)
 var waited := 0.0
 var retry := 0.0
+var first_in := -1.0            # 앱을 켜고 첫 새가 올 때까지 남은 시간 (정해지지 않았으면 -1)
 
 
 func setup(main_node: Node, bird_layer: Node2D, species_db: SpeciesDB, sharp_material: ShaderMaterial) -> void:
@@ -45,18 +48,29 @@ func bird_present() -> bool:
 	return active_birds().any(func(b: Bird) -> bool: return b.state != Bird.State.LEAVING)
 
 
-## 다음에 올 새: 화면과 상관없이 종 목록에서 고른다. 지금은 모두 같은 확률이고, 출현표가 생기면 그 무게를 쓴다.
+## 다음에 올 새: 화면과 상관없이 그 달 그 시간대의 출현표(Arrivals)에서 고른다.
 func next_species() -> Dictionary:
-	return db.list[App.rng.randi_range(0, db.list.size() - 1)]
+	return db.list[Arrivals.pick(db.list, main.month, main.clock_hour, App.rng.randf())]
 
 
-## 이 새가 지금 앉을 수 있는 자리 하나: {at: 발끝, perch: 횃대, rect: 그림 자리}. 없으면 빈 사전.
-func find_spot(sp: Dictionary, inner: Rect2, tries := 40) -> Dictionary:
+## 앱을 켰을 때: 새가 이미 와 있거나, 곧 첫 새가 온다. 텅 빈 공원을 오래 보게 하지 않는다. 기기와 상관없이 같다.
+func open_scene() -> void:
+	if App.rng.randf() < BirdRules.OPEN_PERCHED:
+		for tries in 20:
+			if _spawn(main.view_rect(), true) != null:
+				return
+	first_in = App.rng.randf_range(1.0, BirdRules.OPEN_WAIT)
+
+
+## 이 새가 지금 앉을 수 있는 자리 하나: {at: 발끝, perch: 횃대, rect: 그림 자리}. 없으면 빈 사전. only: 이 횃대 종류만(빈 칸은 다).
+func find_spot(sp: Dictionary, inner: Rect2, only: Array = [], tries := 40) -> Dictionary:
+	if not inner.has_area():   # 창이 아주 작을 때
+		return {}
 	var cands: Array[Dictionary] = []
 	for p in perches.for_species(sp, SpeciesDB.sprite_size(sp, "stand").x):
-		if p["kind"] == "water" and sp["tex"]["swim"] == null:
+		if (p["kind"] == "water" and sp["tex"]["swim"] == null) or not (only.is_empty() or p["kind"] in only):
 			continue
-		if inner.intersects(Perches.bounds(p).grow(1.0)):
+		if _room(p, inner).intersects(Perches.bounds(p).grow(1.0)):
 			cands.append(p)
 	if cands.is_empty():
 		return {}
@@ -65,23 +79,36 @@ func find_spot(sp: Dictionary, inner: Rect2, tries := 40) -> Dictionary:
 	var inset := absf(SpeciesDB.feet_ahead(sp)) * cell
 	for i in tries:
 		var p: Dictionary = cands[App.rng.randi_range(0, cands.size() - 1)]
-		var at := Perches.point_on(p, App.rng, inset) + Vector2(0.0, 0.6)   # 발이 가지 윗면에 살짝 걸치게
-		var r := Bird.rect_for(sp, "swim" if p["kind"] == "water" else "stand", at, cell)
-		if inner.encloses(r) and not _occupied(r):
+		var at := Perches.point_on(p, App.rng, inset)
+		if not p.has("face"):
+			at.y += 0.6   # 발이 가지 윗면에 살짝 걸치게
+		var r := Bird.spot_on(sp, p, at, cell)
+		if _room(p, inner).encloses(r) and not _occupied(r):
 			return {"at": at, "perch": p, "rect": r}
 	return {}
+
+
+## 이 횃대에 앉은 새가 있어도 되는 범위. 줄기에 붙은 새는 줄기 쪽으로 화면 끝까지 가도 된다(그쪽에는 줄기만 있다).
+func _room(p: Dictionary, inner: Rect2) -> Rect2:
+	return inner.grow_side(SIDE_LEFT if p["face"] == "left" else SIDE_RIGHT, MARGIN) if p.has("face") else inner
 
 
 ## 화면 캡처·자체 시험용: 한 마리는 앉혀 두고(오래 머물게) 한 마리는 지나가게 한다. 두 마리가 함께 있는 드문 때다.
 func prewarm() -> void:
 	var view: Rect2 = main.view_rect()
-	if App.args.has("birds") or App.args.has("pass"):   # 화면 캡처용: 정한 종만 앉혀 두고(--birds) 지나가게 한다(--pass)
+	if App.args.has("birds") or App.args.has("pass"):   # 화면 캡처용: 정한 종만 앉혀 두고(--birds, --act) 지나가게 한다(--pass)
 		for id in String(App.args.get("birds", "")).split(",", false):
+			var act := {}
+			for a: Dictionary in db.by_id[id]["acts"]:
+				if a["id"] == String(App.args.get("act", "")) and not a["air"]:
+					act = a
 			for tries in 40:
 				waiting = db.by_id[id]
-				var bb := _spawn(view, true)
+				var bb := _spawn(view, true, act.get("on", []))
 				if bb != null:
 					bb.stay = 600.0
+					if not act.is_empty():
+						bb.keep_doing(act["id"])
 					break
 		waiting = {}
 		for id in String(App.args.get("pass", "")).split(",", false):
@@ -117,7 +144,8 @@ func reseat() -> void:
 			b.queue_free()
 			continue
 		b.spot = s["rect"]
-		b.perch_now(s["at"], s["perch"]["kind"])
+		b.limits = _room(s["perch"], inner)
+		b.perch_now(s["at"], s["perch"])
 
 
 func _process(delta: float) -> void:
@@ -132,7 +160,7 @@ func _process(delta: float) -> void:
 		b.step = main.pixel_step()
 		b.snap_cells = bool(App.settings["snap_motion"])
 		if b.state == Bird.State.PERCHED:
-			b.spot = Bird.rect_for(b.sp, "swim" if b.kind == "water" else "stand", b.feet, b.bird_cell)
+			b.spot = Bird.spot_on(b.sp, b.perch, b.feet, b.bird_cell)
 			if view.intersects(b.spot):
 				b.offscreen = 0.0
 			else:
@@ -140,9 +168,12 @@ func _process(delta: float) -> void:
 				if b.offscreen > OFFSCREEN_LIMIT:
 					b.queue_free()
 					continue
-			if b.stay <= 0.0 or excess > 0:
+			if b.mind.flushed():
+				b.leave(_exit_point(view, b.feet), true)
+			elif (b.stay <= 0.0 and b.act.is_empty()) or excess > 0:   # 하던 행동은 마치고 떠난다
 				excess -= 1
-				b.leave(_exit_point(view, b.feet))
+				if b.go_t < 0.0:
+					b.leave(_exit_point(view, b.feet))
 	if not waiting.is_empty():
 		waited += delta
 		retry -= delta
@@ -152,29 +183,39 @@ func _process(delta: float) -> void:
 		elif retry <= 0.0 and present < BirdRules.MAX_BIRDS:
 			retry = RETRY
 			_spawn(view, false)
+	elif first_in >= 0.0:
+		first_in -= delta
+		if first_in < 0.0:
+			retry = RETRY
+			_spawn(view, false)
 	elif App.rng.randf() < BirdRules.arrival_rate(present) * delta:
-		if App.rng.randf() < BirdRules.PASS_CHANCE:
-			_spawn_passer(view, next_species())
+		var sp := next_species()
+		if App.rng.randf() < float(sp.get("pass", BirdRules.PASS_CHANCE)):
+			_spawn_passer(view, sp)
 		else:
+			waiting = sp
+			waited = 0.0
 			retry = RETRY
 			_spawn(view, false)
 
 
 ## 오기로 정한 새를 앉힌다. 정한 새가 없으면 새로 고르고, 자리가 없으면 그 새를 그대로 기다리게 둔다.
-func _spawn(view: Rect2, instant: bool) -> Bird:
+func _spawn(view: Rect2, instant: bool, only: Array = []) -> Bird:
 	if waiting.is_empty():
 		waiting = next_species()
 		waited = 0.0
-	var s := find_spot(waiting, main.play_rect().grow(-MARGIN))   # 화면 요소에 가리지 않는 곳에만 앉는다
+	var inner: Rect2 = main.play_rect().grow(-MARGIN)
+	var s := find_spot(waiting, inner, only)   # 화면 요소에 가리지 않는 곳에만 앉는다
 	if s.is_empty():
 		return null
 	var b := _make(waiting)
 	waiting = {}
 	b.spot = s["rect"]
+	b.limits = _room(s["perch"], inner)
 	if instant:
-		b.perch_now(s["at"], s["perch"]["kind"])
+		b.perch_now(s["at"], s["perch"])
 	else:
-		b.arrive(_entry_point(view, s["at"]), s["at"], s["perch"]["kind"])
+		b.arrive(_entry_point(view, s["at"]), s["at"], s["perch"])
 	return b
 
 
@@ -184,8 +225,30 @@ func _spawn_passer(view: Rect2, sp: Dictionary) -> Bird:
 	var a := Vector2(view.position.x - 40.0 if from_left else view.end.x + 40.0, y)
 	var b := Vector2(view.end.x + 40.0 if from_left else view.position.x - 40.0, y + App.rng.randf_range(-40.0, 40.0))
 	var bird := _make(sp)
+	for act: Dictionary in sp.get("acts", []):
+		if act["air"]:
+			var at := _air_point(sp, act, view)
+			if at != Vector2.INF:
+				a.y = at.y - App.rng.randf_range(10.0, 60.0)
+				b.y = at.y - App.rng.randf_range(20.0, 90.0)
+				bird.pass_with_act(a, at, b, act, App.rng.randf_range(HOVER_SEC[0], HOVER_SEC[1]) if act.get("hover", false) else 0.0)
+				return bird
 	bird.pass_through(a, b)
 	return bird
+
+
+## 공중 행동을 할 곳: 정지비행은 하늘 가운데쯤, 물 스치기는 물 위(그림의 발끝 점이 물에 닿게). 없으면 INF.
+func _air_point(sp: Dictionary, act: Dictionary, view: Rect2) -> Vector2:
+	var inner: Rect2 = main.play_rect().grow(-MARGIN)
+	if not inner.has_area():
+		return Vector2.INF
+	if act.get("hover", false):
+		var w: float = SpeciesDB.sprite_size(sp, "fly").x * main.bird_cell()
+		return Vector2(App.rng.randf_range(inner.position.x + w, inner.end.x - w), view.position.y + view.size.y * App.rng.randf_range(0.24, 0.42))
+	for p in perches.items:
+		if p["kind"] == "water" and inner.intersects(Perches.bounds(p)):
+			return Perches.point_on(p, App.rng, 0.0)
+	return Vector2.INF
 
 
 func _make(sp: Dictionary) -> Bird:
@@ -194,7 +257,10 @@ func _make(sp: Dictionary) -> Bird:
 	b.bird_cell = main.bird_cell()
 	b.step = main.pixel_step()
 	b.snap_cells = bool(App.settings["snap_motion"])
-	b.sounded.connect(func(what: String) -> void: main.sound.play_bird(b, what))
+	b.sounded.connect(func(what: String) -> void:
+		main.sound.play_bird(b, what)
+		if what == "flush":
+			App.buzz("flush"))
 	layer.add_child(b)
 	return b
 

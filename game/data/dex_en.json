@@ -61,6 +61,72 @@
    "status": "Resident",
    "note": "",
    "desc": "A tiny brown bird with a stubby bill and a long tail, nicknamed 'baepsae' in Korean. Flocks of dozens move through thickets and reeds, and cuckoos slip their own eggs into its nests."
+  },
+  "anas_zonorhyncha": {
+   "length": "c. 61 cm",
+   "status": "Resident",
+   "note": "(many also arrive for the winter)",
+   "desc": "A dark brown duck with a pale face and a black bill dipped in yellow. Once mainly a winter visitor to Korea, it began to stay and breed in the 1960s and can now be seen all year."
+  },
+  "ardea_alba": {
+   "length": "c. 90 cm",
+   "status": "Summer visitor",
+   "note": "(some also pass through or winter here)",
+   "desc": "Pure white, with a very long neck and long black legs. It dresses for the season, with a black bill and lacy plumes down its back in spring and summer, and a yellow bill and no plumes in winter."
+  },
+  "falco_tinnunculus": {
+   "length": "33–38 cm",
+   "status": "Resident",
+   "note": "(more arrive for the winter)",
+   "desc": "Rusty back with black spots, and a dark stripe running down below each eye. Protected in Korea as a natural monument, this small falcon lives even in the middle of cities, and females are larger than males."
+  },
+  "dendrocopos_major": {
+   "length": "c. 24 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "Black and white, with a big white patch on each shoulder and bright red under the tail. Only the male has a red band across the nape, and both sexes chip away bark to reach the insects beneath."
+  },
+  "hirundo_rustica": {
+   "length": "c. 18 cm",
+   "status": "Summer visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "Deep red on the forehead and throat, with a deeply forked tail. In spring it builds a nest of mud and straw on people's houses, a job of about two weeks, so it is glad to move back into an old one."
+  },
+  "alcedo_atthis": {
+   "length": "17 cm",
+   "status": "Summer visitor",
+   "note": "(some also winter here)",
+   "desc": "Brilliant blue above and orange below, with a head and bill that look too big for its body. It drops into the water like a dart and comes up with a fish, and it nests at the end of a tunnel longer than your arm, dug into a bank."
+  },
+  "larus_crassirostris": {
+   "length": "43–51 cm",
+   "status": "Summer visitor",
+   "note": "(many also winter here)",
+   "desc": "Its yellow bill ends in a black band and a red tip, and a black band crosses the white tail. Its Korean name means 'cat gull', after its mewing call, and it breeds in big colonies on uninhabited islands."
+  },
+  "fulica_atra": {
+   "length": "c. 39 cm",
+   "status": "Winter visitor",
+   "note": "(some stay on to breed)",
+   "desc": "Sooty black all over except for a white bill and forehead shield. Broad lobes along its toes work like paddles, and to get airborne it has to take a long, splashy run over the water."
+  },
+  "phalacrocorax_carbo": {
+   "length": "c. 82 cm",
+   "status": "Summer visitor",
+   "note": "(many also winter here)",
+   "desc": "A big dark bird with a long neck and a bill hooked at the tip. It hunts by chasing fish under water, and a flock flying in line is easily mistaken for geese."
+  },
+  "phoenicurus_auroreus": {
+   "length": "14 cm",
+   "status": "Resident",
+   "note": "(some also arrive for the winter)",
+   "desc": "The male has a silvery crown, a black face and an orange belly, while the female is plain brown. Both show a white spot on the wing and live close to people, often perching out in the open."
+  },
+  "nycticorax_nycticorax": {
+   "length": "c. 57 cm",
+   "status": "Summer visitor",
+   "note": "(a few also winter here)",
+   "desc": "Black crown and back, deep red eyes, and two or three long white plumes trailing from the nape. It hunts mostly after dark, and its scientific name means 'night raven'."
   }
  }
 }

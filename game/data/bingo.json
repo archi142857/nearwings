@@ -1,0 +1,109 @@
+{
+ "note": "탐조 빙고의 목표 문장 (core/bingo.gd). tools/life_import.py가 쓴다.",
+ "tasks": {
+  "fly": {
+   "ko": "날고 있는 새",
+   "en": "A bird in flight"
+  },
+  "water": {
+   "ko": "물에 들어간 새",
+   "en": "A bird in the water"
+  },
+  "lamp": {
+   "ko": "가로등 위의 새",
+   "en": "A bird on a lamp post"
+  },
+  "reed": {
+   "ko": "갈대에 앉은 새",
+   "en": "A bird on a reed"
+  },
+  "branch": {
+   "ko": "나뭇가지의 새",
+   "en": "A bird on a branch"
+  },
+  "ground": {
+   "ko": "땅에 내려온 새",
+   "en": "A bird on the ground"
+  },
+  "bench": {
+   "ko": "벤치에 앉은 새",
+   "en": "A bird on a bench"
+  },
+  "night": {
+   "ko": "밤에 찍은 새",
+   "en": "A bird at night"
+  },
+  "dawn": {
+   "ko": "새벽에 찍은 새",
+   "en": "A bird at dawn"
+  },
+  "evening": {
+   "ko": "해 질 녘에 찍은 새",
+   "en": "A bird at dusk"
+  },
+  "two": {
+   "ko": "두 마리가 왔을 때",
+   "en": "With two birds around"
+  },
+  "star2": {
+   "ko": "별 둘 이상",
+   "en": "Two stars or more"
+  },
+  "star3": {
+   "ko": "별 셋 사진",
+   "en": "A three-star photo"
+  },
+  "tele3": {
+   "ko": "가장 긴 렌즈로 별 셋",
+   "en": "Three stars, longest lens"
+  },
+  "fly3": {
+   "ko": "나는 새로 별 셋",
+   "en": "Three stars in flight"
+  },
+  "special3": {
+   "ko": "대표 행동으로 별 셋",
+   "en": "Three-star signature act"
+  },
+  "common": {
+   "ko": "흔한 행동",
+   "en": "An everyday habit"
+  },
+  "special": {
+   "ko": "대표 행동",
+   "en": "A signature act"
+  },
+  "nap": {
+   "ko": "쉬고 있는 새",
+   "en": "A resting bird"
+  },
+  "feed": {
+   "ko": "먹고 마시는 새",
+   "en": "Eating or drinking"
+  },
+  "small": {
+   "ko": "13cm 이하 작은 새",
+   "en": "A bird up to 13 cm"
+  },
+  "big": {
+   "ko": "80cm 이상 큰 새",
+   "en": "A bird 80 cm or longer"
+  },
+  "black": {
+   "ko": "온몸이 검은 새",
+   "en": "A bird all in black"
+  },
+  "new": {
+   "ko": "처음 담는 모습",
+   "en": "A first for your guide"
+  },
+  "id": {
+   "ko": "쌍안경으로 알아본 새",
+   "en": "A bird you identified"
+  },
+  "calm": {
+   "ko": "안 놀라게 같은 새 세 장",
+   "en": "One bird, three calm shots"
+  }
+ }
+}

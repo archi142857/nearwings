@@ -5,42 +5,49 @@
   240,
   480
  ],
- "note": "디자인 세션 원본(2026-12-24). 단위는 이 벌의 배경 칸. y는 새 발끝이 닿는 면. max_w는 앉을 수 있는 새 그림의 가장 큰 너비(새 칸). 땅과 물은 새가 앞에 있는 나무·가로등·의자·갈대와 겹치지 않는 자리만 잡았다.",
+ "note": "디자인 세션 원본(2026-12-24). 단위는 이 벌의 배경 칸. y는 새 발끝이 닿는 면. max_w는 앉을 수 있는 새 그림의 가장 큰 너비(새 칸). 땅과 물은 새가 앞에 있는 나무·가로등·의자·갈대와 겹치지 않는 자리만 잡았다. trunk 는 나무줄기 오른쪽 옆면의 세로 줄이고 새는 왼쪽(face)을 보고 붙는다. post 는 물에 박힌 말뚝의 윗면이다.",
  "perches": [
   {
-   "id": "reed_1",
-   "kind": "reed",
-   "shape": "point",
+   "a": [
+    100.5,
+    243
+   ],
+   "id": "post",
+   "kind": "post",
+   "max_w": 64,
+   "shape": "point"
+  },
+  {
    "a": [
     180.5,
     268
    ],
-   "max_w": 30
+   "id": "reed_1",
+   "kind": "reed",
+   "max_w": 30,
+   "shape": "point"
   },
   {
-   "id": "reed_2",
-   "kind": "reed",
-   "shape": "point",
    "a": [
     189.5,
     262
    ],
-   "max_w": 30
+   "id": "reed_2",
+   "kind": "reed",
+   "max_w": 30,
+   "shape": "point"
   },
   {
-   "id": "reed_3",
-   "kind": "reed",
-   "shape": "point",
    "a": [
     198.5,
     266
    ],
-   "max_w": 30
+   "id": "reed_3",
+   "kind": "reed",
+   "max_w": 30,
+   "shape": "point"
   },
   {
-   "id": "bench",
-   "kind": "bench",
-   "shape": "segment",
    "a": [
     106,
     322
@@ -49,12 +56,12 @@
     126,
     322
    ],
-   "max_w": 42
+   "id": "bench",
+   "kind": "bench",
+   "max_w": 42,
+   "shape": "segment"
   },
   {
-   "id": "lamp",
-   "kind": "lamp",
-   "shape": "segment",
    "a": [
     143,
     247
@@ -63,12 +70,27 @@
     160,
     247
    ],
-   "max_w": 48
+   "id": "lamp",
+   "kind": "lamp",
+   "max_w": 48,
+   "shape": "segment"
   },
   {
-   "id": "branch_upper",
-   "kind": "branch",
-   "shape": "segment",
+   "a": [
+    30,
+    222
+   ],
+   "b": [
+    30,
+    284
+   ],
+   "face": "left",
+   "id": "trunk",
+   "kind": "trunk",
+   "max_w": 40,
+   "shape": "segment"
+  },
+  {
    "a": [
     47,
     123.8
@@ -77,12 +99,12 @@
     104,
     112.8
    ],
-   "max_w": 45
+   "id": "branch_upper",
+   "kind": "branch",
+   "max_w": 45,
+   "shape": "segment"
   },
   {
-   "id": "branch_lower",
-   "kind": "branch",
-   "shape": "segment",
    "a": [
     47,
     192.6
@@ -91,67 +113,70 @@
     108,
     184.5
    ],
-   "max_w": 45
+   "id": "branch_lower",
+   "kind": "branch",
+   "max_w": 45,
+   "shape": "segment"
   },
   {
    "id": "river",
    "kind": "water",
-   "shape": "area",
+   "max_w": 60,
    "rect": [
     54,
     260,
     119,
     294
    ],
-   "max_w": 60
+   "shape": "area"
   },
   {
    "id": "river_edge",
    "kind": "shallow",
-   "shape": "area",
+   "max_w": 70,
    "rect": [
     54,
     296,
     120,
     301
    ],
-   "max_w": 70
+   "shape": "area"
   },
   {
    "id": "road",
    "kind": "ground",
-   "shape": "area",
+   "max_w": 70,
    "rect": [
     54,
     320,
     80,
     337
    ],
-   "max_w": 70
+   "shape": "area"
   },
   {
    "id": "grass_1",
    "kind": "grass",
-   "shape": "area",
+   "max_w": 70,
    "rect": [
     62,
     344,
     214,
     392
    ],
-   "max_w": 70
+   "shape": "area"
   },
   {
    "id": "grass_2",
    "kind": "grass",
-   "shape": "area",
+   "max_w": 70,
    "rect": [
     30,
     440,
     214,
     476
    ],
-   "max_w": 70
+   "shape": "area"
   }
  ]
 }

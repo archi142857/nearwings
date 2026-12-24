@@ -52,21 +52,21 @@ func test_long_name_tags_match_design() -> void:
 		for W in [270, 226]:
 			var got: Image = PixelArt.tag(Texts.name(db.by_id[row[0]]), small, stamps, W - 8)["img"]
 			same(got, _ref("tag_%s_%d.png" % [row[1], W], "plates/"), "%s 이름표 %d칸" % [row[1], W])
-	var two := []   # 좁은 화면에서 도장이 둘일 때 두 줄이 되는 종
+	var two := {270: [], 226: []}   # 도장이 둘일 때 두 줄이 되는 종 (폰, 폴더블 바깥 화면)
 	for sp in db.list:
-		for W in [270, 226]:
+		for W: int in two:
 			var tag := PixelArt.tag(Texts.name(sp), small, stamps, W - 8)
 			check(tag["img"].get_width() <= W - 8, "%s 이름표가 %d칸 화면에 들어간다 (%d칸)" % [sp["en"], W, tag["img"].get_width()])
 			if (tag["frame"] as Rect2i).size.y > 31:
-				check(W == 226, "%s: 폰에서는 한 줄" % sp["en"])
-				two.append(sp["id"])
-	eq(two, ["passer_montanus", "streptopelia_orientalis", "suthora_webbiana"], "좁은 화면에서 두 줄인 종")
+				two[W].append(sp["id"])
+	eq(two[270], ["dendrocopos_major", "nycticorax_nycticorax"], "폰에서 두 줄인 종")
+	eq(two[226], ["passer_montanus", "streptopelia_orientalis", "suthora_webbiana", "anas_zonorhyncha", "dendrocopos_major", "nycticorax_nycticorax"], "좁은 화면에서 두 줄인 종")
 	eq(Array(PixelArt.name_lines("Vinous-throated Parrotbill", 40)), ["Vinous-throated", "Parrotbill"], "더 나눌 띄어쓰기가 없으면 그대로 둔다")
 	eq(PixelArt.name_lines("Eurasian Tree Sparrow", 60).size(), 3, "두 줄로도 넘치면 한 줄 더")
 	Texts.lang = ""
 
 
-## 수채 도판을 붙이는 종이: 디자인 기준과 같고, 어느 폭에서나 열 종의 도판이 비율대로 들어가며 그림판의 새를 다 덮는다.
+## 수채 도판을 붙이는 종이: 디자인 기준과 같고, 어느 폭에서나 도판이 비율대로 들어가며 그림판의 새를 다 덮는다.
 func test_plate_cards_match_design() -> void:
 	var db := SpeciesDB.new()
 	db.load_file("res://data/species.json")
@@ -77,6 +77,8 @@ func test_plate_cards_match_design() -> void:
 			for W in [270, 226]:
 				same(PixelArt.plate_card(W, size)["img"], _ref("card_%s_%d_%s.png" % [lang, W, row[1]], "plates/"), "도판 종이 %s %d칸 %s" % [lang, W, row[1]])
 		for sp in db.list:
+			if sp["plate"] == "":
+				continue
 			var size := Vector2i((load(sp["plate"]) as Texture2D).get_size())
 			for W in [226, 240, 270, 300, 453, 640]:
 				var card := PixelArt.plate_card(W, size)
@@ -88,6 +90,13 @@ func test_plate_cards_match_design() -> void:
 				var at := Rect2i(card["pos"], (card["img"] as Image).get_size())
 				check(at.position.x >= 4 and at.end.x <= W - 4 and at.end.y < 248, "%s: 쪽 안에 들어가고 이름에 닿지 않는다 %s" % [what, str(at)])
 	Texts.lang = ""
+
+
+func test_ink_width() -> void:
+	# 그림을 만들지 않고 잰 너비가 그려진 글자의 너비와 같다
+	for key in ["b11", "g11", "g9", "g7"]:
+		for s in ["괄호 안에 새가 없어요", "Where to look: branches, lamp posts", "‹ 도감", "12 / 21", "???", " ", ""]:
+			eq(PixelArt.ink_width(key, s), int(PixelArt.text(key, s, Color.RED)["w"]), "%s '%s'" % [key, s])
 
 
 func test_hint_and_ring_match_design() -> void:
@@ -130,6 +139,16 @@ func test_dex_pages_match_design() -> void:
 	Texts.lang = ""
 
 
+func test_dex_birds_stay_on_board() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	for board: Rect2i in [Rect2i(12, 46, 202, 190), Rect2i(12, 46, 246, 190), Rect2i(12, 46, 403, 190)]:
+		for sp in db.list:
+			var at := PixelArt.board_stand(sp, board)
+			check(at.y + SpeciesDB.below_feet(sp) * at.x <= board.end.y + 3, "%s: 꼬리가 이름 자리까지 내려오지 않는다" % sp["ko"])
+			check(at.y - (SpeciesDB.feet_row(sp) + 1) * at.x >= board.position.y + 8, "%s: 머리가 판 안에 있다" % sp["ko"])
+
+
 ## 1080×2400 폰(270×600칸)에서는 두 언어 모두 열 종의 도감 쪽이 한 화면에 들어간다(영어 이름이 두 줄이어도).
 func test_dex_pages_fit_phone() -> void:
 	var db := SpeciesDB.new()
@@ -157,6 +176,9 @@ func test_texts_fit_narrow_screen() -> void:
 		var narrow := PixelArt.note(PixelArt.note_lines(hint, 226)).get_width()
 		check(narrow <= 226 - 2 * PixelArt.SIDE_GAP, "%s 카메라 안내: 좁은 화면에서 %d칸" % [lang, narrow])
 		check(PixelArt.note_lines(hint, 20).size() > 1, "%s 카메라 안내: 아주 좁아도 끝난다" % lang)
+		for k: String in ["no_bird", "no_bird_near", "bird_part", "bird_big"]:   # 안 찍힌 까닭 (capture_ui.show_empty)
+			var why_w := PixelArt.note([Texts.get_text(k)]).get_width()
+			check(why_w <= 226 - 2 * PixelArt.SIDE_GAP, "%s %s: 좁은 화면에서도 한 줄 (%d칸)" % [lang, k, why_w])
 		var credit := String(Texts.get_text("plate_credit"))
 		check(PixelArt.credit_lines(credit, 242).size() == 1, "%s 도판 출처: 폰에서 한 줄" % lang)
 		for l in PixelArt.credit_lines(credit, 226 - 28):   # plate_card: 화면 226칸에서 도판 폭

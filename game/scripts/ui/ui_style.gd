@@ -10,8 +10,17 @@ const SAND := Color("e8dfcc")
 const LINE := Color("c9b896")
 const BEIGE := [Color("f6f0e3"), Color("efe6d2"), Color("e2d5ba"), Color("d2c19f"), Color("bca985"), Color("a08d6c"), Color("6f6250")]
 const FONT_PATH := "res://assets/fonts/Galmuri11-ksx1001.ttf"
+const SIDE_DP := 40.0   # 화면 양옆 이 안에서 옆으로 미는 것은 안드로이드의 '뒤로' 손짓이다 (기본 30dp, 폰 설정에 따라 40dp까지)
+
+
 static func dp(v: float, density: float) -> int:
 	return maxi(1, int(round(v * density)))
+
+
+## 화면의 가로 자리 x(화소)가 '뒤로' 손짓이 시작되는 양옆 자리인지. 옆으로 끄는 것을 받는 화면은 여기서 시작한 것을 뺀다:
+## 전체 화면에서 숨은 상단바를 불러내는 첫 번째 손짓은 취소되지 않고 앱에도 그대로 온다(canceled는 두 번째부터).
+static func at_side(x: float, width: float, density: float) -> bool:
+	return minf(x, width - x) < dp(SIDE_DP, density)
 
 
 static func box(color: Color, radius: int, pad: int) -> StyleBoxFlat:

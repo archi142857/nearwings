@@ -1,14 +1,14 @@
 # 소리
 
-사운드 세션이 만든 공원 소리 한 벌이다(2026-12-24). 51가지, 파일 102개. 원본(무손실)과 들어 보는 파일은 사용자 컴퓨터 `멀티 세션용 공유 폴더\사운드\1224 공원 소리 한 벌\`에 있다.
+사운드 세션이 만든 공원 소리 한 벌이다(2026-12-24). 83가지, 파일 182개(0.2.0 에서 카메라, 새의 행동, 놀라 날아가는 소리, 계절, 빙고 32가지를 더했다. `sounds.json`의 `added`). 원본(무손실)과 들어 보는 파일은 사용자 컴퓨터 `멀티 세션용 공유 폴더\0.2.0 발전\소리\`에 있다.
 
 | 위치 | 내용 |
 |---|---|
 | `music/` | 공원 곡 다섯 줄기(바탕, 새벽, 낮, 해 질 녘, 밤. 133초 루프)와 도감 곡(53초 루프) |
-| `ambience/` | 강물과 먼 도시, 바람, 풀벌레 루프와 가끔 나는 먼 소리(자전거, 발소리, 물고기, 갈대) |
-| `jingle/` | 로딩, '새로 찾았다!', '한 쪽 완성!' |
-| `sfx/` | 가방, 도구, 셔터, 도장, 도감, 수채 도판, 날갯짓, 내려앉는 소리 |
-| `sounds.json` | 소리마다의 값(버스, 음량, 무작위 음높이, 루프와 박자, 언제 트는지, 출처)과 섞는 규칙 |
+| `ambience/` | 강물과 먼 도시, 바람, 풀벌레, 겨울 바닥, 여름 매미 루프와 가끔 나는 먼 소리(자전거, 발소리, 물고기, 갈대, 구르는 마른 잎) |
+| `jingle/` | 로딩, '새로 찾았다!', '한 쪽 완성!', 사진 네 칸, 빙고 한 판 |
+| `sfx/` | 가방, 도구, 셔터, 초점과 렌즈, 인화지와 별, 도장과 스티커, 도감, 수채 도판, 날갯짓, 내려앉고 놀라 날아가는 소리, 새의 행동(부리와 물이 내는 소리) |
+| `sounds.json` | 소리마다의 값(버스, 음량, 무작위 음높이, 루프와 박자, 언제 트는지, 출처)과 섞는 규칙, 달마다의 풀벌레·매미·바람 세기 |
 
 - 게임은 `sounds.json`을 읽어서 소리를 튼다(`scripts/core/sound_bank.gd`). 음량이나 섞는 규칙은 코드를 고치지 않고 이 파일로 바꾼다.
 - 새로 받으면 `tools/sound_import.py "<넘겨받은 폴더>"`를 돌린다. 파일과 `sounds.json`을 옮기고 가져오기 설정(루프, 박자)을 맞춘다. 이어서 `tools/check.sh`.
@@ -29,3 +29,4 @@
 | [42 Snow and Gravel Footsteps](https://opengameart.org/content/42-snow-and-gravel-footsteps) | Corsica_S | 발소리, 땅에 앉는 소리 |
 | [Bicycle Sounds](https://opengameart.org/content/bicycle-sounds) | AntumDeluge | 자전거 |
 | [Sea and river wave sounds (VistulaShort)](https://opengameart.org/content/sea-and-river-wave-sounds) | RandomMind | 강물 |
+| [HyalessaFuscata KR (참매미)](https://commons.wikimedia.org/wiki/File:HyalessaFuscata_KR.flac) | 金旻秀 (kim.min.su) | 여름 매미 |

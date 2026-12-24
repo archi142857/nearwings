@@ -58,6 +58,8 @@ func test_phone_detection() -> void:
 	check(Layout.is_phone_sized(Vector2(1080, 2520), 2.625), "폴더블 바깥 화면은 폰")
 	check(not Layout.is_phone_sized(Vector2(2160, 2400), 2.625), "폴더블 펼침은 모든 방향")
 	check(not Layout.is_phone_sized(Vector2(1600, 2560), 2.0), "태블릿은 모든 방향")
+	check(Layout.is_phone_sized(Vector2(1080, 1920), 3.0), "16:9 폰도 세로 고정")
+	check(not Layout.is_phone_sized(Vector2(1380, 1840), 2.3375), "펼친 화면에서 세로 상자에 갇힌 창은 고정을 푼다")
 
 
 func test_snapped_center_moves_by_pixels() -> void:

@@ -8,20 +8,48 @@ extends RefCounted
 ##   "seen_first": "2026-11-04", "photo_first": "2026-11-05", "shown": ["seen"]}}}
 ##   seen_first·photo_first: 그 도장을 처음 받은 날(도감 쪽 '처음 11월 4일'), shown: 도감 쪽에서 찍는 움직임을 이미 본 도장.
 ##   셋은 0.1.8에 더했고 없어도 읽는다(그 전 기록은 도장을 처음 받은 날 = 처음 본 날로 친다).
-## 1판(0.1.6까지, 카메라만): {"schema": 1, "species": {id: {"first": 날짜, "count": 찍은 횟수}}} → 읽을 때 2판으로 옮긴다.
+## 1판(0.1.6까지, 카메라만): {"schema": 1, "species": {id: {"first": 날짜, "count": 찍은 횟수}}} → 읽을 때 옮긴다.
+## 3판(0.2.0)에서 더한 것. 없어도 읽는다:
+##   종마다 "slots": {"perch"|"fly"|"common"|"special": {"stars": 0~3, "n": 찍은 횟수, "date", "lens", "phase", "season"}}
+##     (칸마다 가장 잘 찍은 사진의 값. 사진 파일은 PhotoStore), "watched": 쌍안경으로 지켜본 행동 id들
+##   맨 위 "bingo": {"card": 판 번호, "done": [아홉 칸], "lines": 지금까지 채운 줄, "full": 다 채운 판},
+##   "stickers": {스티커: 붙인 날}, "cover": 고른 표지 색(Covers), "tips": 이미 본 안내들,
+##   "goals_new": 도감의 '목표'에 아직 안 본 것(채운 줄, 스티커, 표지 색)이 있다
 
-const SCHEMA := 2
+const SCHEMA := 3
 const DEFAULT_PATH := "user://save.json"
 ## 바뀐 종 ID (옛 ID → 새 ID). 박새: 국가생물종목록 2025·IOC 14.2부터 Parus cinereus(일본박새를 합침, 05_도감 글).
 const ALIASES := {"parus_minor": "parus_cinereus"}
 
 var path := DEFAULT_PATH
 var species := {}
+var bingo := {}
+var stickers := {}
+var cover := Covers.PLAIN
+var tips: Array[String] = []
+var goals_new := false
+
+
+func _init() -> void:
+	_clear()
+
+
+func _clear() -> void:
+	species = {}
+	bingo = new_bingo(0)
+	stickers = {}
+	cover = Covers.PLAIN
+	tips = []
+	goals_new = false
+
+
+static func new_bingo(card: int, lines := 0, full := 0) -> Dictionary:
+	return {"card": card, "done": [false, false, false, false, false, false, false, false, false], "lines": lines, "full": full}
 
 
 func load_file(p: String = DEFAULT_PATH) -> void:
 	path = p
-	species = {}
+	_clear()
 	if not FileAccess.file_exists(p):
 		return
 	var json := JSON.new()   # 깨진 파일이어도 오류를 띄우지 않고 빈 도감으로 시작한다
@@ -31,8 +59,9 @@ func load_file(p: String = DEFAULT_PATH) -> void:
 	if not (parsed is Dictionary and parsed.get("species") is Dictionary):
 		return
 	var schema := int(parsed.get("schema", 0))
-	if schema != 1 and schema != SCHEMA:
+	if schema < 1 or schema > SCHEMA:
 		return
+	_load_extras(parsed)
 	for id: String in parsed["species"]:
 		var e: Variant = parsed["species"][id]
 		if not e is Dictionary:
@@ -53,7 +82,43 @@ func load_file(p: String = DEFAULT_PATH) -> void:
 		for key in ["seen", "photo"]:
 			if int(rec[key]) > 0:
 				rec[key + "_first"] = String(e.get(key + "_first", first))
+		rec["slots"] = _read_slots(e.get("slots"))
+		rec["watched"] = []
+		if e.get("watched") is Array:
+			for a in e["watched"]:
+				rec["watched"].append(String(a))
 		_merge(String(ALIASES.get(id, id)), rec)
+
+
+## 빙고, 스티커, 표지 색, 본 안내. 모양이 이상하면 처음 값으로 둔다.
+func _load_extras(parsed: Dictionary) -> void:
+	var b: Variant = parsed.get("bingo")
+	if b is Dictionary and b.get("done") is Array and b["done"].size() == 9:
+		bingo = new_bingo(maxi(0, int(b.get("card", 0))), maxi(0, int(b.get("lines", 0))), maxi(0, int(b.get("full", 0))))
+		for i in 9:
+			bingo["done"][i] = b["done"][i] == true
+	if parsed.get("stickers") is Dictionary:
+		for id in parsed["stickers"]:
+			stickers[String(id)] = String(parsed["stickers"][id])
+	choose_cover(String(parsed.get("cover", Covers.PLAIN)))
+	goals_new = parsed.get("goals_new", false) == true
+	if parsed.get("tips") is Array:
+		for t in parsed["tips"]:
+			tips.append(String(t))
+
+
+static func _read_slots(v: Variant) -> Dictionary:
+	var out := {}
+	if not v is Dictionary:
+		return out
+	for slot in Shot.SLOTS:
+		var s: Variant = v.get(slot)
+		if s is Dictionary:
+			out[slot] = {"stars": clampi(int(s.get("stars", 0)), 0, 3), "n": maxi(1, int(s.get("n", 1))),
+					"date": String(s.get("date", "")), "lens": clampi(int(s.get("lens", 0)), 0, Shot.LENSES.size() - 1),
+					"phase": String(s.get("phase", "")), "season": String(s.get("season", "")),
+					"swim": s.get("swim", false) == true, "fresh": s.get("fresh", false) == true}
+	return out
 
 
 ## 같은 종이 옛 ID와 새 ID로 둘 다 있으면 합친다(처음 본 날은 이른 쪽).
@@ -67,9 +132,13 @@ func _merge(id: String, rec: Dictionary) -> void:
 	for key in ["first", "seen_first", "photo_first"]:
 		if rec[key] != "" and (cur[key] == "" or String(rec[key]) < String(cur[key])):
 			cur[key] = rec[key]
-	for st in rec["shown"]:
-		if not st in cur["shown"]:
-			cur["shown"].append(st)
+	for key in ["shown", "watched"]:
+		for st in rec[key]:
+			if not st in cur[key]:
+				cur[key].append(st)
+	for slot in rec["slots"]:
+		if not cur["slots"].has(slot) or int(rec["slots"][slot]["stars"]) > int(cur["slots"][slot]["stars"]):
+			cur["slots"][slot] = rec["slots"][slot]
 
 
 ## 임시 파일에 쓴 뒤 바꿔치기해서, 쓰다가 꺼져도 이전 기록이 남게 한다.
@@ -78,7 +147,7 @@ func save() -> bool:
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify({"schema": SCHEMA, "species": species}, " ", true))
+	f.store_string(JSON.stringify({"schema": SCHEMA, "species": species, "bingo": bingo, "stickers": stickers, "cover": cover, "tips": tips, "goals_new": goals_new}, " ", true))
 	f.close()
 	return DirAccess.rename_absolute(tmp, path) == OK
 
@@ -97,7 +166,7 @@ func photo(id: String, date: String) -> Dictionary:
 func _add(id: String, key: String, date: String) -> Dictionary:
 	var is_new := not species.has(id)
 	if is_new:
-		species[id] = {"first": date, "seen": 0, "photo": 0, "seen_first": "", "photo_first": "", "shown": []}
+		species[id] = {"first": date, "seen": 0, "photo": 0, "seen_first": "", "photo_first": "", "shown": [], "slots": {}, "watched": []}
 	var e: Dictionary = species[id]
 	var first_stamp := int(e[key]) == 0
 	e[key] = int(e[key]) + 1
@@ -159,6 +228,158 @@ func mark_shown(id: String, key: String) -> void:
 		e["shown"] = []
 	if not key in e["shown"]:
 		e["shown"].append(key)
+
+
+# ---- 사진 네 칸 ----
+
+## 찍은 사진을 그 종의 칸(slot)에 넣는다. photo()로 도감에 올린 뒤에 부른다. 전보다 별이 많거나, 같은 별을 새로 찍었으면
+## 새 사진이 칸에 남는다(별이 줄어드는 일은 없다).
+## 돌려주는 값: {"new": 이 칸이 처음, "keep": 이 사진을 칸에 남긴다, "gain": 늘어난 별, "full": 이번에 네 칸이 다 찼다}
+func add_shot(id: String, slot: String, stars: int, info: Dictionary) -> Dictionary:
+	var slots: Dictionary = species[id]["slots"]
+	var first := not slots.has(slot)
+	var old := 0 if first else int(slots[slot]["stars"])
+	var n := 0 if first else int(slots[slot]["n"])
+	var keep := first or stars >= old
+	if keep:
+		slots[slot] = {"stars": stars, "n": n + 1, "date": info.get("date", ""), "lens": info.get("lens", 0),
+				"phase": info.get("phase", ""), "season": info.get("season", ""), "swim": info.get("swim", false), "fresh": true}
+	else:
+		slots[slot]["n"] = n + 1
+	return {"new": first, "keep": keep, "gain": maxi(0, stars - old), "full": first and slots.size() == Shot.SLOTS.size()}
+
+
+func slot(id: String, name: String) -> Dictionary:
+	return entry(id).get("slots", {}).get(name, {})
+
+
+func has_slot(id: String, name: String) -> bool:
+	return not slot(id, name).is_empty()
+
+
+## 도감에서 아직 안 본 새 사진이 있는지.
+func has_fresh(id: String) -> bool:
+	return entry(id).get("slots", {}).values().any(func(s: Dictionary) -> bool: return s.get("fresh", false))
+
+
+## 도감에 아직 안 본 것이 있는지: 새 사진, 새 도장, 목표.
+func has_news() -> bool:
+	return goals_new or species.keys().any(func(id: String) -> bool: return has_fresh(id) or not unshown(id).is_empty())
+
+
+## 스티커를 붙인다.
+func add_sticker(id: String, date: String) -> void:
+	stickers[id] = date
+	goals_new = true
+
+
+## 그 종의 사진 쪽을 봤다. 새로 본 사진이 있었으면 true.
+func see_photos(id: String) -> bool:
+	var had := has_fresh(id)
+	for s: Dictionary in entry(id).get("slots", {}).values():
+		s["fresh"] = false
+	return had
+
+
+## 네 칸이 다 찼다.
+func is_full(id: String) -> bool:
+	return entry(id).get("slots", {}).size() == Shot.SLOTS.size()
+
+
+func stars_of(id: String) -> int:
+	var n := 0
+	for s: Dictionary in entry(id).get("slots", {}).values():
+		n += int(s["stars"])
+	return n
+
+
+func total_stars() -> int:
+	var n := 0
+	for id in species:
+		n += stars_of(id)
+	return n
+
+
+func full_count() -> int:
+	var n := 0
+	for id in species:
+		n += int(is_full(id))
+	return n
+
+
+func seen_count() -> int:
+	var n := 0
+	for id in species:
+		n += int(has_seen(id))
+	return n
+
+
+## 칸에 남은 사진의 값(phase, season)이 want인 종의 수.
+func slot_species(key: String, want: String) -> int:
+	var n := 0
+	for id in species:
+		n += int(species[id].get("slots", {}).values().any(func(s: Dictionary) -> bool: return s.get(key, "") == want))
+	return n
+
+
+## 쌍안경으로 그 행동을 지켜봤다: 도감의 빈칸에 이름이 적힌다. 처음이면 true.
+func watch(id: String, act: String) -> bool:
+	if not species.has(id) or act in species[id]["watched"]:
+		return false
+	species[id]["watched"].append(act)
+	return true
+
+
+func has_watched(id: String, act: String) -> bool:
+	return act in entry(id).get("watched", [])
+
+
+# ---- 빙고, 안내 ----
+
+## 이 사진으로 채운 빙고 칸들을 적는다.
+## 돌려주는 값: {"cells": [이번에 채운 칸], "lines": 이번에 는 줄, "full": 이번에 다 찼다, "covers": 이번에 열린 표지 색}
+func mark_bingo(shot: Dictionary) -> Dictionary:
+	var done: Array = bingo["done"]
+	var tasks := Bingo.card(int(bingo["card"]))
+	var before := Bingo.line_count(done)
+	var cells: Array[int] = []
+	for i in 9:
+		if not done[i] and Bingo.matches(tasks[i], shot):
+			done[i] = true
+			cells.append(i)
+	var lines := Bingo.line_count(done) - before
+	var full := not cells.is_empty() and not false in done
+	var covers := Covers.opened(int(bingo["lines"]), int(bingo["lines"]) + lines)
+	bingo["lines"] = int(bingo["lines"]) + lines
+	bingo["full"] = int(bingo["full"]) + int(full)
+	goals_new = goals_new or lines > 0
+	return {"cells": cells, "lines": lines, "full": full, "covers": covers}
+
+
+## 다음 판으로 넘어간다 (한 줄이라도 채운 뒤에).
+func next_bingo() -> void:
+	bingo = new_bingo(int(bingo["card"]) + 1, int(bingo["lines"]), int(bingo["full"]))
+
+
+## 지금까지 채운 빙고 줄로 그 표지 색이 열렸는지.
+func cover_open(id: String) -> bool:
+	return Covers.has(id) and int(bingo["lines"]) >= Covers.need(id)
+
+
+## 표지 색을 고른다. 아직 안 열린 색이면 그대로 두고 false.
+func choose_cover(id: String) -> bool:
+	if not cover_open(id):
+		return false
+	cover = id
+	return true
+
+
+## 그 안내를 아직 안 봤으면 본 것으로 적고 true.
+func take_tip(id: String) -> bool:
+	if id in tips:
+		return false
+	tips.append(id)
+	return true
 
 
 static func today() -> String:

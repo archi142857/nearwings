@@ -2,6 +2,8 @@ class_name SpeciesDB
 extends RefCounted
 ## 종 목록(data/species.json)과 종마다의 그림.
 ## 그림 이름 규칙: <종ID>.png(앉은 자세), <종ID>_fly1.png·_fly2.png(날개 올림·내림, 크기가 같다), <종ID>_swim.png(헤엄, 있는 종만).
+## 행동 그림은 <종ID>_<행동>1.png·2.png(두 장은 크기와 발 자리가 같다)이고 때와 차례는 data/life.json에 있다(load_life).
+## 물 위와 뭍에서 모습이 다른 행동은 물 위 그림(<종ID>_<행동>_water1.png·2.png)이 따로 있다.
 ## 수채 도판(assets/plates/<종ID>.webp)은 크기가 커서 경로만 적어 두고(sp["plate"], 없으면 "") 도감이 붙일 때 읽는다.
 
 const BIRD_DIR := "res://assets/birds/"
@@ -46,6 +48,46 @@ func load_text(path: String, lang := "ko") -> void:
 		sp["text"][lang] = {"length": String(t.get("length", "")), "status": status, "note": note, "desc": String(t.get("desc", ""))}
 
 
+## 들판 자료(data/life.json)를 종마다 붙인다: months(달마다 볼 만한 정도 0~5), active(시간대마다 움직이는 정도 0~3),
+## wary(예민한 정도), mark(구별 포인트), hint(못 찾았을 때의 단서), pass(지나가기만 하는 비율), acts(행동).
+## 그림이 아직 없는 행동은 뺀다. 그래도 도감 칸은 있어야 하니 sp["act_info"]에는 다 남긴다: {"common": ..., "special": ...}.
+## 물 위 그림이 따로 있는 행동은 그림과 발끝 점만 바꾼 것을 act["wet"]에 넣는다.
+func load_life(path: String) -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var all: Dictionary = data["species"]
+	for sp in list:
+		var d: Dictionary = all.get(sp["id"], {})
+		for key in ["months", "active", "wary", "mark", "hint", "pass"]:
+			if d.has(key):
+				sp[key] = d[key]
+		var acts: Array[Dictionary] = []
+		var info := {}
+		for a: Dictionary in d.get("acts", []):
+			var act := a.duplicate()
+			act["on"] = a.get("on", [])
+			act["air"] = bool(a.get("air", false))
+			act["step"] = float(a.get("step", 0.0))
+			info[a["slot"]] = act
+			var base: String = BIRD_DIR + sp["id"] + "_" + String(a["id"])
+			if a.has("seq") and ResourceLoader.exists(base + "1.png") and ResourceLoader.exists(base + "2.png"):
+				act["tex"] = [load(base + "1.png"), load(base + "2.png")]
+				if a.has("water"):
+					var wet := act.duplicate()
+					wet["feet"] = a["water"]["feet"]
+					wet["tex"] = [load(base + "_water1.png"), load(base + "_water2.png")]
+					act["wet"] = wet
+				acts.append(act)
+		sp["acts"] = acts
+		sp["act_info"] = info
+
+
+## 행동 그림의 왼쪽 위에서 발끝 점까지 (새 칸). feet_point와 같은 뜻이다.
+static func act_point(act: Dictionary, facing_left: bool) -> Vector2:
+	var w: float = act["tex"][0].get_width()
+	var x := float(act["feet"][0])
+	return Vector2(x if facing_left else w - x, float(act["feet"][1]) + 1.0)
+
+
 ## 발끝 줄: 그림에서 발이 닿는 가장 아래 줄(새 칸, 위에서부터). 꼬리가 발보다 아래로 내려가는 새는
 ## species.json의 feet_row, 없으면 그림 맨 아래 줄. 횃대와 도감 그림판의 발끝 줄은 이 줄 바로 아래에 닿는다.
 static func feet_row(sp: Dictionary) -> int:
@@ -85,3 +127,42 @@ static func sprite_size(sp: Dictionary, pose: String) -> Vector2:
 	elif pose == "fly":
 		t = sp["tex"]["fly"][0]
 	return Vector2(t.get_size())
+
+
+static var _pics := {}
+
+
+## 그림의 칸들(Image). 그래픽 메모리에서 읽어 오는 일이 느려서 그림마다 한 번만 한다. 받은 쪽에서 고치지 않는다.
+static func picture(tex: Texture2D) -> Image:
+	if not _pics.has(tex):
+		_pics[tex] = tex.get_image()
+	return _pics[tex]
+
+
+static var _used := {}   # 그림 → 눈에 보이는 칸들을 감싸는 사각형
+
+
+## 그림에서 빈 둘레를 뺀, 눈에 보이는 부분 (새 칸). 사진의 크기와 구도는 이것으로 잰다.
+static func used_rect(tex: Texture2D) -> Rect2:
+	if not _used.has(tex):
+		_used[tex] = Rect2(picture(tex).get_used_rect())
+	return _used[tex]
+
+
+static var _heads := {}
+
+
+## 머리 꼭대기의 가로 자리: 보이는 부분의 맨 위 두 줄의 가운데 (0 = 왼쪽 끝, 1 = 오른쪽 끝, 왼쪽을 볼 때).
+static func head_x(tex: Texture2D) -> float:
+	if not _heads.has(tex):
+		var img := picture(tex)
+		var u := img.get_used_rect()
+		var sum := 0.0
+		var n := 0
+		for y in mini(2, u.size.y):
+			for x in u.size.x:
+				if img.get_pixel(u.position.x + x, u.position.y + y).a > 0.0:
+					sum += x + 0.5
+					n += 1
+		_heads[tex] = sum / n / u.size.x if n > 0 else 0.5
+	return _heads[tex]

@@ -40,7 +40,9 @@ func setup(main_node: Node) -> void:
 	hint = _rect()
 	tag = TagView.new()
 	tag.visible = false
-	tag.stamped.connect(func() -> void: main.sound.play("sfx_stamp"))
+	tag.stamped.connect(func() -> void:
+		main.sound.play("sfx_stamp")
+		App.buzz("stamp"))
 	root.add_child(tag)
 	set_frame(1.0, 0.0)
 
@@ -76,9 +78,9 @@ func on_resized() -> void:
 	mat.set_shader_parameter("gap", g)
 	mat.set_shader_parameter("cell", float(u))
 	_set_image(hint, PixelArt.note(Texts.get_text("bino_hint")))
-	# 안내: 시야 아래 오목한 곳(두 원이 만나는 곳)에서 75화소(폰) 아래, 닫힌 가방 윗단보다는 위
+	# 안내: 시야 아래 오목한 곳(두 원이 만나는 곳)에서 75화소(폰) 아래. 도구 바꾸기 단추와 겹치지 않게 그 줄보다는 위
 	var cusp: float = vs.y * 0.5 + sqrt(maxf(0.0, r * r - g * g))
-	var cy := minf(cusp + 75.0 * u / 4.0, main.bag.hint_top_px() - 6.0 * u - hint.size.y * 0.5)
+	var cy := minf(cusp + 75.0 * u / 4.0, main.capture_ui.swap_btn.position.y - 6.0 * u - hint.size.y * 0.5)
 	hint.position = Vector2(round((vs.x - hint.size.x) * 0.5), round(cy - hint.size.y * 0.5))
 	ring_shown = Vector2(-1.0, 0.0)
 	tag.clamp_rect = Rect2(SIDE * u, UiStyle.insets().y + SIDE * u, vs.x - 2 * SIDE * u, vs.y)
@@ -118,6 +120,16 @@ func show_tag(sp: Dictionary, small: String, stamps: Array, new_index: int) -> v
 	tag.start(Texts.name(sp), small, stamps, new_index, u, 0.0, STAY)
 	tag.held = true
 	tag.visible = true
+
+
+## 떠 있는 이름표의 글만 바꾼다.
+func swap_tag(sp: Dictionary, small: String, stamps: Array) -> void:
+	tag.swap(Texts.name(sp), small, stamps, u)
+
+
+## 이름표가 뜬 뒤 지난 시간.
+func tag_age() -> float:
+	return tag.t
 
 
 ## 새를 계속 겨누고 있는지. 겨누지 않으면 도장이 닿고 1.5초 뒤에 사라진다.

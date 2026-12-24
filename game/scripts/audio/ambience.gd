@@ -1,6 +1,6 @@
 extends Node
-## 공원 환경음: 강물과 먼 도시(늘), 나뭇잎과 갈대에 부는 바람, 밤의 풀벌레. 세 루프는 길이가 서로 달라 따로 돌린다.
-## 바람과 풀벌레는 시간대마다 세기가 다르다(sounds.json의 time_of_day_db). 15~45초마다 먼 소리 하나가 무작위로 난다.
+## 공원 환경음: 강물과 먼 도시(늘), 나뭇잎과 갈대에 부는 바람, 겨울바람, 여름 매미, 밤의 풀벌레. 루프는 길이가 서로 달라 따로 돌린다.
+## 시간대와 달마다 세기가 다르다(sounds.json의 time_of_day_db, month_db). 15~45초마다 먼 소리 하나가 무작위로 난다.
 ## 새소리는 넣지 않는다.
 
 const LOOPS := "amb_urban_river_park_"
@@ -25,10 +25,10 @@ func setup(main_node: Node, sound_node: Node) -> void:
 	next_shot = rng.randf_range(GAP.x, GAP.y)
 
 
-## 지금 낼 수 있는 먼 소리들: 밤에는 밤에도 나는 것만, 앞에 난 것은 뺀다.
-static func shot_choices(bank: SoundBank, night: bool, last: String) -> Array[String]:
+## 지금 낼 수 있는 먼 소리들: 밤에는 밤에도 나는 것만, 그 달에 없는 것과 앞에 난 것은 뺀다.
+static func shot_choices(bank: SoundBank, night: bool, month: int, last: String) -> Array[String]:
 	return bank.ids(SHOTS).filter(func(id: String) -> bool:
-		return id != last and (not night or bank.sounds[id]["night"]))
+		return id != last and (not night or bank.sounds[id]["night"]) and SoundMix.month_gain(month, bank.sounds[id].get("month_db", [])) > 0.0)
 
 
 func _build() -> bool:
@@ -51,7 +51,9 @@ func _process(delta: float) -> void:
 	level = move_toward(level, 1.0 if on else 0.0, delta / (FADE_IN if on else FADE_OUT))
 	for id: String in loops:
 		var s: Dictionary = sound.bank.sounds[id]
-		var gain := level * (SoundMix.phase_gain(main.clock_hour, s["time_of_day_db"]) if s.has("time_of_day_db") else 1.0)
+		var gain := level * SoundMix.month_gain(main.month, s.get("month_db", []))
+		if s.has("time_of_day_db"):
+			gain *= SoundMix.phase_gain(main.clock_hour, s["time_of_day_db"])
 		var p: AudioStreamPlayer = loops[id]
 		p.volume_db = SoundMix.to_db(gain)
 		if gain > SoundMix.FLOOR and not p.has_stream_playback():
@@ -62,7 +64,7 @@ func _process(delta: float) -> void:
 		next_shot -= delta
 		if next_shot <= 0.0:
 			next_shot = rng.randf_range(GAP.x, GAP.y)
-			var ids := shot_choices(sound.bank, TimeOfDay.phase(main.clock_hour) == "night", last_shot)
+			var ids := shot_choices(sound.bank, TimeOfDay.phase(main.clock_hour) == "night", main.month, last_shot)
 			last_shot = ids[rng.randi_range(0, ids.size() - 1)]
 			sound.play(last_shot)
 

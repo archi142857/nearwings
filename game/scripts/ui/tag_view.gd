@@ -79,13 +79,32 @@ func start(name: String, small: String, stamps: Array, new_i: int, cell: int, st
 	_layout()
 
 
+## 이름표를 바꿔 보인다. 내려오는 움직임 없이 그 자리에서 글만 바뀐다 (쌍안경으로 보는 새가 행동을 시작했을 때).
+func swap(name: String, small: String, stamps: Array, cell: int) -> void:
+	start(name, small, stamps, -1, cell, 0.0, stay)
+	t = IN_SEC + FADE_IN
+	held = true
+	_layout()
+
+
 ## 글만 있는 안내 이름표(가운데 맞춤 9). 도장 없음.
 func start_note(lines: Array, cell: int, start_at: float, stay_sec: float) -> void:
+	start_card(PixelArt.note(lines), null, cell, start_at, stay_sec)
+
+
+## 이미 그린 안내 이름표를 띄운다. icon이 있으면 왼쪽 테두리에 걸쳐 붙인다(스티커).
+func start_card(card: Image, icon: Image, cell: int, start_at: float, stay_sec: float) -> void:
 	u = cell
 	t0 = start_at
 	stay = stay_sec
 	new_index = -1
-	var img := PixelArt.note(lines)
+	var img := card
+	if icon != null:
+		var iw := icon.get_width() - 4
+		var h := maxi(card.get_height(), icon.get_height())
+		img = Image.create_empty(card.get_width() + iw, h, false, Image.FORMAT_RGBA8)
+		PixelArt.put(img, card, Vector2i(iw, (h - card.get_height()) / 2))
+		PixelArt.put(img, icon, Vector2i(0, (h - icon.get_height()) / 2))
 	info = {"img": img, "frame": Rect2i(Vector2i.ZERO, img.get_size()), "stamps": []}
 	pic.texture = PixelArt.texture(img)
 	pic.size = Vector2(img.get_size()) * u

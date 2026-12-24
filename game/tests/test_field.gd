@@ -1,0 +1,450 @@
+extends "res://tests/test_case.gd"
+## 0.2.0 들판의 규칙: 새의 경계심과 행동(BirdMind), 사진 채점(Shot), 계절(Seasons), 출현표(Arrivals), 빙고, 스티커, 사진 그리기.
+
+const DT := 1.0 / 30.0
+const ACTS := [{"id": "preen", "special": false}, {"id": "hop", "special": true}]
+
+
+func _rng(s := 5) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = s
+	return r
+
+
+func test_calm_bird_acts() -> void:
+	# 가만히 두면 머무는 동안 행동을 한다. 대표 행동도 네 번에 세 번은 본다
+	var seen_act := 0
+	var seen_special := 0
+	for n in 200:
+		var rng := _rng(n)
+		var m := BirdMind.new(0.4)
+		m.settle(rng)
+		var acts := {}
+		var t := 0.0
+		while t < 28.0:
+			m.tick(DT, rng, ACTS)
+			if m.act != "":
+				acts[m.act] = true
+			t += DT
+		seen_act += int(not acts.is_empty())
+		seen_special += int(acts.has("hop"))
+	check(seen_act == 200, "가만히 두면 모두 행동한다 (%d/200)" % seen_act)
+	check(seen_special > 130 and seen_special < 190, "대표 행동을 본 새 %d/200 (늘 나오지는 않는다)" % seen_special)
+
+
+func test_first_shot_never_flushes() -> void:
+	# 가장 예민한 새도 막 앉았을 때 한 번 찍었다고 바로 날아가지 않는다
+	var rng := _rng()
+	var m := BirdMind.new(0.9)
+	m.hear_shutter()
+	for i in 60:
+		m.tick(DT, rng, ACTS)
+		check(not m.flushed(), "첫 셔터로는 날아가지 않는다")
+
+
+func test_flush_only_after_alert() -> void:
+	# 셔터를 마구 누르면 날아가는데, 경계 자세를 적어도 ALERT_MIN_SEC 보인 뒤다
+	var rng := _rng()
+	var m := BirdMind.new(0.7)
+	var alert_at := -1.0
+	var flush_at := -1.0
+	var t := 0.0
+	while t < 10.0 and flush_at < 0.0:
+		if fmod(t, 0.3) < DT:
+			m.hear_shutter()
+		m.tick(DT, rng, ACTS)
+		if m.mood == BirdMind.Mood.ALERT and alert_at < 0.0:
+			alert_at = t
+			eq(m.act, "", "경계하면 하던 행동을 멈춘다")
+		if m.flushed():
+			flush_at = t
+		t += DT
+	check(alert_at >= 0.0 and flush_at > 0.0, "마구 누르면 날아간다")
+	check(flush_at - alert_at >= BirdMind.ALERT_MIN_SEC - 2 * DT, "경계 자세를 %.2f초 보였다" % (flush_at - alert_at))
+
+
+func test_waiting_calms_down() -> void:
+	var rng := _rng()
+	var m := BirdMind.new(0.7)
+	m.hear_shutter()
+	m.hear_shutter()
+	m.tick(DT, rng, ACTS)
+	eq(m.mood, BirdMind.Mood.ALERT, "두 번 이어 찍으면 경계한다")
+	for i in int(12.0 / DT):
+		m.tick(DT, rng, ACTS)
+		check(not m.flushed(), "기다리면 날아가지 않는다")
+	check(m.mood != BirdMind.Mood.ALERT and m.alarm < BirdMind.CALM_BELOW, "가만히 있으면 풀린다 (%.2f)" % m.alarm)
+	check(m.spooked, "놀란 적이 있다고 남는다")
+
+
+func test_slow_finder_does_not_scare() -> void:
+	var m := BirdMind.new(0.9)
+	var a := m.alarm
+	m.see_move(BirdMind.MOVE_FROM * 0.9, 1.0)
+	eq(m.alarm, a, "천천히 움직이면 새가 신경 쓰지 않는다")
+	m.see_move(BirdMind.MOVE_FROM * 3.0, 0.2)
+	check(m.alarm > a, "휙 움직이면 신경 쓴다")
+
+
+func test_grade_stars() -> void:
+	var frame := Rect2(100, 100, 42, 42)
+	var sharp3 := Shot.grade(Rect2(108, 112, 26, 18), frame, true)
+	check(sharp3["hit"] and sharp3["stars"] == 3, "가운데에 크게, 초점까지: 별 셋 (%s)" % str(sharp3))
+	eq(Shot.grade(Rect2(108, 112, 26, 18), frame, false)["stars"], 2, "초점이 안 맞으면 별 둘")
+	var small := Shot.grade(Rect2(115, 115, 12, 10), frame, true)
+	check(small["hit"] and not small["big"] and small["center"], "작게 찍히면 '크게'가 없다")
+	var side := Shot.grade(Rect2(115, 112, 27, 18), frame, true)
+	check(side["hit"] and not side["center"], "옆으로 치우치면 '가운데'가 없다")
+	var cut := Shot.grade(Rect2(96, 95, 50, 50), frame, true)
+	check(cut["hit"] and cut["big"] and not cut["center"], "잘리면 '가운데'가 없다 (%s)" % str(cut))
+	check(not Shot.grade(Rect2(70, 100, 40, 20), frame, true)["hit"], "반도 안 들어오면 찍힌 것이 아니다")
+	eq(Shot.grade(Rect2(), frame, true)["stars"], 0, "빈 새")
+
+
+func test_every_bird_has_a_three_star_lens() -> void:
+	# 어떤 새든 앉은 모습을 별 셋으로 찍을 렌즈가 있어야 한다
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	var used := {}
+	for sp in db.list:
+		var r := SpeciesDB.used_rect(sp["tex"]["stand"]).size * 0.8
+		var i := Shot.best_lens(r)
+		var frame := Rect2(0, 0, Shot.LENSES[i], Shot.LENSES[i])
+		var g := Shot.grade(Rect2(frame.get_center() - r * 0.5, r), frame, true)
+		eq(g["stars"], 3, "%s: %s 렌즈로 별 셋 (%s칸)" % [sp["ko"], Shot.LENS_LABELS[i], str(r)])
+		used[i] = true
+	eq(used.size(), Shot.LENSES.size(), "렌즈 셋이 다 쓸모 있다 (%s)" % str(used.keys()))
+
+
+## 안 찍혔을 때 까닭을 바르게 말하는지. 몸이 거의 다 들어와 있는데 '밖에 있다'고 하면 안 된다.
+func test_why_missed() -> void:
+	var frame := Rect2(100, 100, 42, 42)
+	eq(Shot.why_missed([], frame), "no_bird", "새가 없으면")
+	eq(Shot.why_missed([Rect2(200, 100, 20, 20)], frame), "no_bird", "멀리 있으면 없는 것")
+	eq(Shot.why_missed([Rect2(150, 110, 20, 20)], frame), "no_bird_near", "바로 밖에 있으면")
+	eq(Shot.why_missed([Rect2(140, 110, 20, 20)], frame), "no_bird_near", "끝만 걸치면 밖에 있는 것")
+	eq(Shot.why_missed([Rect2(130, 110, 20, 20)], frame), "bird_part", "반쯤 들어왔으면")
+	eq(Shot.why_missed([Rect2(90, 90, 62, 62)], frame), "bird_big", "괄호를 꽉 채우고도 넘치면")
+	eq(Shot.why_missed([Rect2(150, 110, 20, 20), Rect2(128, 110, 20, 20)], frame), "bird_part", "두 마리면 더 많이 들어온 새")
+	# 어떤 새든 어느 렌즈로든, 가운데에 맞췄는데 '없다'거나 '밖에 있다'고 하지 않는다
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	var big := 0
+	for sp in db.list:
+		var r := SpeciesDB.used_rect(sp["tex"]["stand"]).size * 0.8
+		for side: float in Shot.LENSES:
+			var f := Rect2(0, 0, side, side)
+			var bird := Rect2(f.get_center() - r * 0.5, r)
+			if not Shot.grade(bird, f, true)["hit"]:
+				eq(Shot.why_missed([bird], f), "bird_big", "%s: 괄호 %d칸보다 크다" % [sp["ko"], int(side)])
+				big += 1
+	check(big > 0, "가장 긴 렌즈에 안 들어가는 새가 있다 (%d)" % big)
+
+
+func test_main_subject() -> void:
+	var frame := Rect2(0, 0, 64, 64)
+	var rects := [Rect2(40, 40, 20, 20), Rect2(20, 20, 34, 24), Rect2(-30, 0, 20, 20)]
+	var grades := []
+	for r in rects:
+		grades.append(Shot.grade(r, frame, true))
+	eq(Shot.main_subject(grades, rects, frame), 1, "크고 가운데인 새가 주인공")
+	eq(Shot.main_subject([], [], frame), -1, "새가 없으면 -1")
+
+
+func test_seasons() -> void:
+	for m in range(1, 13):
+		check(Seasons.of_month(m) in Seasons.ORDER, "%d월" % m)
+	eq(Seasons.of_month(12), "winter", "12월")
+	eq(Seasons.of_month(4), "spring", "4월")
+	var kinds := {}
+	for m in range(1, 13):
+		for d in range(1, 29):
+			var a := Seasons.drift(2026, m, d, 9.0)
+			eq(a, Seasons.drift(2026, m, d, 9.5), "같은 때에는 같은 하늘")
+			if a != "":
+				kinds[a] = kinds.get(a, 0) + 1
+				check(not (a == "snow" and m in [4, 5, 6, 7, 8, 9, 10, 11]), "눈은 겨울에만 (%d월)" % m)
+	check(kinds.has("snow") and kinds.has("petal") and kinds.has("leaf"), "눈, 꽃잎, 낙엽이 다 있다 %s" % str(kinds))
+
+
+func test_drift_keeps_falling() -> void:
+	# 달력은 30초마다 다시 본다. 그때마다 새로 뿌리면 내리던 눈이 한꺼번에 튄다
+	var d := Drift.new()
+	var view := Rect2(3.0, 5.0, 216.0, 480.0)
+	d.set_kind("snow", view)
+	var first := d.bits.duplicate()
+	check(first.size() > 30, "눈 조각이 있다 (%d)" % first.size())
+	d.set_kind("snow", view)
+	check(d.bits == first, "같은 것이 흩날리는 동안에는 다시 뿌리지 않는다")
+	d.set_kind("", view)
+	eq(d.bits.size(), 0, "그치면 조각이 없다")
+	d.free()
+
+
+func test_next_month() -> void:
+	var swallow := [0, 0, 1, 5, 5, 5, 5, 4, 3, 1, 0, 0]
+	eq(Seasons.next_month(swallow, 12), 3, "12월에 제비는 3월에 돌아온다")
+	eq(Seasons.next_month(swallow, 6), 6, "6월에는 지금 있다")
+	check(Seasons.leaving_soon(swallow, 10) and not Seasons.leaving_soon(swallow, 7), "10월이 지나면 떠난다")
+	eq(Seasons.next_month([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 5), 0, "늘 없는 새")
+
+
+func test_arrivals() -> void:
+	var list := [
+		{"id": "a", "months": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], "active": {"day": 3, "dawn": 3, "evening": 2, "night": 0}},
+		{"id": "b", "months": [0, 0, 0, 5, 5, 5, 5, 5, 5, 0, 0, 0], "active": {"day": 3, "dawn": 3, "evening": 2, "night": 0}},
+		{"id": "c", "months": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "active": {"day": 1, "dawn": 2, "evening": 3, "night": 3}},
+	]
+	var rng := _rng()
+	var got := {"a": 0, "b": 0, "c": 0}
+	for i in 2000:
+		got[list[Arrivals.pick(list, 1, 12.0, rng.randf())]["id"]] += 1
+	check(got["b"] == 0 and got["a"] > got["c"] * 5, "1월 낮: 여름새는 안 오고 낮 새가 많다 %s" % str(got))
+	for i in 300:
+		eq(list[Arrivals.pick(list, 1, 23.0, rng.randf())]["id"], "c", "밤에는 밤에 움직이는 새만")
+	var day_only := [list[0], list[1]]
+	eq(Arrivals.pick(day_only, 1, 23.0, 0.7), 0, "밤에 올 새가 없으면 그 달의 새 가운데서")
+
+
+func test_bingo_cards() -> void:
+	for n in 40:
+		var c := Bingo.card(n)
+		eq(c.size(), 9, "%d판은 아홉 칸" % n)
+		var uniq := {}
+		var timed := 0
+		for t: String in c:
+			uniq[t] = true
+			check(Bingo.TASKS.has(t), "%d판 목표 %s" % [n, t])
+			timed += int(t in Bingo.TIMES)
+		eq(uniq.size(), 9, "%d판에 겹치는 칸이 없다" % n)
+		check(timed <= 1, "%d판에 때를 맞추는 칸은 하나까지" % n)
+	eq(Bingo.card(3), Bingo.card(3), "같은 판은 늘 같다")
+	eq(Bingo.line_count([true, true, true, false, false, false, false, false, false]), 1, "한 줄")
+	eq(Bingo.line_count([true, true, true, true, true, true, true, true, true]), 8, "다 채우면 여덟 줄")
+
+
+func test_bingo_tasks_can_match() -> void:
+	# 모든 목표에 맞는 사진이 있다
+	var shots := []
+	for id in ["corvus_macrorhynchos", "poecile_palustris", "ardea_cinerea"]:
+		var len_cm := {"corvus_macrorhynchos": 57.0, "poecile_palustris": 12.5, "ardea_cinerea": 86.0}[id] as float
+		for slot in Shot.SLOTS:
+			for perch in ["branch", "lamp", "bench", "reed", "grass", "water"]:
+				for phase in ["day", "dawn", "evening", "night"]:
+					for act in ["", "nap", "peck"]:
+						shots.append({"id": id, "length_cm": len_cm, "slot": slot, "act": act, "stars": 3, "lens": 2, "perch": perch,
+								"phase": phase, "present": 2, "new_slot": true, "seen": true, "calm": 3})
+	for t: String in Bingo.TASKS:
+		check(shots.any(func(s: Dictionary) -> bool: return Bingo.matches(t, s)), "목표 %s에 맞는 사진이 있다" % t)
+		check(not Bingo.matches(t, {}), "빈 사진은 %s에 안 맞는다" % t)
+
+
+func test_slots_and_stickers() -> void:
+	var c := Collection.new()
+	c.photo("pica_serica", "2026-12-24")
+	var a := c.add_shot("pica_serica", "perch", 1, {"date": "2026-12-24", "phase": "night", "season": "winter", "lens": 1})
+	check(a["new"] and a["keep"] and a["gain"] == 1 and not a["full"], "첫 사진 %s" % str(a))
+	var b := c.add_shot("pica_serica", "perch", 3, {"date": "2026-12-25", "phase": "day", "season": "winter"})
+	check(not b["new"] and b["keep"] and b["gain"] == 2, "더 좋은 사진 %s" % str(b))
+	var worse := c.add_shot("pica_serica", "perch", 2, {"date": "2026-12-26"})
+	check(not worse["keep"] and worse["gain"] == 0, "못한 사진은 남기지 않는다")
+	eq(c.slot("pica_serica", "perch")["stars"], 3, "별은 줄지 않는다")
+	eq(c.slot("pica_serica", "perch")["n"], 3, "찍은 횟수는 센다")
+	for s in ["fly", "common"]:
+		c.add_shot("pica_serica", s, 0, {})
+	check(c.add_shot("pica_serica", "special", 0, {"phase": "night"})["full"] and c.is_full("pica_serica"), "네 칸을 다 채웠다")
+	eq(c.total_stars(), 3, "별 합계")
+	var got := Stickers.earned(c)
+	check("feather" in got and "camera" in got and not "bird" in got, "스티커 %s" % str(got))
+	c.stickers["feather"] = "2026-12-24"
+	check(not "feather" in Stickers.earned(c), "붙인 스티커는 다시 주지 않는다")
+	check(c.watch("pica_serica", "hop") and not c.watch("pica_serica", "hop") and c.has_watched("pica_serica", "hop"), "지켜본 행동은 처음 한 번")
+	check(not c.watch("passer_montanus", "peck"), "도감에 없는 새는 적지 않는다")
+
+
+func test_extras_round_trip() -> void:
+	var path := "user://test_extras.json"
+	var c := Collection.new()
+	c.path = path
+	c.see("passer_montanus", "2026-12-24")
+	c.photo("passer_montanus", "2026-12-24")
+	c.add_shot("passer_montanus", "special", 2, {"date": "2026-12-24", "lens": 2, "phase": "day", "season": "winter"})
+	c.watch("passer_montanus", "dust")
+	var r := c.mark_bingo({"slot": "common", "length_cm": 14.0, "stars": 2, "perch": "ground", "seen": true})
+	eq(r["cells"], [1, 4, 6, 7] as Array[int], "한 장으로 여러 칸을 채운다")
+	eq(r["lines"], 1, "가운데 줄 %s" % str(c.bingo["done"]))
+	eq(r["covers"], [] as Array[String], "한 줄로는 아직 표지가 안 열린다")
+	check(not c.choose_cover("moss") and c.cover == Covers.PLAIN, "안 열린 표지 색은 고를 수 없다")
+	c.bingo["lines"] = 8
+	check(c.choose_cover("sky") and c.cover == "sky", "열린 표지 색을 고른다")
+	c.stickers["feather"] = "2026-12-24"
+	check(c.take_tip("alert") and not c.take_tip("alert"), "안내는 한 번만")
+	check(c.save(), "저장")
+	var d := Collection.new()
+	d.load_file(path)
+	eq(d.slot("passer_montanus", "special"), c.slot("passer_montanus", "special"), "칸")
+	check(d.has_watched("passer_montanus", "dust") and d.stickers.has("feather") and not d.take_tip("alert"), "지켜본 행동, 스티커, 안내")
+	eq(d.bingo, c.bingo, "빙고")
+	d.next_bingo()
+	eq(int(d.bingo["card"]), 1, "다음 판")
+	eq(int(d.bingo["lines"]), 8, "채운 줄은 남는다")
+	eq(d.cover, "sky", "표지 색")
+	check(d.goals_new and d.has_news(), "목표에 안 본 것이 있다고 남는다")
+	d.goals_new = false
+	check(d.has_news(), "안 본 새 사진과 도장도 소식이다")
+	d.see_photos("passer_montanus")
+	d.mark_shown("passer_montanus", "seen")
+	d.mark_shown("passer_montanus", "photo")
+	check(not d.has_news(), "다 보면 소식이 없다")
+	DirAccess.remove_absolute(path)
+
+
+func test_covers() -> void:
+	# 표지 색은 빙고 줄로만 열리고, 뒤로 갈수록 줄이 더 든다. 표지 종이만 바뀌고 흰 깃은 그대로다
+	var before := -1
+	for c: Array in Covers.LIST:
+		check(Covers.has(c[0]) and Texts.COVERS.has(c[0]), "표지 %s의 색과 이름" % c[0])
+		check(int(c[1]) > before, "표지 %s는 앞의 것보다 늦게 열린다" % c[0])
+		before = int(c[1])
+	eq(Covers.opened(0, 2), [] as Array[String], "두 줄")
+	eq(Covers.opened(2, 9), ["moss", "sky"] as Array[String], "한 번에 여러 줄을 채우면 여러 색")
+	eq(Covers.opened(3, 3), [] as Array[String], "이미 열린 색은 다시 알리지 않는다")
+	for name in ["dogam", "dogam_en"]:
+		var src := (load("res://assets/bag/%s.png" % name) as Texture2D).get_image()
+		src.convert(Image.FORMAT_RGBA8)
+		for c: Array in Covers.LIST:
+			var img: Image = src.duplicate()
+			Covers.paint(img, c[0])
+			var changed := 0
+			var white := 0
+			for y in img.get_height():
+				for x in img.get_width():
+					var a := src.get_pixel(x, y)
+					changed += int(a != img.get_pixel(x, y))
+					white += int(a.to_html(false) == "ffffff" and a != img.get_pixel(x, y))
+			check(white == 0 and (changed == 0) == (c[0] == Covers.PLAIN), "%s %s: 바뀐 칸 %d" % [name, c[0], changed])
+
+
+func test_stickers_fit_the_cover() -> void:
+	# 스티커마다 이름과 그림(받은 것, 아직인 것)과 표지 안의 자리가 있고, 서로 거의 겹치지 않는다
+	eq(Stickers.AT.size(), Stickers.LIST.size(), "스티커 자리")
+	var page := Rect2i(Vector2i.ZERO, (load("res://assets/bag/dogam.png") as Texture2D).get_size())
+	var seen: Array[Rect2i] = []
+	for s: Array in Stickers.LIST:
+		var id: String = s[0]
+		check(Texts.STICKERS.has(id) and Stickers.AT.has(id), "스티커 이름과 자리 %s" % id)
+		var size := FieldArt.sticker(id).get_size()
+		eq(FieldArt.sticker(id, false).get_size(), size, "아직인 자리의 크기 %s" % id)
+		var r := Rect2i(Stickers.AT[id], size)
+		check(page.encloses(r), "%s가 표지 안에 있다 %s" % [id, str(r)])
+		for other in seen:
+			check(r.intersection(other).get_area() * 4 <= mini(r.get_area(), other.get_area()), "%s가 다른 스티커를 가리지 않는다 %s %s" % [id, str(r), str(other)])
+		seen.append(r)
+
+
+func test_compose_photo() -> void:
+	# 배경 칸은 5화소, 새 칸은 4화소로, 있던 자리에 그려진다
+	var a := Image.create_empty(40, 40, false, Image.FORMAT_RGB8)
+	a.fill(Color(0.2, 0.4, 0.6))
+	a.set_pixel(12, 13, Color(1, 0, 0))
+	var b := a.duplicate()
+	b.fill(Color(0.4, 0.4, 0.6))
+	var bird := Image.create_empty(5, 5, false, Image.FORMAT_RGBA8)
+	bird.set_pixel(0, 0, Color(0, 1, 0))
+	var frame := Rect2(10, 10, 20, 20)
+	var img := PhotoStore.compose(a, b, 0.0, frame, [{"img": bird, "at": Vector2(16, 16), "flip": false, "cell": 0.8}], Color.WHITE, [], true)
+	eq(img.get_size(), Vector2i(100, 100), "사진 크기")
+	eq(img.get_pixel(12, 17).to_html(false), "ff0000", "배경 칸 (12, 13)은 사진의 (10~14, 15~19)")
+	eq(img.get_pixel(9, 17).to_html(false), a.get_pixel(0, 0).to_html(false), "그 왼쪽은 배경")
+	eq(img.get_pixel(30, 30).to_html(false), "00ff00", "새 왼쪽 위 칸은 (30, 30)부터 4화소")
+	eq(img.get_pixel(33, 33).to_html(false), "00ff00", "새 칸 끝")
+	check(img.get_pixel(34, 34).to_html(false) != "00ff00", "새 칸 밖")
+	var flipped := PhotoStore.compose(a, b, 0.5, frame, [{"img": bird, "at": Vector2(16, 16), "flip": true, "cell": 0.8}], Color(0.5, 0.5, 0.5), [], true)
+	near(flipped.get_pixel(46, 30).g, 0.5, 0.02, "좌우를 바꾸고 시간대 빛깔을 곱한다")
+	near(flipped.get_pixel(1, 1).r, 0.3, 0.01, "두 배경을 섞는다")
+	var edge := PhotoStore.compose(a, b, 0.0, Rect2(30, 30, 20, 20), [], Color.WHITE, [], false)
+	eq(edge.get_size(), Vector2i(100, 100), "장면 끝에 걸쳐도 크기는 같다")
+
+
+func test_photo_files() -> void:
+	# 사진은 다른 스레드에서 적지만, 바로 읽어도 다 적힌 것이 나온다. 다시 찍으면 새 사진으로 바뀐다
+	var path := "user://test_photo_files.json"
+	var red := Image.create_empty(320, 320, false, Image.FORMAT_RGB8)
+	red.fill(Color(1, 0, 0))
+	var blue := Image.create_empty(210, 210, false, Image.FORMAT_RGB8)
+	blue.fill(Color(0, 0, 1))
+	PhotoStore.save(path, "a", "perch", red)
+	PhotoStore.save(path, "b", "fly", red)
+	var got := PhotoStore.load_photo(path, "a", "perch")
+	check(got != null and got.get_size() == Vector2i(320, 320), "적자마자 읽는다")
+	PhotoStore.save(path, "a", "perch", blue)
+	got = PhotoStore.load_photo(path, "a", "perch")
+	check(got != null and got.get_size() == Vector2i(210, 210) and got.get_pixel(9, 9).b > 0.9, "다시 찍으면 새 사진이 남는다")
+	PhotoStore.finish()
+	check(PhotoStore.writing.is_empty(), "적던 것이 남지 않는다")
+	var dir := PhotoStore.dir_for(path)
+	eq(Array(DirAccess.get_files_at(dir)), ["a_perch.png", "b_fly.png"], "쓰다 만 파일이 없다")
+	check(PhotoStore.load_photo(path, "c", "perch") == null, "없는 사진은 null")
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	DirAccess.remove_absolute(dir)
+
+
+func test_print_waits_for_its_tip() -> void:
+	# 누르면 크게 볼 수 있다는 안내가 나온 인화지는 안내를 다 읽을 때까지 떠 있다. 다음 인화지는 원래대로다
+	var c := PrintCard.new()
+	var shot := {"photo": Image.create(64, 64, false, Image.FORMAT_RGB8), "small": "", "name": "까치", "slot": "앉은 모습", "stars": [true, true, true], "stamp": null}
+	c.start(shot, 4, Vector2(1080, 2400), false, 0.0, null, 0.0)
+	var out := c.all_landed() + PrintCard.STAY
+	c.t = out - 0.05
+	check(c.can_tap(), "별이 다 붙고도 잠깐 떠 있다")
+	c.t = out + 0.05
+	check(not c.can_tap(), "그 뒤에는 내려간다")
+	c.stay_until(out + 2.0)
+	check(c.can_tap(), "안내가 나오면 더 머문다")
+	c.t = out + 2.05
+	check(not c.can_tap(), "안내가 끝나면 내려간다")
+	c.stay_until(0.1)
+	c.t = out - 0.05
+	check(c.can_tap(), "원래보다 짧아지지는 않는다")
+	c.start(shot, 4, Vector2(1080, 2400), false, 0.0, null, 0.0)
+	eq(c.stay, PrintCard.STAY, "다음 인화지는 원래대로다")
+	c.free()
+
+
+func test_slot_card_texts_fit() -> void:
+	# 사진 칸 아래의 안내는 폰(115칸)에서도 접은 화면(81칸)에서도 칸 밖으로 나가지 않는다
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	db.load_life("res://data/life.json")
+	var was := Texts.lang
+	for lang in ["ko", "en"]:
+		Texts.lang = lang
+		for key in ["slot_watch", "slot_shoot", "slot_anywhere", "slot_air"]:
+			check(PixelArt.ink_width("g7", String(Texts.get_text(key))) <= 81, "%s (%s)" % [key, lang])
+		for sp in db.list:
+			for w in [115, 81]:
+				var line := DexPages.act_where(sp["act_info"]["special"], w)
+				check(line != "" and PixelArt.ink_width("g7", line) <= w, "%s: '%s'가 %d칸에 들어간다" % [sp["ko"], line, w])
+	Texts.lang = was
+
+
+func test_postcard() -> void:
+	# 어떤 새의 사진이든 이름이 잘리지 않는 엽서 한 장이 된다
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	db.load_life("res://data/life.json")
+	var was := Texts.lang
+	for lang in ["ko", "en"]:
+		Texts.lang = lang
+		for sp in db.list:
+			for l in PixelArt.wrap_lines("b11", Texts.name(sp), (DexPages.CARD_W - 2 * DexPages.CARD_EDGE) / 2):
+				check(int(PixelArt.text("b11", l, Color.BLACK)["w"]) * 2 <= DexPages.CARD_W - 2 * DexPages.CARD_EDGE, "%s: 엽서 폭에 들어간다" % l)
+		var photo := Image.create_empty(210, 210, false, Image.FORMAT_RGB8)
+		photo.fill(Color(0.2, 0.5, 0.7))
+		var img := DexPages.postcard(db.by_id["anas_zonorhyncha"], "special", {"stars": 2, "date": "2026-12-24", "season": "winter", "phase": "day"}, photo)
+		eq(img.get_width(), 1080, "엽서 폭 (%s)" % lang)
+		check(img.get_height() >= 1352 and img.get_height() <= 1500, "엽서 높이 %d (%s)" % [img.get_height(), lang])
+		near(img.get_pixel(540, 540).b, 0.7, 0.01, "사진이 들어간다")
+		eq(img.get_pixel(4, img.get_height() - 4).to_html(false), "fffdf6", "종이가 끝까지 이어진다")
+	Texts.lang = was

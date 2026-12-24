@@ -52,7 +52,8 @@ VARIANTS = [
     ("detail_en_phone", "phone_1080x2400", ["--lang=en", "--dex", "--detail=parus_cinereus", FOUND, SEEN, "--save=user://shot_save.json"]),
     # 쌍안경: 장면 2배, 두 원 시야(4px 칸 네 단 테두리), 겨눈 곳 고리, 알아본 새의 이름표('새로 찾았다!', 동정 도장)
     ("binoculars_phone", "phone_1080x2400", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
-    ("binoculars_look_phone", "phone_1080x2400", ["--tool=binoculars", "--ui=0"]),   # 테두리 검사용: fps·설정 없이
+    ("binoculars_look_phone", "phone_1080x2400", ["--tool=binoculars", SEEN]),   # 테두리 검사용 (첫 안내가 없는 화면)
+    ("binoculars_hint_phone", "phone_1080x2400", ["--tool=binoculars", "--fresh", "--save=user://shot_save.json"]),
     ("binoculars_fold", "fold_2160x2400", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
     ("binoculars_tablet_land", "tablet_2560x1600", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
     ("binoculars_en_phone", "phone_1080x2400", ["--lang=en", "--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
@@ -64,6 +65,23 @@ VARIANTS = [
     ("binoculars_night_phone", "phone_1080x2400", ["--tool=binoculars", "--hour=22"]),
     ("shoot_phone", "phone_1080x2400", ["--tool=camera", "--shoot", "--fresh", "--save=user://shot_save.json"]),
     ("shoot_done_phone", "phone_1080x2400", ["--tool=camera", "--birds=pica_serica", "--seen=pica_serica", "--shoot_at=0.5", "--at=1.4", "--fresh", "--save=user://shot_save.json"]),
+    # 찍은 사진(인화지): 사진, 이름표, 별 셋, 도장. 폰, 폴더블 가로, 태블릿 가로, 영어
+    ("print_phone", "phone_1080x2400", ["--tool=camera", "--birds=pica_serica", "--act=preen", "--shoot_at=1.2", "--at=3.4", "--save=user://shot_save.json"]),
+    ("print_fold_land", "fold_2400x2160", ["--tool=camera", "--birds=ardea_cinerea", "--act=strike", "--shoot_at=1.2", "--at=3.4", "--save=user://shot_save.json"]),
+    ("print_tablet_land", "tablet_2560x1600", ["--tool=camera", "--birds=anas_platyrhynchos", "--act=upend", "--shoot_at=1.2", "--at=3.4", "--save=user://shot_save.json"]),
+    ("print_en_phone", "phone_1080x2400", ["--lang=en", "--tool=camera", "--birds=passer_montanus", "--act=dust", "--shoot_at=1.2", "--at=3.4", "--save=user://shot_save.json"]),
+    # 못 찾은 새의 단서 쪽, 목표 쪽(탐조 빙고, 표지 색, 스티커)
+    ("clue_phone", "phone_1080x2400", ["--dex", "--detail=ardea_cinerea", "--save=user://shot_save.json"]),
+    ("clue_en_phone", "phone_1080x2400", ["--lang=en", "--dex", "--detail=ardea_cinerea", "--save=user://shot_save.json"]),
+    ("goals_phone", "phone_1080x2400", ["--dex=goals", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("goals_en_phone", "phone_1080x2400", ["--lang=en", "--dex=goals", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("goals_tablet_land", "tablet_2560x1600", ["--dex=goals", FOUND, SEEN, "--save=user://shot_save.json"]),
+    # 계절: 봄 벚꽃, 가을 낙엽, 겨울 눈
+    ("spring_phone", "phone_1080x2400", ["--month=4", "--drift=petal"]),
+    ("autumn_phone", "phone_1080x2400", ["--month=10", "--drift=leaf", "--hour=17"]),
+    ("winter_phone", "phone_1080x2400", ["--month=1", "--drift=snow", "--hour=9"]),
+    ("winter_night_fold", "fold_2160x2400", ["--month=1", "--hour=22"]),
+    ("autumn_tablet_land", "tablet_2560x1600", ["--month=10", "--drift=leaf"]),
     # 날개 그림: 한 마리는 앉아 있고 한 마리는 지나간다
     ("fly_phone", "phone_1080x2400", ["--birds=parus_cinereus", "--pass=anas_platyrhynchos", "--at=0.3"]),
     ("fly_tablet_land", "tablet_2560x1600", ["--birds=pica_serica", "--pass=ardea_cinerea", "--at=0.3"]),
@@ -80,6 +98,14 @@ VARIANTS = [
     ("bag_tablet_land", "tablet_2560x1600", ["--bag=1"]),
     ("bag_night_phone", "phone_1080x2400", ["--bag=1", "--hour=23"]),
     ("bag_en_phone", "phone_1080x2400", ["--lang=en", "--bag=1"]),
+    # 설정: 가방 위 톱니를 눌러 여는 쪽(소리 크기, 진동, 링크), 출처와 라이선스. 시험용 표시(fps, 설정 버튼)는 --ui=1일 때만
+    ("settings_phone", "phone_1080x2400", ["--bag=1", "--settings", "--prefs=music:0.6,ambience:0"]),
+    ("settings_en_cover", "cover_904x2316", ["--lang=en", "--bag=1", "--settings", "--prefs=sfx:0,haptics:false,debug:true"]),
+    ("settings_fold_land", "fold_2400x2160", ["--bag=1", "--settings"]),
+    ("settings_split", "split_1080x1150", ["--bag=1", "--settings"]),
+    ("credits_phone", "phone_1080x2400", ["--bag=1", "--settings=credits"]),
+    ("credits_en_cover", "cover_904x2316", ["--lang=en", "--bag=1", "--settings=credits"]),
+    ("debug_phone", "phone_1080x2400", ["--bag=1", "--ui=1"]),
     # 시간대: 기본 캡처는 정오(--hour=12)에 멈춰 찍고, 새벽·해 질 녘·밤은 따로 찍는다
     ("dawn_phone", "phone_1080x2400", ["--hour=5.75"]),
     ("dusk_phone", "phone_1080x2400", ["--hour=18.5"]),
@@ -96,6 +122,14 @@ VARIANTS = [
     ("splash_ko_fold", "fold_2160x2400", ["--splash=0.6", "--lang=ko"]),
     ("splash_ko_tablet_land", "tablet_2560x1600", ["--splash=0.6", "--lang=ko"]),
 ]
+# 위에서 찍은 사진이 든 저장 파일로 여는 화면 (위를 다 찍은 뒤에 찍는다): 사진 쪽, 크게 보기
+AFTER = [
+    ("photos_phone", "phone_1080x2400", ["--dex", "--detail=pica_serica", "--photos", "--save=user://shot_print_phone.json"]),
+    ("photos_fold_land", "fold_2400x2160", ["--dex", "--detail=ardea_cinerea", "--photos", "--save=user://shot_print_fold_land.json"]),
+    ("photos_en_phone", "phone_1080x2400", ["--lang=en", "--dex", "--detail=passer_montanus", "--photos", "--save=user://shot_print_en_phone.json"]),
+    ("view_phone", "phone_1080x2400", ["--dex", "--detail=pica_serica", "--photos=common", "--save=user://shot_print_phone.json"]),
+    ("view_tablet_land", "tablet_2560x1600", ["--dex", "--detail=anas_platyrhynchos", "--photos=special", "--save=user://shot_print_tablet_land.json"]),
+]
 # 로딩 화면 캡처에만 쓰는 기기 (기기별 게임 화면 목록에는 넣지 않는다)
 EXTRA_DEVICES = [("qhd_1440x3120", 1440, 3120, 3.5)]
 
@@ -105,9 +139,17 @@ def capture(name, w, h, dens, extra, scene_args=("--prewarm", "--hour=12")):
     if out.exists():
         out.unlink()
     # 여럿을 같이 찍어도 도감 기록이 섞이지 않게 저장 파일을 따로 쓰고, 지난번 기록이 남지 않게 빈 도감에서 시작한다
-    args = [a.replace("shot_save", f"shot_{name}") for a in (*scene_args, *extra)]
-    if any(a.startswith("--save=") for a in args) and "--fresh" not in args:
-        args.append("--fresh")
+    # (저장 파일을 안 적은 화면도 마찬가지다. 가방 속 도감에 스티커가 붙어 나오면 안 된다)
+    raw = [*scene_args, *extra]
+    if not any(a.startswith("--save=") for a in raw):
+        raw.append("--save=user://shot_save.json")
+    if "--save=user://shot_save.json" in raw and "--fresh" not in raw:
+        raw.append("--fresh")
+    # 계절은 여름에 세우고 흩날리는 것은 없앤다. 찍는 날에 따라 그림이 달라지면 견줄 수 없다
+    for key, value in (("--month=", "7"), ("--drift=", "none")):
+        if not any(a.startswith(key) for a in raw):
+            raw.append(key + value)
+    args = [a.replace("shot_save", f"shot_{name}") for a in raw]
     r = godot_run.run(["--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", f"{w}x{h}", "--position", "0,0", "--",
                        f"--capture={out}", f"--density={dens}", "--seed=7", "--frames=40", "--sound=0", "--lang=ko", *args])
     errors = [l for l in r.stdout.splitlines() if ("ERROR" in l or "SCRIPT ERROR" in l) and "ALSA" not in l and "audio" not in l.lower()]
@@ -131,10 +173,10 @@ def color_check():
     색 공간 실수(어둡게·진하게 나오는 것)를 잡으려는 검사다. 새가 가린 점이 있을 수 있어 12점 중 9점 이상이면 통과."""
     shot = Image.open(OUT / "phone_1080x2400.png").convert("RGB")
     name, scene = scene_for(1080, 2400)
-    ref = Image.open(HABITAT / name / "baked_day.png").convert("RGB")
+    ref = Image.open(HABITAT / name / "baked_summer_day.png").convert("RGB")
     px = max(1080 / scene[0], 2400 / scene[1])
     off = (round((scene[0] - 1080 / px) / 2), round((scene[1] - 2400 / px) / 2))   # 양쪽을 똑같이 자른 만큼
-    # 화면 요소(위 FPS·설정, 가운데 뷰파인더, 아래 안내·셔터)를 피한 배경 점들
+    # 화면 요소(가운데 뷰파인더, 아래 안내·셔터)를 피한 배경 점들
     cells = [(150, 70), (200, 100), (195, 160), (30, 190), (150, 255), (200, 255),
              (60, 280), (110, 300), (200, 310), (40, 345), (150, 350), (200, 375)]
     good = 0
@@ -166,7 +208,7 @@ def bag_check():
 def bino_frame_check():
     """쌍안경 시야 테두리가 디자인 원본(art/binoculars/frame_phone_1080x2400_cells.png, 4px 칸 알파)과 같은지:
     원본에서 다 어두운 칸(알파 255)은 캡처에서 #1d1a16, 시야 안 칸(알파 0)은 #1d1a16이 아니어야 한다.
-    가방 윗단·화살표(아래 160화소)와 고리·안내는 빼고 본다(binoculars_look_phone: 겨누지 않은 화면)."""
+    가방 윗단·화살표(아래 160화소)와 고리, 도구 바꾸기 단추는 빼고 본다(binoculars_look_phone: 겨누지 않은 화면)."""
     shot = np.array(Image.open(OUT / "binoculars_look_phone.png").convert("RGB")).astype(int)
     ref = np.array(Image.open(ROOT / "art/binoculars/frame_phone_1080x2400_cells.png").convert("RGBA"))[:, :, 3].astype(int)
     centre = shot[2::4, 2::4][: ref.shape[0], : ref.shape[1]]
@@ -174,7 +216,7 @@ def bino_frame_check():
     use = np.ones_like(dark)
     use[(2400 - 160) // 4:] = False
     use[1200 // 4 - 12:1200 // 4 + 12, 540 // 4 - 12:540 // 4 + 12] = False   # 고리
-    use[2060 // 4:, :] = False                                                     # 안내
+    use[2080 // 4:2200 // 4, 780 // 4:930 // 4] = False                            # 도구 바꾸기 단추
     bad_dark = int(((ref == 255) & ~dark & use).sum())
     bad_in = int(((ref == 0) & dark & use).sum())
     ok = bad_dark == 0 and bad_in == 0
@@ -184,15 +226,15 @@ def bino_frame_check():
 
 def ground_check():
     """폰에서 다 연 가방 위 바닥이 배치값(art/bag/design_layout.json 'focus_pull', 'bag_shadow_on_ground')대로인지 본다.
-    디자인 바닥(art/ground)을 5화소 칸으로 키워 가우스 3.6화소로 흐리고 칸마다 평균 → 세 채널 평균 쪽으로 채도 18% 빼기 →
+    구운 바닥(ground_summer_day.png)을 5화소 칸으로 키워 가우스 3.6화소로 흐리고 칸마다 평균 → 세 채널 평균 쪽으로 채도 18% 빼기 →
     16% 어둡게 → 가방 모양을 9화소 최댓값 거르기로 넓혀 16화소로 흐린 그림자(세기 0.28)를 곱한 것과 견준다.
-    위 화면 요소(FPS·설정)를 피해 위에서 200화소부터. 반올림과 오차 함수 근사 차이로 3까지는 같다고 본다."""
+    오른쪽 위 톱니 이름표를 피해 위에서 200화소부터. 반올림과 오차 함수 근사 차이로 3까지는 같다고 본다."""
     sys.path.insert(0, str(ROOT / "tools"))
     from bake_palettes import blur_cells
     from scipy import ndimage as ndi
     shot = np.array(Image.open(OUT / "bag_phone.png").convert("RGB")).astype(float)
-    g = np.array(Image.open(ROOT / "art/ground/urban_river_park_portrait_ground.png").convert("RGB"))
     name, scene = scene_for(1080, 2400)
+    g = np.array(Image.open(HABITAT / name / "ground_summer_day.png").convert("RGB"))
     x0 = (scene[0] - 216) // 2
     cells = blur_cells(g)[:480, x0:x0 + 216].astype(float)
     cells = cells + (cells.mean(-1, keepdims=True) - cells) * 0.18
@@ -277,11 +319,13 @@ def main():
             w, h, dens = size[dev]
             hour = [] if any(a.startswith("--hour=") for a in vargs) else ["--hour=12"]
             jobs.append((name, f"({dev})", (name, w, h, dens, extra, ("--prewarm", *hour, *vargs))))
+    after = [] if args else [(name, f"({dev})", (name, *size[dev], extra, ("--hour=12", *vargs))) for name, dev, vargs in AFTER]
     with ThreadPoolExecutor(godot_run.JOBS) as pool:
-        for (name, what, _), (ok, errors) in zip(jobs, pool.map(lambda j: capture(*j[2]), jobs)):
-            print(f"{'ok ' if ok and not errors else '!! '} {name} {what}" + (f"  오류 {len(errors)}건: {errors[0]}" if errors else ""))
-            failed += (not ok) or bool(errors)
-    names = [j[0] for j in jobs]
+        for batch in (jobs, after):
+            for (name, what, _), (ok, errors) in zip(batch, pool.map(lambda j: capture(*j[2]), batch)):
+                print(f"{'ok ' if ok and not errors else '!! '} {name} {what}" + (f"  오류 {len(errors)}건: {errors[0]}" if errors else ""), flush=True)
+                failed += (not ok) or bool(errors)
+    names = [j[0] for j in jobs + after]
     if not extra and any(d[0] == "phone_1080x2400" for d in chosen):
         failed += not color_check()
     if not args and not extra:
@@ -291,7 +335,7 @@ def main():
         failed += not ground_check()
         failed += not bino_frame_check()
     size = {d[0]: d[1:3] for d in DEVICES + EXTRA_DEVICES}
-    dev_of = {v[0]: v[1] for v in VARIANTS}
+    dev_of = {v[0]: v[1] for v in VARIANTS + AFTER}
     labels = {}
     for n in names:
         w, h = size[dev_of.get(n, n)]

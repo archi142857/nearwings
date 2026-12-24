@@ -11,7 +11,17 @@ extends RefCounted
 
 const WORLD_BUSES := ["Music", "Ambience", "Birds"]   # World로 간다: 가방을 열면 먹먹해진다
 const DIRECT_BUSES := ["SFX", "Stinger"]              # Master로 바로 간다: 늘 또렷하다
+## 버스 → 그 크기를 정하는 사용자 설정 (Prefs). 날갯짓과 징글도 효과음이다.
+const BUS_PREF := {"Music": "music", "Ambience": "ambience", "Birds": "sfx", "SFX": "sfx", "Stinger": "sfx"}
 const STEMS := ["bed", "dawn", "day", "evening", "night"]
+## 행동이 내는 소리: [소리, 그 그림이 나올 때(번호), 얼마나 자주]. each 나올 때마다, loop 한 바퀴에 한 번, once 그 행동에 한 번.
+## 없는 행동은 조용하다. 부리로 쪼거나 물이 튀는 소리이고 울음은 없다(결정 기록 2026-10-23).
+const ACT_SOUND := {
+	"peck": ["act_peck", 1, "each"], "cache": ["act_peck", 2, "each"], "crack": ["act_crack", 2, "each"], "catch": ["act_slap", 2, "each"],
+	"drum": ["act_drum", 1, "loop"], "climb": ["act_claw", 1, "each"], "wipe": ["act_wipe", 2, "each"], "hop": ["act_hop", 1, "each"],
+	"dust": ["act_dust", 2, "loop"], "flap": ["act_flap", 2, "each"], "fluff": ["act_shake", 1, "once"], "split": ["sfx_land_reed", 1, "once"],
+	"upend": ["act_dip", 1, "once"], "strike": ["act_splash_big", 1, "loop"], "weed": ["act_splash_small", 1, "once"], "skim": ["act_splash_small", 1, "once"],
+}
 const FLOOR := 0.0001          # linear_to_db(0)은 -inf라 모든 소리가 꺼진다(Godot 이슈 #88133). −80dB에서 막는다
 const OPEN_HZ := 20000.0       # 가방을 닫았을 때 저역 통과(사실상 끔)
 
@@ -19,6 +29,11 @@ const OPEN_HZ := 20000.0       # 가방을 닫았을 때 저역 통과(사실상
 ## 배율 → 음량(dB). −80dB 아래로 가지 않는다.
 static func to_db(gain: float) -> float:
 	return linear_to_db(maxf(gain, FLOOR))
+
+
+## 설정의 소리 크기(0~1) → 배율. 반이면 −10dB로, 귀에 반쯤으로 들린다.
+static func user_gain(level: float) -> float:
+	return pow(level, 5.0 / 3.0)
 
 
 ## 줄기마다 무게 (바탕은 1).
@@ -57,6 +72,11 @@ static func phase_gain(hour: float, phase_db: Dictionary) -> float:
 	return lerpf(_gain_of(phase_db[b[0]]), _gain_of(phase_db[b[1]]), b[2])
 
 
+## 환경음의 그 달 배율. month_db: 1~12월의 세기(dB, null이면 그 달에는 끔). 적지 않은 소리는 늘 1.
+static func month_gain(month: int, month_db: Array) -> float:
+	return 1.0 if month_db.size() < 12 else _gain_of(month_db[month - 1])
+
+
 static func _gain_of(db: Variant) -> float:
 	return 0.0 if db == null else db_to_linear(float(db))
 
@@ -79,3 +99,16 @@ static func shot_sound(results: Array) -> String:
 		elif out != "jingle_new":
 			out = "sfx_photo_again"
 	return out
+
+
+## 행동의 그림이 바뀔 때 낼 소리. first: 이 바퀴에서 처음 나온 그림인지, loop: 몇 바퀴째인지. 없으면 빈 글.
+static func act_sound(act: String, picture: int, first: bool, loop: int) -> String:
+	var e: Array = ACT_SOUND.get(act, [])
+	if e.is_empty() or picture != e[1]:
+		return ""
+	match e[2]:
+		"each":
+			return e[0]
+		"loop":
+			return e[0] if first else ""
+	return e[0] if first and loop == 0 else ""

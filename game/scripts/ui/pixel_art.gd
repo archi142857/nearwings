@@ -32,7 +32,9 @@ const RING_R := 18              # 겨눈 곳 고리 바깥 반지름 (칸)
 const RING_LIT := Color("ee8a72")   # 어두울 때 고리가 차오르는 색: 밤 배경에서 seal은 대비가 1.5뿐이라 차오를수록 어두워 보인다
 
 static var _fonts := {}
+static var _glyphs := {}
 static var _images := {}
+static var drawn: Variant = null   # 시험에서만: 배열을 넣어 두면 찍은 글마다 [글, 자리, 그림]이 쌓인다 (tests/test_fit.gd)
 
 
 static func font(key: String) -> FontFile:
@@ -64,26 +66,47 @@ static func text(key: String, s: String, color: Color) -> Dictionary:
 	var f := font(key)
 	var size: int = FONTS[key][1]
 	var box: int = FONTS[key][2]
-	var ts := TextServerManager.get_primary_interface()
-	var rid := f.get_rids()[0]
-	var sz := Vector2i(size, 0)
 	var asc := int(round(f.get_ascent(size)))
 	var desc := int(round(f.get_descent(size)))
 	var pen := 0
 	var glyphs := []
 	for ch in s:
-		var g := ts.font_get_glyph_index(rid, size, ch.unicode_at(0), 0)
-		ts.font_render_glyph(rid, sz, g)
-		glyphs.append([g, pen])
-		pen += int(round(ts.font_get_glyph_advance(rid, size, g).x))
+		var g := _glyph(key, ch)
+		glyphs.append([g["dots"], pen])
+		pen += int(g["adv"])
 	var img := Image.create_empty(maxi(1, pen + 2), asc + desc + 1, false, Image.FORMAT_RGBA8)
 	var x0 := 1 << 20
 	var x1 := -1
-	for gp in glyphs:
-		var g: int = gp[0]
-		var ti := ts.font_get_glyph_texture_idx(rid, sz, g)
-		if ti < 0:
-			continue
+	for gp: Array in glyphs:
+		for d: Vector2i in gp[0]:
+			var px: int = int(gp[1]) + d.x
+			if px >= 0 and d.y >= 0 and px < img.get_width() and d.y < img.get_height():
+				img.set_pixel(px, d.y, color)
+				x0 = mini(x0, px)
+				x1 = maxi(x1, px)
+	if x1 < 0:
+		x0 = 0
+	return {"img": img, "x": x0, "w": maxi(0, x1 - x0 + 1), "top": asc - box, "h": box, "adv": pen, "s": s}
+
+
+## 글자 하나의 칸들(펜 자리와 글자 그림 위끝에서)과 나아가는 폭. 한 번 읽으면 기억해 둔다: 도감 한 쪽에 같은 글자가 수십 번 나온다.
+static func _glyph(key: String, ch: String) -> Dictionary:
+	var k := key + ch
+	if _glyphs.has(k):
+		return _glyphs[k]
+	var f := font(key)
+	var size: int = FONTS[key][1]
+	var asc := int(round(f.get_ascent(size)))
+	var ts := TextServerManager.get_primary_interface()
+	var rid := f.get_rids()[0]
+	var sz := Vector2i(size, 0)
+	var g := ts.font_get_glyph_index(rid, size, ch.unicode_at(0), 0)
+	ts.font_render_glyph(rid, sz, g)
+	var dots: Array[Vector2i] = []
+	var left := 1 << 20
+	var right := -(1 << 20)
+	var ti := ts.font_get_glyph_texture_idx(rid, sz, g)
+	if ti >= 0:
 		var atlas := ts.font_get_texture_image(rid, sz, ti)
 		var uv := ts.font_get_glyph_uv_rect(rid, sz, g)
 		var off := ts.font_get_glyph_offset(rid, sz, g)
@@ -92,19 +115,31 @@ static func text(key: String, s: String, color: Color) -> Dictionary:
 			for xx in int(uv.size.x):
 				var c := atlas.get_pixel(int(uv.position.x) + xx, int(uv.position.y) + yy)
 				if (c.a if la else c.r) > 0.5:
-					var px: int = int(gp[1]) + int(round(off.x)) + xx
-					var py := asc + int(round(off.y)) + yy
-					if px >= 0 and py >= 0 and px < img.get_width() and py < img.get_height():
-						img.set_pixel(px, py, color)
-						x0 = mini(x0, px)
-						x1 = maxi(x1, px)
-	if x1 < 0:
-		x0 = 0
-	return {"img": img, "x": x0, "w": maxi(0, x1 - x0 + 1), "top": asc - box, "h": box, "adv": pen}
+					dots.append(Vector2i(int(round(off.x)) + xx, asc + int(round(off.y)) + yy))
+					left = mini(left, dots[-1].x)
+					right = maxi(right, dots[-1].x)
+	_glyphs[k] = {"dots": dots, "adv": int(round(ts.font_get_glyph_advance(rid, size, g).x)), "left": left, "right": right}
+	return _glyphs[k]
+
+
+## 글자 한 줄의 잉크 너비 (text의 "w"와 같다). 그림을 만들지 않아서 줄을 나눌 때처럼 여러 번 잴 때 쓴다.
+static func ink_width(key: String, s: String) -> int:
+	var pen := 0
+	var x0 := 1 << 20
+	var x1 := -1
+	for ch in s:
+		var g := _glyph(key, ch)
+		if not (g["dots"] as Array).is_empty():
+			x0 = mini(x0, pen + int(g["left"]))
+			x1 = maxi(x1, pen + int(g["right"]))
+		pen += int(g["adv"])
+	return 0 if x1 < 0 else mini(x1, pen + 1) - maxi(x0, 0) + 1
 
 
 ## 글자 한 줄을 dst에 찍는다: 잉크 왼끝 = x, 글자 줄 위끝 = y. scale이면 1 글자 화소 = scale칸.
 static func put_text(dst: Image, t: Dictionary, x: int, y: int, scale := 1) -> void:
+	if drawn != null:
+		drawn.append([t["s"], Rect2i(x, y, int(t["w"]) * scale, int(t["h"]) * scale), dst])
 	var src: Image = t["img"]
 	if scale != 1:
 		src = src.duplicate()
@@ -186,14 +221,14 @@ static func name_lines(name: String, width: int) -> PackedStringArray:
 	var i := 0
 	while i < out.size():
 		var words := out[i].split(" ")
-		if words.size() < 2 or int(text("b11", out[i], Color.BLACK)["w"]) <= width:
+		if words.size() < 2 or ink_width("b11", out[i]) <= width:
 			i += 1
 			continue
 		var halves := []   # [넓은 쪽의 폭, 앞, 뒤]
 		for k in range(1, words.size()):
 			var a := " ".join(words.slice(0, k))
 			var b := " ".join(words.slice(k))
-			halves.append([maxi(int(text("b11", a, Color.BLACK)["w"]), int(text("b11", b, Color.BLACK)["w"])), a, b])
+			halves.append([maxi(ink_width("b11", a), ink_width("b11", b)), a, b])
 		halves.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
 		out[i] = halves[0][1]
 		out.insert(i + 1, halves[0][2])
@@ -238,23 +273,14 @@ const NOTE_LINE_GAP := 4
 const SIDE_GAP := 4   # 안내가 화면 끝에서 떨어지는 칸
 
 
-## 안내 글을 폭 W칸 화면에 맞춰 줄로 나눈다(note의 lines). 다 들어가면 한 줄이고, 안 들어가면(폴더블 바깥 화면)
-## 마지막 줄에 한 낱말만 남지 않게 줄 수가 늘지 않는 데까지 폭을 줄여 고르게 나눈다.
+## 안내 글을 폭 W칸 화면에 맞춰 줄로 나눈다(note의 lines). 다 들어가면 한 줄이고, 안 들어가면(폴더블 바깥 화면) 고르게 나눈다.
 static func note_lines(s: String, W: int) -> Array:
-	var width := W - 2 * (SIDE_GAP + 1 + NOTE_PAD_X)
-	var lines := wrap_lines("g9", s, width)
-	while lines.size() > 1 and width > 8:
-		width -= 8
-		var tighter := wrap_lines("g9", s, width)
-		if tighter.size() > lines.size():
-			break
-		lines = tighter
-	return Array(lines)
+	return Array(even_lines("g9", s, W - 2 * (SIDE_GAP + 1 + NOTE_PAD_X)))
 
 
 ## 도판 출처의 줄. 폭 width칸에 안 들어가면(폴더블 바깥 화면) 이름이 끊기지 않게 가운뎃점에서 나눈다.
 static func credit_lines(s: String, width: int) -> Array:
-	return [s] if int(text("g9", s, Color.BLACK)["w"]) <= width else Array(s.split(" · "))
+	return [s] if ink_width("g9", s) <= width else Array(s.split(" · "))
 
 
 ## 가운데가 cx인 폭 w칸 그림이나 글의 왼쪽 자리. 폭 W칸 쪽의 끝에서 side칸 안으로 민다.
@@ -307,7 +333,7 @@ static func wrap_lines(key: String, s: String, width: int) -> PackedStringArray:
 	var cur := ""
 	for word in s.split(" ", false):
 		var trial := word if cur == "" else cur + " " + word
-		if cur != "" and int(text(key, trial, Color.BLACK)["w"]) > width:
+		if cur != "" and ink_width(key, trial) > width:
 			out.append(cur)
 			cur = word
 		else:
@@ -315,6 +341,18 @@ static func wrap_lines(key: String, s: String, width: int) -> PackedStringArray:
 	if cur != "":
 		out.append(cur)
 	return out
+
+
+## wrap_lines와 같되, 마지막 줄에 한 낱말만 남지 않게 줄 수가 늘지 않는 데까지 폭을 줄여 고르게 나눈다.
+static func even_lines(key: String, s: String, width: int) -> PackedStringArray:
+	var lines := wrap_lines(key, s, width)
+	while lines.size() > 1 and width > 8:
+		width -= 8
+		var tighter := wrap_lines(key, s, width)
+		if tighter.size() > lines.size():
+			break
+		lines = tighter
+	return lines
 
 
 ## 새 그림(Image)을 칸마다 k칸으로 dst에 찍는다. silhouette이면 모양만 그 색으로.
@@ -329,34 +367,44 @@ static func put_bird(dst: Image, tex: Texture2D, at: Vector2i, k: int, silhouett
 	put(dst, scaled(img, k), at)
 
 
+## 그림판에 새를 세울 자리: x = 배율(새 한 칸이 3칸, 판에 안 들어가면 2칸), y = 발끝 줄(판 아래에서 18칸 위).
+## 꼬리는 판 밖으로 3칸까지만 나온다(시안의 직박구리). 더 내려오는 새는 그만큼 올려 세운다. 안 그러면 판 아래의 이름에 겹친다.
+static func board_stand(sp: Dictionary, board: Rect2i) -> Vector2i:
+	var at := Vector2i.ZERO
+	for k: int in [3, 2]:
+		at = Vector2i(k, board.end.y - maxi(18, SpeciesDB.below_feet(sp) * k - 3))
+		if sp["tex"]["stand"].get_width() * k <= board.size.x - 20 and (SpeciesDB.feet_row(sp) + 1) * k <= at.y - board.position.y - 8:
+			break
+	return at
+
+
 ## 도감 쪽 (배치값 '도감_쪽', 폰 270×600칸). W: 쪽 폭(칸), min_h: 쪽 높이 최소(칸, 화면 높이).
 ## sp: 종, e: 기록(Collection.entry), number/total: 번호, pending: 아직 찍지 않을 도장(찍는 움직임을 따로 그린다).
 ## 수채 도판이 있는 종은 그림판 오른쪽 위에 표시(plate_mark)를 그린다: 그림판을 누르면 도판이 붙는다.
 ## 결과: img, back(돌아가기 이름표 자리), board(그림판), stamps({seen, photo}: 도장 자리), done(한 쪽 완성 글 자리).
-static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: int, min_h: int, pending: Array = []) -> Dictionary:
+static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: int, min_h: int, pending: Array = [], back_to := "back_dex") -> Dictionary:
 	var M := 12
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(COL["paper"])
 	# 위 띠: 0~34칸 paper_lo, 34칸에 crease 한 줄. 왼쪽 돌아가기 이름표, 오른쪽 번호
 	img.fill_rect(Rect2i(0, 0, W, 34), COL["paper_lo"])
 	img.fill_rect(Rect2i(0, 34, W, 1), COL["crease"])
-	var bt := text("g9", String(Texts.get_text("back_dex")), COL["ink"])
+	var bt := text("g9", String(Texts.get_text(back_to)), COL["ink"])
 	var back := Rect2i(M, 8, 1 + BACK_PAD_L + int(bt["w"]) + BACK_PAD_R + 1, 18)   # 틀 좌우 여백 4칸 (시안)
 	tag_frame(img, back)
 	put_text(img, bt, back.position.x + 1 + BACK_PAD_L, back.position.y + 4)
 	var num := text("g9", "%d / %d" % [number, total], COL["ink_soft"])
 	put_text(img, num, W - M - int(num["w"]), 13)
-	# 그림판: x 12~W-12, y 46~236. 새는 칸마다 3칸(판에 안 들어가면 2칸), 발끝 줄을 판 아래에서 18칸 위의 줄에 맞춘다
+	# 그림판: x 12~W-12, y 46~236
 	var board := Rect2i(M, 46, W - 2 * M, 190)
 	img.fill_rect(board, COL["crease"])
 	img.fill_rect(board.grow(-1), COL["paper_lo"])
-	var line_y := board.end.y - 18
 	var tex: Texture2D = sp["tex"]["stand"]
 	var bw := tex.get_width()
 	var above := SpeciesDB.feet_row(sp) + 1
-	var k := 3
-	if bw * k > board.size.x - 20 or above * k > line_y - board.position.y - 8:
-		k = 2
+	var stand := board_stand(sp, board)
+	var k := stand.x
+	var line_y := stand.y
 	var cx := W / 2
 	var half := bw * k / 2 + 14
 	img.fill_rect(Rect2i(cx - half, line_y, half * 2, 1), COL["crease"])

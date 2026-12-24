@@ -1,5 +1,5 @@
 {
- "version": "2026-12-24 (2)",
+ "version": "2026-12-24 (0.2.0: camera, bird, season, bingo)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -34,7 +34,9 @@
     "jingle_new": 1.8,
     "jingle_page": 2.6,
     "sfx_binoculars_id": 0,
-    "sfx_photo_again": 0
+    "sfx_photo_again": 0,
+    "jingle_slots": 1.2,
+    "jingle_bingo": 1.3
    }
   },
   "start": {
@@ -77,7 +79,9 @@
   "ground": "ground",
   "grass": "ground",
   "water": "water",
-  "shallow": "water"
+  "shallow": "water",
+  "trunk": "wood",
+  "post": "wood"
  },
  "silent": [
   "뷰파인더 옮기기",
@@ -264,6 +268,20 @@
    ],
    "sec": [
     37.0
+   ],
+   "month_db": [
+    -9,
+    -8,
+    -5,
+    -2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -1,
+    -4,
+    -8
    ]
   },
   {
@@ -281,13 +299,27 @@
     "evening": -8,
     "night": 0
    },
-   "when": "풀벌레. 계절을 넣으면 5~10월에만 켠다",
+   "when": "풀벌레. 5~10월 밤",
    "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
    "source": [
     "합성 (직접 만듦)"
    ],
    "sec": [
     41.0
+   ],
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    -9,
+    -6,
+    -3,
+    -1,
+    0,
+    -4,
+    null,
+    null
    ]
   },
   {
@@ -371,6 +403,20 @@
     1.015,
     0.91,
     0.741
+   ],
+   "month_db": [
+    null,
+    null,
+    null,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    null,
+    null
    ]
   },
   {
@@ -1357,6 +1403,1051 @@
     0.553,
     0.553
    ]
+  },
+  {
+   "id": "sfx_focus",
+   "files": [
+    "sfx/sfx_focus_01.wav",
+    "sfx/sfx_focus_02.wav",
+    "sfx/sfx_focus_03.wav",
+    "sfx/sfx_focus_04.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.003,
+    0.004,
+    0.004,
+    0.003
+   ],
+   "when": "초점이 맞음",
+   "sync": "초점이 잡힌 순간. 한 번 잡힐 때 한 번만",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.059,
+    0.06,
+    0.062,
+    0.063
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_lens",
+   "files": [
+    "sfx/sfx_lens_01.wav",
+    "sfx/sfx_lens_02.wav",
+    "sfx/sfx_lens_03.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 0.5,
+   "hit_sec": [
+    0.145,
+    0.145,
+    0.145
+   ],
+   "when": "렌즈를 다음 단계로 돌림",
+   "sync": "단추를 누른 순간(0초). 고리가 돌다가 0.14초에 '딱' 걸린다",
+   "source": [
+    "녹음 '50 RPG sound effects' Kenney (CC0)",
+    "녹음 '202 More Sound Effects' OwlishMedia (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.221,
+    0.225,
+    0.217
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_print",
+   "files": [
+    "sfx/sfx_print_01.wav",
+    "sfx/sfx_print_02.wav",
+    "sfx/sfx_print_03.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 0.5,
+   "hit_sec": [
+    0.181,
+    0.182,
+    0.181
+   ],
+   "when": "인화지가 들어옴",
+   "sync": "움직이기 시작할 때(0초). 0.17초에 멈추며 '톡'",
+   "source": [
+    "녹음 '50 RPG sound effects' Kenney (CC0)",
+    "녹음 '202 More Sound Effects' OwlishMedia (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.25,
+    0.25,
+    0.25
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_rustle",
+   "files": [
+    "sfx/sfx_rustle_01.wav",
+    "sfx/sfx_rustle_02.wav",
+    "sfx/sfx_rustle_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.017,
+    0.017,
+    0.019
+   ],
+   "when": "새가 놀라 몸을 세움(경계)",
+   "sync": "경계 자세로 바뀌는 순간. 날개를 두 번 움찔한다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.238,
+    0.256,
+    0.244
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_flush_small",
+   "files": [
+    "sfx/sfx_flush_small_01.wav",
+    "sfx/sfx_flush_small_02.wav",
+    "sfx/sfx_flush_small_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.01,
+    0.006,
+    0.011
+   ],
+   "when": "작은 새(몸길이 30cm 아래)가 놀라 날아감",
+   "sync": "자리를 박차는 순간. 이때 sfx_wing_*_out 은 내지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.96,
+    0.96,
+    0.96
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_flush_big",
+   "files": [
+    "sfx/sfx_flush_big_01.wav",
+    "sfx/sfx_flush_big_02.wav",
+    "sfx/sfx_flush_big_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.023,
+    0.024,
+    0.016
+   ],
+   "when": "큰 새(30cm 부터)가 놀라 날아감",
+   "sync": "자리를 박차는 순간. 이때 sfx_wing_*_out 은 내지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.36,
+    1.36,
+    1.36
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_flush_water",
+   "files": [
+    "sfx/sfx_flush_water_01.wav",
+    "sfx/sfx_flush_water_02.wav",
+    "sfx/sfx_flush_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.019,
+    0.025,
+    0.018
+   ],
+   "when": "큰 새가 물(water, shallow)에서 놀라 날아감",
+   "sync": "물을 박차는 순간. 이때 sfx_wing_*_out 은 내지 않는다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.36,
+    1.36,
+    1.36
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_land_wood",
+   "files": [
+    "sfx/sfx_land_wood_01.wav",
+    "sfx/sfx_land_wood_02.wav",
+    "sfx/sfx_land_wood_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 1.0,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.003,
+    0.004,
+    0.004
+   ],
+   "when": "나무줄기, 말뚝에 앉음",
+   "sync": "앉는 순간",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.136,
+    0.144,
+    0.149
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_peck",
+   "files": [
+    "sfx/act_peck_01.wav",
+    "sfx/act_peck_02.wav",
+    "sfx/act_peck_03.wav",
+    "sfx/act_peck_04.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 1.0,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.004,
+    0.004,
+    0.004,
+    0.004
+   ],
+   "when": "콕콕 쪼기, 먹이 숨기기",
+   "sync": "부리가 닿는 그림마다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.102,
+    0.102,
+    0.102,
+    0.102
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_crack",
+   "files": [
+    "sfx/act_crack_01.wav",
+    "sfx/act_crack_02.wav",
+    "sfx/act_crack_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.016,
+    0.017,
+    0.015
+   ],
+   "when": "씨앗 두드려 까기",
+   "sync": "부리가 닿는 그림마다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.091,
+    0.094,
+    0.087
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_slap",
+   "files": [
+    "sfx/act_slap_01.wav",
+    "sfx/act_slap_02.wav",
+    "sfx/act_slap_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.008,
+    0.013,
+    0.022
+   ],
+   "when": "잡은 물고기를 두드리기(물총새)",
+   "sync": "물고기가 닿는 그림마다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.113,
+    0.114,
+    0.12
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_drum",
+   "files": [
+    "sfx/act_drum_01.wav",
+    "sfx/act_drum_02.wav",
+    "sfx/act_drum_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.118,
+    0.18,
+    0.167
+   ],
+   "when": "나무 두드리기(딱다구리)",
+   "sync": "두드리기 시작할 때 한 번. 0초부터 0.55~0.69초 동안 열한 번에서 열다섯 번 두드린다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.911,
+    0.825,
+    0.977
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_wipe",
+   "files": [
+    "sfx/act_wipe_01.wav",
+    "sfx/act_wipe_02.wav",
+    "sfx/act_wipe_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.053,
+    0.05,
+    0.044
+   ],
+   "when": "부리 닦기",
+   "sync": "부리를 반대쪽으로 긋는 그림마다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '202 More Sound Effects' OwlishMedia (CC0)"
+   ],
+   "sec": [
+    0.091,
+    0.101,
+    0.084
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_hop",
+   "files": [
+    "sfx/act_hop_01.wav",
+    "sfx/act_hop_02.wav",
+    "sfx/act_hop_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.019,
+    0.005,
+    0.023
+   ],
+   "when": "총총 뛰기",
+   "sync": "발이 땅에 닿는 그림마다",
+   "source": [
+    "녹음 '42 Snow and Gravel Footsteps' Corsica_S (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.117,
+    0.117,
+    0.107
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_claw",
+   "files": [
+    "sfx/act_claw_01.wav",
+    "sfx/act_claw_02.wav",
+    "sfx/act_claw_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.003,
+    0.004,
+    0.004
+   ],
+   "when": "줄기 타고 오르기",
+   "sync": "발톱이 줄기를 짚는 그림마다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.097,
+    0.103,
+    0.106
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_dust",
+   "files": [
+    "sfx/act_dust_01.wav",
+    "sfx/act_dust_02.wav",
+    "sfx/act_dust_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.01,
+    0.449,
+    0.23
+   ],
+   "when": "모래 목욕",
+   "sync": "날개를 처음 떠는 그림에서 한 바퀴에 한 번. 0, 0.22, 0.44초에 세 번 턴다",
+   "source": [
+    "녹음 '42 Snow and Gravel Footsteps' Corsica_S (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.614,
+    0.646,
+    0.644
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_flap",
+   "files": [
+    "sfx/act_flap_01.wav",
+    "sfx/act_flap_02.wav",
+    "sfx/act_flap_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.031,
+    0.037,
+    0.037
+   ],
+   "when": "몸 세워 날개 털기",
+   "sync": "날개를 내려치는 그림마다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.18,
+    0.188,
+    0.196
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_shake",
+   "files": [
+    "sfx/act_shake_01.wav",
+    "sfx/act_shake_02.wav",
+    "sfx/act_shake_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.09,
+    0.178,
+    0.133
+   ],
+   "when": "깃 부풀리기",
+   "sync": "부풀기 시작할 때 행동에 한 번",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.585,
+    0.662,
+    0.684
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_dip",
+   "files": [
+    "sfx/act_dip_01.wav",
+    "sfx/act_dip_02.wav",
+    "sfx/act_dip_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.008,
+    0.005,
+    0.01
+   ],
+   "when": "물구나무서기",
+   "sync": "앞몸이 물에 잠기는 순간 행동에 한 번",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)"
+   ],
+   "sec": [
+    0.417,
+    0.431,
+    0.445
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_splash_small",
+   "files": [
+    "sfx/act_splash_small_01.wav",
+    "sfx/act_splash_small_02.wav",
+    "sfx/act_splash_small_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.01,
+    0.015,
+    0.02
+   ],
+   "when": "물풀 건지기, 물 스치며 마시기",
+   "sync": "부리가 물에 닿는 순간",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)"
+   ],
+   "sec": [
+    0.26,
+    0.343,
+    0.293
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "act_splash_big",
+   "files": [
+    "sfx/act_splash_big_01.wav",
+    "sfx/act_splash_big_02.wav",
+    "sfx/act_splash_big_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.01,
+    0.022,
+    0.008
+   ],
+   "when": "물고기 낚아채기",
+   "sync": "부리가 물을 치는 그림마다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)"
+   ],
+   "sec": [
+    0.541,
+    0.587,
+    0.597
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_star_1",
+   "files": [
+    "sfx/sfx_star_1.wav"
+   ],
+   "bus": "Stinger",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0,
+   "random_volume_db": 0,
+   "when": "첫째 별이 붙음 (레)",
+   "sync": "별이 닿는 순간",
+   "source": [
+    "작은 오르골 소리 합성 (직접 만듦)",
+    "녹음 '50 RPG sound effects' Kenney (CC0)"
+   ],
+   "sec": [
+    1.25
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_star_2",
+   "files": [
+    "sfx/sfx_star_2.wav"
+   ],
+   "bus": "Stinger",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0,
+   "random_volume_db": 0,
+   "when": "둘째 별이 붙음 (파#)",
+   "sync": "별이 닿는 순간",
+   "source": [
+    "작은 오르골 소리 합성 (직접 만듦)",
+    "녹음 '50 RPG sound effects' Kenney (CC0)"
+   ],
+   "sec": [
+    1.25
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_star_3",
+   "files": [
+    "sfx/sfx_star_3.wav"
+   ],
+   "bus": "Stinger",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0,
+   "random_volume_db": 0,
+   "when": "셋째 별이 붙음 (라 + 옅은 화음). 셋이 이어지면 D장조 화음",
+   "sync": "별이 닿는 순간",
+   "source": [
+    "하프 VSCO 2 CE (CC0 1.0, 커밋 4403009)",
+    "비브라폰 VCSL (CC0 1.0, 커밋 c1ea7bc)",
+    "작은 오르골 소리 합성 (직접 만듦)",
+    "녹음 '50 RPG sound effects' Kenney (CC0)"
+   ],
+   "sec": [
+    1.8
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "jingle_slots",
+   "files": [
+    "jingle/jingle_slots.ogg"
+   ],
+   "bus": "Stinger",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0,
+   "random_volume_db": 0,
+   "when": "도감 사진 네 칸을 다 채움",
+   "sync": "넷째 사진이 들어가는 순간(0초). 네 음이 오르고 0.42초에 맺는다. 1.98초",
+   "source": [
+    "하프 VSCO 2 CE (CC0 1.0, 커밋 4403009)",
+    "피아노 VCSL (CC0 1.0, 커밋 c1ea7bc)",
+    "비브라폰 VCSL (CC0 1.0, 커밋 c1ea7bc)",
+    "작은 오르골 소리 합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.98
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_bingo_mark",
+   "files": [
+    "sfx/sfx_bingo_mark_01.wav",
+    "sfx/sfx_bingo_mark_02.wav",
+    "sfx/sfx_bingo_mark_03.wav"
+   ],
+   "bus": "Stinger",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0,
+   "random_volume_db": 0,
+   "when": "빙고 칸에 표시 (연필 표시와 작은 음 하나. 라, 레, 파# 가운데 무작위)",
+   "sync": "알림이 뜨는 순간. 한 번에 여러 칸이 차도 한 번만",
+   "source": [
+    "작은 오르골 소리 합성 (직접 만듦)",
+    "녹음 '202 More Sound Effects' OwlishMedia (CC0)"
+   ],
+   "sec": [
+    1.05,
+    1.05,
+    1.05
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_bingo_line",
+   "files": [
+    "sfx/sfx_bingo_line.wav"
+   ],
+   "bus": "Stinger",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0,
+   "random_volume_db": 0,
+   "when": "빙고 한 줄을 채움",
+   "sync": "알림이 뜨는 순간. 연필 선이 0.4초 동안 그어지고 0.41초에 맺는다. 1.6초",
+   "source": [
+    "하프 VSCO 2 CE (CC0 1.0, 커밋 4403009)",
+    "비브라폰 VCSL (CC0 1.0, 커밋 c1ea7bc)",
+    "작은 오르골 소리 합성 (직접 만듦)",
+    "녹음 '202 More Sound Effects' OwlishMedia (CC0)"
+   ],
+   "sec": [
+    1.6
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "jingle_bingo",
+   "files": [
+    "jingle/jingle_bingo.ogg"
+   ],
+   "bus": "Stinger",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0,
+   "random_volume_db": 0,
+   "when": "빙고 한 판(아홉 칸)을 다 채움",
+   "sync": "알림이 뜨는 순간. 0.52초에 맺는다. 1.99초",
+   "source": [
+    "하프 VSCO 2 CE (CC0 1.0, 커밋 4403009)",
+    "피아노 VCSL (CC0 1.0, 커밋 c1ea7bc)",
+    "비브라폰 VCSL (CC0 1.0, 커밋 c1ea7bc)",
+    "작은 오르골 소리 합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.99
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "sfx_sticker",
+   "files": [
+    "sfx/sfx_sticker_01.wav",
+    "sfx/sfx_sticker_02.wav"
+   ],
+   "bus": "Stinger",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0,
+   "random_volume_db": 0,
+   "when": "야장 표지에 스티커를 붙임",
+   "sync": "알림이 뜨는 순간. 0.15초에 '톡' 붙는다",
+   "source": [
+    "하프 VSCO 2 CE (CC0 1.0, 커밋 4403009)",
+    "작은 오르골 소리 합성 (직접 만듦)",
+    "합성 (직접 만듦)",
+    "녹음 '50 RPG sound effects' Kenney (CC0)",
+    "녹음 '202 More Sound Effects' OwlishMedia (CC0)"
+   ],
+   "sec": [
+    1.25,
+    1.25
+   ],
+   "added": "0.2.0"
+  },
+  {
+   "id": "amb_urban_river_park_winter",
+   "files": [
+    "ambience/amb_urban_river_park_winter.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -2,
+    "day": 0,
+    "evening": -1,
+    "night": -2
+   },
+   "when": "겨울 바람: 빈 가지와 마른 갈대. 11~3월",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    43.0
+   ],
+   "added": "0.2.0",
+   "month_db": [
+    0,
+    -1,
+    -6,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    -6,
+    0
+   ]
+  },
+  {
+   "id": "amb_urban_river_park_cicada",
+   "files": [
+    "ambience/amb_urban_river_park_cicada.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -5,
+    "day": 0,
+    "evening": -7,
+    "night": null
+   },
+   "when": "멀리서 우는 참매미. 7~9월 낮",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "녹음 'HyalessaFuscata KR (참매미)' 金旻秀 (kim.min.su) (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    53.0
+   ],
+   "added": "0.2.0",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    -6,
+    0,
+    -4,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "id": "amb_shot_leaves",
+   "files": [
+    "ambience/amb_shot_leaves_01.ogg",
+    "ambience/amb_shot_leaves_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "마른 잎이 길 위를 구름. 10~3월",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    3.411,
+    4.015
+   ],
+   "added": "0.2.0",
+   "month_db": [
+    0,
+    0,
+    0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0,
+    0,
+    0
+   ]
   }
- ]
+ ],
+ "photo": {
+  "print_after_shutter_sec": 0.1,
+  "print_stop_sec": 0.17,
+  "first_star_after_shutter_sec": 0.44,
+  "star_gap_sec": 0.16,
+  "slots_after_last_star_sec": 0.16,
+  "note": "게임의 움직임(ui/print_card.gd)에 맞췄다. 셔터가 0초. 새로 찾은 새의 징글(0.30초)과 별은 같이 울려도 된다: 별 셋(0.44, 0.60, 0.76초)이 징글의 둘째·셋째·넷째 음과 같은 음이고 때도 거의 같다. 별이 하나라도 붙는 사진에서는 sfx_photo_again 을 내지 않는다. 네 칸을 다 채웠으면 마지막 별 다음 자리(0.16초 뒤)에서 jingle_slots"
+ },
+ "bird": {
+  "alert": "sfx_rustle",
+  "flush": {
+   "small": "sfx_flush_small",
+   "big": "sfx_flush_big",
+   "big_from_cm": 30,
+   "big_on_water": "sfx_flush_water",
+   "water_perches": [
+    "water",
+    "shallow"
+   ]
+  },
+  "acts": {
+   "peck": [
+    "act_peck",
+    1,
+    "each"
+   ],
+   "cache": [
+    "act_peck",
+    2,
+    "each"
+   ],
+   "crack": [
+    "act_crack",
+    2,
+    "each"
+   ],
+   "catch": [
+    "act_slap",
+    2,
+    "each"
+   ],
+   "drum": [
+    "act_drum",
+    1,
+    "loop"
+   ],
+   "climb": [
+    "act_claw",
+    1,
+    "each"
+   ],
+   "wipe": [
+    "act_wipe",
+    2,
+    "each"
+   ],
+   "hop": [
+    "act_hop",
+    1,
+    "each"
+   ],
+   "dust": [
+    "act_dust",
+    2,
+    "loop"
+   ],
+   "flap": [
+    "act_flap",
+    2,
+    "each"
+   ],
+   "fluff": [
+    "act_shake",
+    1,
+    "once"
+   ],
+   "split": [
+    "sfx_land_reed",
+    1,
+    "once"
+   ],
+   "upend": [
+    "act_dip",
+    1,
+    "once"
+   ],
+   "strike": [
+    "act_splash_big",
+    1,
+    "loop"
+   ],
+   "weed": [
+    "act_splash_small",
+    1,
+    "once"
+   ],
+   "skim": [
+    "act_splash_small",
+    1,
+    "once"
+   ]
+  },
+  "note": "acts 는 [소리, 그 그림이 나올 때(번호), 얼마나 자주]. each 나올 때마다, loop 한 바퀴에 한 번, once 그 행동에 한 번 (core/sound_mix.gd 의 ACT_SOUND 와 같은 꼴). 없는 행동은 조용하다"
+ },
+ "months": {
+  "field": "month_db",
+  "note": "1~12월의 세기(dB). null 이면 그 달에는 틀지 않는다. 적지 않은 소리는 늘 같다. 시간대 세기(time_of_day_db)에 곱한다. 가끔 나는 소리(amb_shot_*)는 null 이 아닌 달에만 고른다"
+ },
+ "bingo": {
+  "cell": "sfx_bingo_mark",
+  "line": "sfx_bingo_line",
+  "full": "jingle_bingo",
+  "sticker": "sfx_sticker",
+  "note": "한 줄은 자주 나오니 짧은 sfx_bingo_line, 한 판을 다 채운 것만 jingle_bingo. 한 줄 소리는 음악을 내리지 않는다"
+ }
 }

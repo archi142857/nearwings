@@ -59,12 +59,12 @@ func test_save_and_load_round_trip() -> void:
 	eq(int(d.entry("anas_platyrhynchos")["seen"]), 1, "다시 읽은 본 횟수")
 	check(not FileAccess.file_exists(PATH + ".tmp"), "임시 파일이 남지 않는다")
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	eq(saved.keys(), ["schema", "species"], "저장 파일 맨 위 항목")
-	eq(int(saved["schema"]), 2, "2판으로 저장")
+	eq(saved.keys(), ["bingo", "cover", "goals_new", "schema", "species", "stickers", "tips"], "저장 파일 맨 위 항목")
+	eq(int(saved["schema"]), 3, "3판으로 저장")
 	for id in saved["species"]:
 		var keys: Array = (saved["species"][id] as Dictionary).keys()
 		keys.sort()
-		eq(keys, ["first", "photo", "photo_first", "seen", "seen_first", "shown"], "%s: 날짜·횟수·도장 받은 날·보여 준 도장만 (위치 값 없음)" % id)
+		eq(keys, ["first", "photo", "photo_first", "seen", "seen_first", "shown", "slots", "watched"], "%s: 날짜·횟수·도장 받은 날·보여 준 도장만 (위치 값 없음)" % id)
 
 
 func test_old_file_is_moved_to_new_form() -> void:
@@ -83,7 +83,7 @@ func test_old_file_is_moved_to_new_form() -> void:
 	_write("{\"schema\": 2, \"species\": {\"parus_minor\": {\"first\": \"2026-10-20\", \"seen\": 0, \"photo\": 1}, \"parus_cinereus\": {\"first\": \"2026-11-04\", \"seen\": 2, \"photo\": 0}}}")
 	c.load_file(PATH)
 	eq(c.found_count(), 1, "한 종으로 합친다")
-	eq(c.entry("parus_cinereus"), {"first": "2026-10-20", "seen": 2, "photo": 1, "seen_first": "2026-11-04", "photo_first": "2026-10-20", "shown": []},
+	eq(c.entry("parus_cinereus"), {"first": "2026-10-20", "seen": 2, "photo": 1, "seen_first": "2026-11-04", "photo_first": "2026-10-20", "shown": [], "slots": {}, "watched": []},
 		"횟수는 더하고 처음 본 날은 이른 쪽")
 	DirAccess.remove_absolute(PATH)
 

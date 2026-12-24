@@ -117,6 +117,13 @@ func tick_rest(delta: float) -> void:
 		start_at = fposmod(part * 60.0 / float(s["bpm"]) - rest_fade, beats * 60.0 / float(s["bpm"]))   # 다 커졌을 때 그 부분이 시작한다
 
 
+## 쉬는 중이면 바로 다시 튼다.
+func end_rest() -> void:
+	if rest_left > 0.0 or rest > 0.0:
+		rest_left = 0.0
+		rest_fade = 1.0
+
+
 func stop_now() -> void:
 	level = 0.0
 	for p in [park, dex]:

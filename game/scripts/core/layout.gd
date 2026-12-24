@@ -9,6 +9,7 @@ extends RefCounted
 const SET_NAMES := ["portrait", "square", "landscape"]
 const SET_LABELS := {"portrait": "세로형", "square": "정사각형", "landscape": "가로형"}
 const PHONE_MAX_SHORT_DP := 600.0
+const PHONE_MIN_RATIO := 1.5
 
 
 ## 화면 비율에 가장 가까운 벌. sizes = {벌 이름: 장면 크기(칸)}. 비율은 로그로 견준다(0.5와 1.0의 가운데는 0.71).
@@ -38,9 +39,12 @@ static func window_cells(view_px: Vector2, cell_px: float) -> Vector2:
 	return view_px / cell_px
 
 
-## 짧은 변이 600dp 미만이면 폰 크기로 보고 세로로 고정한다. 그 이상(폴더블 펼침, 태블릿)은 모든 방향.
+## 짧은 변이 600dp 미만이고 길쭉하면 폰 크기로 보고 세로로 고정한다. 그 밖(폴더블 펼침, 태블릿)은 모든 방향.
+## 넓적한 창을 빼는 까닭: 세로로 고정한 채 가로로 긴 화면으로 펼치면 안드로이드가 앱을 4:3 상자에 가둔다(짧은 변 590dp쯤).
+## 그 창을 폰으로 보면 고정이 풀리지 않아 끝까지 상자 안에 있다.
 static func is_phone_sized(size_px: Vector2, density: float) -> bool:
-	return minf(size_px.x, size_px.y) / maxf(density, 0.01) < PHONE_MAX_SHORT_DP
+	var short := maxf(minf(size_px.x, size_px.y), 1.0)
+	return short / maxf(density, 0.01) < PHONE_MAX_SHORT_DP and maxf(size_px.x, size_px.y) / short >= PHONE_MIN_RATIO
 
 
 ## 크기 규칙(결정 기록): 칸 수 = 2.98 × 몸길이(cm)^0.68.

@@ -6,12 +6,13 @@ extends RefCounted
 const T := {
 	"new": ["새로 찾았다!", "New bird!"],
 	"complete_line": ["한 쪽 완성!", "Page complete!"],
-	"bino_hint": [["새를 가운데 고리에 잠깐 두면 이름이 떠요", "끌어서 둘러보기"], ["Hold a bird in the ring to see its name", "Drag to look around"]],
-	"camera_hint": ["괄호를 끌어 새를 넣고 셔터로 찍기", "Drag to frame a bird, then tap the shutter"],
+	"bino_hint": [["새를 가운데 고리에 잠깐 두면 이름이 떠요", "끌거나 눌러서 둘러보기"], ["Hold a bird in the ring to see its name", "Drag or tap to look around"]],
+	"camera_hint": ["새를 눌러 괄호에 담고 셔터로 찍기", "Tap a bird to frame it, then tap the shutter"],
 	"no_bird": ["괄호 안에 새가 없어요", "No bird in the frame"],
 	"dex": ["도감", "Field guide"],
 	"back_bag": ["‹ 가방", "‹ Bag"],
 	"back_dex": ["‹ 도감", "‹ Guide"],
+	"back_park": ["‹ 공원", "‹ Park"],
 	"done_count": ["완성 %d", "%d complete"],
 	"unknown": ["???", "???"],
 	"seen_caption": ["동정 · %d번", "Identified × %d"],
@@ -21,7 +22,111 @@ const T := {
 	"photo_empty": ["카메라로 찍기", "Use the camera"],
 	"complete": ["한 쪽 완성", "Page complete"],
 	"plate_credit": ["수채 도판: Aves (Korea) 조류 도감 · 생성형 AI 그림", "Watercolour: Aves (Korea) · AI-generated"],
+	# 설정 화면
+	"settings": ["설정", "Settings"],
+	"back_settings": ["‹ 설정", "‹ Settings"],
+	"music": ["음악", "Music"],
+	"ambience": ["환경음", "Ambience"],
+	"sfx": ["효과음", "Effects"],
+	"haptics": ["진동", "Vibration"],
+	"on": ["켬", "On"],
+	"off": ["끔", "Off"],
+	"credits": ["출처와 라이선스", "Credits and licences"],
+	"privacy": ["개인정보 처리방침", "Privacy policy"],
+	"terms": ["이용약관", "Terms of use"],
+	"support": ["문의", "Contact"],
+	"version": ["버전 %s", "Version %s"],
+	"debug_on": ["시험용 표시 켬", "test display on"],
+	"credit_font": ["글꼴", "Font"],
+	"credit_font_name": ["갈무리", "Galmuri"],
+	"credit_sound": ["음악과 소리", "Music and sound"],
+	"credit_sound_note": ["CC0로 공개된 악기 소리와 녹음, 직접 합성한 소리로 만들었어요.", "Made from CC0 instruments and recordings, and sounds synthesised for this app."],
+	"credit_plate": ["수채 도판", "Watercolour plates"],
+	"credit_engine": ["게임 엔진", "Game engine"],
+	"credit_full": ["라이선스 전문", "Full licence texts"],
+	"credit_parts": ["Godot에 든 오픈소스", "Open-source software in Godot"],
 	"close": ["닫기", "Close"],
+	# 0.2.0: 사진 네 칸, 별, 빙고
+	"star_sharp": ["또렷", "Sharp"],
+	"star_big": ["크게", "Big"],
+	"star_center": ["가운데", "Centred"],
+	"slot_perch": ["앉은 모습", "Perched"],
+	"slot_swim": ["헤엄치는 모습", "Swimming"],
+	"slot_fly": ["나는 모습", "In flight"],
+	"new_slot": ["새로운 모습!", "New moment!"],
+	"better": ["더 잘 찍었다!", "Better shot!"],
+	"four_slots": ["넷 다 모았다!", "All 4 moments!"],
+	"no_bird_near": ["새가 괄호 밖에 있어요", "The bird is outside the frame"],
+	"bird_part": ["새가 괄호에 다 안 들어왔어요", "Part of the bird is outside the frame"],
+	"bird_big": ["새가 괄호보다 커요. 렌즈를 바꿔 보세요", "Too big for this lens. Try another one"],
+	"new_act": ["새로운 행동: %s", "New behaviour: %s"],
+	"back_again": ["한 번 더 뒤로 가면 앱이 닫혀요", "Go back again to close the app"],
+	"tip_bag": ["위로 밀면 가방이 열려요", "Swipe up to open the bag"],
+	"tip_alert": ["새가 경계해요. 잠깐 가만히 있으면 풀려요", "It has noticed you. Keep still and it will relax"],
+	"tip_flush": ["새가 놀라 날아갔어요. 천천히 다가가 보세요", "You startled it. Try moving more slowly"],
+	"tip_lens": ["왼쪽 단추로 렌즈를 바꾸면 새가 더 크게 찍혀요", "Tap the button on the left to change the lens and get closer"],
+	"tip_focus": ["괄호가 빨갛게 조여들 때 찍으면 또렷해요", "Tap the shutter when the frame turns red for a sharp photo"],
+	"tip_print": ["사진이 나오면 눌러 보세요. 크게 볼 수 있어요", "When a photo pops up, tap it for a closer look"],
+	"tip_moment": ["새 위에 반짝임이 보이면 아직 못 담은 모습이에요", "A sparkle marks a moment you have not photographed"],
+	"bingo_cell": ["빙고: %s", "Bingo: %s"],
+	"bingo_first": ["빙고 칸을 채웠어요: %s. 빙고판은 도감의 '목표'에 있어요", "Bingo square filled: %s. Your card is under Goals in the guide"],
+	"bingo_line": ["빙고! 한 줄을 채웠어요", "Bingo! You filled a line"],
+	"bingo_full": ["빙고판을 다 채웠어요!", "You filled the whole card!"],
+	"sticker": ["야장에 스티커를 붙였어요: %s", "New sticker on your notebook: %s"],
+	"cover_new": ["새 표지 색을 받았어요: %s", "New cover colour: %s"],
+	# 0.2.0: 도감의 새 쪽
+	"tab_birds": ["새", "Birds"],
+	"tab_goals": ["목표", "Goals"],
+	"tab_text": ["설명", "Notes"],
+	"tab_photos": ["사진", "Photos"],
+	"photos_sub": ["네 가지 모습을 담아 보세요", "Photograph all four moments"],
+	"photos_done": ["네 가지 모습을 다 모았어요", "All four moments collected"],
+	"slot_watch": ["쌍안경으로 지켜보기", "Use the binoculars"],
+	"slot_shoot": ["카메라로 찍기", "Use the camera"],
+	"slot_where": ["%s에서", "On %s"],
+	"slot_where_in": ["%s에서", "In %s"],   # 얕은 물
+	"slot_anywhere": ["마음이 편할 때", "When it is calm"],
+	"slot_air": ["날면서", "In the air"],
+	"when_title": ["만날 수 있는 때", "When to look"],
+	"status_now": ["지금 볼 수 있어요", "Around right now"],
+	"status_last": ["곧 떠나요", "Leaving soon"],
+	"status_phase": ["%s에 볼 수 있어요", "Best time: %s"],
+	"status_month": ["%s에 와요", "Arrives in %s"],
+	"perches": ["앉는 곳: %s", "Where to look: %s"],
+	"flight_undulating": ["날갯짓하다 날개를 접기를 되풀이해서 물결치듯 난다.", "Flaps, folds its wings and dips, again and again, in a bouncing line."],
+	"flight_direct": ["쉬지 않고 날갯짓하며 곧게 난다.", "Flies straight and level with steady wingbeats."],
+	"flight_slow": ["크고 느린 날갯짓으로 천천히 난다.", "Flies with big, slow wingbeats."],
+	"bingo_title": ["탐조 빙고 %d", "Birding bingo %d"],
+	"bingo_sub": ["사진을 찍으면 맞는 칸이 채워져요", "Each photo fills the squares it matches"],
+	"bingo_stats": ["채운 줄 %d", "Lines filled: %d"],
+	"bingo_next": ["다음 판으로", "Next card"],
+	"bingo_need": ["한 줄을 채우면 다음 판으로 갈 수 있어요", "Fill a line to unlock the next card"],
+	"save_photo": ["사진첩에 저장", "Save to gallery"],
+	"send_photo": ["보내기", "Share"],
+	"saved": ["사진첩에 저장했어요", "Saved to your gallery"],
+	"save_failed": ["저장하지 못했어요", "Could not save it"],
+	"send_failed": ["보내지 못했어요", "Could not share it"],
+	"covers_title": ["표지 색", "Cover colour"],
+	"covers_sub": ["빙고 줄을 채우면 열려요", "Fill bingo lines to unlock"],
+	"lines": ["%d줄", "%d lines"],
+	"stickers_title": ["야장 스티커 %s", "Notebook stickers %s"],
+}
+const PHASES := {"dawn": ["새벽", "Dawn"], "day": ["낮", "Day"], "evening": ["해 질 녘", "Dusk"], "night": ["밤", "Night"]}
+const SEASONS := {"spring": ["봄", "Spring"], "summer": ["여름", "Summer"], "autumn": ["가을", "Autumn"], "winter": ["겨울", "Winter"]}
+const PERCHES := {
+	"branch": ["나뭇가지", "branches"], "lamp": ["가로등", "lamp posts"], "bench": ["벤치", "benches"], "ground": ["땅", "the ground"],
+	"grass": ["풀밭", "grass"], "reed": ["갈대", "reeds"], "water": ["물 위", "open water"], "shallow": ["얕은 물", "the shallows"],
+	"trunk": ["나무줄기", "tree trunks"], "post": ["물가 말뚝", "waterside posts"],
+}
+const STICKERS := {
+	"feather": ["첫 깃털", "First feather"], "camera": ["한 종 네 모습", "One full page"], "bird": ["다섯 종", "Five species"],
+	"star": ["별 백 개", "A hundred stars"], "binoculars": ["열 종 동정", "Ten identified"], "moon": ["밤의 새 세 종", "Three night birds"],
+	"film": ["열 종 네 모습", "Ten full pages"], "wing": ["스무 종", "Twenty species"], "snow": ["겨울 새 여섯 종", "Six winter birds"],
+	"blossom": ["봄 새 여섯 종", "Six spring birds"], "sun": ["여름 새 여섯 종", "Six summer birds"], "maple": ["가을 새 여섯 종", "Six autumn birds"],
+	"bingo": ["첫 빙고", "First bingo"],
+}
+const COVERS := {
+	"paper": ["흰 종이", "Paper"], "moss": ["이끼", "Moss"], "sky": ["하늘", "Sky"], "rose": ["장미", "Rose"], "straw": ["겨자", "Mustard"], "night": ["밤", "Night"],
 }
 const MONTHS_EN := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const BAG_TAGS_EN := {"dogam": "Field guide", "binoculars": "Binoculars", "camera": "Camera"}
@@ -76,6 +181,74 @@ static func date(d: String) -> String:
 ## 종 이름: 한국어 화면은 국명, 영어 화면은 영명.
 static func name(sp: Dictionary) -> String:
 	return String(sp["ko"] if ko() else sp["en"])
+
+
+static var _bingo := {}
+
+
+## 빙고 목표의 글 (data/bingo.json: {목표: {"ko", "en"}}).
+static func bingo(task: String) -> String:
+	if _bingo.is_empty():
+		_bingo = JSON.parse_string(FileAccess.get_file_as_string("res://data/bingo.json"))["tasks"]
+	return String(_bingo.get(task, {}).get(current(), task))
+
+
+static func pick(pair: Array) -> String:
+	return String(pair[0 if ko() else 1])
+
+
+## 사진 칸의 이름: 앉은 모습(물새가 물 위에서만 앉으면 헤엄치는 모습), 나는 모습, 그 종의 행동 이름.
+static func slot_name(sp: Dictionary, slot: String) -> String:
+	if slot in ["common", "special"]:
+		var a: Dictionary = sp.get("act_info", {}).get(slot, {})
+		return String(a.get("name", {}).get(current(), "")) if not a.is_empty() else ""
+	return String(get_text("slot_" + slot))
+
+
+static func phase(p: String) -> String:
+	return pick(PHASES[p]) if PHASES.has(p) else ""
+
+
+static func season(s: String) -> String:
+	return pick(SEASONS[s]) if SEASONS.has(s) else ""
+
+
+## 횃대 이름들을 잇는다: '땅, 풀밭' / 'the ground or grass'
+static func places(kinds: Array) -> String:
+	var out := PackedStringArray()
+	for k in kinds:
+		if PERCHES.has(k):
+			out.append(pick(PERCHES[k]))
+	if ko() or out.size() < 2:
+		return ", ".join(out)
+	return ", ".join(out.slice(0, -1)) + " or " + out[-1]
+
+
+## 달 이름: '3월' / 'Mar'
+static func month(m: int) -> String:
+	return "%d월" % m if ko() else MONTHS_EN[clampi(m - 1, 0, 11)]
+
+
+## 지금 만날 수 있는지 한마디: 지금 볼 수 있어요 / 낮에 볼 수 있어요 / 3월에 와요 / 곧 떠나요
+static func status(sp: Dictionary, m: int, hour: float) -> String:
+	var months: Array = sp.get("months", [])
+	var active: Dictionary = sp.get("active", {})
+	if months.size() == 12 and int(months[m - 1]) == 0:
+		var next := Seasons.next_month(months, m)
+		return fmt("status_month", month(next)) if next > 0 else ""
+	if int(active.get(TimeOfDay.phase(hour), 3)) > 0:
+		return String(get_text("status_last" if Seasons.leaving_soon(months, m) else "status_now"))
+	var best := "day"
+	for p in ["day", "dawn", "evening", "night"]:
+		if int(active.get(p, 0)) > int(active.get(best, 0)):
+			best = p
+	return fmt("status_phase", phase(best) if ko() else phase(best).to_lower())
+
+
+## 종마다 두 언어로 적힌 글 (mark 구별 포인트, hint 단서). 없으면 "".
+static func of(sp: Dictionary, key: String) -> String:
+	var v: Variant = sp.get(key, {})
+	return String(v.get(current(), "")) if v is Dictionary else ""
 
 
 ## 도감 쪽 둘째 줄: 한국어는 '영명 · 학명', 영어는 '국명 · 학명'.

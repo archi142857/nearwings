@@ -1,0 +1,114 @@
+class_name Bingo
+extends RefCounted
+## 탐조 빙고: 아홉 칸 목표판. 사진을 찍을 때마다 맞는 칸이 모두 채워진다. 한 줄을 채우면 다음 판으로 넘어갈 수 있다.
+## 날짜와 상관없고 사라지지 않는다(결정 기록 2026-11-28: 하루 장치는 넣지 않는다). 상은 야장에 남는 기록뿐이고
+## 새가 오는 확률은 바뀌지 않는다. 상태가 없는 값과 함수만 둔다 (단위 시험 대상). 기록은 Collection.bingo.
+
+## 목표: 난이도(0 쉬움 ~ 2 어려움). 글은 data/bingo.json (Texts.bingo).
+const TASKS := {
+	"branch": 0, "ground": 0, "fly": 0, "water": 0, "common": 0, "small": 0, "id": 0, "star2": 0, "new": 0,
+	"lamp": 1, "bench": 1, "reed": 1, "special": 1, "star3": 1, "big": 1, "black": 1, "feed": 1, "nap": 1,
+	"evening": 1, "night": 1, "calm": 1,
+	"tele3": 2, "fly3": 2, "dawn": 2, "two": 2, "special3": 2,
+}
+const TIMES := ["dawn", "evening", "night"]   # 한 판에 하나만: 하루 중 정해진 때에만 채울 수 있다
+const FIRST := ["branch", "common", "small", "fly", "star2", "water", "ground", "id", "lamp"]   # 첫 판은 정해 둔다
+const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
+const BLACK := ["corvus_macrorhynchos", "phalacrocorax_carbo", "fulica_atra"]
+const FEEDING := ["peck", "berry", "crack", "cache", "upend", "strike", "gulp", "catch", "weed", "skim"]
+const SLEEPY := ["nap", "hunch", "fluff"]
+
+
+## n번째 판(0부터)의 아홉 목표. 누구에게나 같다. 뒤로 갈수록 어려운 칸이 늘어난다.
+static func card(n: int) -> Array:
+	if n <= 0:
+		return FIRST.duplicate()
+	var r := RandomNumberGenerator.new()
+	r.seed = 7919 * (n + 1)
+	var pools := [[], [], []]
+	for t: String in TASKS:
+		pools[int(TASKS[t])].append(t)
+	for p: Array in pools:
+		_shuffle(p, r)
+	var hard := mini(1 + n / 2, 3)
+	var easy := maxi(4 - n / 2, 2)
+	var want := [easy, 9 - easy - hard, hard]
+	var out := []
+	var timed := false
+	for level in 3:
+		for t: String in pools[level]:
+			if want[level] <= 0:
+				break
+			if t in TIMES:
+				if timed:
+					continue
+				timed = true
+			out.append(t)
+			want[level] -= 1
+	_shuffle(out, r)
+	return out
+
+
+static func _shuffle(a: Array, r: RandomNumberGenerator) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j := r.randi_range(0, i)
+		var t: Variant = a[i]
+		a[i] = a[j]
+		a[j] = t
+
+
+## 이 사진이 그 목표에 맞는지. shot: {id, length_cm, slot, act, stars, lens, perch, phase, present(와 있는 새), new_slot,
+##   seen(쌍안경으로 알아본 적 있음), calm(놀라게 하지 않고 이 새를 찍은 장수)}
+static func matches(task: String, shot: Dictionary) -> bool:
+	var slot := String(shot.get("slot", ""))
+	var stars := int(shot.get("stars", 0))
+	var act := String(shot.get("act", ""))
+	match task:
+		"branch", "lamp", "bench", "reed":
+			return slot != "fly" and shot.get("perch", "") == task
+		"ground":
+			return slot != "fly" and shot.get("perch", "") in ["ground", "grass"]
+		"water":
+			return slot != "fly" and shot.get("perch", "") in ["water", "shallow"]
+		"fly", "common", "special":
+			return slot == task
+		"dawn", "evening", "night":
+			return shot.get("phase", "") == task
+		"small":
+			return float(shot.get("length_cm", 99.0)) <= 13.0
+		"big":
+			return float(shot.get("length_cm", 0.0)) >= 80.0
+		"black":
+			return shot.get("id", "") in BLACK
+		"feed":
+			return act in FEEDING
+		"nap":
+			return act in SLEEPY
+		"star2":
+			return stars >= 2
+		"star3":
+			return stars >= 3
+		"tele3":
+			return stars >= 3 and int(shot.get("lens", 0)) == Shot.LENSES.size() - 1
+		"fly3":
+			return stars >= 3 and slot == "fly"
+		"special3":
+			return stars >= 3 and slot == "special"
+		"two":
+			return int(shot.get("present", 1)) >= 2
+		"new":
+			return bool(shot.get("new_slot", false))
+		"id":
+			return bool(shot.get("seen", false))
+		"calm":
+			return int(shot.get("calm", 0)) >= 3
+	return false
+
+
+## 다 채운 줄의 수. done: 아홉 칸 참/거짓.
+static func line_count(done: Array) -> int:
+	var n := 0
+	for l: Array in LINES:
+		if l.all(func(i: int) -> bool: return i < done.size() and bool(done[i])):
+			n += 1
+	return n

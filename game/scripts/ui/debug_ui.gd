@@ -1,5 +1,5 @@
 extends CanvasLayer
-## 시험용 화면 요소: FPS와 가장 느린 프레임, 설정 버튼과 설정 창.
+## 시험용 화면 요소: FPS와 가장 느린 프레임, 설정 버튼과 설정 창. 평소에는 숨어 있고, 설정 화면의 버전을 일곱 번 누르거나 --ui=1이면 나온다.
 ## 크기는 dp로 잡는다(1dp = App.density() 화소). 그래서 기기가 달라도 손가락에 닿는 크기가 같다.
 
 var main: Node
@@ -38,8 +38,9 @@ func setup(main_node: Node) -> void:
 
 	_build_panel()
 	panel.visible = App.args.has("panel")   # 화면 캡처에서 설정 창까지 보려면 --panel
-	visible = bool(App.settings["show_ui"])
-	App.settings_changed.connect(_on_settings)
+	visible = App.pref("debug")
+	App.settings_changed.connect(_update_info)
+	App.pref_changed.connect(func(_key: String) -> void: visible = App.pref("debug"))
 
 
 func _process(delta: float) -> void:
@@ -157,11 +158,6 @@ func _toggle(title: String, key: String) -> Button:
 		paint.call(on)
 		App.set_setting(key, on))
 	return b
-
-
-func _on_settings() -> void:
-	visible = bool(App.settings["show_ui"])
-	_update_info()
 
 
 func _update_info() -> void:

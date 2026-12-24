@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""서식지 배경 굽기: <벌>/index.png(칸마다 색 번호) + palettes.json(색표들) → <벌>/baked_<색표>.png (1칸 = 1화소).
-발밑 바닥(<벌>/ground_index.png)이 있으면 ground_<색표>.png도 굽고, 가방 메뉴에서 쓰는 흐린 그림
-(baked_blur_<색표>.png, ground_blur_<색표>.png)도 굽는다.
+"""서식지 배경 굽기: <벌>/index.png(칸마다 색 번호) + palettes.json(색표들) → <벌>/baked_<계절>_<시간대>.png (1칸 = 1화소).
+발밑 바닥(<벌>/ground_index.png)이 있으면 ground_<계절>_<시간대>.png도 굽고, 가방 메뉴에서 쓰는 흐린 그림
+(baked_blur_…, ground_blur_…)도 굽는다. 계절마다 그림이 다르면 index_<계절>.png, ground_index_<계절>.png를 쓴다(없으면 앞의 것).
 
-서식지마다 세로형·정사각형·가로형 세 벌(portrait, square, landscape)이 있고 색표는 서식지에 하나다.
+서식지마다 세로형·정사각형·가로형 세 벌(portrait, square, landscape)이 있고 색표는 서식지에 한 파일이다(계절 × 시간대).
 게임은 구운 그림을 그리고, 낮·저녁처럼 두 색표 사이는 구운 그림 두 장을 섞어 그린다.
 칸마다 색만 바뀌므로 두 그림을 섞는 것은 색표를 섞는 것과 같다. 위젯도 구운 그림을 그대로 쓴다.
 원본은 index.png와 palettes.json이고, 구운 그림은 이 도구로 언제든 다시 만든다.
@@ -48,39 +48,53 @@ def blur_cells(rgb: np.ndarray) -> np.ndarray:
     return np.clip(np.round(f), 0, 255).astype(np.uint8)
 
 
+def lut_of(cols: list) -> np.ndarray:
+    lut = np.zeros((256, 3), np.uint8)
+    for i, h in enumerate(cols):
+        h = h.lstrip("#")
+        lut[i] = [int(h[k:k + 2], 16) for k in (0, 2, 4)]
+    return lut
+
+
+def index_of(folder: Path, name: str, season: str):
+    """그 계절의 색 번호 그림. 계절 그림이 없으면 늘 쓰는 그림, 그것도 없으면 None."""
+    for f in (folder / f"{name}_{season}.png", folder / f"{name}.png"):
+        if f.exists():
+            return np.array(Image.open(f).convert("L"))
+    return None
+
+
+def save(rgb: np.ndarray, path: Path) -> None:
+    Image.fromarray(rgb).save(path, optimize=True)
+
+
 def bake(habitat: Path) -> None:
     data = json.loads((habitat / "palettes.json").read_text(encoding="utf-8"))
-    luts = {}
-    for name in data["order"]:
-        cols = data["palettes"][name]
-        lut = np.zeros((256, 3), np.uint8)
-        for i, h in enumerate(cols):
-            h = h.lstrip("#")
-            lut[i] = [int(h[k:k + 2], 16) for k in (0, 2, 4)]
-        luts[name] = (lut, len(cols))
     done = []
     for s in SETS:
         folder = habitat / s
         if not (folder / "index.png").exists():
             continue
-        index = np.array(Image.open(folder / "index.png").convert("L"))
-        g = None
-        if (folder / "ground_index.png").exists():   # 발밑 바닥 (tools/ground_import.py)
-            g = np.array(Image.open(folder / "ground_index.png").convert("L"))
-        for name, (lut, n) in luts.items():
-            assert index.max() < n, f"{habitat.name}/{s}: 색 번호 {index.max()}가 색표({n}개) 밖"
-            scene = lut[index]
-            Image.fromarray(scene, "RGB").save(folder / f"baked_{name}.png")
-            if g is None:
-                continue
-            assert g.max() < n, f"{habitat.name}/{s}: 바닥 색 번호 {g.max()}가 색표({n}개) 밖"
-            ground = lut[g]
-            Image.fromarray(ground, "RGB").save(folder / f"ground_{name}.png")
-            both = blur_cells(np.concatenate([scene, ground], axis=0))
-            Image.fromarray(both[:scene.shape[0]], "RGB").save(folder / f"baked_blur_{name}.png")
-            Image.fromarray(both[scene.shape[0]:], "RGB").save(folder / f"ground_blur_{name}.png")
+        for season in data["seasons"]:
+            index = index_of(folder, "index", season)
+            g = index_of(folder, "ground_index", season)   # 발밑 바닥 (tools/ground_import.py)
+            for phase in data["order"]:
+                cols = data["palettes"][season][phase]
+                assert index.max() < len(cols), f"{habitat.name}/{s}: 색 번호 {index.max()}가 색표({len(cols)}개) 밖"
+                lut = lut_of(cols)
+                scene = lut[index]
+                name = f"{season}_{phase}"
+                save(scene, folder / f"baked_{name}.png")
+                if g is None:
+                    continue
+                assert g.max() < len(cols), f"{habitat.name}/{s}: 바닥 색 번호 {g.max()}가 색표({len(cols)}개) 밖"
+                ground = lut[g]
+                save(ground, folder / f"ground_{name}.png")
+                both = blur_cells(np.concatenate([scene, ground], axis=0))
+                save(both[:scene.shape[0]], folder / f"baked_blur_{name}.png")
+                save(both[scene.shape[0]:], folder / f"ground_blur_{name}.png")
         done.append(f"{s} {index.shape[1]}×{index.shape[0]}" + (" + 바닥" if g is not None else ""))
-    print(f"{habitat.name}: {', '.join(done)} / 색표 {', '.join(data['order'])} 구움")
+    print(f"{habitat.name}: {', '.join(done)} / {', '.join(data['seasons'])} × {', '.join(data['order'])} 구움")
 
 
 def main() -> None:

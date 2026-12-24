@@ -34,7 +34,7 @@ def rgb_of(h: str):
 
 def import_habitat(habitat: str) -> None:
     folder = HABITATS / habitat
-    day = json.loads((folder / "palettes.json").read_text(encoding="utf-8"))["palettes"]["day"]
+    day = json.loads((folder / "palettes.json").read_text(encoding="utf-8"))["palettes"]["summer"]["day"]
     lut = {rgb_of(h): i for i, h in enumerate(day)}
     for s in SETS:
         src = ART / f"{habitat}_{s}_ground.png"

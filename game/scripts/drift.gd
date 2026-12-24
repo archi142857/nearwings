@@ -1,0 +1,77 @@
+class_name Drift
+extends Node2D
+## 공원에 흩날리는 것: 봄 벚꽃 잎, 늦봄 솜털, 가을 낙엽, 겨울 눈 (Seasons.drift). 배경 한 칸짜리 조각 몇십 개를 그린다.
+## 장면 좌표(배경 칸)에 있어서 쌍안경으로 보면 함께 커지고, 사진에도 찍힌다(specks).
+
+const KINDS := {   # 조각 수(배경 1000칸 넓이마다 0.35개 기준의 배율), 떨어지는 빠르기, 옆으로 흔들리는 폭과 빠르기, 바람, 색
+	"petal": {"n": 0.7, "fall": [7.0, 12.0], "sway": 5.0, "hz": 0.35, "wind": 6.0, "colors": ["fbe3e6", "f6d0d6", "fdf1f0"]},
+	"fluff": {"n": 0.35, "fall": [2.0, 4.0], "sway": 7.0, "hz": 0.2, "wind": 5.0, "colors": ["fbfaf3", "f3f0e4"]},
+	"leaf": {"n": 0.35, "fall": [9.0, 15.0], "sway": 7.0, "hz": 0.45, "wind": 5.0, "colors": ["d9a45c", "c98350", "e3c06e"]},
+	"snow": {"n": 1.25, "fall": [10.0, 18.0], "sway": 3.0, "hz": 0.3, "wind": 3.0, "colors": ["ffffff", "f4f7fa"]},
+}
+
+var kind := ""
+var area := Rect2()
+var bits: Array[Dictionary] = []
+var clock := 0.0
+
+
+func set_kind(k: String, view: Rect2) -> void:
+	if k == kind and view.grow(4.0) == area:
+		return   # 달력은 30초마다 다시 본다: 그때마다 새로 뿌리면 내리던 눈이 한꺼번에 튄다
+	kind = k
+	area = view.grow(4.0)
+	bits.clear()
+	if KINDS.has(k):
+		var d: Dictionary = KINDS[k]
+		for i in int(area.get_area() / 1000.0 * 0.35 * float(d["n"])):
+			var b := _new_bit(d)
+			b["y"] = randf_range(area.position.y, area.end.y)
+			bits.append(b)
+	set_process(not bits.is_empty())
+	queue_redraw()
+
+
+func _new_bit(d: Dictionary) -> Dictionary:
+	return {"x": randf_range(area.position.x - 20.0, area.end.x + 10.0), "y": area.position.y - randf() * 12.0,
+			"fall": randf_range(d["fall"][0], d["fall"][1]), "phase": randf() * TAU, "hz": float(d["hz"]) * randf_range(0.7, 1.3),
+			"color": Color(d["colors"][randi() % d["colors"].size()]), "near": randf() < 0.35}
+
+
+func _process(delta: float) -> void:
+	clock += delta
+	var d: Dictionary = KINDS[kind]
+	for i in bits.size():
+		var b := bits[i]
+		b["y"] += float(b["fall"]) * (1.35 if b["near"] else 1.0) * delta
+		b["x"] += float(d["wind"]) * delta
+		if b["y"] > area.end.y or b["x"] > area.end.x + 20.0:
+			bits[i] = _new_bit(d)
+	queue_redraw()
+
+
+func _rect_of(b: Dictionary) -> Rect2:
+	var d: Dictionary = KINDS[kind]
+	var x: float = b["x"] + sin(clock * TAU * float(b["hz"]) + float(b["phase"])) * float(d["sway"])
+	var turn := sin(clock * TAU * float(b["hz"]) * 2.0 + float(b["phase"])) > 0.2
+	var size := Vector2(1.0, 1.0)
+	if b["near"] and kind != "snow":
+		size = Vector2(2.0, 1.0) if turn else Vector2(1.0, 2.0)
+	elif b["near"]:
+		size = Vector2(1.6, 1.6)
+	return Rect2(Vector2(snappedf(x, 0.2), snappedf(b["y"], 0.2)), size)
+
+
+func _draw() -> void:
+	for b in bits:
+		draw_rect(_rect_of(b), b["color"])
+
+
+## 사진에 찍힐 조각들 (PhotoStore.compose). tint: 시간대 빛깔
+func specks(frame: Rect2, tint: Color) -> Array:
+	var out := []
+	for b in bits:
+		var r := _rect_of(b)
+		if frame.intersects(r):
+			out.append({"rect": r, "color": (b["color"] as Color) * tint})
+	return out

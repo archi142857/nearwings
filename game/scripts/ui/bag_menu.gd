@@ -22,6 +22,7 @@ const SETTLE_CELLS := 3.0         # 떴다 앉는 높이 (도구 칸, 반 칸 �
 const TAG_IN_SEC := 0.32          # 이름표가 나타나는 시간
 const PRESS_CELLS := 1.0          # 누르면 도구가 한 칸(도구 칸) 떠오른다
 const TAKE_SEC := 0.1             # 도구를 꺼내는 소리는 누르고 이만큼 뒤에 난다
+const ARROW_LIT := 0.7           # 어두운 곳에서 화살표의 알파
 const UI_FADE := 0.15             # 화살표·뷰파인더·셔터는 밀기 첫 15% 동안 사라진다
 
 var main: Node
@@ -35,8 +36,9 @@ var bag_root: Node2D              # 가방 왼쪽 위, 가방 칸 단위 (scale 
 var shade: Node2D                 # 가방 둘레 바닥 그림자
 var bag_sprite: Sprite2D
 var arrows: Sprite2D
-var arrows_lit: Sprite2D          # 어두운 곳(쌍안경 띠, 밤 공원) 위에서는 화살표를 tag 색 알파 0.55로 그린다 (디자인 원본 1104)
+var arrows_lit: Sprite2D          # 어두운 곳(쌍안경 띠, 밤 공원) 위에서는 화살표를 tag 색 알파 0.7로 그린다 (디자인 원본 1104는 0.55인데, 계절 배경에서는 흐려서 올렸다)
 var dark_band := 0.0
+var news: Sprite2D                # 도감 이름표의 작은 점: 아직 안 본 사진·도장·목표가 있다
 var tag_en := {}                  # 영어 화면: id → 영어 이름표 그림 (PixelArt.bag_tag)
 var items := {}                   # id → {shadow, art, tag, rect}
 var order: Array[String] = []
@@ -100,6 +102,10 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 		for id in order:
 			tag_en[id] = PixelArt.texture(PixelArt.bag_tag(String(Texts.BAG_TAGS_EN.get(id, id))))
 			items[id]["tag"].texture = tag_en[id]
+	news = _sprite(PixelArt.texture(FieldArt.news_dot()), sharp_mat)
+	items["dogam"]["tag"].add_child(news)
+	news.position = Vector2(items["dogam"]["tag"].texture.get_width() - 4, -3)
+	refresh_news()
 
 	if App.args.has("bag"):
 		frozen = true
@@ -208,7 +214,7 @@ func _place() -> void:
 	arrows.modulate.a = ui_alpha() * (1.0 - dark_band)
 	arrows_lit.position = arrows.position
 	arrows_lit.scale = arrows.scale
-	arrows_lit.modulate.a = ui_alpha() * dark_band * 0.55
+	arrows_lit.modulate.a = ui_alpha() * dark_band * ARROW_LIT
 	arrows_lit.visible = dark_band > 0.0
 
 
@@ -285,6 +291,7 @@ func is_settling() -> bool:
 
 
 func begin_drag() -> void:
+	refresh_news()
 	phase = Phase.DRAG
 	settle_t = -1.0
 	tags_a = 0.0
@@ -299,10 +306,13 @@ func drag_to(p: float) -> void:
 
 
 ## 손을 뗐다: opening이면 1/4 넘게 밀었을 때, 아니면(닫는 중) 1/4 넘게 내렸을 때 넘어간다.
-func end_drag(opening: bool) -> void:
+## up: 손을 뗄 때 위로 민 빠르기(dp/초). 휙 밀었으면(main.FLICK_DP) 거리와 상관없이 그쪽으로 넘어간다.
+func end_drag(opening: bool, up := 0.0) -> void:
 	if phase != Phase.DRAG:   # 끄는 중에 뒤로 가기 등으로 이미 닫히는 중이면 그대로 둔다
 		return
 	var go_open := look > OPEN_SHARE if opening else look > 1.0 - OPEN_SHARE
+	if absf(up) > main.FLICK_DP:
+		go_open = up > 0.0
 	if go_open:
 		open()
 	else:
@@ -385,3 +395,21 @@ func item_center(id: String) -> Vector2:
 ## 화면 캡처·자체 시험용: 가방이 화면에서 차지하는 곳 (화소).
 func bag_rect_px() -> Rect2:
 	return Rect2(bag_root.position, Vector2(lay["size"]) * cell_px())
+
+
+## 도감에 아직 안 본 것이 있으면 이름표에 점을 찍는다.
+func refresh_news() -> void:
+	news.visible = main.collection.has_news()
+
+
+## 도감 표지를 고른 색으로 칠하고 스티커를 붙인다 (Covers, Stickers).
+func refresh_cover(c: Collection) -> void:
+	if not items.has("dogam"):
+		return
+	var img := _tex("dogam").get_image()
+	img.convert(Image.FORMAT_RGBA8)
+	Covers.paint(img, c.cover)
+	for id: String in Stickers.AT:
+		if c.stickers.has(id):
+			PixelArt.put(img, FieldArt.sticker(id), Stickers.AT[id])
+	items["dogam"]["art"].texture = ImageTexture.create_from_image(img)

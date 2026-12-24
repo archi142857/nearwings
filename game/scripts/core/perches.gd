@@ -2,7 +2,7 @@ class_name Perches
 extends RefCounted
 ## 배경 한 벌의 횃대(새가 앉는 자리). 형식은 assets/habitats/<서식지>/<벌>/perches.json 참고.
 
-const KINDS := ["branch", "lamp", "bench", "reed", "wire", "roof", "water", "shallow", "ground", "grass"]
+const KINDS := ["branch", "lamp", "bench", "reed", "wire", "roof", "water", "shallow", "ground", "grass", "trunk", "post"]
 
 var items: Array[Dictionary] = []
 
@@ -49,3 +49,27 @@ static func bounds(p: Dictionary) -> Rect2:
 			var b := Vector2(p["b"][0], p["b"][1])
 			return Rect2(a, Vector2.ZERO).expand(b)
 	return Rect2(Vector2(p["a"][0], p["a"][1]), Vector2.ZERO)
+
+
+## at에서 횃대를 따라 dx칸 옮긴 점. 끝을 넘으면 at 그대로. 줄기(face가 있는 횃대)는 dx칸 위로 오른다(음수면 내려온다).
+static func along(p: Dictionary, at: Vector2, dx: float, inset := 0.0) -> Vector2:
+	match p.get("shape", ""):
+		"segment":
+			var a := Vector2(p["a"][0], p["a"][1])
+			var b := Vector2(p["b"][0], p["b"][1])
+			if p.has("face"):
+				var y := at.y - dx
+				return Vector2(at.x, y) if y >= minf(a.y, b.y) and y <= maxf(a.y, b.y) else at
+			if absf(b.x - a.x) < 0.01:
+				return at
+			var x := at.x + dx
+			if x < minf(a.x, b.x) or x > maxf(a.x, b.x):
+				return at
+			return Vector2(x, at.y + dx * (b.y - a.y) / (b.x - a.x))
+		"area":
+			var r: Array = p["rect"]
+			var side := minf(inset, (r[2] - r[0]) * 0.5)
+			var x := at.x + dx
+			return Vector2(x, at.y) if x >= r[0] + side and x <= r[2] - side else at
+	return at
+

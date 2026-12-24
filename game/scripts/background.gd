@@ -1,10 +1,11 @@
 extends Sprite2D
 ## 서식지 배경 한 벌. 1칸 = 장면 좌표 1.
 ## 서식지마다 세로형·정사각형·가로형 세 벌(portrait, square, landscape 폴더)이 있고 색표(palettes.json)는 하나다.
-## 원본은 벌마다 index.png(칸마다 색 번호)이고, tools/bake_palettes.py가 색표마다 baked_<이름>.png로 구워 둔다.
+## 원본은 벌마다 index.png(칸마다 색 번호, 계절마다 다르면 index_<계절>.png)이고, tools/bake_palettes.py가 계절과 시간대마다
+## baked_<계절>_<시간대>.png로 구워 둔다.
 ## 화면에는 구운 그림을 그리고, 시간대가 바뀌는 사이는 이웃한 두 시간대 그림을 섞는다(TimeOfDay).
 ## 장면 바로 아래에는 발밑 바닥(ground_<색표>.png)이 이어진다. 가방 메뉴를 열면 시선이 내려가 이 바닥이 보이고,
-## 장면과 바닥 위에 흐린 그림(baked_blur_·ground_blur_<색표>.png)이 흐림 정도만큼 겹치고 채도가 빠진다(set_focus).
+## 장면과 바닥 위에 흐린 그림(baked_blur_…·ground_blur_….png)이 흐림 정도만큼 겹치고 채도가 빠진다(set_focus).
 ## (SubViewport로 실행 중에 굽는 방법은 Compatibility 렌더러에서 색이 어두워져 쓰지 않는다.)
 
 const BLURRED := ["scene_blur", "ground_blur"]
@@ -13,6 +14,8 @@ var habitat_dir := ""
 var palette_order: Array = []
 var layers := {}          # 이름 → {sprite, mat, textures: {색표: 그림}, shown: [a, b]}  (scene, scene_blur, ground, ground_blur)
 var set_id := ""
+var season := "summer"    # 지금 그리는 계절 (Seasons.ORDER)
+var _images := {}         # 색표 → 장면 Image (사진을 그릴 때 쓴다)
 
 
 func setup(dir: String) -> void:
@@ -43,20 +46,48 @@ func _add_layer(name: String, s: Sprite2D) -> void:
 func set_sizes() -> Dictionary:
 	var out := {}
 	for s in Layout.SET_NAMES:
-		var path := "%s/%s/baked_%s.png" % [habitat_dir, s, palette_order[0]]
+		var path := _path(s, "baked_%s.png", palette_order[0])
 		if ResourceLoader.exists(path):
 			out[s] = Vector2((load(path) as Texture2D).get_size())
 	return out
 
 
+## 계절을 바꾼다 (Seasons.ORDER).
+func set_season(s: String) -> void:
+	if s == season:
+		return
+	season = s
+	if set_id != "":
+		var top: float = layers["ground"]["sprite"].position.y
+		var now: Array = layers["scene"]["shown"]
+		var mix_ab := float(layers["scene"]["mat"].get_shader_parameter("mix_ab"))
+		use_set(set_id)
+		_show(now[0], now[1], mix_ab)
+		set_ground_top(top)
+
+
+## 구운 그림의 경로. pattern은 "baked_%s.png"처럼 <계절>_<시간대> 자리가 하나다.
+func _path(id: String, pattern: String, palette: String) -> String:
+	return "%s/%s/%s" % [habitat_dir, id, pattern % (season + "_" + palette)]
+
+
+## 그 색표로 구운 장면 (사진용).
+func scene_image(palette: String) -> Image:
+	if not _images.has(palette):
+		var tex: Dictionary = layers["scene"]["textures"]
+		_images[palette] = (tex.get(palette, tex[palette_order[0]]) as Texture2D).get_image()
+	return _images[palette]
+
+
 func use_set(id: String) -> void:
 	set_id = id
+	_images.clear()
 	var files := {"scene": "baked_%s.png", "scene_blur": "baked_blur_%s.png", "ground": "ground_%s.png", "ground_blur": "ground_blur_%s.png"}
 	for name in layers:
 		var L: Dictionary = layers[name]
 		L["textures"] = {}
 		for p in palette_order:
-			var path := "%s/%s/%s" % [habitat_dir, id, files[name] % p]
+			var path := _path(id, files[name], p)
 			if ResourceLoader.exists(path):
 				L["textures"][p] = load(path)
 		L["shown"] = ["", ""]

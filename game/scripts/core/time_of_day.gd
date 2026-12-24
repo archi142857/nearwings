@@ -16,8 +16,9 @@ const BIRD_TINT := {
 	"night": Color(0.66, 0.70, 0.86),
 }
 const LABELS := {"night": "밤", "dawn": "새벽", "day": "낮", "evening": "저녁"}
-## 밤이 이만큼 섞이면(19:03쯤~5:18쯤) 공원 위의 선을 밝은 색으로 그린다. 먹색과 밝은 색이 똑같이 잘 보이는 때다 (is_dark)
-const DARK_FROM := 0.3
+## 밤이 이만큼 섞이면(18:59쯤~5:15쯤) 공원 위의 선을 밝은 색으로 그린다. 먹색과 밝은 색이 똑같이 잘 보이는 때다 (is_dark).
+## 계절마다 배경이 달라서 네 계절 세 벌 가운데 가장 안 보이는 경우가 가장 잘 보이게 골랐다 (tests/test_time.gd)
+const DARK_FROM := {"dawn": 0.36, "evening": 0.24}
 
 
 ## [색표 a, 색표 b, 섞는 정도 0~1].
@@ -47,12 +48,11 @@ static func phase(hour: float) -> String:
 ## 이때는 이름표 색으로 그린다 (main.line_light, PixelArt.line_color).
 static func is_dark(hour: float) -> bool:
 	var b := blend(hour)
-	var night := 0.0
+	if b[0] == b[1]:
+		return b[0] == "night"
 	if b[0] == "night":
-		night += 1.0 - float(b[2])
-	if b[1] == "night":
-		night += float(b[2])
-	return night >= DARK_FROM
+		return 1.0 - float(b[2]) >= float(DARK_FROM[b[1]])
+	return b[1] == "night" and float(b[2]) >= float(DARK_FROM[b[0]])
 
 
 ## 기기 시계의 지금 시각 (0~24).

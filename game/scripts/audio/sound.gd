@@ -5,6 +5,7 @@ extends Node
 ## 버스: Master(HardLimiter −1dB) ← World(저역 통과) ← Music, Ambience, Birds / Master ← SFX, Stinger.
 ## 가방을 들여다보면 World만 먹먹해지고, 가방·도감 소리와 징글은 그대로 앞에 들린다.
 ## 소리는 기본으로 켜고(M6 재미 시험, 결정 기록 2026-10-23), 시험용 설정 '소리'나 --sound=0으로 모두 끈다.
+## 음악·환경음·효과음의 크기는 사용자가 설정 화면에서 정한다(App.pref, SoundMix.BUS_PREF). 그 화면을 보는 동안에는 먹먹함을 걷는다.
 
 const MINOR := ["sfx_photo_again", "sfx_photo_empty"]   # 앞 징글이 울리는 동안에는 겹쳐 내지 않는다
 const SAME_SEC := 0.03     # 이 안에 겹친 같은 소리는 하나만 낸다 (두 마리를 찍어 도장이 같이 닿을 때)
@@ -18,6 +19,7 @@ var enabled := false
 var park_open := false     # 로딩 화면이 걷히기 시작했다 (그때부터 음악과 환경음이 커진다)
 var players := {}          # id → AudioStreamPlayer
 var waiting: Array[Dictionary] = []   # 조금 뒤에 틀 소리 {id, left}
+var listen := 0.0          # 설정 화면을 열어 소리를 또렷하게 들려주는 정도
 var clock := 0.0
 var last_at := {}          # id → 마지막으로 튼 때
 var played := {}           # id → 튼 횟수 (자체 시험용)
@@ -64,6 +66,7 @@ func setup(main_node: Node) -> void:
 	ambience = preload("res://scripts/audio/ambience.gd").new()
 	add_child(ambience)
 	ambience.setup(main, self)
+	App.pref_changed.connect(_on_pref)
 
 
 func set_enabled(on: bool) -> void:
@@ -87,18 +90,26 @@ func open_park(after_jingle := false) -> void:
 
 
 func _refresh() -> void:
-	music.on = enabled and park_open
-	ambience.on = enabled and park_open
+	music.on = enabled and park_open and App.pref("music") > 0.0
+	ambience.on = enabled and park_open and App.pref("ambience") > 0.0
+
+
+func _on_pref(key: String) -> void:
+	if key == "music":
+		music.end_rest()   # 오래 머물러 음악을 쉬는 중이면, 크기를 바꾸는 동안 들리게 다시 튼다
+	_refresh()
 
 
 ## 소리 하나를 튼다 (after초 뒤에).
 func play(id: String, after := 0.0) -> void:
-	if not enabled:
+	if not enabled or not bank.sounds.has(id):
 		return
 	if after > 0.0:
 		waiting.append({"id": id, "left": after})
 		return
 	if clock - float(last_at.get(id, -1.0)) < SAME_SEC or (id in MINOR and music.duck_left > 0.0):
+		return
+	if App.pref(SoundMix.BUS_PREF[bank.sounds[id]["bus"]]) <= 0.0:   # 크기를 0으로 둔 소리: 징글이 음악을 내리지도 않는다
 		return
 	last_at[id] = clock
 	played[id] = int(played.get(id, 0)) + 1
@@ -106,10 +117,19 @@ func play(id: String, after := 0.0) -> void:
 	music.duck_for(float(bank.duck_hold.get(id, 0.0)))
 
 
-## 새가 내는 소리: in(앉기 1초 전), land(앉음), out(날아감), pass(지나감).
+## 새가 내는 소리: in(앉기 1초 전), land(앉음), out(날아감), pass(지나감), alert(경계), flush(놀라 날아감), act:<행동>:<그림>.
+## 행동 소리는 부리로 쪼거나 물이 튀는 소리이고 울음이 아니다(결정 기록 2026-10-23).
 func play_bird(b: Bird, what: String) -> void:
 	if what == "land":
-		play("sfx_land_%s" % bank.land[b.kind])
+		play("sfx_land_%s" % bank.land.get(b.kind, "branch"))
+	elif what == "alert":
+		play("sfx_rustle")
+	elif what == "flush":
+		var big := float(b.sp.get("length_cm", 0.0)) >= 30.0   # 멧비둘기(33cm)부터 날개 부딪는 소리가 뚜렷하다
+		play("sfx_flush_water" if big and b.kind in ["water", "shallow"] else "sfx_flush_big" if big else "sfx_flush_small")
+	elif what.begins_with("act:"):
+		var part := what.split(":")
+		play(SoundMix.act_sound(part[1], int(part[2]), b.act_first, b.act_loop))
 	else:
 		play("sfx_wing_%s_%s" % [bank.wing[b.sp["flight"]], what])
 
@@ -148,14 +168,18 @@ func _process(delta: float) -> void:
 			waiting.erase(w)
 			play(w["id"])
 	# 가방을 열면 먹먹해진다. 도감은 가방 위에 펼치지만 도감 곡은 또렷해야 해서, 도감으로 넘어간 만큼 걷는다
-	var f := SoundMix.world_filter(main.bag.focus() * (1.0 - music.book), bank.muffle)
+	listen = move_toward(listen, float(main.settings_ui.is_open()), delta / bank.dex_sec)
+	var f := SoundMix.world_filter(main.bag.focus() * (1.0 - maxf(music.book, listen)), bank.muffle)
 	var world := AudioServer.get_bus_index("World")
 	(AudioServer.get_bus_effect(world, 0) as AudioEffectLowPassFilter).cutoff_hz = f.x
 	AudioServer.set_bus_volume_db(world, f.y)
 	# 대신 도감을 보는 동안에는 공원의 환경음과 새가 오가는 소리를 작게 물린다
-	var aside := linear_to_db(lerpf(1.0, db_to_linear(bank.dex_ambience_db), music.book))
-	for b: String in ["Ambience", "Birds"]:
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b), aside)
+	var aside := lerpf(1.0, db_to_linear(bank.dex_ambience_db), music.book)
+	for b: String in SoundMix.BUS_PREF:
+		var gain := SoundMix.user_gain(App.pref(SoundMix.BUS_PREF[b]))
+		if b in ["Ambience", "Birds"]:
+			gain *= aside
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b), SoundMix.to_db(gain))
 
 
 ## 앱이 뒤로 가면(홈 버튼, 다른 앱) 멈추고, 돌아오면 그 자리부터 잇는다 (안드로이드·iOS).
