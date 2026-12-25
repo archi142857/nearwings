@@ -74,7 +74,7 @@ func _process(delta: float) -> void:
 	tick_duck(delta)
 	tick_rest(delta)
 
-	var db := SoundMix.stem_db(main.clock_hour, SoundMix.colour_gain(bird, tool, bank.bird_db))
+	var db := SoundMix.stem_db(main.sky_hour, SoundMix.colour_gain(bird, tool, bank.bird_db))
 	for i in db.size():
 		sync.set_sync_stream_volume(i, db[i])
 	var gain := level * db_to_linear(bank.duck_db * duck)

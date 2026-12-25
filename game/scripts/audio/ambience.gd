@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 		var s: Dictionary = sound.bank.sounds[id]
 		var gain := level * SoundMix.month_gain(main.month, s.get("month_db", []))
 		if s.has("time_of_day_db"):
-			gain *= SoundMix.phase_gain(main.clock_hour, s["time_of_day_db"])
+			gain *= SoundMix.phase_gain(main.sky_hour, s["time_of_day_db"])
 		var p: AudioStreamPlayer = loops[id]
 		p.volume_db = SoundMix.to_db(gain)
 		if gain > SoundMix.FLOOR and not p.has_stream_playback():
@@ -64,7 +64,7 @@ func _process(delta: float) -> void:
 		next_shot -= delta
 		if next_shot <= 0.0:
 			next_shot = rng.randf_range(GAP.x, GAP.y)
-			var ids := shot_choices(sound.bank, TimeOfDay.phase(main.clock_hour) == "night", main.month, last_shot)
+			var ids := shot_choices(sound.bank, TimeOfDay.phase(main.sky_hour) == "night", main.month, last_shot)
 			last_shot = ids[rng.randi_range(0, ids.size() - 1)]
 			sound.play(last_shot)
 

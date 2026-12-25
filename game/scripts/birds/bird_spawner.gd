@@ -50,7 +50,7 @@ func bird_present() -> bool:
 
 ## 다음에 올 새: 화면과 상관없이 그 달 그 시간대의 출현표(Arrivals)에서 고른다.
 func next_species() -> Dictionary:
-	return db.list[Arrivals.pick(db.list, main.month, main.clock_hour, App.rng.randf())]
+	return db.list[Arrivals.pick(db.list, main.month, main.sky_hour, App.rng.randf())]
 
 
 ## 앱을 켰을 때: 새가 이미 와 있거나, 곧 첫 새가 온다. 텅 빈 공원을 오래 보게 하지 않는다. 기기와 상관없이 같다.

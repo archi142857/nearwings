@@ -90,7 +90,8 @@ var bino_aim := Vector2(-1, -1)     # 쌍안경으로 겨눈 곳 (배경 칸). �
 var bino_goal := Vector2.INF        # 누른 곳: 시야가 이리로 돌아가는 중이다 (INF면 아니다)
 var bino_target: Bird = null        # 겨눈 곳에 있는 새
 var bino_hold := 0.0                # 그 새를 겨눈 곳에 둔 시간
-var clock_hour := 12.0              # 게임 시각 (0~24시) = 기기 시계
+var sky_hour := 12.0                # 색표의 시각 (0~24시): 기기 시계를 오늘의 해에 맞춘 것 (TimeOfDay.sky_hour). 배경, 소리, 오는 새가 따른다
+var sun := Vector2(6.0, 18.0)       # 오늘 해 뜨는 때와 지는 때 (TimeOfDay.sun_times)
 var clock_frozen := false           # --hour: 그 시각에 멈춤 (화면 캡처·시험용)
 var month := 1                      # 달 (1~12) = 기기 달력. 오는 새와 계절을 정한다
 var season := ""                    # 지금 그리는 계절 (Seasons.ORDER)
@@ -210,14 +211,12 @@ func _ready() -> void:
 		if collection.has_seen(id):
 			bino_ui.hide_hint()
 
-	# 시간: 기기 시계 (화면 캡처·시험은 --hour로 멈춘다)
+	# 시간: 기기 시계와 오늘의 해 (화면 캡처·시험은 --hour로 멈춘다)
 	if App.args.has("hour"):
-		clock_hour = float(App.args["hour"])
+		sky_hour = float(App.args["hour"])
 		clock_frozen = true
-	else:
-		clock_hour = TimeOfDay.real_hour()
-	line_light = float(TimeOfDay.is_dark(clock_hour))
 	_read_calendar()
+	line_light = float(TimeOfDay.is_dark(sky_hour))
 
 	get_tree().root.size_changed.connect(_on_resized)
 	App.settings_changed.connect(_apply_settings)
@@ -342,37 +341,43 @@ func _on_splash_leaving(skipped: bool) -> void:
 	sound.open_park(not skipped)
 
 
-## 달력을 본다: 달, 계절, 흩날리는 것. 실행 인자 --month·--day·--drift가 있으면 그 날로 친다.
+## 달력을 본다: 해 뜨고 지는 때, 달, 계절, 흩날리는 것. 실행 인자 --month·--day·--drift가 있으면 그 날로 친다.
 func _read_calendar() -> void:
 	var d := Time.get_date_dict_from_system()
 	month = clampi(int(App.args.get("month", d["month"])), 1, 12)
 	var day := int(App.args.get("day", d["day"]))
+	sun = TimeOfDay.sun_times(month, day)
+	_read_clock()
 	var now := Seasons.of_month(month)
 	if now != season:
 		season = now
 		background.set_season(season)
-	var k := String(App.args.get("drift", Seasons.drift(int(d["year"]), month, day, clock_hour)))
+	var k := String(App.args.get("drift", Seasons.drift(int(d["year"]), month, day, sky_hour)))
 	drift.set_kind("" if k == "none" else k, view_rect())
 	day_left = 30.0
 
 
+func _read_clock() -> void:
+	if not clock_frozen:
+		sky_hour = TimeOfDay.sky_hour(TimeOfDay.real_hour(), sun)
+
+
 ## 시각을 기기 시계에 맞추고, 배경과 새 빛깔을 그 시각에 맞춘다.
 func _tick_clock() -> void:
-	if not clock_frozen:
-		clock_hour = TimeOfDay.real_hour()
+	_read_clock()
 	_apply_time()
 
 
 ## 가방 메뉴를 여는 만큼(흐림 정도 a) 공원·바닥·새를 흐리고 채도를 빼고 어둡게 한다(배치값 focus_pull).
 ## 가방·도구·이름표는 밤에도 낮 색 그대로 둔다(결정 기록 2026-10-22).
 func _apply_time() -> void:
-	background.set_time(clock_hour)
+	background.set_time(sky_hour)
 	var a: float = bag.focus() if bag else 0.0
 	var dark := 1.0 - LOOK_DARKEN * a
 	var blur := maxf(a, float(bino_state["blur"]))   # 쌍안경을 들 때 초점이 맞는 것도 가방과 같은 흐림
 	background.modulate = Color(dark, dark, dark)
 	background.set_focus(blur, LOOK_DESAT * a)
-	birds_layer.modulate = TimeOfDay.bird_tint(clock_hour) * Color(dark, dark, dark)
+	birds_layer.modulate = TimeOfDay.bird_tint(sky_hour) * Color(dark, dark, dark)
 	drift.modulate = birds_layer.modulate
 	drift.modulate.a = 1.0 - a
 	bird_mat.set_shader_parameter("desat", LOOK_DESAT * a)
@@ -533,14 +538,14 @@ func _on_shutter() -> void:
 
 ## 뷰파인더 안의 장면을 사진으로 그린다 (PhotoStore.compose).
 func _develop(frame: Rect2, birds: Array[Bird], sharp: bool) -> Image:
-	var b := TimeOfDay.blend(clock_hour)
+	var b := TimeOfDay.blend(sky_hour)
 	var items := []
 	var sorted := birds.duplicate()
 	sorted.sort_custom(func(x: Bird, y: Bird) -> bool: return x.position.y < y.position.y)
 	for bird: Bird in sorted:
 		if bird.sprite.texture != null and frame.intersects(bird.drawn_rect()):
 			items.append({"img": SpeciesDB.picture(bird.sprite.texture), "at": bird.drawn_rect().position, "flip": bird.sprite.flip_h, "cell": bird.bird_cell})
-	var tint := TimeOfDay.bird_tint(clock_hour)
+	var tint := TimeOfDay.bird_tint(sky_hour)
 	return PhotoStore.compose(background.scene_image(b[0]), background.scene_image(b[1]), b[2], frame, items, tint, drift.specks(frame, tint), sharp)
 
 
@@ -552,13 +557,13 @@ func _record(b: Bird, grade: Dictionary, photo: Image, present: int, show: bool)
 	var seen_before := collection.has_seen(id)
 	var res := collection.photo(id, Collection.today())
 	var got := collection.add_shot(id, slot, int(grade["stars"]), {"date": Collection.today(), "lens": capture_ui.lens,
-			"phase": TimeOfDay.phase(clock_hour), "season": season, "swim": swims})
+			"phase": TimeOfDay.phase(sky_hour), "season": season, "swim": swims})
 	if got["keep"]:
 		PhotoStore.save(collection.path, id, slot, photo)
 	if not b.mind.spooked:
 		b.visit_shots += 1
 	var bingo := collection.mark_bingo({"id": id, "length_cm": b.sp["length_cm"], "slot": slot, "act": b.act.get("id", ""),
-			"stars": grade["stars"], "lens": capture_ui.lens, "perch": b.kind, "phase": TimeOfDay.phase(clock_hour),
+			"stars": grade["stars"], "lens": capture_ui.lens, "perch": b.kind, "phase": TimeOfDay.phase(sky_hour),
 			"present": present, "new_slot": got["new"], "seen": seen_before, "calm": b.visit_shots})
 	if show:
 		var small := ""
@@ -701,7 +706,7 @@ func _hold(id: String) -> void:
 
 ## 첫 셔터가 멈칫하지 않게, 사진을 만들 때 쓰는 것(배경 그림, 글꼴, 별)을 카메라를 드는 동안 미리 읽어 둔다.
 func _warm_camera() -> void:
-	var b := TimeOfDay.blend(clock_hour)
+	var b := TimeOfDay.blend(sky_hour)
 	background.scene_image(b[0])
 	background.scene_image(b[1])
 	FieldArt.print_card("가", "가", "가")
@@ -980,7 +985,7 @@ func _process(delta: float) -> void:
 	_apply_time()
 	bino_ui.set_frame(float(bino_state["scale"]), bino_amount)
 	bino_ui.set_shown(bino_ready(), bag.ui_alpha())
-	line_light = move_toward(line_light, float(TimeOfDay.is_dark(clock_hour)), delta / LINE_SEC)
+	line_light = move_toward(line_light, float(TimeOfDay.is_dark(sky_hour)), delta / LINE_SEC)
 	bag.set_dark_band(maxf(bino_amount, line_light))
 	capture_ui.set_line(line_light)
 	if bag.is_open() and not bag.is_settling():

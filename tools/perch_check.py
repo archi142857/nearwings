@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""기기마다 새 오는 확률이 같은지 보는 검사.
+"""기기마다 새 오는 확률이 같은지, 앉은 새를 별 셋으로 담을 수 있는지 보는 검사.
 
 게임은 어떤 새가 올지를 화면과 상관없이 정하고, 그 새를 지금 보이는 횃대에 앉힌다(bird_spawner.gd).
 그래서 어느 기기에서든 모든 종이 앉을 자리가 화면 안(위·아래 버튼 줄은 빼고)에 있어야 확률이 같다.
 이 도구는 여러 기기 화면마다 게임과 같은 규칙으로 배경 벌·배율·보이는 곳을 계산하고,
-종마다 앉을 자리가 있는지 본다. 벌마다 그 벌을 쓰는 기기 모두에 늘 보이는 '새 놓을 곳'(안전 영역)도 알려 준다.
+종마다 앉을 자리가 있는지 본다. 그 자리의 새를 괄호 가운데에 크게 담을 수 있는지도 본다(shot.gd의 별 셋). 벌마다 그 벌을 쓰는 기기 모두에 늘 보이는 '새 놓을 곳'(안전 영역)도 알려 준다.
 
 사용법: python3 tools/perch_check.py [서식지 ...] [--draw 그림.png]   (하나라도 빠지면 종료 코드 1)
   --draw: 벌마다 늘 보이는 새 놓을 곳(빨간 테두리)과 횃대(파랑)를 배경 위에 그린 그림을 만든다 (디자인 세션용)
@@ -23,6 +23,10 @@ SETS = ("portrait", "square", "landscape")
 LABEL = {"portrait": "세로형", "square": "정사각형", "landscape": "가로형"}
 MARGIN = 3.0      # bird_spawner.gd MARGIN
 BIRD_CELL = 0.8   # 배경 칸 1.25배
+LENSES = (64.0, 42.0, 28.0)                     # shot.gd LENSES
+BIG, CENTER, EDGE = 0.5, 0.16, 0.6              # shot.gd BIG_SHARE, CENTER_SHARE, EDGE
+OVER = 0.25                                     # capture_ui.gd OVER
+STARS_MIN = 0.5   # 앉을 자리 가운데 적어도 이만큼에서는 별 셋을 받을 수 있어야 한다
 
 # 이름, 너비, 높이, 1dp 화소 수 (스크린샷 기기 9종 + 그 밖에 흔한 비율)
 DEVICES = [
@@ -51,6 +55,11 @@ def png_size(path: Path):
     return Image.open(path).size
 
 
+def visible(path: Path):
+    """그림에서 빈 둘레를 뺀 사각형 (species_db.gd used_rect)."""
+    return Image.open(path).convert("RGBA").getchannel("A").getbbox()
+
+
 def load(habitat: Path):
     sets = {}
     for s in SETS:
@@ -67,6 +76,7 @@ def load(habitat: Path):
         sp["ahead"] = abs(sp["stand"][0] / 2 - sp["feet_x"])   # 두 발의 가운데가 그림 가운데에서 벗어난 칸 (species_db.gd feet_ahead)
         swim = birds / f"{sp['id']}_swim.png"
         sp["swim"] = png_size(swim) if swim.exists() else None
+        sp["seen"] = {False: visible(birds / f"{sp['id']}.png"), True: visible(swim) if swim.exists() else None}   # 헤엄치는지 → 눈에 보이는 곳
     return sets, species
 
 
@@ -122,9 +132,8 @@ def point_on(p, rng, inset):
     return (rng.uniform(r[0] + side, r[2] - side), rng.uniform(r[1], r[3]))
 
 
-def spots(sp, perches, inner, rng, tries=300):
-    """이 종이 inner 안에 앉을 수 있는 횃대 id들 (find_spot과 같은 조건)."""
-    out = []
+def seats(sp, perches, inner, rng, tries, once=False):
+    """이 종이 inner 안에 앉는 자리들 (find_spot과 같은 조건): (횃대 id, 눈에 보이는 새의 사각형들). once면 횃대마다 하나만."""
     for p in perches:
         if p["kind"] not in sp["perches"] or sp["stand"][0] > p["max_w"]:
             continue
@@ -148,9 +157,41 @@ def spots(sp, perches, inner, rng, tries=300):
             y += 0.0 if "face" in p else 0.6
             r = (x - lw * BIRD_CELL, y - (sh - below) * BIRD_CELL, x + rw * BIRD_CELL, y + below * BIRD_CELL)
             if r[0] >= x0 and r[1] >= inner[1] and r[2] <= x1 and r[3] <= inner[3]:
-                out.append(p["id"])
-                break
-    return out
+                u = sp["seen"][water]
+                top, bottom = (y - (sh - below - v) * BIRD_CELL for v in (u[1], u[3]))
+                left = (x + (u[0] - back) * BIRD_CELL, top, x + (u[2] - back) * BIRD_CELL, bottom)
+                right = (x + (back - u[2]) * BIRD_CELL, top, x + (back - u[0]) * BIRD_CELL, bottom)
+                yield p["id"], {"left": [left], "right": [right]}.get(p.get("face"), [left, right])
+                if once:
+                    break
+
+
+def spots(sp, perches, inner, rng):
+    """이 종이 앉을 수 있는 횃대 id들."""
+    return [i for i, _ in seats(sp, perches, inner, rng, 300, once=True)]
+
+
+def three_stars(bird, view, inner, px, dens):
+    """이 새를 어느 렌즈로든 크게, 가운데에, 잘리지 않게 담을 수 있는지 (capture_ui.gd _place_finder, shot.gd grade와 같은 셈)."""
+    x, y = (bird[0] + bird[2]) / 2, (bird[1] + bird[3]) / 2
+    gap = max(1, round(4 * dens)) / px
+    band = (inner[1] - MARGIN, inner[3] + MARGIN)
+    for lens in LENSES:
+        side = min(lens, 0.8 * min(view[2] - view[0], view[3] - view[1]))
+        beyond = min(view[0], side * OVER)
+        near = side / 2 + (gap if beyond < gap else -beyond)
+        fx = min(max(x, view[0] + near), view[2] - near)
+        fy = min(max(y, band[0] + side / 2), max(band[0] + side / 2, band[1] - side / 2))
+        whole = bird[0] >= fx - side / 2 - EDGE and bird[2] <= fx + side / 2 + EDGE and bird[1] >= fy - side / 2 - EDGE and bird[3] <= fy + side / 2 + EDGE
+        if whole and max(bird[2] - bird[0], bird[3] - bird[1]) >= side * BIG and max(abs(x - fx), abs(y - fy)) <= side * CENTER:
+            return True
+    return False
+
+
+def star_share(sp, perches, view, inner, px, dens, rng):
+    """앉을 자리 가운데 별 셋을 받을 수 있는 자리의 비율."""
+    birds = [b for _, boxes in seats(sp, perches, inner, rng, 25) for b in boxes]
+    return sum(three_stars(b, view, inner, px, dens) for b in birds) / max(1, len(birds))
 
 
 def check(habitat: Path) -> int:
@@ -163,12 +204,14 @@ def check(habitat: Path) -> int:
         s = choose(w, h, sets)
         px, view, inner = landing_rect(w, h, dens, sets[s]["size"])
         missing = [sp["ko"] for sp in species if not spots(sp, sets[s]["perches"], inner, rng)]
-        bad += bool(missing)
+        share = {sp["ko"]: star_share(sp, sets[s]["perches"], view, inner, px, dens, rng) for sp in species if sp["ko"] not in missing}
+        dim = [f"{ko} {v * 100:.0f}%" for ko, v in share.items() if v < STARS_MIN]
+        bad += bool(missing or dim)
         prev = safe.get(s)
         safe[s] = inner if prev is None else (max(prev[0], inner[0]), max(prev[1], inner[1]), min(prev[2], inner[2]), min(prev[3], inner[3]))
         vis = f"{view[2] - view[0]:.0f}×{view[3] - view[1]:.0f}"
-        print(f"  {'ok' if not missing else '!!'} {name:<26} {LABEL[s]:<5} 한 칸 {px:4.2f}화소, 보이는 칸 {vis:<8}"
-              + (f" 빠진 종: {', '.join(missing)}" if missing else ""))
+        print(f"  {'ok' if not missing and not dim else '!!'} {name:<26} {LABEL[s]:<5} 한 칸 {px:4.2f}화소, 보이는 칸 {vis:<8}"
+              + (f" 빠진 종: {', '.join(missing)}" if missing else "") + (f" 별 셋을 받기 어려운 종: {', '.join(dim)}" if dim else ""))
     print(f"[{habitat.name}] 벌마다 늘 보이는 새 놓을 곳 (위 기기 모두에서, 위·아래 버튼 줄과 가장자리 {MARGIN:.0f}칸 뺌)")
     for s in SETS:
         if s not in safe:
@@ -232,7 +275,7 @@ def main() -> None:
         del sys.argv[i:i + 2]
     habitats = [Path(a) for a in sys.argv[1:]] or sorted((GAME / "assets" / "habitats").iterdir())
     bad = sum(check(h) for h in habitats if (h / "palettes.json").exists())
-    print("앉을 자리 검사:", "통과" if not bad else f"기기 {bad}곳에서 빠진 종이 있다")
+    print("앉을 자리 검사:", "통과" if not bad else f"기기 {bad}곳에서 빠지거나 별 셋을 못 받는 종이 있다")
     sys.exit(1 if bad else 0)
 
 

@@ -86,7 +86,8 @@ func test_pages() -> void:
 		for sp in db.list:
 			for W: int in WIDTHS:
 				var what := "%s %s %d칸" % [lang, sp["ko"], W]
-				var page := Rect2i(8, 0, W - 16, 9999)
+				var side := PixelArt.margin(W) - 4
+				var page := Rect2i(side, 0, W - 2 * side, 9999)
 				_fits("설명 쪽 " + what, func() -> Variant: return PixelArt.dex_page(sp, e, 21, 21, W, 600), page.grow(4))   # 두 배 크기 이름은 오른쪽 여백을 조금 넘어도 된다
 				_fits("단서 쪽 " + what, func() -> Variant: return DexPages.clue_page(sp, 21, 21, W, 600, 12, 12.0), page)
 				for c: Collection in [Collection.new(), _full(sp, true), _full(sp, false)]:
@@ -97,15 +98,51 @@ func test_pages() -> void:
 					_fits("큰 사진 %s %s" % [what, slot], func() -> Variant: return DexPages.photo_view(sp, slot, LONG.merged({"swim": slot == "perch"}), W), Rect2i(6, 0, w - 12, 9999)))
 
 
-## '지금 볼 수 있어요' 같은 말은 달과 시간대마다 다르다.
+## 넓은 화면에서 쪽의 글과 그림판은 가운데 300칸 안에 있다. 사진 네 칸만 한 줄에 다 들어가는 화면에서 글보다 넓게 놓는다.
+func test_wide_pages_are_centred() -> void:
+	var sp: Dictionary = db.list[0]
+	for W: int in [300, 320, 492, 540, 600, 640]:
+		var board: Rect2i = PixelArt.dex_page(sp, {"seen": 1, "photo": 1}, 1, 21, W, 400)["board"]
+		check(board.size.x == 276 and absi(board.position.x + board.end.x - W) <= 1, "%d칸: 그림판이 가운데 276칸 (%s)" % [W, board])
+		var res := DexPages.photo_page(sp, Collection.new(), 1, 21, W, 400, 12, 12.0)
+		eq((res["back"] as Rect2i).position.x, board.position.x, "%d칸: 돌아가기 이름표가 그림판 왼쪽에 맞는다" % W)
+		var cards: Array = res["slots"].values().map(func(s: Dictionary) -> Rect2i: return s["card"])
+		var row: Rect2i = (cards[0] as Rect2i).merge(cards[3])
+		check(row.position.x >= 12 and row.end.x <= W - 12 and absi(row.position.x + row.end.x - W) <= 1, "%d칸: 사진 칸이 화면 가운데 (%s)" % [W, row])
+		eq(cards[0].position.y == cards[3].position.y, W >= 576, "%d칸: 사진 네 칸이 한 줄" % W)
+
+
+## '지금 볼 수 있어요' 같은 말은 달과 시간대마다 다르다. 같은 말은 자리도 같으니 한 번만 그려 본다.
 func test_when_lines() -> void:
 	_each_lang(func(lang: String) -> void:
+		var seen := {}
 		for sp in db.list:
 			for m in range(1, 13):
 				for hour: float in [5.5, 12.0, 18.0, 23.0]:
+					var says := Texts.status(sp, m, hour)
+					if seen.has(says):
+						continue
+					seen[says] = true
 					for W: int in [226, 270]:
 						var img := Image.create_empty(W, 90, false, Image.FORMAT_RGBA8)
 						_fits("만날 때 %s %s %d월 %d시 %d칸" % [lang, sp["ko"], m, int(hour), W], func() -> Variant: return DexPages._when(img, sp, m, hour, 4), Rect2i(8, 0, W - 16, 999)))
+
+
+## 화면 아래 한 줄 알림(첫 안내, 빙고, 스티커)은 화면 폭에 맞춰 줄을 나눈다: 가장 좁은 화면(옛 폴더블 바깥 208칸)에서도 종이가 화면 안에 있다.
+func test_notices_fit_the_screen() -> void:
+	_each_lang(func(lang: String) -> void:
+		var says := Texts.T.keys().filter(func(k: String) -> bool: return k.begins_with("tip_")).map(func(k: String) -> String: return Texts.get_text(k))
+		says += [Texts.get_text("back_again"), Texts.get_text("bingo_line"), Texts.get_text("bingo_full"), Texts.get_text("bird_big"), Texts.get_text("bird_part"), Texts.get_text("no_bird_near")]
+		for task: String in Bingo.TASKS:
+			says.append(Texts.fmt("bingo_first", Texts.bingo(task)))
+		for id: String in Texts.STICKERS:
+			says.append(Texts.fmt("sticker", Texts.pick(Texts.STICKERS[id])))
+		for W: int in [208, 226, 270]:
+			for t: String in says:
+				var lines := PixelArt.note_lines(t, W)
+				var img := PixelArt.note(lines)
+				check(img.get_width() <= W, "%s %d칸: 알림 '%s'가 %d칸이다" % [lang, W, t, img.get_width()])
+				check(lines.size() <= 4, "%s %d칸: 알림 '%s'가 %d줄이다" % [lang, W, t, lines.size()]))
 
 
 func test_goals_pages() -> void:
@@ -132,9 +169,8 @@ func test_button_text_keeps_tails() -> void:
 
 
 func test_postcards() -> void:
-	var photo := Image.create_empty(48, 48, false, Image.FORMAT_RGBA8)
 	_each_lang(func(lang: String) -> void:
 		for sp in db.list:
 			for slot in Shot.SLOTS:
 				var rec := LONG.merged({"swim": slot == "perch"})
-				_fits("엽서 %s %s %s" % [lang, sp["ko"], slot], func() -> Variant: return DexPages.postcard(sp, slot, rec, photo), Rect2i(DexPages.CARD_EDGE, 0, DexPages.CARD_W - 2 * DexPages.CARD_EDGE, 9999)))
+				_fits("엽서 %s %s %s" % [lang, sp["ko"], slot], func() -> Variant: return DexPages.postcard_paper(sp, slot, rec), Rect2i(DexPages.CARD_EDGE, 0, DexPages.CARD_W - 2 * DexPages.CARD_EDGE, 9999)))

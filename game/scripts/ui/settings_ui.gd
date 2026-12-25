@@ -8,7 +8,6 @@ extends CanvasLayer
 const SITE := "https://archi142857.github.io/nearwings/"
 const LEVELS := ["music", "ambience", "sfx"]
 const LINKS := ["privacy", "terms", "support"]   # Texts의 이름이면서 SITE 아래 폴더 이름
-const PAGE_MAX := 300      # 쪽의 글 폭 (칸). 넓은 화면은 가운데에 둔다 (도감과 같다)
 const BAND := 35           # 위 띠 (칸)
 const ROW_DP := 48.0       # 줄 높이: 손가락으로 누를 수 있게
 const GROUP := 9           # 줄 묶음 사이 (칸), 가운데에 점선
@@ -223,7 +222,7 @@ func _width() -> int:
 
 
 func _margin() -> int:
-	return 12 + maxi(0, (_width() - PAGE_MAX) / 2)
+	return PixelArt.margin(_width())
 
 
 func _inner() -> int:

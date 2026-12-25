@@ -283,6 +283,13 @@ static func credit_lines(s: String, width: int) -> Array:
 	return [s] if ink_width("g9", s) <= width else Array(s.split(" · "))
 
 
+const PAGE_MAX := 300   # 도감과 설정의 쪽이 쓰는 폭 (칸)
+
+## 쪽의 왼쪽 여백 (칸). W: 화면 폭. 넓은 화면(태블릿, 펼친 폴더블)에서는 PAGE_MAX칸만 쓰고 가운데에 둔다. 글줄이 너무 길어지지 않는다.
+static func margin(W: int) -> int:
+	return 12 + maxi(0, (W - PAGE_MAX) / 2)
+
+
 ## 가운데가 cx인 폭 w칸 그림이나 글의 왼쪽 자리. 폭 W칸 쪽의 끝에서 side칸 안으로 민다.
 static func centered_x(cx: int, w: int, W: int, side: int) -> int:
 	return clampi(cx - w / 2, side, maxi(side, W - side - w))
@@ -383,7 +390,7 @@ static func board_stand(sp: Dictionary, board: Rect2i) -> Vector2i:
 ## 수채 도판이 있는 종은 그림판 오른쪽 위에 표시(plate_mark)를 그린다: 그림판을 누르면 도판이 붙는다.
 ## 결과: img, back(돌아가기 이름표 자리), board(그림판), stamps({seen, photo}: 도장 자리), done(한 쪽 완성 글 자리).
 static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: int, min_h: int, pending: Array = [], back_to := "back_dex") -> Dictionary:
-	var M := 12
+	var M := margin(W)
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(COL["paper"])
 	# 위 띠: 0~34칸 paper_lo, 34칸에 crease 한 줄. 왼쪽 돌아가기 이름표, 오른쪽 번호
@@ -395,7 +402,7 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	put_text(img, bt, back.position.x + 1 + BACK_PAD_L, back.position.y + 4)
 	var num := text("g9", "%d / %d" % [number, total], COL["ink_soft"])
 	put_text(img, num, W - M - int(num["w"]), 13)
-	# 그림판: x 12~W-12, y 46~236
+	# 그림판: x M~W-M, y 46~236
 	var board := Rect2i(M, 46, W - 2 * M, 190)
 	img.fill_rect(board, COL["crease"])
 	img.fill_rect(board.grow(-1), COL["paper_lo"])

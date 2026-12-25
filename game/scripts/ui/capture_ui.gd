@@ -5,6 +5,7 @@ extends CanvasLayer
 ## 셔터 0초, 번쩍 0~0.12초, 이름표 0.10초에 출발해 0.30초에 닿고, 새 사진 도장은 0.50초에 닿는다. 닿고 2초 머문다.
 ## 뷰파인더는 화면에 붙어 있다. 새나 빈 곳을 누르면 그 자리로 오고, 끌면 손가락이 움직인 만큼만 움직인다(main.gd 손가락 조작).
 ## 뷰파인더 크기는 렌즈(Shot.LENSES)의 배경 칸 수라 기기가 달라도 새와의 크기 비가 같다. 좁은 렌즈일수록 새가 크게 찍힌다.
+## 폰에서는 배경이 화면 옆으로 더 이어진다. 거기까지는 뷰파인더도 조금 걸쳐서, 화면 끝에 앉은 새도 가운데에 담는다.
 ## 셔터는 화면 아래 가방 윗단·화살표 위에 두고, 왼쪽에 렌즈 단추, 오른쪽에 도구를 바꾸는 단추(카메라 ↔ 쌍안경)를 둔다.
 ## 도감은 가방 속에 있다. 찍은 사진은 인화지(PrintCard)로 나온다.
 
@@ -14,6 +15,7 @@ signal swap_pressed
 
 const SHUTTER_CELLS := 22.0
 const LENS_SEC := 0.14       # 렌즈를 바꿀 때 괄호가 줄고 느는 시간
+const OVER := 0.25           # 뷰파인더가 화면 옆으로 나갈 수 있는 정도 (한 변의 비율). 배경이 이어지는 데까지만
 const BUTTON_OFF := 0.29     # 셔터 양옆 단추가 화면 가운데에서 떨어진 정도 (화면 폭 비율, 넓은 화면은 150dp까지)
 
 var main: Node
@@ -244,7 +246,9 @@ func _place_finder() -> void:
 	var bottom := band.y
 	var half := finder.size * 0.5
 	var c := finder_frac * vs
-	c.x = clampf(c.x, half.x + dp(4), vs.x - half.x - dp(4))
+	var beyond := minf(main.view_rect().position.x * main.bg_px, finder.size.x * OVER)   # 화면 왼쪽 밖의 배경 (오른쪽도 같다)
+	var side: float = half.x + (dp(4) if beyond < dp(4) else -beyond)
+	c.x = clampf(c.x, side, vs.x - side)
 	c.y = clampf(c.y, top + half.y, maxf(top + half.y, bottom - half.y))
 	finder.position = (c - half).round()
 	finder.queue_redraw()

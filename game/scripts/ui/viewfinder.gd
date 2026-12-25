@@ -48,7 +48,8 @@ func _draw() -> void:
 		return
 	var u := float(ui_px)
 	var w := 25.0 * u
-	var at := Vector2(roundf((size.x - w) * 0.5), size.y + 3.0 * u)
+	var x := clampf((size.x - w) * 0.5, 4.0 * u - position.x, get_viewport_rect().size.x - position.x - w - 3.0 * u)   # 괄호가 화면 옆에 걸쳐도 별은 다 보인다
+	var at := Vector2(roundf(x), size.y + 3.0 * u)
 	draw_rect(Rect2(at - Vector2(3.0, 2.0) * u, Vector2(w + 5.0 * u, 11.0 * u)), Color(PixelArt.COL["tag"], 0.82))
 	for i in 3:
 		draw_texture_rect(_tex(stars[i]), Rect2(at + Vector2(i * 9.0 * u, 0.0), Vector2(7, 7) * u), false)

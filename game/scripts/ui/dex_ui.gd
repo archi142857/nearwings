@@ -10,7 +10,6 @@ extends CanvasLayer
 ## 사진 쪽('설명 | 사진' 탭): 앉은·나는·흔한 행동·대표 행동 네 칸에 내가 찍은 사진과 별이 남는다. 누르면 크게 보고 그 행동의 설명을 읽는다.
 ## 그림은 UI 칸(main.ui_cell(), 폰 4화소)으로 그리고 정수배로 키운다. 새 그림과 사진만 칸 경계 섞기 재질로 그린다.
 
-const PAGE_MAX := 300            # 쪽의 글·그림 폭 (칸). 넓은 화면은 가운데에 둔다
 const GAP := 6                   # 격자 칸 사이 (칸)
 const CARD_MIN := 116            # 격자 칸 최소 폭 (칸)
 const CARD_LINE := 76            # 격자 칸: 발끝 줄 (칸 위끝에서)
@@ -45,7 +44,6 @@ var page_box: Control
 var page_pic: TextureRect
 var page := {}                   # PixelArt.dex_page 결과
 var page_sp := {}
-var page_x := 0.0                # 쪽 그림의 화면 왼쪽 (화소)
 var page_t := -1.0               # 쪽을 펼친 뒤 지난 시간 (도장 찍는 움직임)
 var pending: Array[String] = []  # 이번에 찍는 도장
 var fly := {}                    # 도장 종류 → TextureRect
@@ -310,7 +308,7 @@ func refresh() -> void:
 	root.size = vs
 	# 위 띠: 돌아가기, 제목, 찾은 수 · 완성 수
 	var W := cells.x
-	var M := 12 + maxi(0, (W - PAGE_MAX) / 2)
+	var M := PixelArt.margin(W)
 	var img := Image.create_empty(W, 35, false, Image.FORMAT_RGBA8)
 	img.fill(PixelArt.COL["paper_lo"])
 	img.fill_rect(Rect2i(0, 34, W, 1), PixelArt.COL["crease"])
@@ -361,7 +359,7 @@ func refresh() -> void:
 ## 격자 칸의 폭과 높이(칸), 한 줄에 놓을 수 (x, y, z).
 func _card_size() -> Vector3i:
 	var W := _cells().x
-	var inner := W - 2 * (12 + maxi(0, (W - PAGE_MAX) / 2))
+	var inner := W - 2 * PixelArt.margin(W)
 	var cols := maxi(2, (inner + GAP) / (CARD_MIN + GAP))
 	cols -= cols % 2
 	cols = clampi(cols, 2, 8)
@@ -481,7 +479,7 @@ func _card_key(sp: Dictionary, card_w: int, card_h: int) -> Array:
 	var id: String = sp["id"]
 	if collection.is_found(id):
 		return [card_w, card_h, collection.has_seen(id), collection.has_photo(id), collection.stars_of(id), collection.has_fresh(id)]
-	return [card_w, card_h, Texts.status(sp, main.month, main.clock_hour), main.month]
+	return [card_w, card_h, Texts.status(sp, main.month, main.sky_hour), main.month]
 
 
 func _card_texture(sp: Dictionary, card_w: int, card_h: int) -> Texture2D:
@@ -519,7 +517,7 @@ func _card_image(sp: Dictionary, card_w: int, card_h: int) -> Image:
 	else:
 		var months: Array = sp.get("months", [])
 		var here: bool = months.size() < 12 or int(months[main.month - 1]) > 0
-		var s := Texts.status(sp, main.month, main.clock_hour)
+		var s := Texts.status(sp, main.month, main.sky_hour)
 		var t := PixelArt.text("g9" if PixelArt.ink_width("g9", s) <= card_w - 6 else "g7", s, PixelArt.COL["seal"] if here else PixelArt.COL["ink_soft"])
 		PixelArt.put_text(img, t, (card_w - int(t["w"])) / 2, y + 5)
 	return img
@@ -599,9 +597,9 @@ func _render_page(sp: Dictionary, animate: bool) -> void:
 		pending = collection.unshown(sp["id"])
 	match page_kind:
 		"clue":
-			page = DexPages.clue_page(sp, number, db.list.size(), cells.x, cells.y, main.month, main.clock_hour, back_to)
+			page = DexPages.clue_page(sp, number, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, back_to)
 		"photos":
-			page = DexPages.photo_page(sp, collection, number, db.list.size(), cells.x, cells.y, main.month, main.clock_hour, back_to)
+			page = DexPages.photo_page(sp, collection, number, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, back_to)
 		_:
 			page = PixelArt.dex_page(sp, e, number, db.list.size(), cells.x, cells.y, pending, back_to)
 			_read_plate_ahead(sp["plate"])
@@ -652,7 +650,7 @@ func _lay_page_tabs(W: int, number: int) -> void:
 	page_tab_rects = t["rects"]
 	_show(page_tabs, t["img"])
 	var left: int = page["back"].end.x
-	var right := W - 12 - PixelArt.ink_width("g9", "%d / %d" % [number, db.list.size()])
+	var right := W - PixelArt.margin(W) - PixelArt.ink_width("g9", "%d / %d" % [number, db.list.size()])
 	page_tabs.position = Vector2((left + right - t["img"].get_width()) / 2, 8) * u
 
 

@@ -1,6 +1,6 @@
 {
  "note": "도감 쪽의 영어 글. 컨셉 세션 `05_도감 글.md`의 '0단계 10종' '영어' 줄에서 그대로 옮긴다(글을 고치면 그 문서를 먼저 고치고 다시 옮긴다). 영명·학명은 species.json, 영국 영어 철자(Play 기본 언어 en-GB).",
- "source": "05_도감 글.md 2026-12-24",
+ "source": "05_도감 글.md 2026-12-25",
  "species": {
   "pica_serica": {
    "length": "46 cm",
@@ -72,10 +72,10 @@
    "length": "c. 90 cm",
    "status": "Summer visitor",
    "note": "(some also pass through or winter here)",
-   "desc": "Pure white, with a very long neck and long black legs. It dresses for the season, with a black bill and lacy plumes down its back in spring and summer, and a yellow bill and no plumes in winter."
+   "desc": "Pure white, with a very long neck and long black legs. In spring and summer it has a black bill and lacy plumes down its back, and in winter a yellow bill and no plumes."
   },
   "falco_tinnunculus": {
-   "length": "33–38 cm",
+   "length": "33-38 cm",
    "status": "Resident",
    "note": "(more arrive for the winter)",
    "desc": "Rusty back with black spots, and a dark stripe running down below each eye. Protected in Korea as a natural monument, this small falcon lives even in the middle of cities, and females are larger than males."
@@ -90,7 +90,7 @@
    "length": "c. 18 cm",
    "status": "Summer visitor",
    "note": "(many also pass through in spring and autumn)",
-   "desc": "Deep red on the forehead and throat, with a deeply forked tail. In spring it builds a nest of mud and straw on people's houses, a job of about two weeks, so it is glad to move back into an old one."
+   "desc": "Deep red on the forehead and throat, with a deeply forked tail. In spring it spends about two weeks building a nest of mud and straw on people's houses, or moves back into an old one."
   },
   "alcedo_atthis": {
    "length": "17 cm",
@@ -99,7 +99,7 @@
    "desc": "Brilliant blue above and orange below, with a head and bill that look too big for its body. It drops into the water like a dart and comes up with a fish, and it nests at the end of a tunnel longer than your arm, dug into a bank."
   },
   "larus_crassirostris": {
-   "length": "43–51 cm",
+   "length": "43-51 cm",
    "status": "Summer visitor",
    "note": "(many also winter here)",
    "desc": "Its yellow bill ends in a black band and a red tip, and a black band crosses the white tail. Its Korean name means 'cat gull', after its mewing call, and it breeds in big colonies on uninhabited islands."

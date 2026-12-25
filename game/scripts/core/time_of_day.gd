@@ -1,13 +1,18 @@
 class_name TimeOfDay
 extends RefCounted
 ## 하루 시간대. 배경은 시간대에 따라 바뀐다(결정 기록 2026-10-22). 게임 시간은 기기 시계다(2026-10-23).
-## 시각(0~24시)마다 섞을 색표 두 장과 섞는 정도, 새 빛깔을 정한다. 상태가 없는 함수만 둔다 (단위 시험 대상).
+## 해 뜨고 지는 때는 날짜를 따른다(2026-12-25): 기기 시각을 그날의 해에 맞춰 색표의 시각으로 옮긴다(sky_hour).
+## 색표의 시각(0~24시)마다 섞을 색표 두 장과 섞는 정도, 새 빛깔을 정한다. 상태가 없는 함수만 둔다 (단위 시험 대상).
 
-## [시각, 색표]. 이웃한 두 점 사이는 부드럽게 섞는다. 새벽 5:45, 낮 7:00~17:00, 해 질 녘 18:30, 밤 20:00~4:30.
+const DAWN := 5.75       # 새벽 색이 가장 짙은 색표의 시각. 해 뜨는 때에 온다
+const EVENING := 18.5    # 해 질 녘 색이 가장 짙은 색표의 시각. 해 지는 때에 온다
+## [색표의 시각, 색표]. 이웃한 두 점 사이는 부드럽게 섞는다. 해 뜨기 75분 전까지 밤, 75분 뒤부터 낮, 해 지기 90분 전까지 낮, 90분 뒤부터 밤.
 const KEYS := [
-	[0.0, "night"], [4.5, "night"], [5.75, "dawn"], [7.0, "day"],
-	[17.0, "day"], [18.5, "evening"], [20.0, "night"], [24.0, "night"],
+	[0.0, "night"], [4.5, "night"], [DAWN, "dawn"], [7.0, "day"],
+	[17.0, "day"], [EVENING, "evening"], [20.0, "night"], [24.0, "night"],
 ]
+const SEOUL := Vector2(126.98, 37.57)   # 해 뜨고 지는 때를 셈하는 자리 (경도, 위도). 사용자의 위치는 쓰지 않는다
+const DAYS_BEFORE := [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]   # 그달 앞의 날 수 (윤년의 하루는 1분 안쪽이라 보지 않는다)
 ## 새도 배경처럼 조금 물들인다: 새 그림에 곱하는 색 (디자인 세션, 2026-12-24)
 const BIRD_TINT := {
 	"day": Color(1.0, 1.0, 1.0),
@@ -16,12 +21,40 @@ const BIRD_TINT := {
 	"night": Color(0.66, 0.70, 0.86),
 }
 const LABELS := {"night": "밤", "dawn": "새벽", "day": "낮", "evening": "저녁"}
-## 밤이 이만큼 섞이면(18:59쯤~5:15쯤) 공원 위의 선을 밝은 색으로 그린다. 먹색과 밝은 색이 똑같이 잘 보이는 때다 (is_dark).
+## 밤이 이만큼 섞이면(해 진 뒤 29분쯤~뜨기 30분쯤 앞) 공원 위의 선을 밝은 색으로 그린다. 먹색과 밝은 색이 똑같이 잘 보이는 때다 (is_dark).
 ## 계절마다 배경이 달라서 네 계절 세 벌 가운데 가장 안 보이는 경우가 가장 잘 보이게 골랐다 (tests/test_time.gd)
 const DARK_FROM := {"dawn": 0.36, "evening": 0.24}
 
 
-## [색표 a, 색표 b, 섞는 정도 0~1].
+## 그날 서울에 해가 뜨는 때(x)와 지는 때(y), 한국 시각 0~24시. 미국 해양대기청(NOAA)의 근사식이고, 천문연구원 표와 2분 안에서 맞는다.
+static func sun_times(month: int, day: int) -> Vector2:
+	var g: float = TAU / 365.0 * (DAYS_BEFORE[month - 1] + day - 1)
+	var late := 229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g) - 0.014615 * cos(2.0 * g) - 0.040849 * sin(2.0 * g))   # 균시차 (분)
+	var tilt := 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g) - 0.006758 * cos(2.0 * g) + 0.000907 * sin(2.0 * g) \
+			- 0.002697 * cos(3.0 * g) + 0.00148 * sin(3.0 * g)   # 해의 적위
+	var lat := deg_to_rad(SEOUL.y)
+	var half := rad_to_deg(acos(cos(deg_to_rad(90.833)) / (cos(lat) * cos(tilt)) - tan(lat) * tan(tilt))) / 15.0   # 한낮에서 해가 질 때까지 (시간)
+	var noon := 12.0 + 9.0 - SEOUL.x / 15.0 - late / 60.0
+	return Vector2(noon - half, noon + half)
+
+
+## 기기 시각을 색표의 시각으로 옮긴다. sun: 해 뜨는 때와 지는 때(sun_times). 해 뜨는 때가 DAWN, 지는 때가 EVENING이 된다.
+## 색이 바뀌는 빠르기는 늘 같고, 그 사이의 낮과 밤이 늘고 준다.
+static func sky_hour(clock: float, sun: Vector2) -> float:
+	var up := sun.x - DAWN
+	var down := sun.y - EVENING
+	var marks := [[KEYS[6][0] + down - 24.0, KEYS[6][0] - 24.0], [KEYS[1][0] + up, KEYS[1][0]], [KEYS[3][0] + up, KEYS[3][0]],
+			[KEYS[4][0] + down, KEYS[4][0]], [KEYS[6][0] + down, KEYS[6][0]]]   # [기기 시각, 색표의 시각]
+	var h := fposmod(clock, 24.0)
+	if h > float(marks[4][0]):   # 자정 앞의 밤은 이튿날 새벽까지 한 밤이다
+		h -= 24.0
+	var i := 0
+	while i < 3 and h > float(marks[i + 1][0]):
+		i += 1
+	return fposmod(remap(h, marks[i][0], marks[i + 1][0], marks[i][1], marks[i + 1][1]), 24.0)
+
+
+## [색표 a, 색표 b, 섞는 정도 0~1]. hour: 색표의 시각.
 static func blend(hour: float) -> Array:
 	var h := fposmod(hour, 24.0)
 	for i in KEYS.size() - 1:
@@ -38,7 +71,7 @@ static func bird_tint(hour: float) -> Color:
 	return (BIRD_TINT[b[0]] as Color).lerp(BIRD_TINT[b[1]], b[2])
 
 
-## 지금 시각에 더 가까운 시간대 이름 (night, dawn, day, evening).
+## 더 가까운 시간대 이름 (night, dawn, day, evening).
 static func phase(hour: float) -> String:
 	var b := blend(hour)
 	return b[0] if b[2] < 0.5 else b[1]

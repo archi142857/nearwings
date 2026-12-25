@@ -2,9 +2,8 @@ class_name DexPages
 extends RefCounted
 ## 도감에 0.2.0에서 더한 쪽: 사진 쪽(모습 네 칸), 단서 쪽(아직 못 찾은 새), 목표 쪽(탐조 빙고와 야장 스티커).
 ## PixelArt처럼 UI 칸(1칸 = 1화소) Image로 그리고, 찍은 사진은 도감 화면(dex_ui.gd)이 그 자리에 따로 얹는다.
-## 색과 글자, 이름표 틀, 도감 쪽의 여백(12칸)과 위 띠(34칸)는 PixelArt.dex_page와 같다.
+## 색과 글자, 이름표 틀, 도감 쪽의 여백(PixelArt.margin)과 위 띠(34칸)는 PixelArt.dex_page와 같다.
 
-const M := 12
 const BAND := 34
 const GAP := 8
 const EDGE := 4                 # 사진 둘레의 흰 테두리
@@ -71,6 +70,7 @@ static func _dot(img: Image, at: Vector2i) -> void:
 ## 쪽의 위 띠: 돌아가기 이름표와 번호. 결과: 돌아가기 자리.
 static func band(img: Image, number: int, total: int, back_to := "back_dex") -> Rect2i:
 	var W := img.get_width()
+	var M := PixelArt.margin(W)
 	img.fill_rect(Rect2i(0, 0, W, BAND), _c("paper_lo"))
 	img.fill_rect(Rect2i(0, BAND, W, 1), _c("crease"))
 	var bt := PixelArt.text("g9", String(Texts.get_text(back_to)), _c("ink"))
@@ -89,6 +89,7 @@ static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(_c("paper"))
 	var back := band(img, number, total, back_to)
+	var M := PixelArt.margin(W)
 	var id: String = sp["id"]
 	var y := 47
 	# 이름과 받은 별
@@ -103,9 +104,11 @@ static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W
 	y += 2
 	_write(img, "g9", String(Texts.get_text("photos_done" if c.is_full(id) else "photos_sub")), _c("ink_soft"), M, y)
 	y += 16
-	# 네 칸: 넓은 화면은 한 줄, 폰은 두 줄
+	# 네 칸: 폰은 두 줄. 한 줄에 다 들어가는 화면(태블릿 가로)은 글보다 넓게 한 줄로 놓아, 내려 보지 않아도 다 보인다
 	var inner := W - 2 * M
-	var cols := 4 if inner >= 4 * (PHOTO_MAX + 2 * EDGE) + 3 * GAP else 2
+	var cols := 4 if W - 24 >= 4 * (PHOTO_MAX + 2 * EDGE) + 3 * GAP else 2
+	if cols == 4:
+		inner = W - 24
 	var card_w := mini((inner - GAP * (cols - 1)) / cols, PHOTO_MAX + 2 * EDGE)
 	var x0 := (W - card_w * cols - GAP * (cols - 1)) / 2
 	var slots := {}
@@ -115,7 +118,7 @@ static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W
 		var r := Rect2i(x0 + (i % cols) * (card_w + GAP), y + (i / cols) * (card_h + GAP), card_w, card_h)
 		slots[slot] = _slot_card(img, sp, c, slot, r)
 	y += (card_h + GAP) * ((Shot.SLOTS.size() + cols - 1) / cols) + 4
-	_dots(img, M, y, inner)
+	_dots(img, M, y, W - 2 * M)
 	y = _when(img, sp, month, hour, y + 9)
 	return {"img": img.get_region(Rect2i(0, 0, W, maxi(min_h, y + 14))), "back": back, "slots": slots}
 
@@ -206,8 +209,8 @@ static func _shadow(img: Image, tex: Texture2D, r: Rect2i) -> void:
 ## 열두 달 막대와 시간대. 다 그린 다음 줄의 y를 돌려준다.
 static func _when(img: Image, sp: Dictionary, month: int, hour: float, y: int) -> int:
 	var W := img.get_width()
-	var inner := mini(W - 2 * M, 300)
-	var x0 := (W - inner) / 2
+	var x0 := PixelArt.margin(W)
+	var inner := W - 2 * x0
 	_write(img, "g9", String(Texts.get_text("when_title")), _c("ink"), x0, y)
 	var st := Texts.status(sp, month, hour)
 	var s := PixelArt.text("g9", st, _c("seal"))
@@ -249,6 +252,7 @@ static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: in
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(_c("paper"))
 	var back := band(img, number, total, back_to)
+	var M := PixelArt.margin(W)
 	var board := Rect2i(M, 46, W - 2 * M, 190)
 	_box(img, board, _c("paper_lo"), _c("crease"))
 	var tex: Texture2D = sp["tex"]["stand"]
@@ -339,6 +343,22 @@ const CARD_EDGE := 15
 
 ## 남에게 보내는 엽서: 찍은 사진, 새 이름, 모습과 별, 찍은 때, 앱 이름. 사진 한 장을 온전한 그림 한 장으로 만든다.
 static func postcard(sp: Dictionary, slot: String, rec: Dictionary, photo: Image) -> Image:
+	var img := postcard_paper(sp, slot, rec)
+	img.resize(CARD_W * CARD_PX, img.get_height() * CARD_PX, Image.INTERPOLATE_NEAREST)
+	var big := photo.duplicate() as Image
+	big.convert(Image.FORMAT_RGBA8)
+	var side := (CARD_W - 2 * CARD_EDGE) * CARD_PX
+	var k := ceili(float(side) / big.get_width())   # 정수배로 키운 뒤 조금 줄여서 칸이 또렷하게
+	big.resize(big.get_width() * k, big.get_height() * k, Image.INTERPOLATE_NEAREST)
+	if big.get_width() != side:
+		big.resize(side, side, Image.INTERPOLATE_BILINEAR)
+	img.blit_rect(big, Rect2i(0, 0, side, side), Vector2i(CARD_EDGE, CARD_EDGE) * CARD_PX)
+	img.convert(Image.FORMAT_RGB8)
+	return img
+
+
+## 엽서에서 사진을 뺀 종이 (한 칸 = 1화소).
+static func postcard_paper(sp: Dictionary, slot: String, rec: Dictionary) -> Image:
 	var inner := CARD_W - 2 * CARD_EDGE
 	var img := Image.create_empty(CARD_W, CARD_H + 100, false, Image.FORMAT_RGBA8)
 	img.fill(Color("fffdf6"))
@@ -356,18 +376,7 @@ static func postcard(sp: Dictionary, slot: String, rec: Dictionary, photo: Image
 	var logo := (load("res://assets/splash/name_%s.png" % Texts.current()) as Texture2D).get_image()
 	logo.convert(Image.FORMAT_RGBA8)
 	PixelArt.put(img, logo, Vector2i(frame.end.x - logo.get_width(), y + 9 - logo.get_height()))
-	img = img.get_region(Rect2i(0, 0, CARD_W, maxi(CARD_H, y + 9 + CARD_EDGE)))
-	img.resize(CARD_W * CARD_PX, img.get_height() * CARD_PX, Image.INTERPOLATE_NEAREST)
-	var big := photo.duplicate() as Image
-	big.convert(Image.FORMAT_RGBA8)
-	var side := inner * CARD_PX
-	var k := ceili(float(side) / big.get_width())   # 정수배로 키운 뒤 조금 줄여서 칸이 또렷하게
-	big.resize(big.get_width() * k, big.get_height() * k, Image.INTERPOLATE_NEAREST)
-	if big.get_width() != side:
-		big.resize(side, side, Image.INTERPOLATE_BILINEAR)
-	img.blit_rect(big, Rect2i(0, 0, side, side), frame.position * CARD_PX)
-	img.convert(Image.FORMAT_RGB8)
-	return img
+	return img.get_region(Rect2i(0, 0, CARD_W, maxi(CARD_H, y + 9 + CARD_EDGE)))
 
 
 # ---- 목표 쪽 ----

@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 		var worst := 0.0
 		for v in frame_ms:
 			worst = maxf(worst, v)
-		var hour: float = main.clock_hour
+		var hour: float = main.sky_hour
 		fps_label.text = "%d fps · 가장 느린 프레임 %d ms · %s · %s %s" % [Engine.get_frames_per_second(), int(round(worst)),
 			Layout.SET_LABELS.get(main.scene_set, ""), TimeOfDay.format(hour), TimeOfDay.LABELS[TimeOfDay.phase(hour)]]
 		fps_label.size = fps_label.get_combined_minimum_size()
@@ -168,4 +168,5 @@ func _update_info() -> void:
 		Layout.SET_LABELS.get(main.scene_set, ""), int(scene.x), int(scene.y), int(round(cells.x)), int(round(cells.y)),
 		int(vs.x), int(vs.y), main.bg_px, main.bg_px * main.bird_cell(),
 		dens, "폰 크기(세로 고정)" if App.is_phone_now() else "큰 화면(모든 방향)"]
-	info_label.text += " · 시각 %s (기기 시계)" % TimeOfDay.format(main.clock_hour)
+	info_label.text += " · 색표의 시각 %s (기기 %s, 오늘 해 %s~%s)" % [TimeOfDay.format(main.sky_hour), TimeOfDay.format(TimeOfDay.real_hour()),
+			TimeOfDay.format(main.sun.x), TimeOfDay.format(main.sun.y)]

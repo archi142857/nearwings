@@ -75,6 +75,39 @@ func _contrast(baked: Dictionary, hour: float, area: Rect2, line: Color) -> floa
 	return out[out.size() / 2]
 
 
+## 해 뜨고 지는 때: 천문연구원의 서울 표와 2분 안에서 맞는다 (시, 분).
+func test_sun_times_match_the_almanac() -> void:
+	for row: Array in [[3, 21, 6, 35, 18, 44], [6, 21, 5, 11, 19, 57], [9, 23, 6, 20, 18, 29], [12, 22, 7, 43, 17, 17]]:
+		var sun := TimeOfDay.sun_times(row[0], row[1])
+		near(sun.x, row[2] + row[3] / 60.0, 2.0 / 60.0, "%d월 %d일 해 뜨는 때 %s" % [row[0], row[1], TimeOfDay.format(sun.x)])
+		near(sun.y, row[4] + row[5] / 60.0, 2.0 / 60.0, "%d월 %d일 해 지는 때 %s" % [row[0], row[1], TimeOfDay.format(sun.y)])
+
+
+## 색표의 시각: 해 뜨는 때는 새벽, 지는 때는 해 질 녘 색이 가장 짙고, 앞뒤 75분과 90분은 어느 달이나 같다. 하루에 한 바퀴를 거꾸로 가거나 건너뛰지 않고 돈다.
+func test_sky_follows_the_sun() -> void:
+	for month in range(1, 13):
+		for day: int in [1, 15, 28]:
+			var what := "%d월 %d일" % [month, day]
+			var sun := TimeOfDay.sun_times(month, day)
+			near(TimeOfDay.sky_hour(sun.x, sun), TimeOfDay.DAWN, 0.001, what + " 해 뜨는 때")
+			near(TimeOfDay.sky_hour(sun.y, sun), TimeOfDay.EVENING, 0.001, what + " 해 지는 때")
+			near(TimeOfDay.sky_hour(sun.x - 1.25, sun), 4.5, 0.001, what + " 뜨기 75분 전까지 밤")
+			near(TimeOfDay.sky_hour(sun.x + 1.25, sun), 7.0, 0.001, what + " 뜬 지 75분 뒤부터 낮")
+			near(TimeOfDay.sky_hour(sun.y - 1.5, sun), 17.0, 0.001, what + " 지기 90분 전까지 낮")
+			near(TimeOfDay.sky_hour(sun.y + 1.5, sun), 20.0, 0.001, what + " 진 지 90분 뒤부터 밤")
+			eq(TimeOfDay.phase(TimeOfDay.sky_hour(12.5, sun)), "day", what + " 한낮")
+			eq(TimeOfDay.phase(TimeOfDay.sky_hour(0.5, sun)), "night", what + " 한밤")
+			var before := TimeOfDay.sky_hour(0.0, sun)
+			var turned := 0.0
+			for i in range(1, 24 * 12 + 1):
+				var now := TimeOfDay.sky_hour(i / 12.0, sun)
+				var step := fposmod(now - before, 24.0)
+				check(step > 0.02 and step < 0.2, "%s %s: 5분에 %.3f시간 간다" % [what, TimeOfDay.format(i / 12.0), step])
+				turned += step
+				before = now
+			near(turned, 24.0, 0.001, what + " 하루에 한 바퀴")
+
+
 func test_real_hour_is_device_clock() -> void:
 	var t := Time.get_time_dict_from_system()
 	var h := TimeOfDay.real_hour()

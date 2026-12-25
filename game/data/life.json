@@ -27,7 +27,7 @@
       "en": "Preening"
      },
      "desc": {
-      "ko": "꼬리의 푸른빛은 색소의 색이 아니다. 깃 속에 층층이 쌓인 알갱이가 빛을 되비추는 것이라, 보는 방향에 따라 빛깔이 바뀐다.",
+      "ko": "꼬리의 푸른빛은 색소에서 나오지 않는다. 깃 속에 층층이 쌓인 알갱이가 빛을 반사해서 생기며, 보는 방향에 따라 색이 달라진다.",
       "en": "The blue-green of its tail is not a pigment colour. Tiny grains stacked in layers inside each feather bounce the light back, so the shade shifts as the bird moves."
      },
      "on": [],
@@ -96,7 +96,7 @@
       "en": "Eating a red berry"
      },
      "desc": {
-      "ko": "열매를 통째로 삼키면 씨앗은 멀쩡한 채 똥으로 나온다. 나무는 열매를 내주고 씨앗을 멀리 심는 셈이다.",
+      "ko": "열매를 통째로 삼키면 씨앗은 멀쩡한 채 똥으로 나온다. 덕분에 나무는 씨앗을 먼 곳까지 퍼뜨린다.",
       "en": "It swallows berries whole, and the seeds come out unharmed in its droppings. The tree pays in fruit to have its seeds planted far away."
      },
      "on": [],
@@ -184,7 +184,7 @@
       "en": "Pecking"
      },
      "desc": {
-      "ko": "풀씨를 쪼다가도 자주 고개를 들어 둘레를 살핀다. 여럿이 모이면 망보는 눈이 많아져서 저마다 더 오래 먹는다.",
+      "ko": "풀씨를 쪼다가도 자주 고개를 들어 주위를 살핀다. 여럿이 모이면 망보는 눈이 많아져서 모두 더 오래 먹을 수 있다.",
       "en": "Between pecks it keeps looking up to check for danger. In a flock there are more eyes on watch, so each bird gets more time to eat."
      },
      "on": [],
@@ -252,8 +252,8 @@
       "en": "Bowing"
      },
      "desc": {
-      "ko": "인사가 아니라 사랑 고백이다. 수컷이 목을 부풀리고 암컷 쪽으로 고개를 꾸벅꾸벅 숙인다.",
-      "en": "This is courtship, not good manners. The male puffs out his neck and bows to the female again and again."
+      "ko": "수컷이 암컷에게 구애하는 몸짓이다. 목을 부풀리고 암컷 쪽으로 고개를 꾸벅꾸벅 숙인다.",
+      "en": "This is how a male courts a female. He puffs out his neck and bows to her again and again."
      },
      "on": [],
      "feet": [15.5, 19],
@@ -287,8 +287,8 @@
       "en": "Preening"
      },
      "desc": {
-      "ko": "검은 색소가 든 깃은 흰 깃보다 단단해서 덜 닳는다. 까만 옷은 튼튼한 옷이기도 하다.",
-      "en": "Feathers with black pigment are harder than white ones and wear out more slowly. Dressing in black is also dressing to last."
+      "ko": "검은 색소가 든 깃은 흰 깃보다 단단해서 덜 닳는다.",
+      "en": "Feathers with black pigment are harder than white ones and wear out more slowly."
      },
      "on": [],
      "feet": [12, 27],
@@ -340,8 +340,8 @@
       "en": "Pecking"
      },
      "desc": {
-      "ko": "봄과 여름에는 벌레와 거미를, 가을과 겨울에는 씨앗과 열매를 찾아 쫀다. 철마다 차림표가 바뀌는 셈이다.",
-      "en": "In spring and summer it picks at insects and spiders, in autumn and winter at seeds and berries. The menu changes with the seasons."
+      "ko": "봄과 여름에는 벌레와 거미를, 가을과 겨울에는 씨앗과 열매를 찾아 쫀다.",
+      "en": "In spring and summer it picks at insects and spiders, in autumn and winter at seeds and berries."
      },
      "on": [],
      "feet": [10, 14],
@@ -496,7 +496,7 @@
       "en": "Fluffing up"
      },
      "desc": {
-      "ko": "추우면 깃을 부풀려 그 사이에 따뜻한 공기를 가둔다. 살이 찐 게 아니라 두꺼운 외투를 입은 것이다.",
+      "ko": "추우면 깃을 부풀려 그 사이에 따뜻한 공기를 가둔다. 살이 찐 것처럼 보이지만 부푼 깃이다.",
       "en": "In the cold it puffs up its feathers to trap a layer of warm air. It has not put on weight, only a thicker coat."
      },
      "on": [],
@@ -601,7 +601,7 @@
       "en": "Preening"
      },
      "desc": {
-      "ko": "가운데 발톱에 빗살 같은 톱니가 있다. 물고기를 먹다 묻은 미끈한 것을 깃 가루로 뭉친 뒤 이 발톱으로 빗어 낸다.",
+      "ko": "가운데 발톱에 빗살 같은 톱니가 있다. 물고기를 먹다 묻은 점액을 깃 가루로 뭉친 뒤 이 발톱으로 빗어 낸다.",
       "en": "The claw of its middle toe has teeth like a comb. It dusts fish slime with powder from its own feathers, then combs the lumps away."
      },
      "feet": [19, 54],
@@ -640,7 +640,7 @@
     "en": "Dark stripe below the eye"
    },
    "hint": {
-    "ko": "하늘 한곳에 멈춘 듯 떠 있는 새가 있다면 바로 그 새다. 한낮에, 그리고 겨울에 조금 더 자주 보인다.",
+    "ko": "하늘 한곳에 멈춘 듯 떠 있는 새다. 한낮과 겨울에 조금 더 자주 보인다.",
     "en": "If a bird seems to hang still in the sky, that is the one. Look up by day, a little more often in winter."
    },
    "acts": [
@@ -671,10 +671,10 @@
       "ko": "맞바람에 몸을 싣고 날개를 쳐서 한자리에 뜬다. 몸은 흔들려도 머리는 거의 움직이지 않아 풀밭의 들쥐를 놓치지 않는다.",
       "en": "Facing into the wind, it beats its wings to stay in one spot. Its body sways but its head hardly moves, so it can keep its eyes on a vole in the grass."
      },
-     "air": true,
-     "hover": true,
      "feet": [28, 31],
-     "seq": [[1, 90], [2, 90]]
+     "seq": [[1, 90], [2, 90]],
+     "air": true,
+     "hover": true
     }
    ],
    "pass": 0.6
@@ -777,9 +777,9 @@
       "ko": "날면서 입을 벌려 물을 한 모금 뜬다. 목욕도 날다가 물에 몸을 살짝 담그는 것으로 끝낸다.",
       "en": "It scoops up a mouthful of water without stopping. It bathes the same way, with a quick dip in mid-flight."
      },
-     "air": true,
      "feet": [9, 26],
-     "seq": [[1, 90], [2, 90]]
+     "seq": [[1, 90], [2, 90]],
+     "air": true
     }
    ],
    "pass": 0.6
@@ -798,7 +798,7 @@
     "en": "Blue back, orange belly"
    },
    "hint": {
-    "ko": "따뜻한 계절, 말뚝이나 갈대에 앉아 물속을 내려다보는 작고 파란 새다. 눈치가 빨라 금세 날아간다.",
+    "ko": "따뜻한 계절에 말뚝이나 갈대에 앉아 물속을 내려다보는 작고 파란 새다. 눈치가 빨라 금세 날아간다.",
     "en": "A small, brilliant blue bird that watches the water from a post or a reed in the warm months. It is quick to take fright."
    },
    "acts": [
@@ -811,7 +811,7 @@
       "en": "Head bobbing"
      },
      "desc": {
-      "ko": "고개를 까딱이며 물고기까지의 거리를 잰다. 물속의 것은 실제보다 얕아 보여서 겨냥이 쉽지 않다.",
+      "ko": "고개를 까딱이며 물고기까지의 거리를 잰다. 물속의 물고기는 실제보다 얕은 곳에 있는 것처럼 보여서 겨냥하기 쉽지 않다.",
       "en": "It bobs its head to judge how far away a fish is. Things under water look shallower than they are, so the aim is tricky."
      },
      "feet": [10, 19],
@@ -861,7 +861,7 @@
       "en": "Napping"
      },
      "desc": {
-      "ko": "갈매기는 자다가도 이따금 눈을 떠 둘레를 살핀다. 옆에 있는 새가 두리번거리면 저도 덜 잔다.",
+      "ko": "갈매기는 자다가도 이따금 눈을 떠 주위를 살핀다. 옆에 있는 새가 두리번거리면 덩달아 덜 잔다.",
       "en": "Gulls open their eyes now and then even while asleep. If the neighbours are on edge, they sleep less too."
      },
      "feet": [12, 24],
@@ -970,7 +970,7 @@
       "en": "Preening"
      },
      "desc": {
-      "ko": "가까이 보면 그냥 검은 새가 아니다. 등의 깃은 구릿빛이고, 깃마다 검은 테를 둘러 비늘을 덮은 듯하다.",
+      "ko": "가까이에서 보면 온통 검지는 않다. 등의 깃은 구릿빛이고 깃마다 검은 테를 둘러 비늘을 덮은 듯하다.",
       "en": "Seen up close it is not simply black. The feathers on its back are bronze, each one edged in black like a scale."
      },
      "feet": [12, 43],
@@ -1026,8 +1026,8 @@
       "en": "Head bobbing"
      },
      "desc": {
-      "ko": "꾸벅 숙인 고개는 인사가 아니라 제 땅을 지키는 몸짓이다. 겨울에는 암컷과 수컷도 따로 땅을 나눠 갖는다.",
-      "en": "That little bow is not a greeting but a way of guarding its patch. In winter even males and females keep separate territories."
+      "ko": "고개를 꾸벅 숙이는 것은 자기 땅을 지키는 몸짓이다. 겨울에는 암컷과 수컷도 땅을 따로 나눠 갖는다.",
+      "en": "That little bow is a way of guarding its patch. In winter even males and females keep separate territories."
      },
      "feet": [11.5, 14],
      "seq": [[1, 420], [2, 170], [1, 260], [2, 170], [1, 520], [0, 500]]
@@ -1041,7 +1041,7 @@
       "en": "Tail quivering"
      },
      "desc": {
-      "ko": "꼬리를 파르르 떨며 여기가 제 자리라고 알린다. 거울에 비친 제 모습에도 덤빌 만큼 제 땅을 아낀다.",
+      "ko": "꼬리를 파르르 떨며 여기가 자기 자리라고 알린다. 거울에 비친 제 모습에도 덤빌 만큼 자기 땅을 지키려 한다.",
       "en": "The trembling tail says that this spot is taken. It guards its patch so fiercely that it will attack its own reflection in a mirror."
      },
      "feet": [8.5, 13],
@@ -1076,8 +1076,8 @@
       "en": "Hunched nap"
      },
      "desc": {
-      "ko": "해가 진 뒤에 사냥하는 새라 낮에는 목을 파묻고 존다. 남들이 자러 가는 저녁이 이 새에게는 아침이다.",
-      "en": "It hunts after dark, so by day it sinks its head into its shoulders and dozes. Its morning starts when everyone else goes to bed."
+      "ko": "해가 진 뒤에 사냥하는 새라 낮에는 목을 파묻고 존다.",
+      "en": "It hunts after dark, so by day it sinks its head into its shoulders and dozes."
      },
      "feet": [20, 36],
      "seq": [[1, 2600], [2, 1100]]
@@ -1091,7 +1091,7 @@
       "en": "Stretching its neck"
      },
      "desc": {
-      "ko": "목이 없는 것이 아니라 접어 둔 것이다. 사냥할 때면 감춰 둔 목이 쭉 늘어나 딴 새처럼 보인다.",
+      "ko": "평소에는 목을 접고 있어서 목이 없는 것처럼 보인다. 사냥할 때면 접어 둔 목이 쭉 늘어나 다른 새처럼 보인다.",
       "en": "It does have a neck, just folded out of sight. When it hunts, the neck stretches out and it looks like a different bird."
      },
      "feet": [36, 46],

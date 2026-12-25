@@ -139,16 +139,16 @@ func run(main_node: Node) -> void:
 	for b: Control in [cu.shutter, cu.lens_btn, cu.swap_btn]:
 		_check(not cu.hint.get_rect().intersects(b.get_rect()), "카메라 안내가 단추와 겹치지 않는다")
 	_check(not main.bino_ui.hint.get_rect().intersects(cu.swap_btn.get_rect()), "쌍안경 안내가 도구 바꾸기 단추와 겹치지 않는다")
-	var day_hour: float = main.clock_hour   # 해가 지면 괄호와 화살표가 밝은 색으로 바뀌고, 날이 밝으면 돌아온다
-	main.clock_hour = 22.0
+	var day_hour: float = main.sky_hour   # 해가 지면 괄호와 화살표가 밝은 색으로 바뀌고, 날이 밝으면 돌아온다
+	main.sky_hour = 22.0
 	await _wait(main.LINE_SEC + 0.2)
 	_check(cu.finder.color.is_equal_approx(PixelArt.COL["tag"]) and bag.arrows_lit.visible and bag.arrows.modulate.a < 0.01, "밤에는 괄호와 화살표가 밝다")
-	main.clock_hour = day_hour
+	main.sky_hour = day_hour
 	await _wait(main.LINE_SEC + 0.2)
 	_check(cu.finder.color.is_equal_approx(PixelArt.COL["ink"]) and not bag.arrows_lit.visible, "낮에는 괄호와 화살표가 먹색이다")
 
 	# 7. 앉은 새를 괄호에 두면 초점이 맞고, 셔터를 누르면 사진과 별이 도감의 그 모습 칸에 남고 인화지가 나온다
-	var target := await _perched_bird()
+	var target := await _perched_bird(true)
 	if target == null:
 		_fail("셔터: 화면 안에 앉은 새가 없어 시험하지 못했다")
 	else:
@@ -523,11 +523,13 @@ func run(main_node: Node) -> void:
 		_check(dex.plate_open() and again.has_point(Rect2(dex.page["board"]).get_center() * dex.u) and again.end.x <= size.x, "도판을 붙인 채 돌려도 그림판 자리에 있다: %s" % str(again))
 		_check_true_size("도감을 편 채 돌리기", [dex.band, dex.tabs, dex.page_pic, dex.page_tabs, dex.plate_card])
 
-	# 16. 게임 시각은 기기 시계다 (결정 기록 2026-10-23). --hour로 멈춘 것을 풀면 기기 시각으로 간다
+	# 16. 게임 시각은 기기 시계다 (결정 기록 2026-10-23). --hour로 멈춘 것을 풀면 기기 시각을 오늘의 해에 맞춘 때로 간다
 	main.clock_frozen = false
 	await _frames(2)
-	var dh := absf(main.clock_hour - TimeOfDay.real_hour())
-	_check(minf(dh, 24.0 - dh) < 1.0 / 60.0, "게임 시각은 기기 시계 (%s, 기기 %s)" % [TimeOfDay.format(main.clock_hour), TimeOfDay.format(TimeOfDay.real_hour())])
+	var today := Time.get_date_dict_from_system()
+	var by_sun := TimeOfDay.sky_hour(TimeOfDay.real_hour(), TimeOfDay.sun_times(int(App.args.get("month", today["month"])), int(App.args.get("day", today["day"]))))
+	var dh := absf(main.sky_hour - by_sun)
+	_check(minf(dh, 24.0 - dh) < 2.0 / 60.0, "게임 시각은 기기 시계 (색표의 시각 %s, 기기 %s이면 %s)" % [TimeOfDay.format(main.sky_hour), TimeOfDay.format(TimeOfDay.real_hour()), TimeOfDay.format(by_sun)])
 
 	_check(App.buzzed.has("shot") and App.buzzed.has("stamp"), "진동: 셔터와 도장에서 부른다 (%s)" % str(App.buzzed.keys()))
 	_heard("끝", [])
@@ -719,10 +721,10 @@ func _dex_pages(vs: Vector2) -> void:
 
 
 ## 화면 안에 앉아 있는 새. 1초쯤 기다려도 없으면 하나 앉힌다.
-func _perched_bird() -> Bird:
+func _perched_bird(centred := false) -> Bird:
 	for tries in 60:
 		for b in main.spawner.active_birds():
-			if b.state == Bird.State.PERCHED and b.go_t < 0.0 and main.play_rect().encloses(b.drawn_rect()):
+			if b.state == Bird.State.PERCHED and b.go_t < 0.0 and main.play_rect().encloses(b.drawn_rect()) and (not centred or _can_centre(b)):
 				b.stay = 60.0
 				return b
 		if tries >= 5:
@@ -739,6 +741,16 @@ func _birds(on: bool) -> void:
 		for b in main.spawner.active_birds():
 			b.queue_free()
 		await _frames(2)
+
+
+## 지금 렌즈로 새를 가운데에 맞출 수 있는지. 큰 화면의 맨 아래에 앉은 새는 긴 렌즈로 바꿔야 가운데에 온다.
+func _can_centre(b: Bird) -> bool:
+	var cu: Node = main.capture_ui
+	var was: Vector2 = cu.finder.get_rect().get_center()
+	_aim_finder(b)
+	var ok: bool = Shot.grade(b.seen_rect(), cu.finder_world_rect(), true)["center"]
+	cu.move_finder_to(was)
+	return ok
 
 
 func _aim_finder(b: Bird) -> void:

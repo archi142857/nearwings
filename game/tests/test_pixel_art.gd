@@ -131,6 +131,10 @@ func test_dex_pages_match_design() -> void:
 	db.load_text("res://data/dex_ko.json", "ko")
 	Texts.lang = "ko"
 	var e := {"first": "2026-11-04", "seen": 3, "photo": 1, "seen_first": "2026-11-04", "photo_first": "2026-11-04"}
+	# 디자인 원본(2026-11-28)에는 고치기 전의 글이 그려져 있다. 견줄 때만 그 글로 그린다 (지금 글은 dex_ko.json)
+	var then := {"length": "약 28cm", "status": "텃새", "note": "(봄·가을에 지나가는 무리도 많다)",
+			"desc": "잿빛 몸에 귀 언저리의 밤색 무늬가 표시다. 시끄러운 목소리로 자주 울고, 나무 위를 오가며 열매와 벌레를 먹는다."}
+	db.by_id["hypsipetes_amaurotis"]["text"]["ko"] = then
 	var page := PixelArt.dex_page(db.by_id["hypsipetes_amaurotis"], e, 2, 10, 270, 600)
 	_same_outside_board(page["img"], _ref("dex_jikbakguri_done_1x.png"), "도감 쪽 완성(직박구리)")
 	var e2 := {"first": "2026-11-04", "seen": 0, "photo": 1, "photo_first": "2026-11-04"}
