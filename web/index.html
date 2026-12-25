@@ -19,6 +19,8 @@ body { margin: 0; background: var(--bg); color: var(--text2); font: 400 1rem/1.6
 .en { margin: 0 0 16px; color: var(--text3); font-size: .875rem; letter-spacing: .04em; }
 .lead { margin: 0 auto 32px; max-width: 26rem; color: var(--text); }
 nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
+section { margin-top: 40px; }
+section .lead { margin-bottom: 16px; }
 nav a { display: inline-flex; align-items: center; min-height: 48px; color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong);
   text-underline-offset: 3px; }
 a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
@@ -31,6 +33,10 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 <p class="en">NearWings</p>
 <p class="lead">내 주변에 실제로 사는 새를 쌍안경으로 알아보고 사진으로 남기는 탐조 도감 게임이에요.</p>
 <nav aria-label="안내"><a href="privacy/">개인정보 처리방침</a><a href="terms/">이용약관</a><a href="support/">문의</a></nav>
+<section lang="en">
+<p class="lead">Spot real birds that live near you, identify them and keep a field guide.</p>
+<nav aria-label="Information"><a href="en/privacy/">Privacy policy</a><a href="en/terms/">Terms of use</a><a href="en/support/">Contact</a></nav>
+</section>
 </div>
 </body>
 </html>

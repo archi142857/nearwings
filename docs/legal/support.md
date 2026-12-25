@@ -1,5 +1,6 @@
 <!-- 웹에 올리는 문의 페이지의 원문(컨셉 세션, 2026-11-28, update08). TT Wizard의 문의 페이지(tt-wizard docs/legal/support.md)와 같은 짜임으로 썼다.
-     tools/legal_pages.py 가 web/support/index.html 로 만든다(https://archi142857.github.io/nearwings/support/). -->
+     tools/legal_pages.py 가 web/support/index.html 로 만든다(https://archi142857.github.io/nearwings/support/).
+     글을 고치면 영어 번역(support-en.md)의 같은 자리도 고친다. -->
 
 ### 문의
 
@@ -16,7 +17,7 @@ sanger.lee138@gmail.com
 아래 사항을 함께 알려 주시면 더 빨리 수정할 수 있습니다.
 
 - 기기 이름과 안드로이드 버전
-- 앱 버전: 기기 설정의 앱 정보에서 새바라기를 누르면 볼 수 있습니다(메뉴 이름은 기기에 따라 다릅니다).
+- 앱 버전: 설정 화면의 맨 아래에 있습니다. 가방을 열고 오른쪽 위의 톱니를 누르면 설정 화면이 열립니다.
 - 문제가 발생한 화면, 누른 항목과 그 결과
 - 화면 캡처
 
