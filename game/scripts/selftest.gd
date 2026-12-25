@@ -153,9 +153,7 @@ func run(main_node: Node) -> void:
 		_fail("셔터: 화면 안에 앉은 새가 없어 시험하지 못했다")
 	else:
 		var id: String = target.sp["id"]
-		target.mind.alarm = 0.0
-		target.mind.rest = 60.0   # 시험하는 동안 행동을 시작하지 않게
-		target._stop()
+		_keep_still(target)
 		await _frames(2)
 		_check(_feet_on_perch(target), "앉은 %s의 발이 앉은 점에 있다" % target.sp["ko"])
 		var at: Vector2 = main.to_screen(target.seen_rect().get_center())   # 멀리 있던 뷰파인더가, 새를 조금 비껴 눌러도 닿는 순간 그 새에 맞는다
@@ -212,14 +210,17 @@ func run(main_node: Node) -> void:
 		var acts: Array = target.act_options()
 		if not acts.is_empty():
 			target.keep_doing(acts[0]["id"])
-			await _until(func() -> bool: return is_instance_valid(target) and target.act_picture() > 0, 3.0)
+			for k in 180:
+				if target.act_picture() > 0:
+					break
+				await _frames(1)
+			target.set_process(false)   # 행동 사이에는 앉은 그림도 나온다. 행동 그림인 채로 찍는다
 			var slot := target.slot()
 			_aim_finder(target)
 			await _click(cu.shutter.get_rect().get_center())
 			_check(slot in ["common", "special"] and main.collection.has_slot(id, slot), "행동하는 %s를 찍으면 %s 칸에 남는다" % [target.sp["ko"], slot])
-			target.mind.act = ""
-			target._stop()
-			target.mind.rest = 60.0
+			target.set_process(true)
+			_keep_still(target)
 			await _wait(0.8)
 
 		# 7-3. 많이 놀라면 경계 자세를 먼저 보이고, 그래도 놀라게 하면 날아간다
@@ -237,7 +238,8 @@ func run(main_node: Node) -> void:
 	var fc0: Vector2 = cu.finder.get_rect().get_center()
 	var tap := Vector2(vs.x * (0.75 if fc0.x < vs.x * 0.5 else 0.25), vs.y * 0.45)
 	_press(tap, true)
-	await _wait(0.5)
+	await _frames(2)
+	await _until(func() -> bool: return Time.get_ticks_msec() - main.touch_ms > main.TAP_MS + 50, 3.0)   # 게임이 재는 시계로 (화면이 끊기면 0.5초를 기다려도 짧게 누른 것이 된다)
 	_press(tap, false)
 	await _frames(2)
 	_check(cu.finder.get_rect().get_center().distance_to(fc0) < 1.0, "손가락을 오래 대고 있다가 떼면 겨눈 것이 그대로다")
@@ -402,9 +404,7 @@ func run(main_node: Node) -> void:
 	if bird == null:
 		_fail("쌍안경: 화면 안에 앉은 새가 없어 시험하지 못했다")
 	else:
-		bird.mind.alarm = 0.0
-		bird.mind.rest = 60.0
-		bird._stop()
+		_keep_still(bird)
 		await _frames(2)
 		_check(_feet_on_perch(bird), "앉은 %s의 발이 앉은 점에 있다" % bird.sp["ko"])
 		var photographed: bool = main.collection.has_photo(bird.sp["id"])
@@ -429,6 +429,7 @@ func run(main_node: Node) -> void:
 			_check(main.collection.has_watched(bird.sp["id"], act_id), "쌍안경: %s의 행동(%s)을 지켜보면 적힌다" % [bird.sp["ko"], act_id])
 			main.sound.played.clear()
 		if is_instance_valid(bird) and bird.state == Bird.State.PERCHED:
+			_keep_still(bird)
 			main.bino_aim = Binoculars.clamp_aim(bird.seen_rect().get_center() + Vector2(24.0, -14.0), main.view_rect())
 			await _frames(2)
 			await _click(main.to_screen(bird.seen_rect().get_center()))
@@ -732,6 +733,16 @@ func _perched_bird(centred := false) -> Bird:
 			main.spawner._spawn(main.view_rect(), true)
 		await _wait(0.2)
 	return null
+
+
+## 새를 가만히 앉혀 둔다: 하던 것을 그치고, 시험하는 동안 다른 행동을 하거나 폴짝 뛰거나 돌아서지 않는다 (물에 뜬 새는 천천히 떠다닌다).
+## 그냥 두면 겨눈 뒤 초점이 맞는 사이에 자리를 옮겨 괄호 가운데를 벗어날 수 있다.
+func _keep_still(b: Bird) -> void:
+	b.mind.alarm = 0.0
+	b.mind.act = ""
+	b.mind.rest = 60.0
+	b._stop()
+	b.idle_left = 60.0
 
 
 ## 새를 모두 내보내고 새로 오지 않게 한다(false). 빈 곳을 누르는 시험에서 마침 그 자리에 온 새를 누르지 않게. true면 다시 온다.
