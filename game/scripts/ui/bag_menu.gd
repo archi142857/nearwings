@@ -66,7 +66,6 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 	shadow_mat.set_shader_parameter("silhouette", 1.0)
 	data = JSON.parse_string(FileAccess.get_file_as_string(DIR + "/bag.json"))
 	shadow_mat.set_shader_parameter("silhouette_color", Color(String(data["tool_shadow"]["color"])))
-	base_img = _load(data["bag"]).get_image()
 	tool_k = float(data["tool_cell_px"]) / BagLayout.DESIGN_PX
 
 	root = Node2D.new()
@@ -80,11 +79,10 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 	bag_root.add_child(bag_sprite)
 	for t in data["tools"]:
 		var id := String(t["id"])
-		var art_tex := _tex(t["art"])
 		var it := {
-			"shadow": _sprite(art_tex, shadow_mat),
-			"art": _sprite(art_tex, sharp_mat),
-			"tag": _sprite(_tex(t["tag"]), sharp_mat),
+			"shadow": _sprite(null, shadow_mat),
+			"art": _sprite(null, sharp_mat),
+			"tag": _sprite(null, sharp_mat),
 			"art_k": _cell_k(t["art"]),
 			"tag_k": _cell_k(t["tag"]),
 		}
@@ -98,13 +96,9 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 	lit_mat.set_shader_parameter("silhouette_color", PixelArt.COL["tag"])
 	arrows_lit = _sprite(_tex("arrows"), lit_mat)
 	root.add_child(arrows_lit)
-	if not Texts.ko():   # 영어 화면: 같은 틀에 영어 이름
-		for id in order:
-			tag_en[id] = PixelArt.texture(PixelArt.bag_tag(String(Texts.BAG_TAGS_EN.get(id, id))))
-			items[id]["tag"].texture = tag_en[id]
 	news = _sprite(PixelArt.texture(FieldArt.news_dot()), sharp_mat)
 	items["dogam"]["tag"].add_child(news)
-	news.position = Vector2(items["dogam"]["tag"].texture.get_width() - 4, -3)
+	dress()
 	refresh_news()
 
 	if App.args.has("bag"):
@@ -113,6 +107,22 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 		lift = BagLayout.bag_progress(look)
 		phase = Phase.OPEN if look >= 1.0 else (Phase.CLOSED if look <= 0.0 else Phase.DRAG)
 		tags_a = 1.0 if phase == Phase.OPEN else 0.0
+
+
+## 글자가 든 그림을 지금 언어로 입힌다: 가방 라벨, 도감 표지, 이름표. 설정에서 언어를 바꾸면 다시 부르고 on_resized로 자리를 다시 셈한다.
+func dress() -> void:
+	base_img = _load(data["bag"]).get_image()
+	tag_en.clear()
+	for t in data["tools"]:
+		var id := String(t["id"])
+		var art := _tex(t["art"])
+		items[id]["shadow"].texture = art
+		items[id]["art"].texture = art
+		if not Texts.ko():   # 영어 화면: 같은 틀에 영어 이름
+			tag_en[id] = PixelArt.texture(PixelArt.bag_tag(String(Texts.BAG_TAGS_EN.get(id, id))))
+		items[id]["tag"].texture = tag_en.get(id, _tex(t["tag"]))
+	news.position = Vector2(items["dogam"]["tag"].texture.get_width() - 4, -3)
+	refresh_cover(main.collection)
 
 
 func _tex(key: String) -> Texture2D:

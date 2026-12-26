@@ -1,6 +1,7 @@
 class_name Texts
 extends RefCounted
-## 화면 글. 기기 언어가 한국어면 한국어, 그 밖은 영어(로딩 화면 이름과 같은 규칙, 실행 인자 --lang=ko|en).
+## 화면 글. 설정에서 고른 언어를 쓰고, 고르지 않았으면 기기 언어를 따른다(한국어면 한국어, 그 밖은 영어).
+## 실행 인자 --lang=ko|en은 기기 언어를 이것으로 친다.
 ## 영어 글은 컨셉 세션이 정한 것이다(`05_도감 글.md` '영어 화면 글', 2026-12-24).
 
 const T := {
@@ -13,6 +14,7 @@ const T := {
 	"back_bag": ["‹ 가방", "‹ Bag"],
 	"back_dex": ["‹ 도감", "‹ Guide"],
 	"back_park": ["‹ 공원", "‹ Park"],
+	"put_away": ["‹ 도구 넣기", "‹ Put away"],
 	"done_count": ["완성 %d", "%d complete"],
 	"unknown": ["???", "???"],
 	"seen_caption": ["동정 · %d번", "Identified × %d"],
@@ -29,6 +31,8 @@ const T := {
 	"ambience": ["환경음", "Ambience"],
 	"sfx": ["효과음", "Effects"],
 	"haptics": ["진동", "Vibration"],
+	"language": ["언어", "Language"],
+	"device_language": ["기기 언어", "Device"],
 	"on": ["켬", "On"],
 	"off": ["끔", "Off"],
 	"credits": ["출처와 라이선스", "Credits and licences"],
@@ -100,11 +104,13 @@ const T := {
 	"bingo_sub": ["사진을 찍으면 맞는 칸이 채워져요", "Each photo fills the squares it matches"],
 	"bingo_stats": ["채운 줄 %d", "Lines filled: %d"],
 	"bingo_next": ["다음 판으로", "Next card"],
+	"bingo_sure": ["한 번 더 누르면 바뀌어요", "Tap again to change it"],
 	"bingo_need": ["한 줄을 채우면 다음 판으로 갈 수 있어요", "Fill a line to unlock the next card"],
 	"save_photo": ["사진첩에 저장", "Save to gallery"],
 	"send_photo": ["보내기", "Share"],
 	"saved": ["사진첩에 저장했어요", "Saved to your gallery"],
 	"save_failed": ["저장하지 못했어요", "Could not save it"],
+	"not_saved": ["도감을 저장하지 못했어요. 저장 공간을 확인해 주세요", "Could not save your guide. Check your storage space"],
 	"send_failed": ["보내지 못했어요", "Could not share it"],
 	"covers_title": ["표지 색", "Cover colour"],
 	"covers_sub": ["빙고 줄을 채우면 열려요", "Fill bingo lines to unlock"],
@@ -131,7 +137,14 @@ const COVERS := {
 const MONTHS_EN := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const BAG_TAGS_EN := {"dogam": "Field guide", "binoculars": "Binoculars", "camera": "Camera"}
 
-static var lang := ""
+const LANGUAGES := {"": "", "ko": "한국어", "en": "English"}   # 설정에서 고를 수 있는 언어와 그 언어로 쓴 이름. ""은 기기 언어
+
+static var lang := ""   # 지금 쓰는 언어 (아직 정하지 않았으면 "")
+
+
+## 설정에서 고른 언어로 바꾼다. ""이면 기기 언어를 따른다.
+static func choose(id: String) -> void:
+	lang = id
 
 
 static func current() -> String:

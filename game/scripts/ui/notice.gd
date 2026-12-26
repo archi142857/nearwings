@@ -32,9 +32,14 @@ func say(text: String, icon: Image = null, sound := "", stay := STAY) -> void:
 	queue.append({"text": text, "icon": icon, "sound": sound, "stay": stay})
 
 
+## 차례를 기다리던 알림보다 먼저 보인다. 지금 떠 있는 것은 그대로 둔다.
+func say_next(text: String, stay := STAY) -> void:
+	queue.push_front({"text": text, "icon": null, "sound": "", "stay": stay})
+
+
 ## 지금 떠 있는 것을 밀어내고 바로 보인다. 차례를 기다리던 알림은 그 뒤에 이어진다.
 func say_now(text: String, stay := STAY) -> void:
-	queue.push_front({"text": text, "icon": null, "sound": "", "stay": stay})
+	say_next(text, stay)
 	busy = false
 	hold = 0.0
 	tag.info = {}

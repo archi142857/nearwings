@@ -88,6 +88,11 @@ func find_spot(sp: Dictionary, inner: Rect2, only: Array = [], tries := 40) -> D
 	return {}
 
 
+## 이 종이 지금 앉을 횃대 종류. 밤에 쉬러 오는 어떤 새는 정해 둔 곳에만 앉는다. 빈 칸은 어디든.
+func _only_now(sp: Dictionary) -> Array:
+	return sp.get("night_on", []) if TimeOfDay.phase(main.sky_hour) == "night" else []
+
+
 ## 이 횃대에 앉은 새가 있어도 되는 범위. 줄기에 붙은 새는 줄기 쪽으로 화면 끝까지 가도 된다(그쪽에는 줄기만 있다).
 func _room(p: Dictionary, inner: Rect2) -> Rect2:
 	return inner.grow_side(SIDE_LEFT if p["face"] == "left" else SIDE_RIGHT, MARGIN) if p.has("face") else inner
@@ -139,7 +144,7 @@ func reseat() -> void:
 			b.queue_free()
 	var inner: Rect2 = main.play_rect().grow(-MARGIN)
 	for b in keep:
-		var s := find_spot(b.sp, inner)
+		var s := find_spot(b.sp, inner, _only_now(b.sp))
 		if s.is_empty():
 			b.queue_free()
 			continue
@@ -159,6 +164,7 @@ func _process(delta: float) -> void:
 		b.bird_cell = main.bird_cell()
 		b.step = main.pixel_step()
 		b.snap_cells = bool(App.settings["snap_motion"])
+		b.phase = TimeOfDay.phase(main.sky_hour)
 		if b.state == Bird.State.PERCHED:
 			b.spot = Bird.spot_on(b.sp, b.perch, b.feet, b.bird_cell)
 			if view.intersects(b.spot):
@@ -178,7 +184,8 @@ func _process(delta: float) -> void:
 		waited += delta
 		retry -= delta
 		if waited > WAIT_LIMIT:
-			push_warning("%s: 앉을 자리를 %d초 동안 못 찾았다 (횃대 자료 확인)" % [waiting["id"], int(WAIT_LIMIT)])
+			if _only_now(waiting).is_empty():   # 밤에 앉는 곳이 하나뿐인 새는 다른 새가 먼저 앉아 있을 수 있다
+				push_warning("%s: 앉을 자리를 %d초 동안 못 찾았다 (횃대 자료 확인)" % [waiting["id"], int(WAIT_LIMIT)])
 			waiting = {}
 		elif retry <= 0.0 and present < BirdRules.MAX_BIRDS:
 			retry = RETRY
@@ -205,7 +212,7 @@ func _spawn(view: Rect2, instant: bool, only: Array = []) -> Bird:
 		waiting = next_species()
 		waited = 0.0
 	var inner: Rect2 = main.play_rect().grow(-MARGIN)
-	var s := find_spot(waiting, inner, only)   # 화면 요소에 가리지 않는 곳에만 앉는다
+	var s := find_spot(waiting, inner, _only_now(waiting) if only.is_empty() else only)   # 화면 요소에 가리지 않는 곳에만 앉는다
 	if s.is_empty():
 		return null
 	var b := _make(waiting)
@@ -221,16 +228,17 @@ func _spawn(view: Rect2, instant: bool, only: Array = []) -> Bird:
 
 func _spawn_passer(view: Rect2, sp: Dictionary) -> Bird:
 	var from_left := App.rng.randf() < 0.5
-	var y := App.rng.randf_range(view.position.y + 20.0, view.position.y + view.size.y * 0.6)
+	var high: float = main.play_rect().position.y + Shot.LENSES[0] * 0.5   # 카메라 괄호의 가운데가 올라가는 데까지. 더 위로 날면 찍을 수 없다
+	var y := App.rng.randf_range(high, maxf(high, view.position.y + view.size.y * 0.6))
 	var a := Vector2(view.position.x - 40.0 if from_left else view.end.x + 40.0, y)
-	var b := Vector2(view.end.x + 40.0 if from_left else view.position.x - 40.0, y + App.rng.randf_range(-40.0, 40.0))
+	var b := Vector2(view.end.x + 40.0 if from_left else view.position.x - 40.0, maxf(high, y + App.rng.randf_range(-40.0, 40.0)))
 	var bird := _make(sp)
 	for act: Dictionary in sp.get("acts", []):
-		if act["air"]:
+		if act["air"] and SpeciesDB.does_at(act, TimeOfDay.phase(main.sky_hour)):
 			var at := _air_point(sp, act, view)
 			if at != Vector2.INF:
-				a.y = at.y - App.rng.randf_range(10.0, 60.0)
-				b.y = at.y - App.rng.randf_range(20.0, 90.0)
+				a.y = maxf(high, at.y - App.rng.randf_range(10.0, 60.0))
+				b.y = maxf(high, at.y - App.rng.randf_range(20.0, 90.0))
 				bird.pass_with_act(a, at, b, act, App.rng.randf_range(HOVER_SEC[0], HOVER_SEC[1]) if act.get("hover", false) else 0.0)
 				return bird
 	bird.pass_through(a, b)
@@ -257,6 +265,7 @@ func _make(sp: Dictionary) -> Bird:
 	b.bird_cell = main.bird_cell()
 	b.step = main.pixel_step()
 	b.snap_cells = bool(App.settings["snap_motion"])
+	b.phase = TimeOfDay.phase(main.sky_hour)
 	b.sounded.connect(func(what: String) -> void:
 		main.sound.play_bird(b, what)
 		if what == "flush":

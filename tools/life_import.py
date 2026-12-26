@@ -128,10 +128,19 @@ def put_words(entry: dict, w: dict) -> None:
             entry[key] = w[key]
     if len(entry["months"]) != 12:
         raise SystemExit("months는 열두 칸이어야 한다")
+    if w:   # 빈 것은 적지 않는다: when이 없으면 아무 때나, night_on이 없으면 앉던 데 다
+        entry.pop("night_on", None)
+        if w.get("night_on"):
+            entry["night_on"] = w["night_on"]
     for a in entry["acts"]:
         t = w.get("acts", {}).get(a["id"])
         if t:
             a["name"], a["desc"] = t["name"], t["desc"]
+            a.pop("when", None)
+            if t.get("when"):
+                if set(t["when"]) - set(entry["active"]):
+                    raise SystemExit(f"{a['id']}: when에 모르는 시간대가 있다 {t['when']}")
+                a["when"] = t["when"]
 
 
 def species_line(sp: dict) -> str:
@@ -200,7 +209,8 @@ def main() -> None:
     (DATA / "species.json").write_text(f'{{\n "note": {head},\n "species": [\n{rows}\n ]\n}}\n', encoding="utf-8", newline="\n")
     life["note"] = ("들판 자료. months: 1~12월에 도시 하천 공원에서 만날 만한 정도(0 없음~5 아주 흔함). active: 시간대마다 움직이는 정도(0 안 보임~3). "
                     "wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. "
-                    "acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], "
+                    "night_on: 밤에 앉는 횃대(없으면 앉던 데 다). "
+                    "acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대(없으면 아무 때나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], "
                     "step 한 바퀴에 나아가는 칸, water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서). tools/life_import.py가 쓴다.")
     write(DATA / "life.json", {"note": life["note"], "species": {k: life["species"][k] for k in ACTS if k in life["species"]}})
     for lang, d in dex.items():

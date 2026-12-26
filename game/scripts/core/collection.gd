@@ -11,7 +11,8 @@ extends RefCounted
 ## 1판(0.1.6까지, 카메라만): {"schema": 1, "species": {id: {"first": 날짜, "count": 찍은 횟수}}} → 읽을 때 옮긴다.
 ## 3판(0.2.0)에서 더한 것. 없어도 읽는다:
 ##   종마다 "slots": {"perch"|"fly"|"common"|"special": {"stars": 0~3, "n": 찍은 횟수, "date", "lens", "phase", "season"}}
-##     (칸마다 가장 잘 찍은 사진의 값. 사진 파일은 PhotoStore), "watched": 쌍안경으로 지켜본 행동 id들
+##     (칸마다 가장 잘 찍은 사진의 값. 사진 파일은 PhotoStore), "watched": 쌍안경으로 지켜본 행동 id들,
+##     "met": 그 종을 찍은 적이 있는 시간대와 계절들(0.2.2). 칸의 사진이 바뀌어도 줄지 않는다. 없으면 칸에 남은 사진으로 채운다
 ##   맨 위 "bingo": {"card": 판 번호, "done": [아홉 칸], "lines": 지금까지 채운 줄, "full": 다 채운 판},
 ##   "stickers": {스티커: 붙인 날}, "cover": 고른 표지 색(Covers), "tips": 이미 본 안내들,
 ##   "goals_new": 도감의 '목표'에 아직 안 본 것(채운 줄, 스티커, 표지 색)이 있다
@@ -28,6 +29,7 @@ var stickers := {}
 var cover := Covers.PLAIN
 var tips: Array[String] = []
 var goals_new := false
+var unsaved := false         # 마지막 저장이 안 됐다 (저장 공간이 꽉 찼을 때)
 
 
 func _init() -> void:
@@ -49,18 +51,12 @@ static func new_bingo(card: int, lines := 0, full := 0) -> Dictionary:
 
 func load_file(p: String = DEFAULT_PATH) -> void:
 	path = p
+	unsaved = false
 	_clear()
-	if not FileAccess.file_exists(p):
+	var parsed := SafeFile.read_json(p, _is_record)
+	if parsed.is_empty():
 		return
-	var json := JSON.new()   # 깨진 파일이어도 오류를 띄우지 않고 빈 도감으로 시작한다
-	if json.parse(FileAccess.get_file_as_string(p)) != OK:
-		return
-	var parsed: Variant = json.data
-	if not (parsed is Dictionary and parsed.get("species") is Dictionary):
-		return
-	var schema := int(parsed.get("schema", 0))
-	if schema < 1 or schema > SCHEMA:
-		return
+	var schema := int(parsed["schema"])
 	_load_extras(parsed)
 	for id: String in parsed["species"]:
 		var e: Variant = parsed["species"][id]
@@ -87,7 +83,21 @@ func load_file(p: String = DEFAULT_PATH) -> void:
 		if e.get("watched") is Array:
 			for a in e["watched"]:
 				rec["watched"].append(String(a))
+		rec["met"] = []
+		if e.get("met") is Array:
+			for t in e["met"]:
+				if t is String:
+					_meet(rec, t)
+		for s: Dictionary in rec["slots"].values():
+			_meet(rec, s["phase"])
+			_meet(rec, s["season"])
 		_merge(String(ALIASES.get(id, id)), rec)
+
+
+## 읽은 내용이 도감 기록인지.
+static func _is_record(data: Dictionary) -> bool:
+	var schema: Variant = data.get("schema")
+	return data.get("species") is Dictionary and schema is float and schema >= 1.0 and schema <= SCHEMA
 
 
 ## 빙고, 스티커, 표지 색, 본 안내. 모양이 이상하면 처음 값으로 둔다.
@@ -132,7 +142,7 @@ func _merge(id: String, rec: Dictionary) -> void:
 	for key in ["first", "seen_first", "photo_first"]:
 		if rec[key] != "" and (cur[key] == "" or String(rec[key]) < String(cur[key])):
 			cur[key] = rec[key]
-	for key in ["shown", "watched"]:
+	for key in ["shown", "watched", "met"]:
 		for st in rec[key]:
 			if not st in cur[key]:
 				cur[key].append(st)
@@ -141,15 +151,10 @@ func _merge(id: String, rec: Dictionary) -> void:
 			cur["slots"][slot] = rec["slots"][slot]
 
 
-## 임시 파일에 쓴 뒤 바꿔치기해서, 쓰다가 꺼져도 이전 기록이 남게 한다.
+## 적지 못했으면 false이고 앞의 기록은 그대로다. 늘 전부를 적으므로, 다음에 적히면 그사이의 것도 다 남는다.
 func save() -> bool:
-	var tmp := path + ".tmp"
-	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify({"schema": SCHEMA, "species": species, "bingo": bingo, "stickers": stickers, "cover": cover, "tips": tips, "goals_new": goals_new}, " ", true))
-	f.close()
-	return DirAccess.rename_absolute(tmp, path) == OK
+	unsaved = not SafeFile.write_json(path, {"schema": SCHEMA, "species": species, "bingo": bingo, "stickers": stickers, "cover": cover, "tips": tips, "goals_new": goals_new})
+	return not unsaved
 
 
 ## 쌍안경으로 알아봤다('동정').
@@ -166,7 +171,7 @@ func photo(id: String, date: String) -> Dictionary:
 func _add(id: String, key: String, date: String) -> Dictionary:
 	var is_new := not species.has(id)
 	if is_new:
-		species[id] = {"first": date, "seen": 0, "photo": 0, "seen_first": "", "photo_first": "", "shown": [], "slots": {}, "watched": []}
+		species[id] = {"first": date, "seen": 0, "photo": 0, "seen_first": "", "photo_first": "", "shown": [], "slots": {}, "watched": [], "met": []}
 	var e: Dictionary = species[id]
 	var first_stamp := int(e[key]) == 0
 	e[key] = int(e[key]) + 1
@@ -241,6 +246,8 @@ func add_shot(id: String, slot: String, stars: int, info: Dictionary) -> Diction
 	var old := 0 if first else int(slots[slot]["stars"])
 	var n := 0 if first else int(slots[slot]["n"])
 	var keep := first or stars >= old
+	_meet(species[id], info.get("phase", ""))
+	_meet(species[id], info.get("season", ""))
 	if keep:
 		slots[slot] = {"stars": stars, "n": n + 1, "date": info.get("date", ""), "lens": info.get("lens", 0),
 				"phase": info.get("phase", ""), "season": info.get("season", ""), "swim": info.get("swim", false), "fresh": true}
@@ -314,11 +321,17 @@ func seen_count() -> int:
 	return n
 
 
-## 칸에 남은 사진의 값(phase, season)이 want인 종의 수.
-func slot_species(key: String, want: String) -> int:
+## 그때(시간대나 계절) 찍은 적이 있다고 적는다.
+static func _meet(rec: Dictionary, when: String) -> void:
+	if (when in Arrivals.PHASES or when in Seasons.ORDER) and not when in rec["met"]:
+		rec["met"].append(when)
+
+
+## 그때(시간대나 계절) 찍은 적이 있는 종의 수. 칸에 남은 사진이 바뀌어도 줄지 않는다.
+func met_count(when: String) -> int:
 	var n := 0
 	for id in species:
-		n += int(species[id].get("slots", {}).values().any(func(s: Dictionary) -> bool: return s.get(key, "") == want))
+		n += int(when in species[id].get("met", []))
 	return n
 
 

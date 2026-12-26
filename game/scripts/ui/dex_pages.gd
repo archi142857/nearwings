@@ -73,10 +73,7 @@ static func band(img: Image, number: int, total: int, back_to := "back_dex") -> 
 	var M := PixelArt.margin(W)
 	img.fill_rect(Rect2i(0, 0, W, BAND), _c("paper_lo"))
 	img.fill_rect(Rect2i(0, BAND, W, 1), _c("crease"))
-	var bt := PixelArt.text("g9", String(Texts.get_text(back_to)), _c("ink"))
-	var back := Rect2i(M, 8, 1 + PixelArt.BACK_PAD_L + int(bt["w"]) + PixelArt.BACK_PAD_R + 1, 18)
-	PixelArt.tag_frame(img, back)
-	PixelArt.put_text(img, bt, back.position.x + 1 + PixelArt.BACK_PAD_L, back.position.y + 4)
+	var back := PixelArt.back_tag(img, Vector2i(M, 8), Texts.get_text(back_to))
 	var num := PixelArt.text("g9", "%d / %d" % [number, total], _c("ink_soft"))
 	PixelArt.put_text(img, num, W - M - int(num["w"]), 13)
 	return back
@@ -149,11 +146,11 @@ static func _slot_card(img: Image, sp: Dictionary, c: Collection, slot: String, 
 		_shadow(img, _slot_texture(sp, slot, info), photo)
 	else:
 		_write_mid(img, "b11", "?", _c("slot"), cx, photo.get_center().y - 16, 3)
-	_fit_mid(img, Texts.slot_name(sp, slot) if known else String(Texts.get_text("unknown")), _c("ink_soft"), cx, y, side + 4)
+	_fit_mid(img, Texts.slot_name(sp, slot) if known else String(Texts.get_text("unknown")), _c("ink"), cx, y, side + 4)
 	var how := String(Texts.get_text("slot_watch"))
 	if known:
 		how = String(Texts.get_text("slot_shoot")) if info.is_empty() else act_where(info, side + 4)
-	_fit_mid(img, how, _c("ink_soft"), cx, y + 11, side + 4, "g7")
+	_fit_mid(img, how, _c("ink"), cx, y + 11, side + 4, "g7")
 	return {"card": r, "photo": photo, "has": false}
 
 
@@ -383,7 +380,8 @@ static func postcard_paper(sp: Dictionary, slot: String, rec: Dictionary) -> Ima
 
 ## 탐조 빙고판, 표지 색, 야장 스티커. 결과: img, next(다음 판 단추 자리, 못 누르면 빈 사각형), cells([아홉 칸 자리]),
 ##   covers({표지: 누를 자리}), stickers([스티커 줄 자리])
-static func goals_page(c: Collection, W: int, min_h: int) -> Dictionary:
+## sure: 다음 판 단추를 한 번 눌러서, 정말 바꿀지 묻는 중이다.
+static func goals_page(c: Collection, W: int, min_h: int, sure := false) -> Dictionary:
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(_c("paper"))
 	var inner := mini(W, 300)
@@ -421,7 +419,7 @@ static func goals_page(c: Collection, W: int, min_h: int) -> Dictionary:
 	y += 3 * (CELL_H + gap) + 3
 	var next := Rect2i()
 	if Bingo.line_count(done) > 0:
-		var t := PixelArt.text("g9", String(Texts.get_text("bingo_next")), _c("ink"))
+		var t := PixelArt.text("g9", String(Texts.get_text("bingo_sure" if sure else "bingo_next")), _c("ink"))
 		var w := int(t["w"]) + 24
 		next = Rect2i(W / 2 - w / 2, y, w, 20)
 		PixelArt.tag_frame(img, next)

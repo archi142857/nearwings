@@ -111,7 +111,7 @@
    ],
    "id": "branch_upper",
    "kind": "branch",
-   "max_w": 45,
+   "max_w": 48,
    "shape": "segment"
   },
   {
@@ -125,7 +125,7 @@
    ],
    "id": "branch_lower",
    "kind": "branch",
-   "max_w": 45,
+   "max_w": 48,
    "shape": "segment"
   },
   {

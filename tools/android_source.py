@@ -1,0 +1,85 @@
+"""안드로이드 빌드 템플릿(android_source.zip)을 고친 사본을 만든다. tools/build_aab.sh가 쓴다.
+
+앱 클래스: 시스템 스플래시에서 로딩 화면으로 그림이 끊기지 않고 이어지게 한다(로딩 화면의 첫 장면은 시스템 스플래시와 같은 그림이다,
+ui/splash.gd).
+- 원본은 엔진이 다 켜지면 스플래시를 걷는데, 그때는 첫 프레임이 아직 화면에 없어서 빈 종이가 보인다.
+  렌더 스레드에 맡긴 일은 첫 프레임을 화면에 올린 다음에 돌므로, 그때 걷게 한다.
+- 안드로이드 12 이상은 걷으면서 아이콘부터 흐리게 지운다. 흐리지 않고 바로 걷는다.
+
+매니페스트:
+- 켜 둔 채 폰의 글자 크기나 굵기, 배경화면에 맞춘 색과 테마(assetsPaths)가 바뀌면 화면을 새로 만들다가 앱이 꺼진다.
+  우리 화면은 그것을 따르지 않으니 그대로 둔다. 다른 화면에 옮겨 갈 때 바뀌는 것(colorMode, touchscreen)도 같다.
+- 폰 설정의 '앱별 언어'(안드로이드 13 이상)에 우리 언어들을 올린다.
+
+사용법: python3 -I tools/android_source.py <원본 zip> <사본 zip>
+"""
+import shutil
+import sys
+import zipfile
+
+EDITS = {
+    "src/main/java/com/godot/game/GodotApp.java": [
+        ("""	private final Runnable updateWindowAppearance = () -> {
+""", """	private volatile boolean firstFrameShown = false;
+
+	private final Runnable updateWindowAppearance = () -> {
+"""),
+        ("""			splashScreen.setKeepOnScreenCondition(() -> godot.getRunStatus() != Godot.RunStatus.STARTED);
+""", """			splashScreen.setKeepOnScreenCondition(() -> !firstFrameShown);
+			splashScreen.setOnExitAnimationListener(splash -> {
+				splash.remove();
+				updateWindowAppearance.run();
+			});
+"""),
+        ("""		super.onGodotMainLoopStarted();
+		runOnUiThread(updateWindowAppearance);
+""", """		super.onGodotMainLoopStarted();
+		runOnUiThread(updateWindowAppearance);
+		Godot godot = getGodot();
+		if (godot != null) {
+			godot.runOnRenderThread(() -> firstFrameShown = true);
+		}
+"""),
+    ],
+    "src/main/AndroidManifest.xml": [
+        ('|navigation|screenLayout|uiMode"', '|navigation|screenLayout|uiMode|fontScale|fontWeightAdjustment|assetsPaths|colorMode|touchscreen|grammaticalGender"'),
+        ("""        android:allowBackup="false"
+""", """        android:allowBackup="false"
+        android:localeConfig="@xml/languages"
+"""),
+    ],
+}
+NEW = {
+    "res/xml/languages.xml": """<?xml version="1.0" encoding="utf-8"?>
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="ko" />
+    <locale android:name="en" />
+</locale-config>
+""",
+}
+
+
+def patched(name: str, text: str) -> str:
+    for old, new in EDITS[name]:
+        if text.count(old) != 1:
+            sys.exit(f"빌드 템플릿의 {name}이 달라졌다. tools/android_source.py를 새 템플릿에 맞춘다:\n{old}")
+        text = text.replace(old, new)
+    return text
+
+
+def main() -> None:
+    # 200MB짜리라 다시 압축하면 2분이 걸린다. 그대로 베끼고 목록에서 고친 파일만 새것으로 바꾼다
+    shutil.copyfile(sys.argv[1], sys.argv[2])
+    with zipfile.ZipFile(sys.argv[2], "a", zipfile.ZIP_DEFLATED) as z:
+        for name in EDITS:
+            old = z.getinfo(name)
+            text = patched(name, z.read(old).decode().replace("\r\n", "\n"))
+            z.filelist.remove(old)
+            del z.NameToInfo[name]
+            z.writestr(name, text)
+        for name, text in NEW.items():
+            z.writestr(name, text)
+
+
+if __name__ == "__main__":
+    main()

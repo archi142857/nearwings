@@ -5,8 +5,7 @@ const PATH := "user://test_save.json"
 
 
 func _fresh() -> Collection:
-	if FileAccess.file_exists(PATH):
-		DirAccess.remove_absolute(PATH)
+	wipe(PATH)
 	var c := Collection.new()
 	c.load_file(PATH)
 	return c
@@ -64,7 +63,7 @@ func test_save_and_load_round_trip() -> void:
 	for id in saved["species"]:
 		var keys: Array = (saved["species"][id] as Dictionary).keys()
 		keys.sort()
-		eq(keys, ["first", "photo", "photo_first", "seen", "seen_first", "shown", "slots", "watched"], "%s: 날짜·횟수·도장 받은 날·보여 준 도장만 (위치 값 없음)" % id)
+		eq(keys, ["first", "met", "photo", "photo_first", "seen", "seen_first", "shown", "slots", "watched"], "%s: 날짜·횟수·도장 받은 날·보여 준 도장만 (위치 값 없음)" % id)
 
 
 func test_old_file_is_moved_to_new_form() -> void:
@@ -83,9 +82,20 @@ func test_old_file_is_moved_to_new_form() -> void:
 	_write("{\"schema\": 2, \"species\": {\"parus_minor\": {\"first\": \"2026-10-20\", \"seen\": 0, \"photo\": 1}, \"parus_cinereus\": {\"first\": \"2026-11-04\", \"seen\": 2, \"photo\": 0}}}")
 	c.load_file(PATH)
 	eq(c.found_count(), 1, "한 종으로 합친다")
-	eq(c.entry("parus_cinereus"), {"first": "2026-10-20", "seen": 2, "photo": 1, "seen_first": "2026-11-04", "photo_first": "2026-10-20", "shown": [], "slots": {}, "watched": []},
+	eq(c.entry("parus_cinereus"), {"first": "2026-10-20", "seen": 2, "photo": 1, "seen_first": "2026-11-04", "photo_first": "2026-10-20", "shown": [], "slots": {}, "watched": [], "met": []},
 		"횟수는 더하고 처음 본 날은 이른 쪽")
-	DirAccess.remove_absolute(PATH)
+	wipe(PATH)
+
+
+func test_met_times_are_filled_from_old_slots() -> void:
+	# 0.2.1까지의 기록에는 찍은 적이 있는 때가 따로 없다: 칸에 남은 사진으로 채운다. 모르는 값은 버린다
+	_write("{\"schema\": 3, \"species\": {\"pica_serica\": {\"first\": \"2026-12-24\", \"seen\": 0, \"photo\": 2, \"slots\": {\"perch\": {\"stars\": 2, \"phase\": \"night\", \"season\": \"winter\"}, \"fly\": {\"stars\": 1, \"phase\": \"day\", \"season\": \"\"}}},"
+			+ " \"passer_montanus\": {\"first\": \"2026-12-24\", \"seen\": 1, \"photo\": 0, \"met\": [\"spring\", \"x\", \"spring\", 3]}}}")
+	var c := Collection.new()
+	c.load_file(PATH)
+	eq(c.entry("pica_serica")["met"], ["night", "winter", "day"], "칸에 남은 사진으로 채운다")
+	eq(c.entry("passer_montanus")["met"], ["spring"], "아는 값만 한 번씩")
+	wipe(PATH)
 
 
 func test_broken_or_unknown_file_is_ignored() -> void:
@@ -99,7 +109,7 @@ func test_broken_or_unknown_file_is_ignored() -> void:
 	_write("{\"schema\": 2, \"species\": {\"pica_serica\": {\"first\": \"2026-11-04\", \"seen\": 0, \"photo\": 0}, \"x\": 3}}")
 	c.load_file(PATH)
 	eq(c.found_count(), 0, "횟수가 없는 기록과 잘못된 항목은 건너뛴다")
-	DirAccess.remove_absolute(PATH)
+	wipe(PATH)
 
 
 func test_stamp_dates_and_shown_flags() -> void:
@@ -119,4 +129,4 @@ func test_stamp_dates_and_shown_flags() -> void:
 	d.load_file(PATH)
 	eq(d.unshown("pica_serica"), ["photo"], "보여 준 도장은 저장된다")
 	eq(d.entry("pica_serica")["seen_first"], "2026-11-05", "받은 날도 저장된다")
-	DirAccess.remove_absolute(PATH)
+	wipe(PATH)

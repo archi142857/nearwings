@@ -14,7 +14,7 @@ func _loaded(text: String) -> Dictionary:
 	_write(text)
 	var p := Prefs.new()
 	p.load_file(FILE)
-	DirAccess.remove_absolute(FILE)
+	wipe(FILE)
 	return p.values
 
 
@@ -34,14 +34,27 @@ func test_round_trip() -> void:
 	q.load_file(FILE)
 	eq(q.values, p.values, "저장한 값을 다시 읽는다")
 	check(not FileAccess.file_exists(FILE + ".tmp"), "임시 파일이 남지 않는다")
-	DirAccess.remove_absolute(FILE)
+	wipe(FILE)
 
 
 func test_bad_values_fall_back() -> void:
 	for text in ["", "{", "[]", "null", "\"music\""]:
 		eq(_loaded(text), Prefs.DEFAULTS, "깨진 파일 %s" % text)
-	var v := _loaded('{"music": "loud", "ambience": 7, "sfx": -1, "haptics": 0, "debug": true, "later": 1}')
-	eq(v, {"music": 1.0, "ambience": 1.0, "sfx": 0.0, "haptics": true, "debug": true}, "종류가 다르면 처음 값, 범위 밖은 끝값, 모르는 것은 버림")
+	var v := _loaded('{"music": "loud", "ambience": 7, "sfx": -1, "haptics": 0, "language": "fr", "debug": true, "later": 1}')
+	eq(v, {"music": 1.0, "ambience": 1.0, "sfx": 0.0, "haptics": true, "language": "", "debug": true}, "종류가 다르면 처음 값, 범위 밖은 끝값, 모르는 것은 버림")
+
+
+func test_language() -> void:
+	eq(_loaded('{"language": "en"}')["language"], "en", "고른 언어를 다시 읽는다")
+	eq(_loaded('{"music": 1}')["language"], "", "옛 파일에는 없다: 기기 언어를 따른다")
+	eq(_loaded('{"language": 1}')["language"], "", "글이 아니면 처음 값")
+	var was := Texts.lang
+	for id: String in ["ko", "en"]:
+		Texts.choose(id)
+		eq(Texts.current(), id, "고른 언어로 바뀐다")
+	Texts.choose("")
+	eq(Texts.current(), SplashPlan.name_lang(OS.get_locale_language()), "기기 언어로 돌아온다")
+	Texts.lang = was
 
 
 func test_steps() -> void:

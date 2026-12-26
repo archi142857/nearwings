@@ -28,12 +28,14 @@ BIG, CENTER, EDGE = 0.5, 0.16, 0.6              # shot.gd BIG_SHARE, CENTER_SHAR
 OVER = 0.25                                     # capture_ui.gd OVER
 STARS_MIN = 0.5   # 앉을 자리 가운데 적어도 이만큼에서는 별 셋을 받을 수 있어야 한다
 
-# 이름, 너비, 높이, 1dp 화소 수 (스크린샷 기기 9종 + 그 밖에 흔한 비율)
+# 이름, 너비, 높이, 1dp 화소 수, 노치 높이(dp, 없으면 0) (스크린샷 기기 9종 + 그 밖에 흔한 비율)
 DEVICES = [
     ("폰 1080x2400", 1080, 2400, 2.625),
     ("폰 1080x2340", 1080, 2340, 2.625),
     ("폰 16:9 1080x1920", 1080, 1920, 2.625),
-    ("아이폰 1179x2556", 1179, 2556, 3.0),
+    ("아이폰 1179x2556", 1179, 2556, 3.0, 59),
+    ("아이폰 1320x2868", 1320, 2868, 3.0, 62),
+    ("아이폰 750x1334", 750, 1334, 2.0),
     ("플립 1080x2640", 1080, 2640, 2.625),
     ("폴더블 바깥 904x2316", 904, 2316, 2.625),
     ("폴더블 펼침 1812x2176", 1812, 2176, 2.625),
@@ -70,7 +72,9 @@ def load(habitat: Path):
             }
     species = json.loads((GAME / "data" / "species.json").read_text(encoding="utf-8"))
     species = species["species"] if isinstance(species, dict) else species
+    life = json.loads((GAME / "data" / "life.json").read_text(encoding="utf-8"))["species"]
     for sp in species:
+        sp["night_on"] = life.get(sp["id"], {}).get("night_on", [])
         birds = GAME / "assets" / "birds"
         sp["stand"] = png_size(birds / f"{sp['id']}.png")
         sp["ahead"] = abs(sp["stand"][0] / 2 - sp["feet_x"])   # 두 발의 가운데가 그림 가운데에서 벗어난 칸 (species_db.gd feet_ahead)
@@ -94,14 +98,14 @@ def bag_scale(vw, vh):
     return min(1.0, target / (26 + group + 2 * 14 + 42))
 
 
-def landing_rect(w, h, dens, scene):
+def landing_rect(w, h, dens, scene, notch=0):
     """layout.gd·main.gd·capture_ui.gd·bag_layout.gd와 같은 셈: 꽉 채우는 배율, 가운데 창, 위 버튼 줄과
-    아래 셔터 줄(닫힌 가방 윗단 16칸과 화살표 위)을 뺀 곳 (화면 여백 0)."""
+    아래 셔터 줄(닫힌 가방 윗단 16칸과 화살표 위)을 뺀 곳. 아이폰의 홈 막대(34)는 셔터 줄보다 낮아 셈에 들지 않는다."""
     px = max(w / scene[0], h / scene[1])
     vw, vh = w / px, h / px
     x0, y0 = (scene[0] - vw) / 2, (scene[1] - vh) / 2
     dp = lambda v: max(1, round(v * dens))
-    top = dp(64)
+    top = notch * dens + dp(64)
     k = max(round(px), math.ceil(dp(64) / 22))
     arrows_top = (vh - 28 * bag_scale(vw, vh)) * px
     shutter_bottom = min(arrows_top - dp(14), h - dp(20))
@@ -200,10 +204,13 @@ def check(habitat: Path) -> int:
     bad = 0
     safe = {}
     print(f"[{habitat.name}] 기기마다 고른 벌과 앉을 자리가 없는 종")
-    for name, w, h, dens in DEVICES:
+    for name, w, h, dens, *notch in DEVICES:
         s = choose(w, h, sets)
-        px, view, inner = landing_rect(w, h, dens, sets[s]["size"])
+        px, view, inner = landing_rect(w, h, dens, sets[s]["size"], *notch)
         missing = [sp["ko"] for sp in species if not spots(sp, sets[s]["perches"], inner, rng)]
+        for sp in species:   # 밤에 정해 둔 곳에만 앉는 새는 그곳도 화면에 있어야 한다 (bird_spawner.gd _only_now)
+            if sp["night_on"] and not spots(sp, [p for p in sets[s]["perches"] if p["kind"] in sp["night_on"]], inner, rng):
+                missing.append(sp["ko"] + "(밤)")
         share = {sp["ko"]: star_share(sp, sets[s]["perches"], view, inner, px, dens, rng) for sp in species if sp["ko"] not in missing}
         dim = [f"{ko} {v * 100:.0f}%" for ko, v in share.items() if v < STARS_MIN]
         bad += bool(missing or dim)

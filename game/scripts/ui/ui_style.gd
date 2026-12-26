@@ -10,7 +10,11 @@ const SAND := Color("e8dfcc")
 const LINE := Color("c9b896")
 const BEIGE := [Color("f6f0e3"), Color("efe6d2"), Color("e2d5ba"), Color("d2c19f"), Color("bca985"), Color("a08d6c"), Color("6f6250")]
 const FONT_PATH := "res://assets/fonts/Galmuri11-ksx1001.ttf"
+const SLIP_DP := 10.0   # 손가락이 이만큼 넘게 미끄러지면 누른 것이 아니라 끈 것이다. 목록도 이만큼 끌면 넘어가기 시작한다
+const TOUCH_DP := 48.0  # 누르는 자리의 가장 작은 크기 (안드로이드 권장). 보이는 것이 이보다 작아도 이만큼은 받는다
 const SIDE_DP := 40.0   # 화면 양옆 이 안에서 옆으로 미는 것은 안드로이드의 '뒤로' 손짓이다 (기본 30dp, 폰 설정에 따라 40dp까지)
+
+static var desk_insets := Vector4.ZERO   # 데스크톱에서 흉내 낼 노치와 홈 막대 (App --safe)
 
 
 static func dp(v: float, density: float) -> int:
@@ -21,6 +25,21 @@ static func dp(v: float, density: float) -> int:
 ## 전체 화면에서 숨은 상단바를 불러내는 첫 번째 손짓은 취소되지 않고 앱에도 그대로 온다(canceled는 두 번째부터).
 static func at_side(x: float, width: float, density: float) -> bool:
 	return minf(x, width - x) < dp(SIDE_DP, density)
+
+
+## p에서 누른 것의 번호, 없으면 -1. rects는 보이는 자리들이고 cell은 그 자리의 한 칸이 몇 화소인지.
+## 보이는 자리가 TOUCH_DP보다 작으면 둘레까지 친다. 둘에 걸치면 가까운 쪽이다. 빈 사각형은 건너뛴다.
+static func touched(rects: Array, p: Vector2, cell: float, density: float) -> int:
+	var best := -1
+	var best_d := INF
+	for i in rects.size():
+		var r := Rect2(rects[i])
+		var more := (Vector2.ONE * TOUCH_DP * density / cell - r.size).max(Vector2.ZERO) * 0.5
+		var d := p.distance_to(p.clamp(r.position, r.end))
+		if r.has_area() and d < best_d and r.grow_individual(more.x, more.y, more.x, more.y).has_point(p):
+			best = i
+			best_d = d
+	return best
 
 
 static func box(color: Color, radius: int, pad: int) -> StyleBoxFlat:
@@ -85,7 +104,7 @@ static func knob_texture(d: int) -> ImageTexture:
 ## 화면 가장자리에서 시스템 영역(노치, 제스처 막대)을 뺀 여백: x=왼쪽, y=위, z=오른쪽, w=아래.
 static func insets() -> Vector4:
 	if not OS.has_feature("mobile"):
-		return Vector4.ZERO
+		return desk_insets
 	var safe := DisplayServer.get_display_safe_area()
 	var screen := DisplayServer.screen_get_size()
 	return Vector4(safe.position.x, safe.position.y, screen.x - safe.end.x, screen.y - safe.end.y)

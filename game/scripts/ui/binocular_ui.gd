@@ -95,6 +95,11 @@ func set_frame(scale: float, alpha: float) -> void:
 	shade.visible = alpha > 0.0
 
 
+## 배경 그림이 있는 데: 왼쪽 위 화면 점과 오른쪽 끝 x. 그 밖은 어둡다. 아래는 발밑 바닥이 이어지니 끝이 없다.
+func place_world(top_left: Vector2, right: float) -> void:
+	mat.set_shader_parameter("world", Vector4(top_left.x, top_left.y, right, 1e6))
+
+
 ## 2배 시야일 때만 고리·이름표·안내를 보인다. a: 가방을 미는 만큼 걷히는 알파.
 func set_shown(on: bool, a: float) -> void:
 	shown = on

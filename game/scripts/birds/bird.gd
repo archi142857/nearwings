@@ -50,6 +50,7 @@ var spot := Rect2()             # 앉을 자리 (겹침 검사용, 월드 칸)
 var bird_cell := 0.8            # 새 한 칸 = 배경 몇 칸 (배경 칸 1.25배면 0.8)
 var step := 0.2                 # 화면 한 화소 = 배경 몇 칸
 var snap_cells := false         # 칸 단위로 끊어 움직이기 (비교용)
+var phase := "day"              # 지금 시간대 (TimeOfDay.phase). 어떤 행동은 정해진 때에만 한다
 var sprite: Sprite2D
 var mind: BirdMind
 var act := {}                   # 지금 하는 행동 (sp["acts"]의 하나, 없으면 빈 사전)
@@ -151,21 +152,62 @@ func drawn_rect() -> Rect2:
 	return Rect2(position + sprite.position, size)
 
 
-## 눈에 보이는 새가 차지하는 사각형 (월드 칸). 사진의 판정과 구도, 쌍안경으로 겨눈 것은 이것으로 본다.
+## 눈에 보이는 새가 차지하는 사각형 (월드 칸). 쌍안경으로 겨눈 것은 이것으로 본다.
 func seen_rect() -> Rect2:
 	if sprite.texture == null:
 		return Rect2(position, Vector2.ZERO)
-	var r := SpeciesDB.used_rect(sprite.texture)
-	if sprite.flip_h:
-		r.position.x = sprite.texture.get_width() - r.end.x
-	return Rect2(position + sprite.position + r.position * bird_cell, r.size * bird_cell)
+	return _used_at(sprite.texture, sprite.flip_h, position + sprite.position)
 
 
-## 도감 사진 네 칸 가운데 지금 모습이 들어갈 칸 (Shot.SLOTS). 행동 사이에 앉은 그림이 나오는 동안은 앉은 모습이다.
+## 왼쪽 위가 at에 오게 그린 그림에서 눈에 보이는 부분.
+func _used_at(tex: Texture2D, flipped: bool, at: Vector2) -> Rect2:
+	var r := SpeciesDB.used_rect(tex)
+	if flipped:
+		r.position.x = tex.get_width() - r.end.x
+	return Rect2(at + r.position * bird_cell, r.size * bird_cell)
+
+
+## 지금 셔터를 누르면 찍힐 새의 사각형 (월드 칸). 사진의 판정과 구도는 이것으로 본다.
+## 행동하는 사이사이 앉은 그림이 나와 있으면, 셔터를 누를 때 나올 다음 행동 그림의 자리다(show_act).
+func shot_rect() -> Rect2:
+	var i := _next_act_step()
+	if i < 0:
+		return seen_rect()
+	return _used_at(act["tex"][int(act["seq"][i][0]) - 1], not facing_left,
+			feet - SpeciesDB.act_point(act, facing_left) * bird_cell - Vector2(0.0, _lift_of(i)))
+
+
+## 도감 사진 네 칸 가운데 지금 찍으면 들어갈 칸 (Shot.SLOTS). 행동을 시작해서 마칠 때까지는 사이사이 앉은 그림이 나와도 그 행동이다.
 func slot() -> String:
-	if act_picture() > 0:
+	if not act.is_empty():
 		return act["slot"]
 	return "fly" if is_flying() else "perch"
+
+
+## 셔터를 눌렀다: 행동하는 사이의 앉은 그림이면 다음 행동 그림으로 넘긴다. 그래야 화면과 사진, 도감의 칸이 다 같은 모습이다.
+func show_act() -> void:
+	var i := _next_act_step()
+	if i < 0:
+		return
+	act_ms = 0.0
+	for s: Array in act["seq"].slice(0, i):
+		act_ms += float(s[1])
+	if i < act_step:
+		act_loop += 1
+	_enter_step(i)
+	_update()
+
+
+## 행동하는 사이의 앉은 그림이 나와 있으면 다음 행동 그림의 차례. 행동 그림이 나와 있거나 행동하지 않으면 -1.
+func _next_act_step() -> int:
+	if act.is_empty() or act_picture() > 0:
+		return -1
+	var seq: Array = act["seq"]
+	for k in range(1, seq.size()):
+		var i := (maxi(act_step, 0) + k) % seq.size()
+		if int(seq[i][0]) > 0:
+			return i
+	return -1
 
 
 func perch_now(at_feet: Vector2, on: Dictionary) -> void:
@@ -276,7 +318,7 @@ func _perched(delta: float) -> void:
 func act_options() -> Array:
 	var out := []
 	for a: Dictionary in sp.get("acts", []):
-		if not a["air"] and (a["on"].is_empty() or kind in a["on"]):
+		if not a["air"] and (a["on"].is_empty() or kind in a["on"]) and SpeciesDB.does_at(a, phase):
 			out.append({"id": a["id"], "special": a["slot"] == "special"})
 	return out
 
@@ -365,9 +407,15 @@ func _enter_step(i: int) -> void:
 	var s: Array = act["seq"][i]
 	act_step = i
 	act_first = not act["seq"].slice(0, i).any(func(e: Array) -> bool: return e[0] == s[0])
-	lift = float(s[2]) * bird_cell if s.size() > 2 else 0.0
+	lift = _lift_of(i)
 	if int(s[0]) > 0:
 		sounded.emit("act:%s:%d" % [act["id"], int(s[0])])
+
+
+## 그 차례의 그림을 띄워 그리는 높이 (배경 칸).
+func _lift_of(i: int) -> float:
+	var s: Array = act["seq"][i]
+	return float(s[2]) * bird_cell if s.size() > 2 else 0.0
 
 
 ## 앞으로 나아가는 행동(step칸)은 뛰어오른 그림(2번)이 나오는 동안 나아간다. 횃대 끝이면 돌아서고, 줄기를 다 오르면 뒷걸음으로 내려온다.

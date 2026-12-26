@@ -45,7 +45,7 @@ static func save(img: Image, file_name: String) -> String:
 		out.close()
 		if not failed:
 			return album.path_join(png_name(file_name))
-	resolver.delete(uri, null, null)   # 빈 사진을 남기지 않는다
+	resolver.delete(uri, "", PackedStringArray())   # 빈 사진을 남기지 않는다. 글과 배열 자리에 null을 주면 자바로 넘어가지 않는다
 	return ""
 
 
@@ -86,4 +86,4 @@ static func _keep(img: Image, file_name: String) -> String:
 	for f in DirAccess.get_files_at(DIR):
 		DirAccess.remove_absolute(DIR.path_join(f))
 	var path := DIR.path_join(png_name(file_name))
-	return path if img.save_png(path) == OK else ""
+	return path if SafeFile.write(path, img.save_png_to_buffer()) else ""

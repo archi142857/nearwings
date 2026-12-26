@@ -10,7 +10,13 @@ uniform float gap = 591.36;
 uniform float scale = 1.0;
 uniform float cell = 4.0;
 uniform float amount = 1.0;
+// 그림이 있는 데 (화면 화소: 왼쪽, 위, 오른쪽, 아래). 그 밖은 늘 dark 이고, 경계에서 안쪽으로 원과 같은 네 단이다.
+uniform vec4 world = vec4(-1e6, -1e6, 1e6, 1e6);
 uniform vec4 dark = vec4(0.11372549, 0.10196078, 0.08627451, 1.0);
+
+float shade(highp float e, highp float k) {   // e: 경계에서 안쪽으로 몇 화소 (밖이면 음수)
+	return e < 0.0 ? 1.0 : e < 8.0 * k ? 205.0 / 255.0 : e < 20.0 * k ? 120.0 / 255.0 : e < 36.0 * k ? 45.0 / 255.0 : 0.0;
+}
 
 void fragment() {
 	highp vec2 p = UV * view_size;
@@ -31,5 +37,6 @@ void fragment() {
 	} else if (e < 36.0 * k) {
 		a = 45.0 / 255.0;
 	}
-	COLOR = vec4(dark.rgb, a * amount);
+	highp float w = min(min(p.x - world.x, world.z - p.x), min(p.y - world.y, world.w - p.y));   // UI 칸이 아니라 화소로 잰다: 장면과 함께 움직인다
+	COLOR = vec4(dark.rgb, w < 0.0 ? 1.0 : max(a, shade(w, k)) * amount);
 }

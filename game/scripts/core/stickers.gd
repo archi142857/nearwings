@@ -30,9 +30,9 @@ static func count(c: Collection, what: String) -> int:
 		"lines":
 			return int(c.bingo["lines"])
 		"night":
-			return c.slot_species("phase", "night")
+			return c.met_count("night")
 		"winter", "spring", "summer", "autumn":
-			return c.slot_species("season", what)
+			return c.met_count(what)
 	return 0
 
 

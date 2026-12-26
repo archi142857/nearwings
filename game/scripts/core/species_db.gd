@@ -52,12 +52,13 @@ func load_text(path: String, lang := "ko") -> void:
 ## wary(예민한 정도), mark(구별 포인트), hint(못 찾았을 때의 단서), pass(지나가기만 하는 비율), acts(행동).
 ## 그림이 아직 없는 행동은 뺀다. 그래도 도감 칸은 있어야 하니 sp["act_info"]에는 다 남긴다: {"common": ..., "special": ...}.
 ## 물 위 그림이 따로 있는 행동은 그림과 발끝 점만 바꾼 것을 act["wet"]에 넣는다.
+## 행동의 when은 그 행동을 하는 시간대들(빈 칸은 아무 때나), 종의 night_on은 밤에 앉는 횃대 종류들(없으면 앉던 데 다)이다.
 func load_life(path: String) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var all: Dictionary = data["species"]
 	for sp in list:
 		var d: Dictionary = all.get(sp["id"], {})
-		for key in ["months", "active", "wary", "mark", "hint", "pass"]:
+		for key in ["months", "active", "wary", "mark", "hint", "pass", "night_on"]:
 			if d.has(key):
 				sp[key] = d[key]
 		var acts: Array[Dictionary] = []
@@ -65,6 +66,7 @@ func load_life(path: String) -> void:
 		for a: Dictionary in d.get("acts", []):
 			var act := a.duplicate()
 			act["on"] = a.get("on", [])
+			act["when"] = a.get("when", [])
 			act["air"] = bool(a.get("air", false))
 			act["step"] = float(a.get("step", 0.0))
 			info[a["slot"]] = act
@@ -79,6 +81,11 @@ func load_life(path: String) -> void:
 				acts.append(act)
 		sp["acts"] = acts
 		sp["act_info"] = info
+
+
+## 그 시간대에 하는 행동인지. 밤에 쉬러 오는 새는 대표 행동을 하지 않는다.
+static func does_at(act: Dictionary, phase: String) -> bool:
+	return act["when"].is_empty() or phase in act["when"]
 
 
 ## 행동 그림의 왼쪽 위에서 발끝 점까지 (새 칸). feet_point와 같은 뜻이다.

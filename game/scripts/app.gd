@@ -4,6 +4,7 @@ extends Node
 ## 실행 인자는 `--` 뒤에 붙인다. 예: godot --path game -- --density=2.625 --capture=shot.png
 ##   --capture=<png>  화면을 찍고 끝낸다 (--frames=<n> 프레임 뒤, 기본 40)
 ##   --density=<x>    1dp가 몇 화소인지 (데스크톱에서 폰 흉내)
+##   --safe=<위>,<아래>  노치와 홈 막대 자리 (dp, 데스크톱에서 폰 흉내. 아이폰 16은 59,34)
 ##   --seed=<n>       새 움직임을 매번 같게
 ##   --prewarm        새를 처음부터 앉혀 둔다
 ##   --set=<portrait|square|landscape>  배경 벌을 정해 쓴다 (기본은 화면 비율에 가장 가까운 벌)
@@ -12,14 +13,15 @@ extends Node
 ##   --act=<행동>     --prewarm으로 앉혀 둔 새가 그 행동을 하게 한다 (화면 캡처용)
 ##   --hour=<0~24>    색표의 그 시각에 멈춘다 (화면 캡처·시험용. 5.75가 해 뜰 때, 18.5가 해 질 때다. 게임 시간은 기기 시계다)
 ##   --tool=<camera|binoculars>  도구를 들고 시작한다 (뷰파인더·셔터가 나온 화면)
+##   --look=<x>,<y>   쌍안경을 들고 시작할 때 겨눌 곳 (겨눌 수 있는 범위의 0~1, 화면 캡처용. 0,0이 왼쪽 위)
 ##   --bag=<0~1>      가방 메뉴를 그만큼 연 채로 멈춘다 (화면 캡처용, 1 = 다 열림)
 ##   --sound=<0|1>    소리(음악, 환경음, 효과음)를 켜고 끈다 (기본 켬)
-##   --lang=<ko|en>   화면 글 언어 (기본은 기기 언어: 한국어면 ko, 그 밖은 en)
+##   --lang=<ko|en>   기기 언어를 이것으로 친다. 설정에서 고른 언어가 있으면 그것을 쓴다
 ##   --birds=<종,…> --pass=<종,…>  --prewarm에서 이 종들만 앉혀 두고, 지나가게 한다 (화면 캡처용)
 ##   --at=<초>        --capture를 프레임 대신 게임 시간으로 찍는다. --shoot_at=<초>(셔터), --aim_at=<초>(쌍안경 겨누기)도 이 시간
 ##   --dex --detail=<종> --plate  도감, 그 종의 도감 쪽, 그 쪽에 붙인 수채 도판을 연 채로 시작한다
 ##   --settings       설정 화면을 연 채로 시작한다 (--settings=credits면 출처와 라이선스)
-##   --prefs=<이름:값,…>  사용자 설정을 이 값으로 시작한다. 예: --prefs=music:0.5,haptics:false (저장하지 않는다)
+##   --prefs=<이름:값,…>  사용자 설정을 이 값으로 시작한다. 예: --prefs=music:0.5,haptics:false,language:en (저장하지 않는다)
 ##   --bg_ratio=<r> --smooth=<0|1> --snap=<0|1> --ui=<0|1>(1이면 fps와 시험용 설정 버튼을 보인다. 기본은 숨김)
 
 signal settings_changed
@@ -50,6 +52,9 @@ func _ready() -> void:
 		rng.seed = int(args["seed"])
 	else:
 		rng.randomize()
+	if args.has("safe"):
+		var edge := String(args["safe"]).split_floats(",")
+		UiStyle.desk_insets = Vector4(0.0, edge[0], 0.0, edge[1]) * density()
 	if args.has("bg_ratio"):
 		settings["bg_ratio"] = float(args["bg_ratio"])
 	if args.has("smooth"):
@@ -63,7 +68,9 @@ func _ready() -> void:
 	if not (args.has("fresh") or args.has("capture")):   # 시험과 화면 캡처는 처음 값으로 시작한다
 		prefs.load_file()
 	for kv in String(args.get("prefs", "")).split(",", false):
-		prefs.put(kv.get_slice(":", 0), str_to_var(kv.get_slice(":", 1)))
+		var key := kv.get_slice(":", 0)
+		prefs.put(key, kv.get_slice(":", 1) if Prefs.DEFAULTS[key] is String else str_to_var(kv.get_slice(":", 1)))
+	Texts.choose(pref("language"))
 	if args.has("ui") or args.has("panel"):
 		prefs.put("debug", args.get("ui", "1") != "0")
 	get_tree().root.size_changed.connect(apply_orientation_policy)
@@ -77,6 +84,11 @@ func _notification(what: int) -> void:
 		quit()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		PhotoStore.finish()   # 뒤로 물러난 앱은 언제든 꺼질 수 있다
+	elif what == NOTIFICATION_APPLICATION_RESUMED and pref("language") == "":   # 그사이 폰 언어를 바꿨을 수 있다
+		var was := Texts.current()
+		Texts.choose("")
+		if Texts.current() != was:
+			pref_changed.emit("language")
 
 
 func set_setting(key: String, value: Variant) -> void:
@@ -92,6 +104,8 @@ func pref(key: String) -> Variant:
 func set_pref(key: String, value: Variant) -> void:
 	if prefs.put(key, value):
 		prefs.save()
+		if key == "language":
+			Texts.choose(value)
 		pref_changed.emit(key)
 
 
@@ -107,6 +121,19 @@ func buzz(kind: String) -> void:
 		if i > 0:
 			await get_tree().create_timer(BUZZ_GAP).timeout
 		Input.vibrate_handheld(pulses[i])
+
+
+## 화면 양옆에서 시작한 손짓도 앱이 받게 한다: band는 그 띠의 위와 아래 (화면 화소), ZERO면 다시 폰의 '뒤로' 손짓이다. (안드로이드 10 이상)
+func claim_edges(band: Vector2) -> void:
+	if not Engine.has_singleton("AndroidRuntime") or JavaClassWrapper.wrap("android.os.Build$VERSION").SDK_INT < 29:
+		return
+	var runtime = Engine.get_singleton("AndroidRuntime")
+	var activity = runtime.getActivity()
+	var view = activity.getWindow().getDecorView()
+	var rects = JavaClassWrapper.wrap("java.util.ArrayList").ArrayList()
+	if band != Vector2.ZERO:
+		rects.add(JavaClassWrapper.wrap("android.graphics.Rect").Rect(0, int(band.x), int(get_tree().root.size.x), int(band.y)))
+	activity.runOnUiThread(runtime.createRunnableFromGodotCallable(func() -> void: view.setSystemGestureExclusionRects(rects)))
 
 
 ## 앱을 끝낸다. 소리를 먼저 멈추고 오디오 서버가 재생을 치울 틈(0.1초)을 준 뒤 끝낸다.

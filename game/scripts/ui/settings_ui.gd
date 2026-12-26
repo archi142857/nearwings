@@ -1,5 +1,5 @@
 extends CanvasLayer
-## 설정 화면: 음악·환경음·효과음 크기(열 칸), 진동, 출처와 라이선스, 개인정보 처리방침·이용약관·문의(웹 페이지), 버전.
+## 설정 화면: 음악·환경음·효과음 크기(열 칸), 진동, 언어, 출처와 라이선스, 개인정보 처리방침·이용약관·문의(웹 페이지), 버전.
 ## 가방을 열면 오른쪽 위에 톱니 이름표가 뜨고, 누르면 도감과 같은 종이 쪽이 열린다. 값은 App.pref()·App.set_pref()에 있다.
 ## 버전을 일곱 번 누르면 시험용 표시(debug_ui: fps, 시험용 설정)를 켜고 끈다.
 ## 처리방침 링크는 앱 안에도 있어야 한다(Play 사용자 데이터 정책, 데이터를 받지 않는 앱도).
@@ -29,16 +29,17 @@ var gear: TextureButton
 var root: Control
 var band: TextureRect
 var back_rect := Rect2()       # 띠의 돌아가기 이름표 (화면 화소)
-var scroll: ScrollContainer
+var scroll: TouchScroll
 var pic: TextureRect
 var rows := {}                 # 줄 이름 → Rect2i (칸, 그림 안)
+var languages: Array[Rect2i] = []   # 언어 줄에서 고를 자리들 (칸, 그림 안. Texts.LANGUAGES 차례)
 var bar_x := 0                 # 소리 크기 막대의 왼쪽과 간격 (칸)
 var bar_step := BAR_STEP
 var drag := ""                 # 지금 끌고 있는 소리 크기
 var drag_was := 0.0             # 끌기 전 크기
 var press_at := Vector2.ZERO
 var taps := 0
-var credits_scroll: ScrollContainer
+var credits_scroll: TouchScroll
 var credits_box: VBoxContainer
 var waiting := []              # 아직 만들지 않은 글 (Credits.sections)
 var last_part := ""            # 마지막에 붙인 글의 모양
@@ -67,12 +68,15 @@ func setup(main_node: Node) -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bg)
-	scroll = _scroller()
+	scroll = TouchScroll.new()
+	root.add_child(scroll)
 	pic = _rect(scroll)
 	pic.mouse_filter = Control.MOUSE_FILTER_PASS
 	pic.gui_input.connect(_on_pic_input)
-	credits_scroll = _scroller()
+	credits_scroll = TouchScroll.new()
+	root.add_child(credits_scroll)
 	credits_box = VBoxContainer.new()
+	credits_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	credits_scroll.add_child(credits_box)
 	band = _rect(root)
 	band.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -80,14 +84,6 @@ func setup(main_node: Node) -> void:
 	credits_scroll.visible = false
 	visible = false
 	App.pref_changed.connect(_on_pref)
-
-
-func _scroller() -> ScrollContainer:
-	var s := ScrollContainer.new()
-	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	s.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	root.add_child(s)
-	return s
 
 
 func _rect(parent: Node) -> TextureRect:
@@ -235,13 +231,10 @@ func _draw_band(title: String, back_text: String) -> float:
 	var img := Image.create_empty(_width() + 1, top + BAND, false, Image.FORMAT_RGBA8)
 	img.fill(PixelArt.COL["paper_lo"])
 	img.fill_rect(Rect2i(0, top + BAND - 1, img.get_width(), 1), PixelArt.COL["crease"])
-	var bt := PixelArt.text("g9", back_text, PixelArt.COL["ink"])
-	var back := Rect2i(_margin(), top + 8, 1 + PixelArt.BACK_PAD_L + int(bt["w"]) + PixelArt.BACK_PAD_R + 1, 18)
-	PixelArt.tag_frame(img, back)
-	PixelArt.put_text(img, bt, back.position.x + 1 + PixelArt.BACK_PAD_L, back.position.y + 4)
+	var back := PixelArt.back_tag(img, Vector2i(_margin(), top + 8), back_text)
 	PixelArt.put_text(img, PixelArt.text("b11", title, PixelArt.COL["ink"]), back.end.x + 8, top + 12)
 	_show(band, img)
-	back_rect = Rect2(Vector2(back.position) * u, Vector2(back.size) * u).grow(UiStyle.dp(8, App.density()))
+	back_rect = Rect2(Vector2(back.position) * u, Vector2(back.size) * u)
 	return img.get_height() * u
 
 
@@ -250,7 +243,7 @@ func _draw_page() -> void:
 	var M := _margin()
 	var right := M + _inner()
 	var row_h := maxi(24, ceili(UiStyle.dp(ROW_DP, App.density()) / float(u)))
-	var groups := [LEVELS, ["haptics"], ["credits"] + LINKS, ["version"]]
+	var groups := [LEVELS, ["haptics", "language"], ["credits"] + LINKS, ["version"]]
 	var h := GROUP + ceili(UiStyle.insets().w / u)
 	for g: Array in groups:
 		h += g.size() * row_h + GROUP
@@ -281,7 +274,18 @@ func _draw_row(img: Image, id: String, r: Rect2i) -> void:
 		var t := PixelArt.text("g9", s, PixelArt.COL["ink_soft"])
 		PixelArt.put_text(img, t, r.position.x + (r.size.x - int(t["w"])) / 2, mid - 5)
 		return
-	PixelArt.put_text(img, PixelArt.text("g11", Texts.get_text(id), PixelArt.COL["ink"]), r.position.x, mid - 6)
+	var label := PixelArt.text("g11", Texts.get_text(id), PixelArt.COL["ink"])
+	if id == "language":   # 셋을 나란히 두고 고른 것을 표시한다. 언어 이름은 그 언어로 적어서, 모르는 언어로 바뀌어도 제 언어를 찾는다
+		var ids := Texts.LANGUAGES.keys()
+		var t := DexPages.tabs(ids.map(func(l: String) -> String: return Texts.get_text("device_language") if l == "" else Texts.LANGUAGES[l]), ids.find(App.pref(id)))
+		var at := Vector2i(r.end.x - t["img"].get_width(), mid - 9)
+		PixelArt.put(img, t["img"], at)
+		languages.clear()
+		for box: Rect2i in t["rects"]:
+			languages.append(Rect2i(at.x + box.position.x, r.position.y, box.size.x, r.size.y))
+		if r.position.x + int(label["w"]) > at.x:   # 창을 나눈 좁은 화면: 고를 것만 둔다
+			return
+	PixelArt.put_text(img, label, r.position.x, mid - 6)
 	if id in LEVELS:
 		var level := roundi(App.pref(id) * Prefs.STEPS)
 		for i in Prefs.STEPS:
@@ -292,7 +296,7 @@ func _draw_row(img: Image, id: String, r: Rect2i) -> void:
 		var on: bool = App.pref(id)
 		_draw_switch(img, Vector2i(r.end.x - VALUE_W - SWITCH.x, mid - SWITCH.y / 2), on)
 		_put_right(img, Texts.get_text("on" if on else "off"), r.end.x, mid)
-	else:
+	elif id in ["credits"] + LINKS:
 		_put_right(img, "›" if id == "credits" else "↗", r.end.x - 1, mid)
 
 const SWITCH := Vector2i(26, 14)
@@ -318,7 +322,8 @@ func _draw_switch(img: Image, at: Vector2i, on: bool) -> void:
 
 
 func _on_band_input(ev: InputEvent) -> void:
-	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not ev.canceled and back_rect.has_point(ev.position):
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not ev.canceled \
+			and UiStyle.touched([back_rect], ev.position, 1.0, App.density()) == 0:
 		back()
 
 
@@ -347,8 +352,11 @@ func _on_pic_input(ev: InputEvent) -> void:
 		var slip: Vector2 = ev.global_position - press_at
 		if id == "haptics" and not _from_side():
 			slip.x = 0.0
-		if slip.length() <= UiStyle.dp(12, App.density()):   # 넘기려고 끈 것이 아니다
-			_choose(id)
+		if slip.length() <= UiStyle.dp(UiStyle.SLIP_DP, App.density()) and not scroll.stopping:   # 넘기려고 끈 것이 아니다
+			if id == "language":
+				_choose_language(ev.position / u)
+			else:
+				_choose(id)
 
 
 ## 손짓이 화면 옆 끝에서 시작했는지 (뒤로 가기).
@@ -370,6 +378,15 @@ func _set_level(x: float) -> void:
 	App.set_pref(drag, ceilf((x / u - bar_x) / bar_step) / Prefs.STEPS)
 	if drag == "sfx" and App.pref(drag) != before:
 		main.sound.play("sfx_tool_press")   # 바꾼 크기로 한 번 들려준다. 음악과 환경음은 이 쪽에서도 계속 들린다
+
+
+## 언어를 고른다. 화면의 글과 그림은 main이 바로 바꾼다.
+func _choose_language(p: Vector2) -> void:
+	for i in languages.size():
+		if Rect2(languages[i]).has_point(p):
+			main.sound.play("sfx_tool_press")
+			App.set_pref("language", Texts.LANGUAGES.keys()[i])
+			return
 
 
 func _choose(id: String) -> void:

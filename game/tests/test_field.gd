@@ -258,6 +258,11 @@ func test_slots_and_stickers() -> void:
 	check("feather" in got and "camera" in got and not "bird" in got, "스티커 %s" % str(got))
 	c.stickers["feather"] = "2026-12-24"
 	check(not "feather" in Stickers.earned(c), "붙인 스티커는 다시 주지 않는다")
+	# 밤과 계절 스티커는 그때 찍은 적이 있는 종을 센다: 칸의 사진이 낮 사진으로 바뀌어도, 못 찍어서 칸에 안 남았어도 센다
+	eq(c.met_count("night"), 1, "밤에 찍은 적이 있다")
+	c.add_shot("pica_serica", "special", 3, {"phase": "day", "season": "spring"})
+	c.add_shot("pica_serica", "perch", 0, {"phase": "dawn", "season": "autumn"})
+	eq([c.met_count("night"), c.met_count("winter"), c.met_count("spring"), c.met_count("autumn"), c.met_count("summer")], [1, 1, 1, 1, 0], "찍은 적이 있는 때는 줄지 않는다")
 	check(c.watch("pica_serica", "hop") and not c.watch("pica_serica", "hop") and c.has_watched("pica_serica", "hop"), "지켜본 행동은 처음 한 번")
 	check(not c.watch("passer_montanus", "peck"), "도감에 없는 새는 적지 않는다")
 
@@ -283,6 +288,7 @@ func test_extras_round_trip() -> void:
 	var d := Collection.new()
 	d.load_file(path)
 	eq(d.slot("passer_montanus", "special"), c.slot("passer_montanus", "special"), "칸")
+	eq(d.entry("passer_montanus")["met"], ["day", "winter"], "찍은 적이 있는 때")
 	check(d.has_watched("passer_montanus", "dust") and d.stickers.has("feather") and not d.take_tip("alert"), "지켜본 행동, 스티커, 안내")
 	eq(d.bingo, c.bingo, "빙고")
 	d.next_bingo()
@@ -296,7 +302,7 @@ func test_extras_round_trip() -> void:
 	d.mark_shown("passer_montanus", "seen")
 	d.mark_shown("passer_montanus", "photo")
 	check(not d.has_news(), "다 보면 소식이 없다")
-	DirAccess.remove_absolute(path)
+	wipe(path)
 
 
 func test_covers() -> void:

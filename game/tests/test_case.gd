@@ -5,6 +5,13 @@ var failures: Array[String] = []
 var current := ""
 
 
+## 시험이 적은 파일과 곁의 것(SafeFile)을 지운다.
+func wipe(path: String) -> void:
+	for tail: String in ["", ".tmp", ".bak", ".broken", ".tmp.broken", ".bak.broken"]:
+		if FileAccess.file_exists(path + tail):
+			DirAccess.remove_absolute(path + tail)
+
+
 func check(cond: bool, msg: String) -> void:
 	if not cond:
 		failures.append("%s: %s" % [current, msg])

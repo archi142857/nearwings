@@ -10,6 +10,8 @@ const KINDS := {   # 조각 수(배경 1000칸 넓이마다 0.35개 기준의 �
 	"snow": {"n": 1.25, "fall": [10.0, 18.0], "sway": 3.0, "hz": 0.3, "wind": 3.0, "colors": ["ffffff", "f4f7fa"]},
 }
 
+const BESIDE := 10.0   # 양옆으로 이만큼 넓게 뿌린다 (칸)
+
 var kind := ""
 var area := Rect2()
 var bits: Array[Dictionary] = []
@@ -33,7 +35,7 @@ func set_kind(k: String, view: Rect2) -> void:
 
 
 func _new_bit(d: Dictionary) -> Dictionary:
-	return {"x": randf_range(area.position.x - 20.0, area.end.x + 10.0), "y": area.position.y - randf() * 12.0,
+	return {"x": randf_range(area.position.x - BESIDE, area.end.x + BESIDE), "y": area.position.y - randf() * 12.0,
 			"fall": randf_range(d["fall"][0], d["fall"][1]), "phase": randf() * TAU, "hz": float(d["hz"]) * randf_range(0.7, 1.3),
 			"color": Color(d["colors"][randi() % d["colors"].size()]), "near": randf() < 0.35}
 
@@ -45,7 +47,9 @@ func _process(delta: float) -> void:
 		var b := bits[i]
 		b["y"] += float(b["fall"]) * (1.35 if b["near"] else 1.0) * delta
 		b["x"] += float(d["wind"]) * delta
-		if b["y"] > area.end.y or b["x"] > area.end.x + 20.0:
+		if b["x"] > area.end.x + BESIDE:   # 바람에 밀려 나간 것은 반대쪽에서 들어온다. 위에서만 새로 내리면 바람이 불어오는 쪽 아래가 빈다
+			b["x"] -= area.size.x + 2.0 * BESIDE
+		if b["y"] > area.end.y:
 			bits[i] = _new_bit(d)
 	queue_redraw()
 

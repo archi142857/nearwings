@@ -12,6 +12,7 @@ extends CanvasLayer
 signal shutter_pressed
 signal lens_changed(i: int)
 signal swap_pressed
+signal put_pressed
 
 const SHUTTER_CELLS := 22.0
 const LENS_SEC := 0.14       # 렌즈를 바꿀 때 괄호가 줄고 느는 시간
@@ -33,11 +34,12 @@ const TAG_GAP := 2           # 두 마리 이상 찍으면 아래로 이어 놓�
 const TAG_STAY := 2.0
 const TAG_START := 0.10
 var active := false     # 카메라를 들고 있다
-var tool := ""          # 손에 든 도구: 쌍안경을 들었을 때도 도구 바꾸기 단추는 보인다
+var tool := ""          # 손에 든 도구: 쌍안경을 들었을 때도 도구 바꾸기 단추와 도구 넣기 이름표는 보인다
 var lens := 0           # Shot.LENSES의 번호
 var side_cells := 64.0  # 지금 그리는 괄호 한 변 (렌즈를 바꾸는 동안 움직인다)
 var lens_btn: TextureButton
 var swap_btn: TextureButton
+var put_btn: TextureButton   # 왼쪽 위 '‹ 도구 넣기'
 var print_card: PrintCard
 var hidden := false     # 가방이 움직이거나 열려 있다: 누를 수 없다
 var fade := 1.0         # 가방을 미는 만큼 사라진다 (밀기 첫 15%, BagMenu.ui_alpha)
@@ -77,6 +79,8 @@ func setup(main_node: Node) -> void:
 	root.add_child(shutter)
 	lens_btn = _button(func() -> void: set_lens((lens + 1) % Shot.LENSES.size()))
 	swap_btn = _button(func() -> void: swap_pressed.emit())
+	put_btn = _button(func() -> void: put_pressed.emit())
+	put_btn.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED   # 누르는 자리가 그림보다 넓다
 	print_card = PrintCard.new()
 	print_card.visible = false
 	root.add_child(print_card)
@@ -181,15 +185,16 @@ func set_line(light: float) -> void:
 
 func _refresh() -> void:
 	var show := active and fade > 0.0
-	for n in [finder, shutter, hint, lens_btn, swap_btn]:
+	for n in [finder, shutter, hint, lens_btn, swap_btn, put_btn]:
 		n.modulate.a = fade
 	finder.visible = show
 	shutter.visible = show
 	shutter.disabled = not (active and not hidden)
 	lens_btn.visible = show
 	lens_btn.disabled = shutter.disabled
-	swap_btn.visible = tool != "" and fade > 0.0
-	swap_btn.disabled = tool == "" or hidden
+	for b: TextureButton in [swap_btn, put_btn]:   # 카메라와 쌍안경 둘 다
+		b.visible = tool != "" and fade > 0.0
+		b.disabled = tool == "" or hidden
 	hint.visible = show and not hint_done
 
 
@@ -215,12 +220,24 @@ func on_resized() -> void:
 	var mid := shutter.position.y + shutter.size.y * 0.5
 	lens_btn.position = Vector2(vs.x * 0.5 - off - lens_btn.size.x * 0.5, mid - lens_btn.size.y * 0.5).round()
 	swap_btn.position = Vector2(vs.x * 0.5 + off - swap_btn.size.x * 0.5, mid - swap_btn.size.y * 0.5).round()
+	_draw_put(u, ins)
 	var hint_img := PixelArt.note(PixelArt.note_lines(String(Texts.get_text("camera_hint")), int(vs.x) / u))
 	hint.texture = PixelArt.texture(hint_img)
 	hint.size = Vector2(hint_img.get_size()) * u
 	hint.position = Vector2(round((vs.x - hint.size.x) * 0.5), shutter.position.y - dp(12) - hint.size.y)
 	_size_finder()
 	_place_tags()
+
+
+## 왼쪽 위의 '‹ 도구 넣기': 도감의 '‹ 가방'과 같은 틀과 자리다. 넓은 화면에서도 화면 왼쪽 끝에 둔다.
+func _draw_put(u: int, ins: Vector4) -> void:
+	var img := Image.create_empty(int(main.view_px.x) / u, 18, false, Image.FORMAT_RGBA8)
+	img = img.get_region(PixelArt.back_tag(img, Vector2i.ZERO, Texts.get_text("put_away")))
+	put_btn.texture_normal = PixelArt.texture(PixelArt.scaled(img, u))
+	var size := Vector2(img.get_size()) * u
+	var room := Vector2.ONE * maxf(dp(8), (dp(UiStyle.TOUCH_DP) - size.y) * 0.5)
+	put_btn.size = size + 2.0 * room
+	put_btn.position = Vector2(ins.x + 12 * u, ins.y + 8 * u) - room
 
 
 ## 알림(Notice)의 아래끝이 놓일 화면 y: 도구 줄 위, 안내가 떠 있으면 그 위.

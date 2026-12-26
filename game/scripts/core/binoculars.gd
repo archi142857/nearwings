@@ -4,12 +4,16 @@ extends RefCounted
 ## 바뀌고 장면을 2배로 키운다. 끌어서 시야를 옮기고, 새를 시야 가운데에 1초쯤 두면 이름표가 뜨며 처음 본 새면 도감에
 ## '동정'이 찍힌다(0.1.7까지 '봄'). 상태가 없는 함수만 둔다 (단위 시험 대상). 좌표는 배경 칸, 화면 값은 화면 화소.
 ##
-## 겨눈 곳(aim): 맨눈으로 보이는 장면 어디든 겨눌 수 있다. 시야(카메라)는 겨눈 곳을 가운데에 두되 맨눈 장면 밖이
-## 보이지 않게 멈추고, 그 뒤로는 겨눈 곳(가운데 고리)이 화면 가운데에서 비켜난다. 그래서 장면 가장자리에 앉은 새도
-## 알아볼 수 있다. 끄는 방향으로 시야가 옮겨 간다(쌍안경을 그쪽으로 돌리는 것처럼).
+## 겨눈 곳(aim)은 늘 화면 가운데이고 고리도 거기 있다. 끌면 풍경이 손가락을 따라온다(결정 기록 2026-12-26). 휙 밀고 놓으면
+## 조금 더 미끄러진다. 새가 앉는 가장자리까지 겨눌 수 있어서 그때는 장면 밖도 보인다: 배경 그림이 없는 위와 옆은 시야 테두리와
+## 같은 색으로 어둡고, 아래는 발밑 바닥이 이어진다 (디자인 원본 1227 점검 고침, 셰이더의 world).
 
 const ZOOM := 2.0             # 장면 배율 (정수배라 칸이 깨끗하다)
 const HOLD_SEC := 1.0         # 겨눈 곳에 이만큼 두면 알아본다
+const EDGE := 10.0            # 맨눈 장면의 가장자리에서 이만큼(배경 칸) 안쪽까지 겨눈다: 고리가 어두운 단에 걸리지 않는다
+const SLOW := 5.0             # 놓은 뒤 느려지는 정도 (Glide의 k): 놓은 빠르기의 0.2초만큼 더 간다. 새를 지나치지 않게 목록보다 짧다
+const GO_DP := 160.0          # 이보다 느리게 놓으면 그 자리에 선다 (dp/초)
+const REST := 6.0             # 미끄러지다가 이보다 느려지면 선다 (배경 칸/초, 폰에서 한 프레임에 1화소)
 const CENTER_MARGIN := 2.0    # 새 그림 둘레로 이만큼(배경 칸) 넉넉하게 '겨눈 곳에 있다'고 본다
 const RING_CELLS := 7.0       # 겨눈 곳 고리 반지름 (배경 칸)
 const RADIUS_SHARE := 0.44    # 시야 원 반지름 = 화면 높이 × 이 값 (세로로 긴 화면은 좌우가 잘린다)
@@ -22,23 +26,16 @@ const RING_DRAIN_SEC := 0.15  # 다 차기 전에 새가 벗어나면 고리가 
 const RING_RESUME_SEC := 0.25 # 그 안에 돌아오면 이어서 찬다
 
 
-## 겨눌 수 있는 곳: 맨눈으로 보이는 장면(view) 안.
+## 겨눌 수 있는 곳으로 맞춘다. view: 맨눈으로 보이는 장면 (배경 칸).
 static func clamp_aim(a: Vector2, view: Rect2) -> Vector2:
-	return Vector2(clampf(a.x, view.position.x, view.end.x), clampf(a.y, view.position.y, view.end.y))
+	var v := view.grow(-EDGE)
+	return a.clamp(v.position, v.end)
 
 
-## 시야 가운데: 겨눈 곳에 맞추되 시야(view/ZOOM)가 맨눈 장면 밖으로 나가지 않게 멈춘다.
-static func camera_center(a: Vector2, view: Rect2) -> Vector2:
-	var half := view.size / ZOOM * 0.5
-	var lo := view.position + half
-	var hi := view.end - half
-	return Vector2(clampf(a.x, lo.x, maxf(lo.x, hi.x)), clampf(a.y, lo.y, maxf(lo.y, hi.y)))
-
-
-## 손가락을 rel(화면 화소)만큼 끌었을 때의 새 겨눈 곳: 끄는 방향으로 시야가 옮겨 간다.
+## 손가락을 rel(화면 화소)만큼 끌었을 때의 새 겨눈 곳: 풍경이 손가락을 따라오므로 겨눈 곳은 반대쪽으로 간다.
 ## zoom_px: 쌍안경 시야에서 배경 한 칸이 화면 몇 화소인지.
 static func look(a: Vector2, rel: Vector2, zoom_px: float, view: Rect2) -> Vector2:
-	return clamp_aim(a + rel / maxf(zoom_px, 0.001), view)
+	return clamp_aim(a - rel / maxf(zoom_px, 0.001), view)
 
 
 ## 겨눈 곳에 있는 새: 그림(둘레 margin칸 넉넉하게)이 겨눈 점을 덮는 새 가운데, 그림 가운데가 가장 가까운 것.

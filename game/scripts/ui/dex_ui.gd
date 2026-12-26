@@ -22,8 +22,11 @@ const PLATE_OUT_SEC := 0.25
 const TABS_Y := 41               # 격자의 탭 (칸)
 const LIST_Y := 66               # 격자와 목표가 시작하는 줄 (칸)
 const FLIP_DP := 40.0             # 쪽을 이만큼 넘게 옆으로 밀면 앞뒤 새의 쪽으로 넘어간다
+const FLIP_FAST := 300.0         # 그보다 짧아도 1초에 이만큼(dp)보다 빠르게 밀고 놓으면 넘어간다
+const FLIP_END := 0.3            # 더 넘길 쪽이 없으면 손가락의 이만큼만 따라온다
 const FLIP_SEC := 0.18
 const FLIP_CELLS := 22.0         # 새 쪽이 들어오기 시작하는 자리 (칸)
+const SURE_SEC := 2.5            # '다음 판으로'를 누른 뒤 한 번 더 누르기를 기다리는 시간
 const VIEW_SEC := 0.16           # 사진을 크게 볼 때 떠오르는 시간
 const VIEW_DIM := 0.55           # 그때 뒤를 어둡게 하는 정도
 const VIEW_BUTTON_H := 34        # 저장·보내기 단추 (칸)
@@ -34,13 +37,18 @@ var collection: Collection
 var sharp_mat: ShaderMaterial
 var shadow_mat: ShaderMaterial   # 못 찾은 새: 같은 셰이더로 모양만 한 색
 var u := 4
+var top := 0                     # 노치와 카메라 구멍을 피해 내리는 칸
+var low := 0                     # 홈 막대를 피해 비우는 칸
 var root: Control
 var band: TextureRect
 var band_back := Rect2()         # 격자 위 띠의 돌아가기 자리 (화면 화소)
-var scroll: ScrollContainer
+var scroll: TouchScroll
+var list: MarginContainer        # 격자와 목표를 담는다. 맨 아래에 홈 막대 자리를 비운다
 var grid: GridContainer
-var page_scroll: ScrollContainer
+var notch: ColorRect             # 노치 자리: 위 띠와 같은 색이고, 쪽을 내려 읽어도 그대로다
+var page_scroll: TouchScroll
 var page_box: Control
+var page_paper: ColorRect        # 쪽 그림 아래에 까는 종이: 홈 막대 자리에 격자가 비치지 않게
 var page_pic: TextureRect
 var page := {}                   # PixelArt.dex_page 결과
 var page_sp := {}
@@ -56,13 +64,18 @@ var plate_at := Vector2.ZERO     # 붙은 자리 (쪽 안, 화소)
 var press_at := Vector2.ZERO
 var tab := "birds"               # 격자의 탭: birds, goals
 var tabs: TextureRect
+var tabs_room: Control           # 탭을 누르는 자리: 보이는 탭보다 위아래로 넓다
 var tab_rects: Array[Rect2i] = []
 var goals_pic: TextureRect
 var goals := {}                  # DexPages.goals_page 결과
+var sure_left := 0.0             # '다음 판으로'를 한 번 눌렀다: 이 안에 한 번 더 누르면 바뀐다
 var page_kind := "text"          # 쪽의 탭: text(설명), photos(사진), clue(못 찾은 새)
+var page_pick := "text"          # 마지막에 고른 탭. 새 도장을 찍은 쪽이나 못 찾은 새를 지나도 다음 쪽은 이 탭으로 펼친다
 var page_under: Control          # 쪽을 옆으로 넘기는 동안 뒤에 깔리는 빈 종이 (격자가 비치지 않게)
-var flip_t := 1.0                # 쪽을 넘긴 뒤 지난 정도 (0 → 1)
-var flip_way := 1                # 1이면 다음 새(오른쪽에서 들어온다), -1이면 앞 새
+var flip_t := 1.0                # 쪽이 제자리로 미끄러지기 시작한 뒤 지난 정도 (0 → 1)
+var flip_x := 0.0                # 그때의 자리 (화소)와 알파
+var flip_a := 0.0
+var pulled := false              # 쪽을 옆으로 끄는 중이다
 var from_park := false           # 공원에서 인화지를 눌러 바로 펼친 쪽: 닫으면 격자 대신 공원으로 돌아간다
 var page_tabs: TextureRect
 var page_tab_rects: Array[Rect2i] = []
@@ -103,19 +116,20 @@ func setup(main_node: Node, species_db: SpeciesDB, coll: Collection, mat: Shader
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bg)
 
-	scroll = ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER   # 끌어서 넘기고 막대는 그리지 않는다(칸 자리를 먹지 않게)
+	scroll = TouchScroll.new()
 	root.add_child(scroll)
+	list = MarginContainer.new()
+	scroll.add_child(list)
 	grid = GridContainer.new()
-	scroll.add_child(grid)
-	goals_pic = _rect(scroll)
+	list.add_child(grid)
+	goals_pic = _rect(list)
 	goals_pic.mouse_filter = Control.MOUSE_FILTER_PASS
 	goals_pic.gui_input.connect(_on_goals_input)
 	goals_pic.visible = false
-	tabs = _rect(root)
-	tabs.mouse_filter = Control.MOUSE_FILTER_STOP
-	tabs.gui_input.connect(_on_tabs_input)
+	tabs_room = Control.new()
+	tabs_room.gui_input.connect(_on_tabs_input)
+	root.add_child(tabs_room)
+	tabs = _rect(tabs_room)
 	band = _rect(root)
 	band.mouse_filter = Control.MOUSE_FILTER_STOP
 	band.gui_input.connect(_on_band_input)
@@ -130,14 +144,16 @@ func setup(main_node: Node, species_db: SpeciesDB, coll: Collection, mat: Shader
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		page_under.add_child(r)
 
-	page_scroll = ScrollContainer.new()
-	page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	page_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	page_scroll = TouchScroll.new()
 	page_scroll.visible = false
 	root.add_child(page_scroll)
 	page_box = Control.new()
 	page_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	page_scroll.add_child(page_box)
+	page_paper = ColorRect.new()
+	page_paper.color = PixelArt.COL["paper"]
+	page_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page_box.add_child(page_paper)
 	page_pic = _rect(page_box)
 	page_pic.mouse_filter = Control.MOUSE_FILTER_PASS
 	page_pic.gui_input.connect(_on_page_input)
@@ -155,6 +171,11 @@ func setup(main_node: Node, species_db: SpeciesDB, coll: Collection, mat: Shader
 	plate_pic = _rect(plate)
 	plate_pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	plate_card = _rect(plate)
+
+	notch = ColorRect.new()
+	notch.color = PixelArt.COL["paper_lo"]
+	notch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(notch)
 
 	viewer = Control.new()
 	viewer.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -235,6 +256,7 @@ func open() -> void:
 	from_park = false
 	page_scroll.visible = false
 	tab = "birds"
+	sure_left = 0.0
 	scroll.scroll_vertical = 0
 	_clear_plate()
 	refresh()
@@ -293,29 +315,36 @@ func on_resized() -> void:
 			_lay_plate()
 
 
+## 칸 크기와, 노치와 홈 막대를 피할 칸을 지금 화면에 맞춘다.
+func _measure() -> void:
+	u = main.ui_cell()
+	var ins := UiStyle.insets()
+	top = ceili(ins.y / u)
+	low = ceili(ins.w / u)
+	root.position = Vector2.ZERO
+	root.size = main.view_px
+	notch.size = Vector2(main.view_px.x, top * u)
+
+
+## 도감이 쓰는 칸 수: 노치와 홈 막대 자리는 뺀다.
 func _cells() -> Vector2i:
 	var vs: Vector2 = main.view_px
-	return Vector2i(int(vs.x) / u, int(ceil(vs.y / u)))
+	return Vector2i(int(vs.x) / u, ceili(vs.y / u) - top - low)
 
 
 # ---- 격자 ----
 
 func refresh() -> void:
-	u = main.ui_cell()
+	_measure()
 	var vs: Vector2 = main.view_px
 	var cells := _cells()
-	root.position = Vector2.ZERO
-	root.size = vs
 	# 위 띠: 돌아가기, 제목, 찾은 수 · 완성 수
 	var W := cells.x
 	var M := PixelArt.margin(W)
 	var img := Image.create_empty(W, 35, false, Image.FORMAT_RGBA8)
 	img.fill(PixelArt.COL["paper_lo"])
 	img.fill_rect(Rect2i(0, 34, W, 1), PixelArt.COL["crease"])
-	var bt := PixelArt.text("g9", String(Texts.get_text("back_bag")), PixelArt.COL["ink"])
-	var back := Rect2i(M, 8, 1 + PixelArt.BACK_PAD_L + int(bt["w"]) + PixelArt.BACK_PAD_R + 1, 18)
-	PixelArt.tag_frame(img, back)
-	PixelArt.put_text(img, bt, back.position.x + 1 + PixelArt.BACK_PAD_L, back.position.y + 4)
+	var back := PixelArt.back_tag(img, Vector2i(M, 8), Texts.get_text("back_bag"))
 	var title := PixelArt.text("b11", String(Texts.get_text("dex")), PixelArt.COL["ink"])
 	PixelArt.put_text(img, title, back.end.x + 8, 12)
 	var x := W - M
@@ -330,19 +359,20 @@ func refresh() -> void:
 	var ct := PixelArt.text("g9", "%d / %d" % [collection.found_count(), db.list.size()], PixelArt.COL["ink_soft"])
 	PixelArt.put_text(img, ct, x - int(ct["w"]), 13)
 	_show(band, img)
-	band.position = Vector2.ZERO
-	band_back = Rect2(Vector2(back.position) * u, Vector2(back.size) * u).grow(UiStyle.dp(8, App.density()))
+	band.position = Vector2(0, top) * u
+	band_back = Rect2(Vector2(back.position + Vector2i(0, top)) * u, Vector2(back.size) * u)
 	var inner := W - 2 * M
 	if tab == "goals" and collection.goals_new:
 		collection.goals_new = false
 		collection.save()
 	_lay_tabs(M, inner)
-	scroll.position = Vector2(M * u, LIST_Y * u)
-	scroll.size = Vector2(inner * u, vs.y - LIST_Y * u)
+	scroll.position = Vector2(M, top + LIST_Y) * u
+	scroll.size = Vector2(inner * u, vs.y - scroll.position.y)
+	list.add_theme_constant_override("margin_bottom", low * u)
 	grid.visible = tab == "birds"
 	goals_pic.visible = tab == "goals"
 	if tab == "goals":
-		goals = DexPages.goals_page(collection, inner, cells.y - LIST_Y)
+		goals = DexPages.goals_page(collection, inner, cells.y - LIST_Y, sure_left > 0.0)
 		_show(goals_pic, goals["img"])
 		return
 	# 칸
@@ -383,16 +413,18 @@ func _lay_tabs(M: int, inner: int) -> void:
 	var t := DexPages.tabs([Texts.get_text("tab_birds"), Texts.get_text("tab_goals")], int(tab == "goals"), [1] if collection.goals_new else [], mini(inner, 160) / 2)
 	tab_rects = t["rects"]
 	_show(tabs, t["img"])
-	tabs.position = Vector2(M + (inner - t["img"].get_width()) / 2, TABS_Y) * u
+	var room := Vector2(0.0, maxf(0.0, UiStyle.dp(UiStyle.TOUCH_DP, App.density()) - tabs.size.y) * 0.5)
+	tabs.position = room
+	tabs_room.size = tabs.size + 2.0 * room
+	tabs_room.position = Vector2(M + (inner - t["img"].get_width()) / 2, top + TABS_Y) * u - room
 
 
 func _on_tabs_input(ev: InputEvent) -> void:
 	if not (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed) or ev.canceled:
 		return
-	for i in tab_rects.size():
-		if Rect2(tab_rects[i]).grow(3.0).has_point(ev.position / u):
-			show_tab(["birds", "goals"][i])
-			return
+	var i := UiStyle.touched(tab_rects, (ev.position - tabs.position) / u, u, App.density())
+	if i >= 0:
+		show_tab(["birds", "goals"][i])
 
 
 ## 격자의 탭을 바꾼다: birds(새), goals(목표).
@@ -400,6 +432,7 @@ func show_tab(id: String) -> void:
 	if id == tab:
 		return
 	tab = id
+	sure_left = 0.0
 	main.sound.play("sfx_dex_card")
 	scroll.scroll_vertical = 0
 	refresh()
@@ -411,11 +444,16 @@ func _on_goals_input(ev: InputEvent) -> void:
 	if ev.pressed:
 		press_at = ev.global_position
 		return
-	if ev.canceled or ev.global_position.distance_to(press_at) > UiStyle.dp(12, App.density()):
-		return   # 폰이 가져간 손짓(뒤로 가기)이거나 끌어서 넘긴 것
+	if ev.canceled or scroll.stopping or ev.global_position.distance_to(press_at) > UiStyle.dp(UiStyle.SLIP_DP, App.density()):
+		return   # 폰이 가져간 손짓(뒤로 가기)이거나, 미끄러지던 것을 세웠거나, 끌어서 넘긴 것
 	var p: Vector2 = ev.position / u
-	if goals["next"].has_area() and Rect2(goals["next"]).grow(4.0).has_point(p):
-		next_bingo()
+	if UiStyle.touched([goals["next"]], p, u, App.density()) == 0:
+		if sure_left > 0.0 or not collection.bingo["done"].has(false):   # 아홉 칸을 다 채웠으면 잃을 것이 없다
+			next_bingo()
+		else:   # 새 판이 되면 채워 둔 칸이 사라지고 되돌릴 수 없다. 넘기다가 닿기도 쉬운 자리라 한 번 묻는다
+			sure_left = SURE_SEC
+			main.sound.play("sfx_dex_card")
+			refresh()
 		return
 	for id: String in goals["covers"]:
 		if Rect2(goals["covers"][id]).has_point(p):
@@ -425,6 +463,7 @@ func _on_goals_input(ev: InputEvent) -> void:
 
 ## 다음 빙고판으로 넘어간다.
 func next_bingo() -> void:
+	sure_left = 0.0
 	collection.next_bingo()
 	collection.save()
 	main.sound.play("sfx_dex_detail")
@@ -474,11 +513,16 @@ func _card_scale(sp: Dictionary, card_w: int) -> float:
 	return minf(minf(area.x / size.x, area.y / size.y), shared * 2.0)
 
 
+## 이 새의 쪽에 아직 안 본 새 사진이나 새 도장이 있는지.
+func _has_news(id: String) -> bool:
+	return collection.has_fresh(id) or not collection.unshown(id).is_empty()
+
+
 ## 칸 그림을 정하는 것들. 하나라도 바뀌면 다시 그린다.
 func _card_key(sp: Dictionary, card_w: int, card_h: int) -> Array:
 	var id: String = sp["id"]
 	if collection.is_found(id):
-		return [card_w, card_h, collection.has_seen(id), collection.has_photo(id), collection.stars_of(id), collection.has_fresh(id)]
+		return [card_w, card_h, Texts.current(), collection.has_seen(id), collection.has_photo(id), collection.stars_of(id), _has_news(id)]
 	return [card_w, card_h, Texts.status(sp, main.month, main.sky_hour), main.month]
 
 
@@ -512,7 +556,7 @@ func _card_image(sp: Dictionary, card_w: int, card_h: int) -> Image:
 			var st := PixelArt.text("g7", str(stars), PixelArt.COL["ink"])
 			PixelArt.put_text(img, st, card_w - 5 - int(st["w"]), 5)
 			PixelArt.put(img, FieldArt.star(true, true), Vector2i(card_w - 14 - int(st["w"]), 5))
-		if collection.has_fresh(id):   # 왼쪽 위: 아직 안 본 새 사진
+		if _has_news(id):   # 왼쪽 위
 			img.fill_rect(Rect2i(5, 5, 4, 4), PixelArt.COL["seal"])
 	else:
 		var months: Array = sp.get("months", [])
@@ -530,6 +574,7 @@ func _card(sp: Dictionary, card_w: int, card_h: int) -> TextureButton:
 	btn.stretch_mode = TextureButton.STRETCH_SCALE
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	btn.custom_minimum_size = Vector2(card_w, card_h) * u
+	btn.mouse_filter = Control.MOUSE_FILTER_PASS   # 칸 위에서 끌기 시작해도 목록이 넘어간다
 	# 새 그림: 발끝 줄에 맞춘다 (꼬리는 줄 아래로 내려간다)
 	var pic := TextureRect.new()
 	pic.texture = sp["tex"]["stand"]
@@ -544,6 +589,8 @@ func _card(sp: Dictionary, card_w: int, card_h: int) -> TextureButton:
 	pic.position = Vector2(round((card_w * u - pic.size.x) * 0.5), round(CARD_LINE * u - (SpeciesDB.feet_row(sp) + 1) * k))
 	btn.add_child(pic)
 	btn.pressed.connect(func() -> void:   # 끌어서 넘기려고 짚은 것일 수 있어, 소리는 뗄 때 낸다
+		if scroll.stopping:   # 미끄러지던 목록을 세운 것이다
+			return
 		main.sound.play("sfx_dex_card")
 		main.sound.play("sfx_dex_detail")
 		show_detail(sp))
@@ -552,7 +599,7 @@ func _card(sp: Dictionary, card_w: int, card_h: int) -> TextureButton:
 
 func _on_band_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not ev.canceled:
-		if band_back.has_point(ev.position):
+		if UiStyle.touched([band_back], ev.global_position, 1.0, App.density()) == 0:
 			close()
 
 
@@ -565,8 +612,8 @@ func show_detail(sp: Dictionary, animate := true) -> void:
 	page_scroll.scroll_vertical = 0
 	if not collection.is_found(sp["id"]):
 		page_kind = "clue"
-	elif page_kind == "clue" or not collection.unshown(sp["id"]).is_empty():   # 새 도장을 찍는 움직임은 설명 쪽에 있다
-		page_kind = "text"
+	else:   # 새 도장을 찍는 움직임은 설명 쪽에 있다
+		page_kind = page_pick if collection.unshown(sp["id"]).is_empty() else "text"
 	_render_page(sp, animate)
 
 
@@ -577,6 +624,7 @@ func show_page(kind: String) -> void:
 	if page_t >= 0.0:   # 도장을 찍는 중이면 마저 찍은 것으로 한다
 		_stamps_done()
 	page_kind = kind
+	page_pick = kind
 	_clear_plate()
 	page_scroll.scroll_vertical = 0
 	main.sound.play("sfx_dex_card")
@@ -585,8 +633,7 @@ func show_page(kind: String) -> void:
 
 ## 도감 쪽 그림을 (다시) 그린다. 수채 도판·넘긴 자리는 그대로 둔다.
 func _render_page(sp: Dictionary, animate: bool) -> void:
-	u = main.ui_cell()
-	root.size = main.view_px   # 인화지로 바로 펼치면 refresh를 거치지 않는다
+	_measure()   # 인화지로 바로 펼치면 refresh를 거치지 않는다
 	page_sp = sp
 	var cells := _cells()
 	var number := db.list.find(sp) + 1
@@ -607,12 +654,14 @@ func _render_page(sp: Dictionary, animate: bool) -> void:
 	_lay_photos()
 	_lay_page_tabs(cells.x, number)
 	page_pic.position = Vector2.ZERO
-	page_box.custom_minimum_size = page_pic.size
-	page_scroll.position = Vector2.ZERO
+	page_box.custom_minimum_size = page_pic.size + Vector2(0, low * u)
+	page_paper.size = page_box.custom_minimum_size
+	page_scroll.position = Vector2(0, top) * u
 	page_scroll.modulate.a = 1.0
-	page_scroll.size = main.view_px
+	page_scroll.size = main.view_px - page_scroll.position
 	page_scroll.visible = true
 	flip_t = 1.0
+	pulled = false
 	page_under.visible = false
 	for kind in fly:
 		fly[kind].visible = false
@@ -668,6 +717,10 @@ func close_page() -> void:
 
 func _process(delta: float) -> void:
 	_collect_plates()
+	if sure_left > 0.0:
+		sure_left -= delta
+		if sure_left <= 0.0 and visible and tab == "goals":
+			refresh()
 	if not page_open():
 		return
 	_move_plate(delta)
@@ -717,29 +770,36 @@ func _stamps_done() -> void:
 
 
 func _on_page_input(ev: InputEvent) -> void:
+	if ev is InputEventMouseMotion and page_scroll.held:
+		_pull_page(ev.global_position - press_at)
+		return
 	if not (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT):
 		return
 	if ev.pressed:
 		press_at = ev.global_position   # 쪽이 손가락을 따라 밀리면 ev.position은 그대로라 화면 자리로 잰다
 		return
+	var d: Vector2 = ev.global_position - press_at
+	if pulled:
+		_drop_page(d, ev.canceled)
+		return
 	if ev.canceled:   # 폰이 손짓을 가져갔다(화면 옆을 민 뒤로 가기): 누른 것으로 치면 도판이 붙고, 뒤로 가기는 그 도판만 뗀다
 		return
-	var d: Vector2 = ev.global_position - press_at
-	if d.length() > UiStyle.dp(12, App.density()):   # 끈 것: 위아래는 읽어 내려간 것, 옆이면 앞뒤 새로 넘긴다
-		if absf(d.x) > UiStyle.dp(FLIP_DP, App.density()) and absf(d.x) > absf(d.y) * 1.5 \
-				and not UiStyle.at_side(press_at.x, main.view_px.x, App.density()):
-			flip(1 if d.x < 0.0 else -1)
+	if d.length() > UiStyle.dp(UiStyle.SLIP_DP, App.density()):   # 읽어 내려간 것
+		return
+	if page_scroll.stopping:   # 미끄러지던 쪽을 세운 것이다
 		return
 	var p: Vector2 = ev.position / u
-	if Rect2(page["back"]).grow(2.0).has_point(p):
+	var spots: Array[Rect2i] = [page["back"]]
+	if page_tabs.visible:
+		for r in page_tab_rects:
+			spots.append(Rect2i(r.position + Vector2i(page_tabs.position / u), r.size))
+	var hit := UiStyle.touched(spots, p, u, App.density())
+	if hit == 0:
 		close_page()
 		return
-	if page_tabs.visible:
-		var q := p - page_tabs.position / u
-		for i in page_tab_rects.size():
-			if Rect2(page_tab_rects[i]).grow(4.0).has_point(q):
-				show_page(["text", "photos"][i])
-				return
+	if hit > 0:
+		show_page(["text", "photos"][hit - 1])
+		return
 	for slot: String in page.get("slots", {}):
 		if photos[slot].visible and Rect2(page["slots"][slot]["card"]).has_point(p):
 			show_view(slot)
@@ -753,34 +813,85 @@ func _on_page_input(ev: InputEvent) -> void:
 			show_plate()
 
 
+## d만큼 끈 것이 옆으로 넘기는 손짓인지. 화면 옆 끝에서 시작한 것은 뒤로 가기다.
+func _is_flip(d: Vector2) -> bool:
+	return absf(d.x) > UiStyle.dp(FLIP_DP, App.density()) and absf(d.x) > absf(d.y) * 1.5 \
+			and not UiStyle.at_side(press_at.x, main.view_px.x, App.density())
+
+
+## 옆으로 끄는 동안 쪽이 손가락을 따라온다. 먼저 간 쪽이 옆이면 옆으로 넘기는 것이고, 그 뒤로 위아래로는 넘어가지 않는다.
+func _pull_page(d: Vector2) -> void:
+	var slip := UiStyle.dp(UiStyle.SLIP_DP, App.density())
+	if not pulled:
+		if page_scroll.moving or d.length() <= slip or absf(d.x) <= absf(d.y) or UiStyle.at_side(press_at.x, main.view_px.x, App.density()):
+			return
+		pulled = true
+		page_scroll.sideways = true
+		flip_t = 1.0
+		page_scroll.modulate.a = 1.0
+		_lay_under()
+	var x := d.x - clampf(d.x, -slip, slip)   # 끌기로 치기까지 간 만큼은 빼서 튀지 않게
+	page_scroll.position.x = roundf(x if _neighbour(-1 if d.x > 0.0 else 1) >= 0 else x * FLIP_END)
+
+
+## 끌던 쪽을 놓았다: 넉넉히 끌었거나 휙 밀었으면 넘기고, 아니면 제자리로 돌아간다.
+func _drop_page(d: Vector2, canceled: bool) -> void:
+	pulled = false
+	var step := -1 if d.x > 0.0 else 1
+	var v: float = Glide.speed(page_scroll.trail, Time.get_ticks_msec() - page_scroll.touch_ms, get_process_delta_time()).x / App.density()
+	var fast := absf(v) > FLIP_FAST and signf(v) == signf(d.x)
+	if not canceled and (fast or absf(d.x) > UiStyle.dp(FLIP_DP, App.density())) and _neighbour(step) >= 0:
+		flip(step)
+	else:
+		_slide_page(page_scroll.position.x, 1.0)
+
+
+## 지금 쪽에서 step만큼 옆의 새가 몇째인지. 없으면 -1.
+func _neighbour(step: int) -> int:
+	var i: int = db.list.find(page_sp) + step
+	return i if i < db.list.size() else -1
+
+
 ## 앞뒤 새의 쪽으로 넘긴다 (step: 1 다음, -1 앞). 못 찾은 새는 단서 쪽이 나온다. 맨 앞과 맨 뒤에서는 그대로다.
 func flip(step: int) -> void:
-	var i: int = db.list.find(page_sp) + step
-	if i < 0 or i >= db.list.size():
+	var i := _neighbour(step)
+	if i < 0:
 		return
 	if page_t >= 0.0:   # 도장을 찍는 중이면 마저 찍은 것으로 한다
 		_stamps_done()
 	main.sound.play("sfx_dex_card")
 	show_detail(db.list[i])
-	flip_t = 0.0
-	flip_way = step
-	var tops := [0.0, 0.0, DexPages.BAND * u]
-	var heights := [main.view_px.y, DexPages.BAND * u, u]
+	_lay_under()
+	_slide_page(step * FLIP_CELLS * u, 0.0)   # 다음 새는 오른쪽에서, 앞 새는 왼쪽에서
+
+
+## 쪽 뒤에 빈 종이를 깐다: 위 띠와 선은 지금 쪽이 넘어간 만큼 올라가 있다.
+func _lay_under() -> void:
+	var line := maxf(top * u, (top + DexPages.BAND) * u - page_scroll.scroll_vertical)
+	var tops := [0.0, 0.0, line]
+	var heights := [main.view_px.y, line, u]
 	for k in page_under.get_child_count():
 		var r: ColorRect = page_under.get_child(k)
 		r.position = Vector2(0.0, tops[k])
 		r.size = Vector2(main.view_px.x, heights[k])
+	page_under.visible = true
+
+
+## 쪽이 옆으로 x화소 떨어진 곳에서 제자리로 미끄러져 들어온다. a: 그때의 알파.
+func _slide_page(x: float, a: float) -> void:
+	flip_t = 0.0
+	flip_x = x
+	flip_a = a
 	_move_flip(0.0)
 
 
-## 새 쪽이 빈 종이 위로 살짝 미끄러져 들어온다.
 func _move_flip(delta: float) -> void:
 	if flip_t >= 1.0:
 		return
 	flip_t = minf(1.0, flip_t + delta / FLIP_SEC)
 	var k := Binoculars.ease_out_cubic(flip_t)
-	page_scroll.position.x = roundf(flip_way * FLIP_CELLS * (1.0 - k)) * u
-	page_scroll.modulate.a = k
+	page_scroll.position.x = roundf(flip_x * (1.0 - k) / u) * u
+	page_scroll.modulate.a = lerpf(flip_a, 1.0, k)
 	page_under.visible = flip_t < 1.0
 
 
@@ -881,7 +992,8 @@ func show_view(slot: String) -> void:
 	_show(view_pic, card["img"])
 	view_photo.texture = photos[slot].texture
 	var r: Rect2i = card["photo"]
-	var at: Vector2 = ((main.view_px - Vector2(card["size"] + Vector2i(0, bar)) * u) * 0.5 / u).round() * u
+	var spare: Vector2 = main.view_px / u - Vector2(card["size"] + Vector2i(0, top + low + bar))
+	var at := ((spare * 0.5).round() + Vector2(0, top)) * u
 	view_pic.position = at
 	view_bar_y = at.y + (card["size"].y + 4) * u
 	_lay_view_buttons()
@@ -894,6 +1006,15 @@ func show_view(slot: String) -> void:
 	view_on = true
 	view_t = 0.0
 	main.sound.play("sfx_plate_on")
+
+
+## 앞뒤 모습의 사진을 크게 본다 (step: 1 다음, -1 앞). 더 없으면 그대로다.
+func next_view(step: int) -> void:
+	var have := Shot.SLOTS.filter(func(slot: String) -> bool: return photos[slot].visible)
+	var i := have.find(view_slot) + step
+	if i >= 0 and i < have.size():
+		show_view(have[i])
+		viewer.modulate.a = 1.0   # 사진만 바뀐다
 
 
 ## 단추를 종이 아래 가운데에 나란히 놓는다.
@@ -922,7 +1043,7 @@ func save_postcard() -> void:
 	var card := _postcard()
 	view_saved = not card.is_empty() and Share.save(card[0], card[1]) != ""
 	main.sound.play("sfx_plate_on" if view_saved else "sfx_photo_empty")
-	_label_button(view_save, Texts.get_text("saved" if view_saved else "save_failed"), false)
+	_label_button(view_save, Texts.get_text("saved" if view_saved else "save_failed"), not view_saved)   # 못 했으면 다시 눌러 볼 수 있다
 	_lay_view_buttons()
 
 
@@ -930,7 +1051,7 @@ func send_postcard() -> void:
 	var card := _postcard()
 	main.sound.play("sfx_dex_card")
 	if card.is_empty() or not Share.send(card[0], card[1], Texts.get_text("send_photo")):
-		_label_button(view_send, Texts.get_text("send_failed"), false)
+		_label_button(view_send, Texts.get_text("send_failed"))
 		_lay_view_buttons()
 
 
@@ -945,8 +1066,16 @@ func _clear_view() -> void:
 
 
 func _on_view_input(ev: InputEvent) -> void:
-	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and not ev.pressed and not ev.canceled and view_on:
+	if not (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and view_on) or ev.canceled:
+		return
+	if ev.pressed:
+		press_at = ev.global_position
+		return
+	var d: Vector2 = ev.global_position - press_at
+	if d.length() <= UiStyle.dp(UiStyle.SLIP_DP, App.density()):
 		hide_view()
+	elif _is_flip(d):
+		next_view(1 if d.x < 0.0 else -1)
 
 
 func _move_view(delta: float) -> void:

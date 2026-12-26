@@ -8,7 +8,8 @@ extends RefCounted
 const PX := 5                    # 배경 한 칸
 const SOFT := 3                  # 초점이 안 맞은 사진을 흐리는 정도
 
-static var writing := {}         # 아직 적고 있는 파일 → WorkerThreadPool 작업 번호
+static var writing := {}         # 아직 적고 있는 파일 → {"task": WorkerThreadPool 작업 번호, "job": {"img": 그림, "ok": 다 적었는지}}
+static var unsaved := {}         # 저장 공간이 없어 못 적은 사진 (파일 → 그림). 앱이 켜져 있는 동안은 이것을 보인다
 
 
 ## 저장 파일에 딸린 사진 폴더 (시험용 저장 파일은 제 폴더를 따로 쓴다).
@@ -24,33 +25,56 @@ static func file_for(save_path: String, id: String, slot: String) -> String:
 
 ## 사진을 남긴다. PNG로 누르는 데 폰에서 0.1초가 넘게 걸려서 다른 스레드에서 적는다(셔터를 누른 순간 멈칫하지 않게).
 static func save(save_path: String, id: String, slot: String, img: Image) -> void:
-	var path := file_for(save_path, id, slot)
-	finish(path)
 	DirAccess.make_dir_recursive_absolute(dir_for(save_path))
-	writing[path] = WorkerThreadPool.add_task(_write.bind(img, path), true, "photo")
+	_start(file_for(save_path, id, slot), img)
 
 
-## 다 적은 뒤에 이름을 바꾼다. 적다가 앱이 꺼져도 앞의 사진은 그대로다.
-static func _write(img: Image, path: String) -> void:
-	var tmp := path + ".part"
-	if img.save_png(tmp) == OK:
-		DirAccess.rename_absolute(tmp, path)
-	else:
-		DirAccess.remove_absolute(tmp)
+static func _start(path: String, img: Image) -> void:
+	finish(path)
+	unsaved.erase(path)
+	var job := {"img": img, "ok": false}
+	writing[path] = {"task": WorkerThreadPool.add_task(_write.bind(job, path), true, "photo"), "job": job}
+
+
+static func _write(job: Dictionary, path: String) -> void:
+	job["ok"] = SafeFile.write(path, (job["img"] as Image).save_png_to_buffer())
 
 
 ## 적고 있는 사진을 다 적을 때까지 기다린다. path를 주면 그 사진만 (읽기 전, 앱을 벗어날 때, 끝낼 때).
 static func finish(path := "") -> void:
 	for p: String in writing.keys():
-		if path in ["", p] or WorkerThreadPool.is_task_completed(writing[p]):
-			WorkerThreadPool.wait_for_task_completion(writing[p])
-			writing.erase(p)
+		if path in ["", p]:
+			_collect(p)
+
+
+static func _collect(path: String) -> void:
+	WorkerThreadPool.wait_for_task_completion(writing[path]["task"])
+	var job: Dictionary = writing[path]["job"]
+	writing.erase(path)
+	if not job["ok"]:
+		unsaved[path] = job["img"]
+
+
+## 못 적은 사진이 있는지. 아직 적고 있는 것은 기다리지 않는다.
+static func has_unsaved() -> bool:
+	for p: String in writing.keys():
+		if WorkerThreadPool.is_task_completed(writing[p]["task"]):
+			_collect(p)
+	return not unsaved.is_empty()
+
+
+## 못 적은 사진을 다시 적어 본다.
+static func retry() -> void:
+	for p: String in unsaved.keys():
+		_start(p, unsaved[p])
 
 
 ## 남긴 사진. 없으면 null.
 static func load_photo(save_path: String, id: String, slot: String) -> Image:
 	var p := file_for(save_path, id, slot)
 	finish(p)
+	if unsaved.has(p):
+		return (unsaved[p] as Image).duplicate()
 	if not FileAccess.file_exists(p):
 		return null
 	var img := Image.new()

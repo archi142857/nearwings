@@ -1,38 +1,24 @@
 extends "res://tests/test_case.gd"
-## 쌍안경(Binoculars, 결정 기록 2026-11-04): 겨누기, 시야가 맨눈 장면 밖으로 나가지 않기, 가운데 새 고르기, 시야 원.
+## 쌍안경(Binoculars, 결정 기록 2026-11-04): 풍경이 손가락을 따라오기, 가장자리까지 겨누기, 가운데 새 고르기, 시야 원.
 
 const VIEW := Rect2(12, 0, 216, 480)   # 1080×2400 폰에서 보이는 세로형 장면 (배경 칸)
 
 
-func test_camera_stays_inside_naked_eye_view() -> void:
-	var half := VIEW.size / Binoculars.ZOOM * 0.5
-	for a in [VIEW.position, VIEW.end, VIEW.get_center(), Vector2(0, 0), Vector2(999, -50)]:
-		var aim := Binoculars.clamp_aim(a, VIEW)
-		check(VIEW.grow(0.001).has_point(aim), "겨눈 곳은 맨눈 장면 안 %s" % str(aim))
-		var c := Binoculars.camera_center(aim, VIEW)
-		var win := Rect2(c - half, half * 2.0)
-		check(VIEW.grow(0.001).encloses(win), "시야는 맨눈 장면 밖이 보이지 않는다 %s" % str(win))
-	eq(Binoculars.camera_center(VIEW.get_center(), VIEW), VIEW.get_center(), "가운데를 겨누면 시야도 가운데")
+func test_scene_follows_finger() -> void:
+	var c := VIEW.get_center()
+	for d in [Vector2(50, 0), Vector2(-30, 0), Vector2(0, 40), Vector2(12, -70)]:   # 끈 화소
+		var spot := Vector2(100, 200)                                    # 장면의 어느 점
+		var before := (spot - c) * 10.0                                  # 그 점의 화면 자리 (화면 가운데에서)
+		var after := (spot - Binoculars.look(c, d, 10.0, VIEW)) * 10.0
+		check((after - before).is_equal_approx(d), "풍경이 손가락만큼 따라온다: %s 끌면 %s" % [str(d), str(after - before)])
 
 
-func test_edge_birds_can_be_aimed() -> void:
-	# 장면 가장자리에 앉은 새: 시야는 멈춰도 겨눈 곳(고리)이 새까지 간다
-	var bird := Rect2(VIEW.position + Vector2(4, 90), Vector2(14, 14))
-	var aim := VIEW.get_center()
-	for i in 200:   # 새 쪽으로 조금씩 끈다 (화소)
-		aim = Binoculars.look(aim, (bird.get_center() - aim).limit_length(3.0) * 10.0, 10.0, VIEW)
-		if Binoculars.pick_centered(aim, [bird]) == 0:
-			break
-	var half := VIEW.size / Binoculars.ZOOM * 0.5
-	check(Binoculars.camera_center(aim, VIEW).x > bird.end.x, "시야는 장면 가장자리에서 멈춰 새가 화면 가운데에 오지 않는다")
-	check(Binoculars.camera_center(aim, VIEW).x - half.x >= VIEW.position.x - 0.001, "시야 왼쪽 끝은 맨눈 장면 안")
-	eq(Binoculars.pick_centered(aim, [bird]), 0, "끌어서 가장자리 새를 겨눌 수 있다")
-
-
-func test_drag_moves_view_the_same_way() -> void:
-	var a := Binoculars.look(VIEW.get_center(), Vector2(50, 0), 10.0, VIEW)
-	check(a.x > VIEW.get_center().x, "오른쪽으로 끌면 오른쪽을 본다")
-	near(a.x - VIEW.get_center().x, 5.0, 1e-6, "끈 화소 ÷ 배율만큼")
+func test_edge_birds_can_be_centred() -> void:
+	for at in [Vector2(VIEW.position.x + 10, 60), Vector2(VIEW.end.x - 10, 60), Vector2(32, 399), Vector2(120, VIEW.position.y + 22)]:
+		eq(Binoculars.clamp_aim(at, VIEW), at, "가장자리 새 %s도 화면 가운데에 온다" % str(at))
+	for a in [Vector2(-999, -999), Vector2(999, 999), VIEW.position, VIEW.end]:
+		var held := Binoculars.clamp_aim(a, VIEW)
+		check(VIEW.encloses(Rect2(held, Vector2.ZERO).grow(Binoculars.RING_CELLS)), "겨눈 곳 고리는 맨눈 장면을 벗어나지 않는다 %s" % str(a))
 
 
 func test_pick_centered_prefers_nearest() -> void:

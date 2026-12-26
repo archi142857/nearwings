@@ -146,6 +146,30 @@ func _palettes() -> Array:
 	return out
 
 
+func test_night_visitors() -> void:
+	# 행동마다 하는 시간대(when)를, 종마다 밤에 앉는 곳(night_on)을 따로 정할 수 있다. 밤에 오는 새는 밤에도 할 행동이 있다
+	check(SpeciesDB.does_at({"when": []}, "night") and SpeciesDB.does_at({"when": ["dawn", "night"]}, "night") and not SpeciesDB.does_at({"when": ["day"]}, "night"), "때를 적은 행동은 그때만 한다")
+	var db := _db()
+	db.load_life("res://data/life.json")
+	for sp in db.list:
+		var id: String = sp["id"]
+		for a: Dictionary in sp["acts"]:
+			for p in a["when"]:
+				check(p in Arrivals.PHASES, "%s %s: 시간대 이름 %s" % [id, a["id"], p])
+			if int(sp["active"]["night"]) > 0 and not SpeciesDB.does_at(a, "night"):
+				check(sp["acts"].any(func(o: Dictionary) -> bool: return not o["air"] and o["on"].is_empty() and SpeciesDB.does_at(o, "night")), "%s: 밤에도 하는 행동이 있다" % id)
+		for k in sp.get("night_on", []):
+			check(k in sp["perches"], "%s: 밤에 앉는 곳 %s" % [id, k])
+	# 큰 새도 앉는 곳으로 적은 데는 모두 앉을 수 있다 (단서 쪽의 '앉는 곳'이 맞게)
+	for set_name in Layout.SET_NAMES:
+		var perches := Perches.new()
+		perches.load_file("%s/%s/perches.json" % [HABITAT, set_name])
+		for sp in db.list:
+			var width := SpeciesDB.sprite_size(sp, "stand").x
+			for k in sp["perches"]:
+				check(perches.for_species(sp, width).any(func(p: Dictionary) -> bool: return p["kind"] == k), "%s: %s(%d칸)가 %s에 앉을 수 있다" % [set_name, sp["id"], int(width), k])
+
+
 func test_dex_text_for_every_species() -> void:
 	# 도감 글(`05_도감 글.md` → data/dex_ko.json): 종마다 몸길이·상태·설명이 있고, 설명은 두 문장 100자 안팎
 	# 영어(`05_도감 글.md` → data/dex_en.json)도 종마다 몸길이·상태·두 문장 설명이 있다

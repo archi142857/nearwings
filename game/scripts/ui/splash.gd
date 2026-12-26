@@ -4,12 +4,12 @@ extends CanvasLayer
 ##
 ## 첫 장면은 시스템 스플래시와 같은 그림이다. 내보내기 설정(splash_screen/disable_godot_boot_splash)으로
 ## 시스템 스플래시가 엔진이 다 뜰 때까지 남아 있게 하고, 여기서 _ready에 첫 장면을 바로 그려 둔다(draw_now).
-## 그래서 시스템 스플래시가 걷히는 순간 같은 그림이 이미 화면에 있다.
+## 그 그림이 정말 화면에 오르는 것은 첫 프레임이 끝날 때다. 그래서 첫 프레임에는 이것만 그리고 공원은 다음 프레임에 켠다(main._hide_behind).
 ## 노드 그리기는 다음 프레임으로 미뤄져 _ready에서 그려지지 않으므로 RenderingServer로 직접 그린다.
 ## 움직임은 게임 장면의 첫 프레임(셰이더를 처음 만드느라 느리다)이 지나고 나서 시작한다.
 ##
 ## 실행 인자: --nosplash(끔), --splash=<초>(그 시각에 멈춤, 화면 캡처용), --splash_record=<폴더>(초당 30장 저장하고 끝냄),
-##   --lang=ko|en(이름 언어), --splash_live(--selftest에서도 그대로 띄움). --capture·--selftest로 돌릴 때는
+##   --splash_live(--selftest에서도 그대로 띄움). --capture·--selftest로 돌릴 때는
 ##   이 인자들을 주지 않으면 나오지 않는다.
 
 signal started                  # 움직이기 시작했다 (징글이 이때 울린다)
@@ -17,7 +17,8 @@ signal leaving(skipped: bool)   # 걷히기 시작해 공원이 보인다. skipp
 signal finished
 
 const DATA_PATH := "res://assets/splash/splash.json"
-const WAIT_FRAMES := 2          # 움직이기 전에 첫 장면으로 기다리는 프레임 (게임 첫 프레임이 지나도록)
+const WAIT_FRAMES := 3          # 움직이기 전에 첫 장면으로 기다리는 프레임: 로딩 그림만 그리는 것, 공원을 처음 그리는 느린 것, 그다음 것
+const WAIT_SEC := 0.12          # 적어도 이만큼은 기다린다. 그 사이에 시스템 스플래시가 다 걷힌다
 const RECORD_FPS := 30.0
 
 var data: Dictionary
@@ -26,6 +27,7 @@ var view := Vector2.ZERO
 var t := 0.0
 var frozen := -1.0
 var wait := WAIT_FRAMES
+var waited := 0.0
 var skip_at := -1.0
 var skip_from := 1.0
 var lang := "en"
@@ -51,7 +53,7 @@ static func wanted() -> bool:
 func _ready() -> void:
 	layer = 100
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
-	lang = SplashPlan.name_lang(String(App.args.get("lang", OS.get_locale_language())))
+	lang = Texts.current()
 	name_tex = load("res://assets/splash/name_%s.png" % lang)
 	mat = ShaderMaterial.new()
 	mat.shader = preload("res://shaders/splash.gdshader")
@@ -123,7 +125,8 @@ func _process(delta: float) -> void:
 		t = rec_frame / RECORD_FPS
 		_apply()
 		return
-	if wait > 0:
+	waited += delta
+	if wait > 0 or (waited < WAIT_SEC and not left):
 		wait -= 1
 		return
 	if not begun:

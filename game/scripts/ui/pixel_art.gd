@@ -334,6 +334,15 @@ static func stamp(kind: String, style := "stamp") -> Image:
 	return image(file if Texts.ko() else "en/" + file)
 
 
+## 돌아가기 이름표('‹ 가방'처럼 왼쪽 위에 놓는 것)를 at에 그린다. 결과: 틀의 자리. 틀 좌우 여백은 4칸 (시안).
+static func back_tag(img: Image, at: Vector2i, s: String) -> Rect2i:
+	var t := text("g9", s, COL["ink"])
+	var r := Rect2i(at, Vector2i(int(t["w"]) + 10, 18))
+	tag_frame(img, r)
+	put_text(img, t, at.x + 5, at.y + 4)
+	return r
+
+
 ## 한 줄 글을 폭 width(칸) 안에서 띄어쓰기마다 나눈 줄들 (한국어는 어절, 영어는 낱말).
 static func wrap_lines(key: String, s: String, width: int) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -396,10 +405,7 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	# 위 띠: 0~34칸 paper_lo, 34칸에 crease 한 줄. 왼쪽 돌아가기 이름표, 오른쪽 번호
 	img.fill_rect(Rect2i(0, 0, W, 34), COL["paper_lo"])
 	img.fill_rect(Rect2i(0, 34, W, 1), COL["crease"])
-	var bt := text("g9", String(Texts.get_text(back_to)), COL["ink"])
-	var back := Rect2i(M, 8, 1 + BACK_PAD_L + int(bt["w"]) + BACK_PAD_R + 1, 18)   # 틀 좌우 여백 4칸 (시안)
-	tag_frame(img, back)
-	put_text(img, bt, back.position.x + 1 + BACK_PAD_L, back.position.y + 4)
+	var back := back_tag(img, Vector2i(M, 8), Texts.get_text(back_to))
 	var num := text("g9", "%d / %d" % [number, total], COL["ink_soft"])
 	put_text(img, num, W - M - int(num["w"]), 13)
 	# 그림판: x M~W-M, y 46~236
@@ -478,7 +484,7 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 				var c2 := text("g9", Texts.fmt("first", Texts.date(first)), COL["ink_soft"])
 				put_text(img, c2, centered_x(sx, int(c2["w"]), W, M), cap_y + LINE)
 		else:
-			var c0 := text("g9", String(Texts.get_text("seen_empty" if kind == "seen" else "photo_empty")), COL["slot"])
+			var c0 := text("g9", String(Texts.get_text("seen_empty" if kind == "seen" else "photo_empty")), COL["ink"])
 			put_text(img, c0, centered_x(sx, int(c0["w"]), W, M), cap_y)
 	var done_rect := Rect2i()
 	if int(e.get("seen", 0)) > 0 and int(e.get("photo", 0)) > 0:
@@ -490,8 +496,6 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	return {"img": img.get_region(Rect2i(0, 0, W, h)), "back": back, "board": board, "stamps": stamps, "done": done_rect}
 
 const LINE := 14
-const BACK_PAD_L := 4
-const BACK_PAD_R := 4
 
 
 ## 도감 쪽의 그림판 자리에 수채 도판을 붙이는 종이 (배치값 art/plates/design_layout.json '수채 도판').
