@@ -42,15 +42,15 @@ Godot 4.7.2 프로젝트다. 계획과 결정은 `..\멀티 세션용 공유 폴
 
 ## 명령 (윈도우 Git Bash, 리눅스)
 
-윈도우(2026-12-24부터): Git Bash에서 이 폴더를 열고 `tools/check.sh`, `tools/build_apk.sh`를 그대로 돌린다. 파이썬 도구를 따로 돌릴 때는 아래 `python3` 대신 `python -I -X utf8`을 쓴다(`-X utf8`이 없으면 한글이 깨진다). 시험 창은 따로 만든 바탕 화면에서 돌아 사용자 화면에 뜨지 않고, 소리도 스피커로 나오지 않는다(`tools/godot_run.py`). 게임을 창이 있는 채로 돌리는 시험은 꼭 이 도구로 한다. 그냥 띄우면 실제 마우스가 끼어들어 시험이 틀린다.
+윈도우(2026-12-24부터): Git Bash에서 이 폴더를 열고 `tools/check.sh`, `tools/build_apk.sh`, `tools/build_aab.sh`를 그대로 돌린다. 파이썬 도구를 따로 돌릴 때는 아래 `python3` 대신 `python -I -X utf8`을 쓴다(`-X utf8`이 없으면 한글이 깨진다). 시험 창은 따로 만든 바탕 화면에서 돌아 사용자 화면에 뜨지 않고, 소리도 스피커로 나오지 않는다(`tools/godot_run.py`). 게임을 창이 있는 채로 돌리는 시험은 꼭 이 도구로 한다. 그냥 띄우면 실제 마우스가 끼어들어 시험이 틀린다.
 
 윈도우 준비물: `~/nearwings-tools/godot/`에 Godot 4.7.2(표준판), `%APPDATA%\Godot\export_templates\4.7.2.stable\`에 내보내기 템플릿의 `android_debug.apk`와 `version.txt`(`tools/rangezip.py`로 그것만 받는다), 파이썬 꾸러미 numpy·pillow·scipy·requests, 안드로이드 SDK(빌드 도구), 자바 17 이상.
 
 - `tools/setup_workspace.sh`(리눅스): Godot, 안드로이드 템플릿(필요한 파일만), apksigner, 편집기 설정을 준비한다.
 - `tools/check.sh`: 단위 시험, 기기마다 앉을 자리와 별 셋 검사, 자체 시험(보이지 않는 화면에서 가방 여닫기·카메라·셔터·뷰파인더·쌍안경·도감·뒤로 가기를 흉내, 세 벌을 다 거침), 기기 10종 화면과 가방·쌍안경·카메라·도감·계절·설정 화면 캡처(`build/shots/sheet.png`), 배경·새 색 확인, 폰에서 연 가방이 디자인 화면과 화소까지 같은지, 그 위 바닥이 배치값대로 흐리고 어두운지, 쌍안경 테두리가 디자인 원본과 칸까지 같은지, 로딩 화면 첫 장면·마지막 장면, 소리 확인. 이름표·도장·고리·안내·도감 쪽·도판 종이가 디자인 원본과 화소까지 같은지는 단위 시험(`tests/test_pixel_art.gd`)이 본다.
 - `python3 tools/audio_check.py [폴더]`: 게임을 무비 메이커로 돌려 열 장면(낮, 가방, 밤, 도감, 셔터, 로딩, 8월, 1월, 설정에서 반, 끔)에서 실제로 섞여 나온 소리를 잰다(`check.sh`가 부른다). 폴더를 주면 녹음을 남긴다.
-- `tools/setup_gradle.sh`(리눅스): Gradle 빌드(스토어용 AAB) 준비. 진짜 안드로이드 SDK(명령줄 도구, 플랫폼 36, 빌드 도구 36.1.0), Godot 빌드 템플릿 원본, bundletool. `setup_workspace.sh` 다음에 돌린다.
-- `tools/build_aab.sh`(리눅스): 스토어용 AAB(릴리스, 업로드 키 서명)를 Gradle로 만든다(`build/nearwings-<버전>-<번호>.aab`). 업로드 키는 저장소 밖 `/home/claude/keys/`(사용자 컴퓨터 `NearWings\서명 키\`)에 둔다. 다 만들면 `tools/aab_check.py`로 업로드 키 서명, 패키지·버전, targetSdk 36, 디버그 아님, 권한(광고 ID·위치 없음), 16KB 정렬을 확인한다.
+- `tools/setup_gradle.sh`: Gradle 빌드(스토어용 AAB) 준비. 진짜 안드로이드 SDK(명령줄 도구, 플랫폼 36, 빌드 도구 36.1.0), Godot 빌드 템플릿 원본, bundletool을 받는다. 처음 한 번만 돌리면 된다(5~7분). 모두 한 폴더에 둔다: 윈도우는 `D:\nearwings-gradle\`(경로에 한글이 있으면 빌드 도구가 깨질 수 있다), 리눅스는 `~/nearwings-tools/gradle/`. 다른 곳에 두려면 `NEARWINGS_GRADLE`로 정한다. 윈도우에서는 안드로이드 스튜디오에서 동의한 SDK 라이선스를 쓴다.
+- `tools/build_aab.sh [커밋]`: 스토어용 AAB(릴리스, 서명 없음)를 Gradle로 만든다(`build/nearwings-<버전>-<번호>-unsigned.aab`). 커밋을 따로 풀어 처음부터 가져오고 만들어서 커밋한 것만 들어간다(안 적으면 HEAD. 15~20분). 다 만들면 `tools/aab_check.py`로 패키지·버전, targetSdk 36, 디버그 아님, 권한(광고 ID·위치 없음), 16KB 정렬을 보고, `tools/apk_selftest.py`로 자체 시험을 돌린다. 서명은 아래 '스토어용 AAB'.
 - `python3 tools/store_shots.py`: Play 스토어 휴대전화 스크린샷(9:16, 1800×3200, 알파 없는 24비트 PNG, 디버그 표시 없음)을 한국어·영어로 여덟 장씩 찍는다(`build/store/<ko|en>/`, 번호가 올리는 순서). 한눈에 보는 그림은 `build/store/00 한눈에.png`(올리지 않는다).
 - `python3 tools/life_import.py "<넘겨받은 폴더>"`: 행동 그림, 새 종, 계절 배경, 화면 그림, 도판, 종마다의 글을 게임 자료로 옮긴다(있는 것만). 이어서 배경이 바뀌었으면 `bake_palettes.py`, 그다음 `--import`.
 - `python3 tools/sound_import.py "<넘겨받은 폴더>"`: 사운드 세션이 넘긴 소리와 값을 `game/assets/audio/`로 옮긴다.
@@ -63,7 +63,15 @@ Godot 4.7.2 프로젝트다. 계획과 결정은 `..\멀티 세션용 공유 폴
 - `python3 tools/ground_import.py`: `art/ground/`의 바닥 그림을 벌마다 색 번호(`ground_index.png`)로 바꾼다. 색표에 없는 색이 있으면 멈춘다(색표는 디자인 세션 원본이다). 이어서 `bake_palettes.py`(흐린 그림도 굽는다).
 - `python3 tools/legal_pages.py`: `docs/legal/`의 원문으로 `web/privacy/`·`web/terms/`·`web/support/`와 영어 쪽(`web/en/`), 이전 판 페이지를 다시 만든다. 내용이 바뀌는 판은 `REVISED`·`TERMS_REVISED`를 올리는 날 + 7일로 맞춘다. `--check`는 만들지 않고 원문과 같은지만 본다(푸시할 때 Actions가 돌린다). 위치가 앱에 들어가는 판(1단계)에서는 안의 `LOCATION_IN_APP`을 켜고 처리방침을 시행일 7일 전에 알린다.
 
-Gradle 빌드: 2026-11-28부터 작업 공간에서 Google·Gradle 저장소에 닿아 `tools/setup_gradle.sh`, `tools/build_aab.sh`로 AAB를 만든다(그 전에는 막혀 있었다). 시험판 APK는 그대로 Gradle 없이 만든다.
+### 스토어용 AAB
+
+Play에는 Gradle로 만든 AAB를 업로드 키로 서명해 올린다(시험판 APK는 Gradle 없이 만든다). 업로드 키는 저장소 밖에 있고 저장소의 도구는 키를 읽지 않는다. 서명은 키를 가진 사람이 따로 한다.
+
+```
+jarsigner -keystore <키 파일> -sigalg SHA256withRSA -digestalg SHA-256 -signedjar <올릴 이름>.aab <이름>-unsigned.aab <키 별칭>
+```
+
+서명한 파일도 `source tools/env.sh` 다음에 `py tools/aab_check.py <올릴 이름>.aab`로 본다. 서명이 맞는지 확인하고 인증서 지문(SHA-256)을 적는다. 처음 올린 AAB의 키가 업로드 키로 등록되니, 그 뒤로는 지문이 Play Console의 '업로드 키 인증서'와 같아야 한다.
 
 리눅스에서 하려면 이 저장소를 받아 `tools/setup_workspace.sh`, `tools/check.sh` 순서로 돌린다.
 
@@ -146,4 +154,4 @@ cd /d "D:\프로젝트 폴더\코딩\NearWings\nearwings"
 - 도감 글: 컨셉 세션 `05_도감 글.md`(한국어 2026-11-04, 영어 2026-12-24)이고 사용자 확인 전이다.
 - 가방을 열 때 공원과 바닥은 미리 흐리게 구운 그림을 겹치고, 새는 3×3 칸 안에서만 흐린다.
 
-패키지 이름은 Play Console 앱과 같은 `com.nearwings.app`이다(결정 기록 2026-10-23, 0.1.4까지는 `dev.nearwings.proto`). 디버그 서명 키(`tools/keys/`)는 시험판 APK용이다. Play에 올리는 AAB는 업로드 키(저장소 밖)로 서명한다(`tools/build_aab.sh`).
+패키지 이름은 Play Console 앱과 같은 `com.nearwings.app`이다(결정 기록 2026-10-23, 0.1.4까지는 `dev.nearwings.proto`). 디버그 서명 키(`tools/keys/`)는 시험판 APK용이다. Play에 올리는 AAB는 업로드 키(저장소 밖)로 서명한다(위 '스토어용 AAB').
