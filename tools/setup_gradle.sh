@@ -3,6 +3,7 @@
 #   - Godot 안드로이드 빌드 템플릿 원본(android_source.zip, 템플릿 묶음에서 범위 요청으로 받는다)
 #   - 진짜 안드로이드 SDK: 명령줄 도구, platform-tools, 플랫폼·빌드 도구(Godot 템플릿 config.gradle의 값)
 #   - AAB 검사(tools/aab_check.py)에 쓰는 bundletool
+#   - 엔진의 함수 이름(네이티브 디버그 심볼). Godot이 공식 템플릿과 같은 빌드로 내는 것에서 arm64 것만 받아 이름만 남긴다
 # 윈도우에서는 안드로이드 스튜디오의 SDK에 더 깔지 않고 따로 둔다. SDK 라이선스는 안드로이드 스튜디오에서 동의한 것을 쓴다.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -10,6 +11,7 @@ source "$ROOT/tools/env.sh"
 REL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
 CLT_VER="16111833"   # cmdline-tools 23.0
 BT_VER="1.18.3"
+NDK_VER="r29"        # 템플릿 config.gradle의 ndkVersion(29.0.14206865). 통째로 깔지 않고 도구 둘만 꺼내 쓴다
 PACKAGES=("platform-tools" "platforms;android-36" "build-tools;36.1.0")
 DL="$GRADLE_DIR/dl"
 mkdir -p "$DL" "$GRADLE_DIR/gradle-home" "$GRADLE_DIR/android-home" "$GRADLE_SDK/cmdline-tools" "$GRADLE_SDK/licenses"
@@ -54,9 +56,27 @@ if [[ ! -f "$GRADLE_DIR/bundletool.jar" ]]; then
   mv "$DL/bundletool.jar" "$GRADLE_DIR/bundletool.jar"
 fi
 
+if [[ ! -f "$SYMBOLS/arm64-v8a/libgodot_android.so.sym" ]]; then
+  echo "== 엔진의 함수 이름 받는 중"
+  if [[ "${OS:-}" == "Windows_NT" ]]; then
+    NDK="windows"; NDK_FILES=(bin/llvm-objcopy.exe bin/llvm-symbolizer.exe bin/libwinpthread-1.dll)
+  else
+    NDK="linux"; NDK_FILES=(bin/llvm-objcopy bin/llvm-symbolizer)
+  fi
+  py "$ROOT/tools/rangezip.py" "https://dl.google.com/android/repository/android-ndk-${NDK_VER}-${NDK}.zip" "$(native "$DL")" "${NDK_FILES[@]}"
+  py "$ROOT/tools/rangezip.py" "$REL/Godot_native_debug_symbols.${GODOT_VERSION}.stable.template_release.android.zip" "$(native "$DL")" \
+    arm64-v8a/libc++_shared.so arm64-v8a/libgodot_android.so
+  mkdir -p "$GRADLE_DIR/ndk" "$SYMBOLS/arm64-v8a"
+  mv "$DL/android-ndk-${NDK_VER}/toolchains/llvm/prebuilt/${NDK}-x86_64/bin/"* "$GRADLE_DIR/ndk/"
+  chmod +x "$GRADLE_DIR/ndk/"llvm-*
+  for lib in libc++_shared.so libgodot_android.so; do   # Gradle의 debugSymbolLevel 'SYMBOL_TABLE'이 하는 일과 같다
+    "$GRADLE_DIR/ndk/llvm-objcopy" --strip-debug "$(native "$DL/arm64-v8a/$lib")" "$(native "$SYMBOLS/arm64-v8a/$lib.sym")"
+  done
+fi
+
 # 빌드가 끝나고 1분 뒤에는 Gradle이 메모리에 남지 않게 한다 (기본은 세 시간)
 printf 'org.gradle.daemon.idletimeout=60000\nkotlin.compiler.execution.strategy=in-process\n' > "$GRADLE_DIR/gradle-home/gradle.properties"
-ls "$GRADLE_SDK/platforms" "$GRADLE_SDK/build-tools" "$TPL"
+ls "$GRADLE_SDK/platforms" "$GRADLE_SDK/build-tools" "$TPL" "$SYMBOLS/arm64-v8a"
 [[ -d "$GRADLE_SDK/platforms/android-36" && -d "$GRADLE_SDK/build-tools/36.1.0" ]] || { echo "SDK 패키지를 깔지 못했다"; exit 1; }
 (cd "$GRADLE_DIR" && rm -rf dl)   # 받은 압축 파일
 echo "== 준비 끝: $GRADLE_DIR"

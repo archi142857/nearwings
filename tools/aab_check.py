@@ -2,6 +2,7 @@
 
 - bundletool validate, 매니페스트(패키지, 버전, min/target SDK, 디버그 아님, 권한), 번들 설정
 - 네이티브 라이브러리가 64비트이고 16KB 페이지에 맞춰 있는지(ELF LOAD 정렬)
+- 라이브러리의 함수 이름(네이티브 디버그 심볼): 있으면 라이브러리와 같은 빌드인지 build-id로 본다
 - 서명: 없으면 없다고 적는다. 있으면 jarsigner로 확인하고 인증서 지문을 적는다(키 파일은 쓰지 않는다)
 Play Console 조건: targetSdk 36 이상(2026-08-31부터), 디버그 빌드 아님, 64비트, 16KB 페이지, 업로드 키 서명.
 """
@@ -39,6 +40,22 @@ def ok(cond: bool, good: str, fail: str) -> None:
         bad.append(fail)
 
 
+def build_id(elf: bytes) -> str:
+    phoff, phentsize, phnum = struct.unpack_from("<Q", elf, 0x20)[0], *struct.unpack_from("<HH", elf, 0x36)
+    for i in range(phnum):
+        kind, _, pos, _, _, size = struct.unpack_from("<IIQQQQ", elf, phoff + i * phentsize)
+        end = pos + size
+        while kind == 4 and pos < end:  # PT_NOTE
+            owner, desc, note = struct.unpack_from("<III", elf, pos)
+            pos += 12
+            is_id = note == 3 and elf[pos:pos + owner] == b"GNU\0"
+            pos += owner + 3 & ~3
+            if is_id:
+                return elf[pos:pos + desc].hex()
+            pos += desc + 3 & ~3
+    return ""
+
+
 with zipfile.ZipFile(aab) as z:
     names = z.namelist()
 signed = any(re.fullmatch(r"META-INF/[^/]+\.(RSA|DSA|EC)", n) for n in names)
@@ -64,7 +81,7 @@ ok("com.google.android.gms.permission.AD_ID" not in perms, "광고 ID 권한 없
 ok(not any("LOCATION" in p for p in perms), "위치 권한 없음(지금 판)", "위치 권한이 들어 있다")
 print("    번들 설정:", " ".join(out["config"].split())[:240])
 
-# 네이티브 라이브러리: 64비트, 16KB 정렬
+# 네이티브 라이브러리: 64비트, 16KB 정렬, 함수 이름
 with zipfile.ZipFile(aab) as z:
     libs = [n for n in names if n.startswith("base/lib/") and n.endswith(".so")]
     abis = sorted({n.split("/")[2] for n in libs})
@@ -78,7 +95,13 @@ with zipfile.ZipFile(aab) as z:
             off = phoff + i * phentsize
             if struct.unpack_from("<I", data, off)[0] == 1:  # PT_LOAD
                 aligns.append(struct.unpack_from("<Q", data, off + 48)[0])
-        ok(min(aligns) >= 16384, f"{n.split('/')[-1]}: LOAD 정렬 {min(aligns)}", f"{n}: LOAD 정렬 {min(aligns)} < 16KB")
+        abi, lib = n.split("/")[2:]
+        ok(min(aligns) >= 16384, f"{lib}: LOAD 정렬 {min(aligns)}", f"{n}: LOAD 정렬 {min(aligns)} < 16KB")
+        sym = [s for s in names if s.startswith(f"BUNDLE-METADATA/com.android.tools.build.debugsymbols/{abi}/{lib}.")]
+        if sym:
+            ok(build_id(data) != "" and build_id(data) == build_id(z.read(sym[0])), f"{lib}: 함수 이름 있음, 같은 빌드", f"{n}: 함수 이름이 다른 빌드의 것이다")
+        else:
+            print(f"    {lib}: 함수 이름 없음 (콘솔의 오류 보고를 바로 읽지 못한다)")
 
 # 서명
 if signed:

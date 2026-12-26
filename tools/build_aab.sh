@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 source "$ROOT/tools/env.sh"
 cd "$ROOT"
-[[ -f "$GRADLE_DIR/bundletool.jar" ]] || { echo "tools/setup_gradle.sh를 먼저 돌린다"; exit 1; }
+[[ -f "$GRADLE_DIR/bundletool.jar" && -f "$SYMBOLS/arm64-v8a/libgodot_android.so.sym" ]] || { echo "tools/setup_gradle.sh를 먼저 돌린다"; exit 1; }
 COMMIT="$(git rev-parse --short "${1:-HEAD}^{commit}")"
 (cd "$GRADLE_DIR" && rm -rf work && mkdir -p work/src work/tmp)
 WORK="$GRADLE_DIR/work"
@@ -46,6 +46,7 @@ godot --import >"$ROOT/build/aab_import.log" 2>&1 || godot --import >>"$ROOT/bui
 godot --install-android-build-template --export-release "Android" "$(native "$WORK/$NAME")" >"$ROOT/build/aab_export.log" 2>&1 || true
 grep -E "ERROR|error:|FAILURE|BUILD |What went wrong" -A3 "$ROOT/build/aab_export.log" | head -40 || true
 [[ -f "$WORK/$NAME" ]] || { echo "AAB를 만들지 못했다 (build/aab_export.log)"; exit 1; }
+py "$ROOT/tools/aab_symbols.py" "$WORK/$NAME" "$SYMBOLS"
 mv "$WORK/$NAME" "build/$NAME"
 py "$ROOT/tools/aab_check.py" "build/$NAME"
 py "$ROOT/tools/apk_selftest.py" "build/$NAME"   # 내보낼 때 빠진 파일이 없는지

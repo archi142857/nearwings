@@ -49,8 +49,8 @@ Godot 4.7.2 프로젝트다. 계획과 결정은 `..\멀티 세션용 공유 폴
 - `tools/setup_workspace.sh`(리눅스): Godot, 안드로이드 템플릿(필요한 파일만), apksigner, 편집기 설정을 준비한다.
 - `tools/check.sh`: 단위 시험, 기기마다 앉을 자리와 별 셋 검사, 자체 시험(보이지 않는 화면에서 가방 여닫기·카메라·셔터·뷰파인더·쌍안경·도감·뒤로 가기를 흉내, 세 벌을 다 거침), 기기 10종 화면과 가방·쌍안경·카메라·도감·계절·설정 화면 캡처(`build/shots/sheet.png`), 배경·새 색 확인, 폰에서 연 가방이 디자인 화면과 화소까지 같은지, 그 위 바닥이 배치값대로 흐리고 어두운지, 쌍안경 테두리가 디자인 원본과 칸까지 같은지, 로딩 화면 첫 장면·마지막 장면, 소리 확인. 이름표·도장·고리·안내·도감 쪽·도판 종이가 디자인 원본과 화소까지 같은지는 단위 시험(`tests/test_pixel_art.gd`)이 본다.
 - `python3 tools/audio_check.py [폴더]`: 게임을 무비 메이커로 돌려 열 장면(낮, 가방, 밤, 도감, 셔터, 로딩, 8월, 1월, 설정에서 반, 끔)에서 실제로 섞여 나온 소리를 잰다(`check.sh`가 부른다). 폴더를 주면 녹음을 남긴다.
-- `tools/setup_gradle.sh`: Gradle 빌드(스토어용 AAB) 준비. 진짜 안드로이드 SDK(명령줄 도구, 플랫폼 36, 빌드 도구 36.1.0), Godot 빌드 템플릿 원본, bundletool을 받는다. 처음 한 번만 돌리면 된다(5~7분). 모두 한 폴더에 둔다: 윈도우는 `D:\nearwings-gradle\`(경로에 한글이 있으면 빌드 도구가 깨질 수 있다), 리눅스는 `~/nearwings-tools/gradle/`. 다른 곳에 두려면 `NEARWINGS_GRADLE`로 정한다. 윈도우에서는 안드로이드 스튜디오에서 동의한 SDK 라이선스를 쓴다.
-- `tools/build_aab.sh [커밋]`: 스토어용 AAB(릴리스, 서명 없음)를 Gradle로 만든다(`build/nearwings-<버전>-<번호>-unsigned.aab`). 커밋을 따로 풀어 처음부터 가져오고 만들어서 커밋한 것만 들어간다(안 적으면 HEAD. 15~20분). 다 만들면 `tools/aab_check.py`로 패키지·버전, targetSdk 36, 디버그 아님, 권한(광고 ID·위치 없음), 16KB 정렬을 보고, `tools/apk_selftest.py`로 자체 시험을 돌린다. 서명은 아래 '스토어용 AAB'.
+- `tools/setup_gradle.sh`: Gradle 빌드(스토어용 AAB) 준비. 진짜 안드로이드 SDK(명령줄 도구, 플랫폼 36, 빌드 도구 36.1.0), Godot 빌드 템플릿 원본, bundletool, 엔진의 함수 이름(네이티브 디버그 심볼)을 받는다. 처음 한 번(6~8분)과 Godot 버전을 올렸을 때 돌린다. 모두 한 폴더에 둔다: 윈도우는 `D:\nearwings-gradle\`(경로에 한글이 있으면 빌드 도구가 깨질 수 있다), 리눅스는 `~/nearwings-tools/gradle/`. 다른 곳에 두려면 `NEARWINGS_GRADLE`로 정한다. 윈도우에서는 안드로이드 스튜디오에서 동의한 SDK 라이선스를 쓴다.
+- `tools/build_aab.sh [커밋]`: 스토어용 AAB(릴리스, 서명 없음)를 Gradle로 만든다(`build/nearwings-<버전>-<번호>-unsigned.aab`). 커밋을 따로 풀어 처음부터 가져오고 만들어서 커밋한 것만 들어간다(안 적으면 HEAD. 10~20분). 다 만들면 `tools/aab_symbols.py`로 엔진의 함수 이름을 넣고, `tools/aab_check.py`로 패키지·버전, targetSdk 36, 디버그 아님, 권한(광고 ID·위치 없음), 16KB 정렬, 함수 이름이 엔진과 같은 빌드인지를 보고, `tools/apk_selftest.py`로 자체 시험을 돌린다. 서명은 아래 '스토어용 AAB'.
 - `python3 tools/store_shots.py`: Play 스토어 휴대전화 스크린샷(9:16, 1800×3200, 알파 없는 24비트 PNG, 디버그 표시 없음)을 한국어·영어로 여덟 장씩 찍는다(`build/store/<ko|en>/`, 번호가 올리는 순서). 한눈에 보는 그림은 `build/store/00 한눈에.png`(올리지 않는다).
 - `python3 tools/life_import.py "<넘겨받은 폴더>"`: 행동 그림, 새 종, 계절 배경, 화면 그림, 도판, 종마다의 글을 게임 자료로 옮긴다(있는 것만). 이어서 배경이 바뀌었으면 `bake_palettes.py`, 그다음 `--import`.
 - `python3 tools/sound_import.py "<넘겨받은 폴더>"`: 사운드 세션이 넘긴 소리와 값을 `game/assets/audio/`로 옮긴다.
@@ -72,6 +72,13 @@ jarsigner -keystore <키 파일> -sigalg SHA256withRSA -digestalg SHA-256 -signe
 ```
 
 서명한 파일도 `source tools/env.sh` 다음에 `py tools/aab_check.py <올릴 이름>.aab`로 본다. 서명이 맞는지 확인하고 인증서 지문(SHA-256)을 적는다. 처음 올린 AAB의 키가 업로드 키로 등록되니, 그 뒤로는 지문이 Play Console의 '업로드 키 인증서'와 같아야 한다.
+
+AAB에는 엔진의 함수 이름이 같이 들어간다. 앱이 폰에서 멈추면 Play Console이 이 이름으로 오류 보고를 풀어 보여 준다. 폰이 받는 앱에는 들어가지 않아서 받는 크기는 그대로다. 줄 번호까지 넣으면 AAB가 네 배 넘게 커져서 이름만 넣는다. 이름 없이 올린 판의 보고는 `libgodot_android.so` 줄의 `pc` 값으로 직접 푼다. 그 판을 만든 Godot 버전의 이름을 써야 한다.
+
+```
+source tools/env.sh
+"$GRADLE_DIR/ndk/llvm-symbolizer" --obj="$(native "$SYMBOLS/arm64-v8a/libgodot_android.so.sym")" 0x1212870
+```
 
 리눅스에서 하려면 이 저장소를 받아 `tools/setup_workspace.sh`, `tools/check.sh` 순서로 돌린다.
 

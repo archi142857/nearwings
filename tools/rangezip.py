@@ -3,6 +3,7 @@ import io, sys, zipfile, requests
 class RangeFile(io.RawIOBase):
     def __init__(self, url):
         self.s = requests.Session()
+        self.s.headers["Accept-Encoding"] = "identity"   # 압축해서 주는 서버(dl.google.com)에서는 크기와 범위가 어긋난다
         r = self.s.head(url, allow_redirects=True)
         r.raise_for_status()
         self.url = r.url

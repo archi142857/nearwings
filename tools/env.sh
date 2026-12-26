@@ -25,9 +25,10 @@ else
   native() { echo "$1"; }
 fi
 # 스토어용 AAB(Gradle 빌드)에 쓰는 것을 모아 둔 폴더. tools/setup_gradle.sh가 채운다: 진짜 SDK(sdk), bundletool.jar,
-# Godot 설정과 빌드 템플릿(godot-home), Gradle이 받는 것(gradle-home).
+# Godot 설정과 빌드 템플릿(godot-home), Gradle이 받는 것(gradle-home), 엔진의 함수 이름(symbols)과 그것을 다루는 NDK 도구(ndk).
 # 윈도우에서는 경로에 한글이 있으면 빌드 도구가 깨질 수 있어 사용자 폴더 밖에 둔다. 다른 곳에 두려면 NEARWINGS_GRADLE로 정한다.
 if [[ "${OS:-}" == "Windows_NT" ]]; then GRADLE_DIR="${NEARWINGS_GRADLE:-/d/nearwings-gradle}"; else GRADLE_DIR="${NEARWINGS_GRADLE:-$NEARWINGS_TOOLS/gradle}"; fi
 GRADLE_SDK="$GRADLE_DIR/sdk"
 if [[ "${OS:-}" == "Windows_NT" ]]; then GODOT_HOME="$GRADLE_DIR/godot-home/Godot"; else GODOT_HOME="$GRADLE_DIR/godot-home/godot"; fi
+SYMBOLS="$GRADLE_DIR/symbols/$GODOT_VERSION"   # 엔진의 함수 이름(네이티브 디버그 심볼). tools/aab_symbols.py가 AAB에 넣는다
 export BUNDLETOOL="$(native "$GRADLE_DIR/bundletool.jar")"   # tools/aab_check.py가 읽는다
