@@ -20,7 +20,7 @@ extends Node
 ##   --birds=<종,…> --pass=<종,…>  --prewarm에서 이 종들만 앉혀 두고, 지나가게 한다 (화면 캡처용)
 ##   --at=<초>        --capture를 프레임 대신 게임 시간으로 찍는다. --shoot_at=<초>(셔터), --aim_at=<초>(쌍안경 겨누기)도 이 시간
 ##   --dex --detail=<종> --plate  도감, 그 종의 도감 쪽, 그 쪽에 붙인 수채 도판을 연 채로 시작한다
-##   --settings       설정 화면을 연 채로 시작한다 (--settings=credits면 출처와 라이선스)
+##   --settings       설정 화면을 연 채로 시작한다 (--settings=credits면 출처와 라이선스, howto면 하는 법)
 ##   --prefs=<이름:값,…>  사용자 설정을 이 값으로 시작한다. 예: --prefs=music:0.5,haptics:false,language:en (저장하지 않는다)
 ##   --bg_ratio=<r> --smooth=<0|1> --snap=<0|1> --ui=<0|1>(1이면 fps와 시험용 설정 버튼을 보인다. 기본은 숨김)
 
@@ -41,6 +41,9 @@ var buzzed := {}           # 진동 종류 → 부른 횟수 (자체 시험용)
 ## 진동마다 켜는 시간(밀리초). 여럿이면 사이를 BUZZ_GAP초 띄운다.
 const BUZZ := {"focus": [10], "star": [14], "shot": [20], "stamp": [32], "flush": [24, 24]}
 const BUZZ_GAP := 0.09
+const REST_SEC := 600.0    # 이만큼 손을 안 대면 폰이 화면을 끄게 둔다
+
+var rest_left := REST_SEC
 
 
 func _ready() -> void:
@@ -79,7 +82,32 @@ func _ready() -> void:
 		get_tree().auto_accept_quit = false   # 데스크톱 창 닫기도 quit()으로 (소리를 먼저 멈춘다)
 
 
+## 화면을 켜 두는 것(project.godot의 keep_screen_on)은 보고 있는 동안만이다. 켜 둔 채 자리를 뜨면 배터리가 닳는다.
+func _process(delta: float) -> void:
+	if rest_left > 0.0:
+		rest_left -= delta
+		if rest_left <= 0.0:
+			DisplayServer.screen_set_keep_on(false)
+
+
+func _input(_event: InputEvent) -> void:
+	stay_awake()
+
+
+func stay_awake() -> void:
+	if rest_left <= 0.0:
+		DisplayServer.screen_set_keep_on(true)
+	rest_left = REST_SEC
+
+
+## 마지막으로 손을 댄 뒤로 지난 시간 (초, REST_SEC까지 센다).
+func untouched() -> float:
+	return REST_SEC - maxf(rest_left, 0.0)
+
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		stay_awake()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not OS.has_feature("mobile"):
 		quit()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:

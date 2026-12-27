@@ -48,9 +48,10 @@ func bird_present() -> bool:
 	return active_birds().any(func(b: Bird) -> bool: return b.state != Bird.State.LEAVING)
 
 
-## 다음에 올 새: 화면과 상관없이 그 달 그 시간대의 출현표(Arrivals)에서 고른다.
+## 다음에 올 새: 화면과 상관없이 그 달 그 시간대의 출현표(Arrivals)에서 고른다. 혼자 지내는 새가 와 있으면(지나가거나 떠나는 중이어도) 그 종만 뺀다.
 func next_species() -> Dictionary:
-	return db.list[Arrivals.pick(db.list, main.month, main.sky_hour, App.rng.randf())]
+	var can := Arrivals.free_to_come(db.list, main.month, active_birds().map(func(b: Bird) -> String: return b.sp["id"]))
+	return can[Arrivals.pick(can, main.month, main.sky_hour, App.rng.randf())]
 
 
 ## 앱을 켰을 때: 새가 이미 와 있거나, 곧 첫 새가 온다. 텅 빈 공원을 오래 보게 하지 않는다. 기기와 상관없이 같다.
@@ -133,24 +134,42 @@ func _pass_midway(b: Bird) -> void:
 	b._process(0.0)
 
 
-## 벌이 바뀌었을 때(회전·접기·창 크기): 앉아 있던 새는 새 장면에서 자리를 다시 찾아 그대로 앉히고, 날던 새는 치운다.
-func reseat() -> void:
-	var keep: Array[Bird] = []
-	for b in active_birds():
-		if b.state == Bird.State.PERCHED:
-			b.spot = Rect2()
-			keep.append(b)
-		else:
-			b.queue_free()
+## 화면이 바뀌었을 때(회전·접기·창 크기). 벌도 바뀌었으면(new_set) 앉아 있던 새는 새 장면에서 자리를 다시 찾아 앉히고, 날던 새는 치운다.
+## 벌이 그대로면 앉은 자리나 앉으러 오던 자리가 셔터 줄 같은 화면 요소에 가리게 된 새만 옮긴다.
+func reseat(new_set: bool) -> void:
 	var inner: Rect2 = main.play_rect().grow(-MARGIN)
-	for b in keep:
+	var move: Array[Bird] = []
+	for b in active_birds():
+		if new_set and b.state != Bird.State.PERCHED:
+			b.queue_free()
+		elif b.state == Bird.State.PERCHED or b.state == Bird.State.ARRIVING:
+			b.limits = _room(b.perch, inner)
+			if new_set or not b.limits.encloses(b.spot):
+				b.spot = Rect2()
+				move.append(b)
+	for b in move:
 		var s := find_spot(b.sp, inner, _only_now(b.sp))
 		if s.is_empty():
 			b.queue_free()
 			continue
+		var stay := b.stay if b.state == Bird.State.PERCHED else -1.0
 		b.spot = s["rect"]
 		b.limits = _room(s["perch"], inner)
 		b.perch_now(s["at"], s["perch"])
+		if stay >= 0.0:
+			b.stay = stay
+
+
+## 앱으로 돌아왔다: 그사이 달이나 시간대가 바뀌어 지금은 올 수 없는 새를 치운다. 아무도 안 남으면 앱을 켰을 때처럼 새로 맞는다.
+func come_back() -> void:
+	var blend := TimeOfDay.blend(main.sky_hour)
+	var gone := active_birds().filter(func(b: Bird) -> bool: return Arrivals.weight(b.sp, main.month, blend) <= 0.0)
+	for b: Bird in gone:
+		b.queue_free()
+	if not waiting.is_empty() and Arrivals.weight(waiting, main.month, blend) <= 0.0:
+		waiting = {}
+	if not gone.is_empty() and active_birds().is_empty():
+		open_scene()
 
 
 func _process(delta: float) -> void:
@@ -165,6 +184,7 @@ func _process(delta: float) -> void:
 		b.step = main.pixel_step()
 		b.snap_cells = bool(App.settings["snap_motion"])
 		b.phase = TimeOfDay.phase(main.sky_hour)
+		b.month = main.month
 		if b.state == Bird.State.PERCHED:
 			b.spot = Bird.spot_on(b.sp, b.perch, b.feet, b.bird_cell)
 			if view.intersects(b.spot):
@@ -234,7 +254,7 @@ func _spawn_passer(view: Rect2, sp: Dictionary) -> Bird:
 	var b := Vector2(view.end.x + 40.0 if from_left else view.position.x - 40.0, maxf(high, y + App.rng.randf_range(-40.0, 40.0)))
 	var bird := _make(sp)
 	for act: Dictionary in sp.get("acts", []):
-		if act["air"] and SpeciesDB.does_at(act, TimeOfDay.phase(main.sky_hour)):
+		if act["air"] and SpeciesDB.does_at(act, TimeOfDay.phase(main.sky_hour), main.month):
 			var at := _air_point(sp, act, view)
 			if at != Vector2.INF:
 				a.y = maxf(high, at.y - App.rng.randf_range(10.0, 60.0))
@@ -266,6 +286,7 @@ func _make(sp: Dictionary) -> Bird:
 	b.step = main.pixel_step()
 	b.snap_cells = bool(App.settings["snap_motion"])
 	b.phase = TimeOfDay.phase(main.sky_hour)
+	b.month = main.month
 	b.sounded.connect(func(what: String) -> void:
 		main.sound.play_bird(b, what)
 		if what == "flush":

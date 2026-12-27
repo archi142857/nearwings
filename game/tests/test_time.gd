@@ -108,6 +108,20 @@ func test_sky_follows_the_sun() -> void:
 			near(turned, 24.0, 0.001, what + " 하루에 한 바퀴")
 
 
+## 빙고판에 적는 '요즘 해 질 녘은 16:34~18:04': 그 시각에 정말 시간대가 바뀐다.
+func test_phase_spans() -> void:
+	var dusk := TimeOfDay.phase_span("evening", TimeOfDay.sun_times(12, 27))
+	eq([TimeOfDay.format(dusk.x), TimeOfDay.format(dusk.y)], ["16:34", "18:04"], "12월 27일의 해 질 녘")
+	for month in range(1, 13):
+		var sun := TimeOfDay.sun_times(month, 15)
+		for p: String in ["dawn", "day", "evening", "night"]:
+			var span := TimeOfDay.phase_span(p, sun)
+			for near_edge: float in [span.x + 0.02, span.y - 0.02]:
+				eq(TimeOfDay.phase(TimeOfDay.sky_hour(near_edge, sun)), p, "%d월 %s 안쪽 (%.2f시)" % [month, p, near_edge])
+			for outside: float in [span.x - 0.02, span.y + 0.02]:
+				check(TimeOfDay.phase(TimeOfDay.sky_hour(outside, sun)) != p, "%d월 %s 바깥 (%.2f시)" % [month, p, outside])
+
+
 func test_real_hour_is_device_clock() -> void:
 	var t := Time.get_time_dict_from_system()
 	var h := TimeOfDay.real_hour()

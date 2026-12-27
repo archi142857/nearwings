@@ -60,7 +60,7 @@ func test_long_name_tags_match_design() -> void:
 			if (tag["frame"] as Rect2i).size.y > 31:
 				two[W].append(sp["id"])
 	eq(two[270], ["dendrocopos_major", "nycticorax_nycticorax"], "폰에서 두 줄인 종")
-	eq(two[226], ["passer_montanus", "streptopelia_orientalis", "suthora_webbiana", "anas_zonorhyncha", "dendrocopos_major", "nycticorax_nycticorax"], "좁은 화면에서 두 줄인 종")
+	eq(two[226], ["passer_montanus", "streptopelia_orientalis", "suthora_webbiana", "anas_zonorhyncha", "dendrocopos_major", "nycticorax_nycticorax", "otus_semitorques"], "좁은 화면에서 두 줄인 종")
 	eq(Array(PixelArt.name_lines("Vinous-throated Parrotbill", 40)), ["Vinous-throated", "Parrotbill"], "더 나눌 띄어쓰기가 없으면 그대로 둔다")
 	eq(PixelArt.name_lines("Eurasian Tree Sparrow", 60).size(), 3, "두 줄로도 넘치면 한 줄 더")
 	Texts.lang = ""
@@ -214,6 +214,7 @@ func test_fonts_have_every_letter() -> void:
 	var all := ""
 	for key in Texts.T:
 		all += str(Texts.T[key])
+	all += str(Texts.HOW_TO)
 	for path in ["res://data/dex_ko.json", "res://data/dex_en.json"]:
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 		for id in data["species"]:

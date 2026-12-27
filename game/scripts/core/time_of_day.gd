@@ -77,6 +77,15 @@ static func phase(hour: float) -> String:
 	return b[0] if b[2] < 0.5 else b[1]
 
 
+## 그날 그 시간대가 시작하고 끝나는 때 (기기 시각). phase()가 바뀌는 시각이고, 밤은 자정을 넘긴다. sun: sun_times.
+static func phase_span(p: String, sun: Vector2) -> Vector2:
+	var turns := []   # 새벽, 낮, 해 질 녘, 밤이 시작하는 때: 이웃한 두 색표가 반씩 섞이는 시각
+	for i: int in [1, 2, 4, 5]:
+		turns.append((float(KEYS[i][0]) + float(KEYS[i + 1][0])) * 0.5 + (sun.x - DAWN if i < 4 else sun.y - EVENING))
+	var n := ["dawn", "day", "evening", "night"].find(p)
+	return Vector2(turns[n], turns[(n + 1) % 4])
+
+
 ## 공원이 어두운 때인지. 먹색 선(가방 화살표, 카메라 괄호, 쌍안경 고리)은 밤 공원과 밝기가 같아서 안 보이므로
 ## 이때는 이름표 색으로 그린다 (main.line_light, PixelArt.line_color).
 static func is_dark(hour: float) -> bool:

@@ -25,6 +25,7 @@ var new_index := -1
 var t0 := 0.0
 var stay := 1.5
 var held := false
+var paused := false            # 가려진 동안: 시간이 가지 않는다
 var t := 0.0
 var out := -1.0
 var alpha_mul := 1.0
@@ -131,6 +132,8 @@ func frame_bottom_offset() -> float:
 func _process(delta: float) -> void:
 	if info.is_empty():
 		return
+	if paused:
+		delta = 0.0
 	var before := t - t0
 	t += delta
 	if new_index >= 0 and before < STAMP_LAND and t - t0 >= STAMP_LAND:

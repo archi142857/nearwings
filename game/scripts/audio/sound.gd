@@ -10,6 +10,7 @@ extends Node
 const MINOR := ["sfx_photo_again", "sfx_photo_empty"]   # 앞 징글이 울리는 동안에는 겹쳐 내지 않는다
 const SAME_SEC := 0.03     # 이 안에 겹친 같은 소리는 하나만 낸다 (두 마리를 찍어 도장이 같이 닿을 때)
 const POLYPHONY := 3
+const OTHERS := "OTHER_MUSIC"   # 앱을 켜거나 돌아온 때에 다른 앱의 음악이 나오고 있으면 "1"인 값의 이름 (_others_playing)
 
 var main: Node
 var bank: SoundBank
@@ -19,6 +20,7 @@ var enabled := false
 var park_open := false     # 로딩 화면이 걷히기 시작했다 (그때부터 음악과 환경음이 커진다)
 var players := {}          # id → AudioStreamPlayer
 var waiting: Array[Dictionary] = []   # 조금 뒤에 틀 소리 {id, left}
+var others := false        # 다른 앱의 음악을 들으며 켰다: 환경음과 효과음만 내고 우리 음악은 틀지 않는다. 음악 크기를 만지면 튼다
 var listen := 0.0          # 설정 화면을 열어 소리를 또렷하게 들려주는 정도
 var clock := 0.0
 var last_at := {}          # id → 마지막으로 튼 때
@@ -57,6 +59,7 @@ static func _add_bus(bus: String, send: String) -> bool:
 
 func setup(main_node: Node) -> void:
 	main = main_node
+	others = _others_playing()
 	add_to_group("sound_players")   # App.quit()이 끝내기 전에 stop_now()를 부른다
 	ensure_buses()
 	bank = SoundBank.new()
@@ -90,19 +93,20 @@ func open_park(after_jingle := false) -> void:
 
 
 func _refresh() -> void:
-	music.on = enabled and park_open and App.pref("music") > 0.0
+	music.on = enabled and park_open and App.pref("music") > 0.0 and not others
 	ambience.on = enabled and park_open and App.pref("ambience") > 0.0
 
 
 func _on_pref(key: String) -> void:
 	if key == "music":
+		others = false
 		music.end_rest()   # 오래 머물러 음악을 쉬는 중이면, 크기를 바꾸는 동안 들리게 다시 튼다
 	_refresh()
 
 
 ## 소리 하나를 튼다 (after초 뒤에).
 func play(id: String, after := 0.0) -> void:
-	if not enabled or not bank.sounds.has(id):
+	if not enabled or not bank.sounds.has(id) or (others and id == "jingle_launch"):
 		return
 	if after > 0.0:
 		waiting.append({"id": id, "left": after})
@@ -187,6 +191,17 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
 		for p: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
 			p.stream_paused = what == NOTIFICATION_APPLICATION_PAUSED
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		others = _others_playing()
+		_refresh()
+
+
+## 안드로이드는 앱 클래스가 자바 속성에 적어 둔다(tools/android_source.py). 환경 변수로는 넘기지 못할 때가 있다
+## (폰용 앱을 번역해 돌리는 에뮬레이터와 PC는 자바와 엔진의 환경 변수가 따로다). 시험은 환경 변수에 적는다.
+func _others_playing() -> bool:
+	if OS.get_name() == "Android":
+		return JavaClassWrapper.wrap("java.lang.System").getProperty(OTHERS) == "1"
+	return OS.get_environment(OTHERS) == "1"
 
 
 ## 바로 멈춘다 (앱을 끝낼 때).

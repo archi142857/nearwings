@@ -31,9 +31,17 @@ const BINO_TURN := 9.0                           # 쌍안경: 누른 곳으로 �
 const BAG_TIP_SEC := 3.0                         # 가방 여는 법을 처음 알려 줄 때까지 (로딩 화면이 걷힌 뒤)
 const BAG_TIP_AGAIN := 25.0                      # 그래도 안 열면 다시
 const BACK_SEC := 2.5                            # 기본 화면에서 이 안에 뒤로 가기를 한 번 더 하면 앱을 끝낸다
+const BACK_HELD_MS := 100                        # 뒤로 가기가 이보다 촘촘히 이어지면 뒤로 단추를 누르고 있는 것이다 (0.05초마다 되풀이해서 온다)
+const QUIT_WAIT := 0.12                          # 끝내기 전에 이만큼 기다려서, 되풀이된 뒤로 가기가 아닌지 본다
 const TELL_AT := 1.4                             # 찍고 나서 알림이 뜰 때까지 (인화지를 본 뒤에)
 const TIP_STAY := 3.4                            # 찍은 뒤의 첫 안내가 떠 있는 시간
 const UNSAVED_STAY := 5.0                        # 저장하지 못했다는 알림이 떠 있는 시간
+const CELL_DP := 1.2                             # UI 칸의 최소 크기
+const CELLS_MIN := 226                           # 화면의 짧은 변에 들어가야 하는 UI 칸 (폴더블 바깥 화면이 226칸이다)
+const CELLS_LEAST := 200                         # 화면 폭이 이만큼(칸)이 안 되는 좁은 창에서는 UI 칸을 줄인다 (가장 좁은 폰 화면이 208칸이다)
+const CALM_FPS := 30                             # 손을 안 대고 아무것도 안 움직이는 동안에는 이만큼만 그린다 (_tick_fps)
+const CALM_AFTER := 3.0                          # 마지막 손짓에서 이만큼 지나면 (초). 넘기던 목록과 도장은 그 안에 멈춘다
+const STILL_AFTER := 0.5                         # 움직이던 것이 멈춘 뒤로는 이만큼 지나면 (초)
 const LINE_SEC := 0.5                            # 어두워지거나 밝아질 때 공원 위 선의 색을 바꾸는 시간
 const SPLASH := preload("res://scripts/ui/splash.gd")
 const SKIP_JINGLE_SEC := 0.3                     # 로딩 화면을 눌러 넘기면 징글을 이만큼에 걸쳐 줄인다
@@ -116,8 +124,12 @@ var finder_jumped := false          # 이번 프레임에 뷰파인더를 한 �
 var shutter_left := 0.0
 var bino_from := Vector2.INF        # 카메라에서 바꿔 들었을 때 처음 겨눌 곳 (INF면 화면 가운데)
 var bino_line := ""                 # 쌍안경 이름표의 작은 줄 (바뀔 때만 다시 그린다)
-var print_of := {}                  # 지금 나온 인화지: 종, 모습 칸, 도감에 남은 사진인지
+var print_of := {}                  # 지금 나온 인화지: 종, 모습 칸, 도감에 남은 사진인지, 기록과 그림 (dex_ui.open_photo)
+var full_fps := Engine.max_fps      # 제 빠르기 (project.godot)
+var calm_left := STILL_AFTER        # 덜 그리기 시작할 때까지
 var back_left := 0.0                # 한 번 더 뒤로 가면 끝나는 동안
+var back_ms := -1000                # 마지막으로 뒤로 간 때
+var quit_left := 0.0                # 앱을 끝낼 때까지
 var told_unsaved := false           # 저장하지 못했다고 알렸다 (다시 저장되면 풀린다)
 var bag_tip_left := BAG_TIP_SEC     # 가방을 한 번도 안 열었으면 이만큼 뒤에 여는 법을 알려 준다
 var line_light := 0.0               # 공원 위 선(가방 화살표, 카메라 괄호, 쌍안경 고리)의 색: 0 = 먹색, 1 = 밝은 색 (TimeOfDay.is_dark)
@@ -262,8 +274,8 @@ func _ready() -> void:
 				dex_ui.show_plate()
 	if App.args.has("settings"):
 		settings_ui.open()
-		if App.args["settings"] == "credits":
-			settings_ui.open_credits()
+		if App.args["settings"] in settings_ui.PAGES:
+			settings_ui.open_text(App.args["settings"])
 	if App.args.has("capture"):
 		capture_left = int(App.args.get("frames", "40"))
 	if App.args.has("selftest"):
@@ -294,8 +306,10 @@ func zoom_px() -> float:
 
 
 ## UI 칸(이름표·도장·고리·도감 쪽의 1칸)이 화면 몇 화소인지: 새 한 칸에 가장 가까운 정수(1080×2400 폰 4).
+## 화면을 나눠 창이 작아져도 글과 단추가 CELL_DP보다 작아지지 않게 하되, 짧은 변에 CELLS_MIN칸은 들어가게 둔다.
 func ui_cell() -> int:
-	return maxi(2, int(round(bg_px * 0.8)))
+	var least := mini(ceili(CELL_DP * App.density()), int(minf(view_px.x, view_px.y)) / CELLS_MIN)
+	return clampi(maxi(roundi(bg_px * 0.8), least), 2, maxi(2, int(view_px.x) / CELLS_LEAST))
 
 
 ## 화면 한 화소가 배경 몇 칸인지.
@@ -346,15 +360,14 @@ func _on_resized() -> void:
 	bag.on_resized()
 	capture_ui.on_resized()
 	notice.on_resized()
-	drift.set_kind(drift.kind, sky_rect())
+	drift.set_kind(drift.wanted, sky_rect())
 	bino_ui.on_resized()
 	dex_ui.on_resized()
 	debug_ui.on_resized()
 	settings_ui.on_resized()
 	if edges_ours:
 		App.claim_edges(capture_ui.play_band_px())
-	if changed:
-		spawner.reseat()   # 회전·접기로 벌이 바뀌면 앉아 있던 새를 새 장면에 다시 앉힌다
+	spawner.reseat(changed)
 
 
 func _apply_settings() -> void:
@@ -388,6 +401,7 @@ func _on_splash_leaving(skipped: bool) -> void:
 func _read_calendar() -> void:
 	var d := Time.get_date_dict_from_system()
 	month = clampi(int(App.args.get("month", d["month"])), 1, 12)
+	db.dress(month)
 	var day := int(App.args.get("day", d["day"]))
 	sun = TimeOfDay.sun_times(month, day)
 	_read_clock()
@@ -532,8 +546,10 @@ func _on_lens_changed(_i: int) -> void:
 	focus_t = 0.0
 
 
-## 카메라 ↔ 쌍안경. 보고 있던 곳을 그대로 이어 본다.
+## 카메라 ↔ 쌍안경. 보고 있던 곳을 그대로 이어 보고, 끌던 손가락으로도 이어서 끈다.
 func _on_swap() -> void:
+	if touch in [Touch.FINDER, Touch.PAN]:
+		touch = Touch.PAN if tool == CAMERA else Touch.FINDER
 	if tool == CAMERA:
 		var frame: Rect2 = capture_ui.finder_world_rect()
 		sound.play("sfx_take_binoculars")
@@ -576,6 +592,8 @@ func _on_shutter() -> void:
 		for i: int in order:
 			_record(birds[i], shots["grades"][i], photo, present, i == main_i)
 		_check_stickers()
+		if notice.queue.is_empty():   # 빙고나 스티커 소식이 있으면 찍는 법 안내는 다음 사진 때 한다. 알림이 길게 이어지면 아무것도 안 읽는다
+			_tip_after_shot(shots["grades"][main_i])
 		collection.save()
 	for b in birds:   # 셔터 소리에 가까이 있는 새가 신경 쓴다
 		if b.state == Bird.State.PERCHED and frame.grow(BirdMind.NEAR).intersects(b.seen_rect()):
@@ -610,7 +628,8 @@ func _record(b: Bird, grade: Dictionary, photo: Image, present: int, show: bool)
 		b.visit_shots += 1
 	var bingo := collection.mark_bingo({"id": id, "length_cm": b.sp["length_cm"], "slot": slot, "act": b.act.get("id", ""),
 			"stars": grade["stars"], "lens": capture_ui.lens, "perch": b.kind, "phase": TimeOfDay.phase(sky_hour),
-			"present": present, "new_slot": got["new"], "seen": seen_before, "calm": b.visit_shots})
+			"present": present, "new_slot": got["new"] or collection.full_count() >= db.list.size(),   # 다 모은 사람은 새 모습이 더 없다
+			"seen": seen_before, "calm": b.visit_shots})
 	if show:
 		var small := ""
 		if res["new"]:
@@ -628,7 +647,7 @@ func _record(b: Bird, grade: Dictionary, photo: Image, present: int, show: bool)
 		var stars := []
 		for k in Shot.STARS:
 			stars.append(grade[k])
-		print_of = {"sp": b.sp, "slot": slot, "kept": got["keep"]}
+		print_of = {"sp": b.sp, "slot": slot, "kept": got["keep"], "rec": got["rec"], "photo": photo}
 		capture_ui.show_print({"photo": photo, "small": small, "name": Texts.name(b.sp), "stars": stars,
 				"slot": Texts.get_text("slot_swim") if swims else Texts.slot_name(b.sp, slot),
 				"stamp": PixelArt.stamp("photo") if res["stamp"] else null})
@@ -637,7 +656,6 @@ func _record(b: Bird, grade: Dictionary, photo: Image, present: int, show: bool)
 			sound.play(tune, capture_ui.TAG_START + TagView.IN_SEC)
 		if got["full"]:   # 네 모습을 다 모았다: 마지막 별 다음 자리에서
 			sound.play("jingle_slots", capture_ui.print_card.last_star() + PrintCard.STAR_GAP)
-		_tip_after_shot(grade)
 	_tell_bingo(bingo)
 
 
@@ -647,7 +665,8 @@ func _open_print() -> void:
 		return
 	collection.take_tip("print")
 	capture_ui.print_card.dismiss()
-	dex_ui.open_photo(print_of["sp"], print_of["slot"], print_of["kept"])
+	dex_ui.open_photo(print_of)
+	print_of = {}
 
 
 ## 빙고 칸을 채웠으면 알린다. 인화지를 본 뒤에 나온다.
@@ -659,8 +678,8 @@ func _tell_bingo(r: Dictionary) -> void:
 	for i: int in r["cells"]:
 		names.append(Texts.bingo(tasks[i]))
 	notice.wait(TELL_AT)
-	var first := collection.take_tip("bingo")   # 처음에는 빙고판이 어디 있는지도 알려 준다
-	notice.say(Texts.fmt("bingo_first" if first else "bingo_cell", ", ".join(names)), null, "sfx_bingo_mark", 3.8 if first else Notice.STAY)
+	var first := not "bingo" in collection.tips and not notice.has_tip("bingo")   # 처음에는 빙고판이 어디 있는지도 알려 준다
+	notice.say(Texts.fmt("bingo_first" if first else "bingo_cell", ", ".join(names)), null, "sfx_bingo_mark", Notice.STAY, "bingo" if first else "")
 	if r["full"]:
 		notice.say(Texts.get_text("bingo_full"), null, "jingle_bingo")
 	elif r["lines"] > 0:
@@ -697,9 +716,9 @@ func _check_stickers() -> void:
 ## 찍은 결과에 맞는 안내를 한 번에 하나씩, 처음 한 번만.
 func _tip_after_shot(grade: Dictionary) -> void:
 	for tip: Array in [["focus", not grade["sharp"]], ["lens", not grade["big"]], ["print", true], ["moment", collection.found_count() >= 2]]:
-		if tip[1] and collection.take_tip(tip[0]):
+		if tip[1] and not tip[0] in collection.tips and not notice.has_tip(tip[0]):
 			notice.wait(TELL_AT)
-			notice.say(Texts.get_text("tip_" + String(tip[0])), null, "", TIP_STAY)
+			notice.tip(tip[0], TIP_STAY)
 			if tip[0] == "print":
 				capture_ui.print_card.stay_until(TELL_AT + TIP_STAY)
 			return
@@ -787,17 +806,30 @@ func _notification(what: int) -> void:
 		second_finger = -1
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
 		_save_again()
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:   # 안드로이드 뒤로 가기: 열린 것부터 닫고, 든 도구를 넣고, 없으면 한 번 묻고 끝낸다
-		if dex_ui.back() or settings_ui.back() or debug_ui.back() or bag.back():
-			return
-		if tool != "":
-			_put_away()
-			return
-		if back_left > 0.0 or is_instance_valid(splash):
-			App.quit()
-			return
-		back_left = BACK_SEC   # 화면 양옆을 민 것도 뒤로 가기로 온다. 둘러보려던 사람이 앱 밖으로 나가지 않게
-		notice.say_now(Texts.get_text("back_again"), BACK_SEC)
+	if what == NOTIFICATION_APPLICATION_RESUMED and splash_up:   # 밤에 돌아왔는데 낮의 새가 앉아 있지 않게
+		_read_calendar()
+		spawner.come_back()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		var held := Time.get_ticks_msec() - back_ms < BACK_HELD_MS
+		back_ms = Time.get_ticks_msec()
+		if held:
+			quit_left = 0.0
+		else:
+			_go_back()
+
+
+## 안드로이드 뒤로 가기: 열린 것부터 닫고, 든 도구를 넣고, 없으면 한 번 묻고 끝낸다.
+func _go_back() -> void:
+	if dex_ui.back() or settings_ui.back() or debug_ui.back() or bag.back():
+		return
+	if tool != "":
+		_put_away()
+		return
+	if back_left > 0.0 or is_instance_valid(splash):
+		quit_left = QUIT_WAIT
+		return
+	back_left = BACK_SEC   # 화면 양옆을 민 것도 뒤로 가기로 온다. 둘러보려던 사람이 앱 밖으로 나가지 않게
+	notice.say_now(Texts.get_text("back_again"), BACK_SEC)
 
 
 ## 손가락 조작.
@@ -1081,7 +1113,12 @@ func _process(delta: float) -> void:
 	_catch_up()
 	_claim_edges()
 	_tick_clock()
+	_tick_fps(delta)
 	back_left = maxf(0.0, back_left - delta)
+	if quit_left > 0.0:
+		quit_left -= delta
+		if quit_left <= 0.0:
+			App.quit()
 	day_left -= delta
 	if day_left <= 0.0:
 		_read_calendar()
@@ -1141,6 +1178,19 @@ func _process(delta: float) -> void:
 			_capture()
 
 
+## 켜 두고 새를 기다리는 게임이라, 새가 가만히 앉아 있거나 아무도 없고 손도 안 대는 동안에는 덜 그려서 배터리를 아낀다.
+## 무엇이 움직이거나 손을 대면 그 프레임에 바로 제 빠르기로 돌아온다. 여기에 빠뜨린 움직임이 있어도 조금 덜 매끄러울 뿐이다.
+func _tick_fps(delta: float) -> void:
+	var moving: bool = App.untouched() < CALM_AFTER or is_instance_valid(splash) or notice.busy or (bag.is_busy() and not bag.is_open())
+	if tool != "":   # 겨눈 새가 있거나, 인화지나 이름표가 떠 있다
+		moving = moving or is_instance_valid(focus_bird) or is_instance_valid(bino_target) \
+				or not capture_ui.print_card.info.is_empty() or not bino_ui.tag.info.is_empty()
+	if not dex_ui.is_open() and not settings_ui.is_open():   # 도감과 설정은 공원을 다 가린다
+		moving = moving or drift.is_processing() or spawner.active_birds().any(func(b: Bird) -> bool: return b.is_moving())
+	calm_left = STILL_AFTER if moving else calm_left - delta
+	Engine.max_fps = full_fps if calm_left > 0.0 else CALM_FPS
+
+
 ## 가방을 한 번도 안 연 사람에게 여는 법을 알려 준다. 가방을 열면 다시 나오지 않는다.
 func _tick_bag_tip(delta: float) -> void:
 	if tool != "" or is_instance_valid(splash) or not bag.is_closed() or "bag" in collection.tips:
@@ -1148,22 +1198,26 @@ func _tick_bag_tip(delta: float) -> void:
 	bag_tip_left -= delta
 	if bag_tip_left <= 0.0:
 		bag_tip_left = BAG_TIP_AGAIN
-		notice.say(Texts.get_text("tip_bag"), null, "", 5.0)
+		notice.tip("bag", 5.0)
 
 
 ## 새 머리 위 표시: 도감에 없는 모습이면 반짝임(카메라를 들었을 때만). 처음 놀랐을 때는 안내도 띄운다.
 func _mark_birds() -> void:
 	var c := PixelArt.line_color(line_light)
+	var alert := false
+	var fled := false
 	for b in spawner.active_birds():
 		b.mark_color = c
 		b.glint = tool == CAMERA and not collection.has_slot(b.sp["id"], b.slot())
-		if tool != CAMERA:
-			continue
-		if b.is_alert() and collection.take_tip("alert"):
-			notice.say(Texts.get_text("tip_alert"), null, "", 3.0)
-		elif b.fled and collection.take_tip("flush"):
-			notice.clear()
-			notice.say(Texts.get_text("tip_flush"), null, "", 3.0)
+		alert = alert or b.is_alert()
+		fled = fled or b.fled
+	if tool != CAMERA:
+		return
+	if fled:
+		notice.drop_tip("alert")   # 가만히 있으라기에는 늦었다
+		notice.tip("flush", Notice.STAY, true)
+	elif alert:
+		notice.tip("alert", Notice.STAY, true)
 
 
 ## 쌍안경을 다 들어 2배 시야가 된 뒤인지 (고리·이름표를 보이고 새를 알아볼 수 있다).

@@ -45,8 +45,9 @@ func _init(wariness := 0.4) -> void:
 	mood = Mood.WATCH if alarm >= CALM_BELOW else Mood.CALM
 
 
-## 새로 내려앉았다: 첫 행동까지 쉬는 시간을 정한다.
+## 새로 내려앉았다: 하던 행동은 잊고, 첫 행동까지 쉬는 시간을 정한다.
 func settle(rng: RandomNumberGenerator) -> void:
+	act = ""
 	rest = FIRST_REST + rng.randf_range(REST_MIN, REST_MAX) * 0.5
 
 

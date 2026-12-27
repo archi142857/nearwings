@@ -237,23 +237,29 @@ func mark_shown(id: String, key: String) -> void:
 
 # ---- 사진 네 칸 ----
 
-## 찍은 사진을 그 종의 칸(slot)에 넣는다. photo()로 도감에 올린 뒤에 부른다. 전보다 별이 많거나, 같은 별을 새로 찍었으면
-## 새 사진이 칸에 남는다(별이 줄어드는 일은 없다).
-## 돌려주는 값: {"new": 이 칸이 처음, "keep": 이 사진을 칸에 남긴다, "gain": 늘어난 별, "full": 이번에 네 칸이 다 찼다}
+## 찍은 사진을 그 종의 칸(slot)에 넣는다. photo()로 도감에 올린 뒤에 부른다. 칸에는 별이 더 많은 사진이 남는다.
+## 별이 같으면 먼저 찍은 것을 두고, 바꿀지는 크게 본 화면에서 고른다(swap_shot).
+## 돌려주는 값: {"new": 이 칸이 처음, "keep": 이 사진을 칸에 남긴다, "gain": 늘어난 별, "full": 이번에 네 칸이 다 찼다, "rec": 이 사진의 기록}
 func add_shot(id: String, slot: String, stars: int, info: Dictionary) -> Dictionary:
 	var slots: Dictionary = species[id]["slots"]
 	var first := not slots.has(slot)
 	var old := 0 if first else int(slots[slot]["stars"])
 	var n := 0 if first else int(slots[slot]["n"])
-	var keep := first or stars >= old
+	var keep := first or stars > old
 	_meet(species[id], info.get("phase", ""))
 	_meet(species[id], info.get("season", ""))
+	var rec := {"stars": stars, "n": n + 1, "date": info.get("date", ""), "lens": info.get("lens", 0),
+			"phase": info.get("phase", ""), "season": info.get("season", ""), "swim": info.get("swim", false), "fresh": true}
 	if keep:
-		slots[slot] = {"stars": stars, "n": n + 1, "date": info.get("date", ""), "lens": info.get("lens", 0),
-				"phase": info.get("phase", ""), "season": info.get("season", ""), "swim": info.get("swim", false), "fresh": true}
+		slots[slot] = rec
 	else:
 		slots[slot]["n"] = n + 1
-	return {"new": first, "keep": keep, "gain": maxi(0, stars - old), "full": first and slots.size() == Shot.SLOTS.size()}
+	return {"new": first, "keep": keep, "gain": maxi(0, stars - old), "full": first and slots.size() == Shot.SLOTS.size(), "rec": rec}
+
+
+## 칸의 사진을 방금 찍은 사진으로 바꾼다 (별이 같을 때 고를 수 있다). rec: add_shot이 돌려준 기록.
+func swap_shot(id: String, slot: String, rec: Dictionary) -> void:
+	species[id]["slots"][slot] = rec.merged({"fresh": false}, true)   # 크게 보면서 바꾸니 벌써 본 사진이다
 
 
 func slot(id: String, name: String) -> Dictionary:

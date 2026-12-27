@@ -5,6 +5,8 @@ ui/splash.gd).
 - 원본은 엔진이 다 켜지면 스플래시를 걷는데, 그때는 첫 프레임이 아직 화면에 없어서 빈 종이가 보인다.
   렌더 스레드에 맡긴 일은 첫 프레임을 화면에 올린 다음에 돌므로, 그때 걷게 한다.
 - 안드로이드 12 이상은 걷으면서 아이콘부터 흐리게 지운다. 흐리지 않고 바로 걷는다.
+- 켤 때와 돌아올 때 다른 앱의 음악이 나오고 있는지 자바 속성 OTHER_MUSIC에 적는다(audio/sound.gd가 읽고 게임 음악을 쉰다).
+  엔진이 소리를 내기 시작하면 우리 소리와 가릴 수 없으므로 그 앞에서 묻는다.
 
 매니페스트:
 - 켜 둔 채 폰의 글자 크기나 굵기, 배경화면에 맞춘 색과 테마(assetsPaths)가 바뀌면 화면을 새로 만들다가 앱이 꺼진다.
@@ -19,10 +21,33 @@ import zipfile
 
 EDITS = {
     "src/main/java/com/godot/game/GodotApp.java": [
+        ("""import android.os.Bundle;
+import android.util.Log;
+""", """import android.media.AudioManager;
+import android.os.Bundle;
+import android.util.Log;
+"""),
         ("""	private final Runnable updateWindowAppearance = () -> {
 """, """	private volatile boolean firstFrameShown = false;
+	private boolean resumedBefore = false;
+
+	private void noteOtherMusic() {
+		AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
+		System.setProperty("OTHER_MUSIC", audio != null && audio.isMusicActive() ? "1" : "");
+	}
 
 	private final Runnable updateWindowAppearance = () -> {
+"""),
+        ("""		super.onCreate(savedInstanceState);
+""", """		noteOtherMusic();
+		super.onCreate(savedInstanceState);
+"""),
+        ("""		super.onResume();
+""", """		if (resumedBefore) {
+			noteOtherMusic();
+		}
+		resumedBefore = true;
+		super.onResume();
 """),
         ("""			splashScreen.setKeepOnScreenCondition(() -> godot.getRunStatus() != Godot.RunStatus.STARTED);
 """, """			splashScreen.setKeepOnScreenCondition(() -> !firstFrameShown);

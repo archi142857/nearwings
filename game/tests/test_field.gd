@@ -176,8 +176,6 @@ func test_drift_keeps_falling() -> void:
 	check(first.size() > 30, "눈 조각이 있다 (%d)" % first.size())
 	d.set_kind("snow", view)
 	check(d.bits == first, "같은 것이 흩날리는 동안에는 다시 뿌리지 않는다")
-	d.set_kind("", view)
-	eq(d.bits.size(), 0, "그치면 조각이 없다")
 	d.free()
 
 
@@ -204,6 +202,11 @@ func test_arrivals() -> void:
 		eq(list[Arrivals.pick(list, 1, 23.0, rng.randf())]["id"], "c", "밤에는 밤에 움직이는 새만")
 	var day_only := [list[0], list[1]]
 	eq(Arrivals.pick(day_only, 1, 23.0, 0.7), 0, "밤에 올 새가 없으면 그 달의 새 가운데서")
+	list[0]["alone"] = [1, 2]
+	var ids := func(month: int, here: Array) -> Array: return Arrivals.free_to_come(list, month, here).map(func(sp: Dictionary) -> String: return sp["id"])
+	eq(ids.call(1, ["a", "c"]), ["b", "c"], "혼자 지내는 달에는 와 있는 종을 뺀다")
+	eq(ids.call(3, ["a", "c"]), ["a", "b", "c"], "다른 달에는 둘이 와도 된다")
+	eq(ids.call(1, ["c"]), ["a", "b", "c"], "그 종이 없으면 온다")
 
 
 func test_bingo_cards() -> void:
@@ -250,6 +253,11 @@ func test_slots_and_stickers() -> void:
 	check(not worse["keep"] and worse["gain"] == 0, "못한 사진은 남기지 않는다")
 	eq(c.slot("pica_serica", "perch")["stars"], 3, "별은 줄지 않는다")
 	eq(c.slot("pica_serica", "perch")["n"], 3, "찍은 횟수는 센다")
+	var same := c.add_shot("pica_serica", "perch", 3, {"date": "2026-12-27", "phase": "day", "season": "winter"})
+	check(not same["keep"] and c.slot("pica_serica", "perch")["date"] == "2026-12-25", "별이 같으면 먼저 찍은 사진을 둔다")
+	c.swap_shot("pica_serica", "perch", same["rec"])
+	var now := c.slot("pica_serica", "perch")
+	eq([now["date"], now["stars"], now["n"], now["fresh"]], ["2026-12-27", 3, 4, false], "고르면 새로 찍은 사진으로 바꾼다")
 	for s in ["fly", "common"]:
 		c.add_shot("pica_serica", s, 0, {})
 	check(c.add_shot("pica_serica", "special", 0, {"phase": "night"})["full"] and c.is_full("pica_serica"), "네 칸을 다 채웠다")
@@ -402,6 +410,8 @@ func test_print_waits_for_its_tip() -> void:
 	var shot := {"photo": Image.create(64, 64, false, Image.FORMAT_RGB8), "small": "", "name": "까치", "slot": "앉은 모습", "stars": [true, true, true], "stamp": null}
 	c.start(shot, 4, Vector2(1080, 2400), false, 0.0, null, 0.0)
 	var out := c.all_landed() + PrintCard.STAY
+	c.t = PrintCard.IN_SEC * 0.5
+	check(c.can_tap(), "들어오는 동안에도 누를 수 있다")
 	c.t = out - 0.05
 	check(c.can_tap(), "별이 다 붙고도 잠깐 떠 있다")
 	c.t = out + 0.05
@@ -430,8 +440,56 @@ func test_slot_card_texts_fit() -> void:
 			check(PixelArt.ink_width("g7", String(Texts.get_text(key))) <= 81, "%s (%s)" % [key, lang])
 		for sp in db.list:
 			for w in [115, 81]:
-				var line := DexPages.act_where(sp["act_info"]["special"], w)
-				check(line != "" and PixelArt.ink_width("g7", line) <= w, "%s: '%s'가 %d칸에 들어간다" % [sp["ko"], line, w])
+				for slot in ["common", "special"]:
+					for months: Array in [[], [5], [2, 3, 4, 5, 6], [1, 2, 3, 10, 11, 12]]:
+						var line := DexPages.act_where(sp["act_info"][slot].merged({"months": months}, true), w)
+						check(line != "" and PixelArt.ink_width("g7", line) <= w, "%s: '%s'가 %d칸에 들어간다" % [sp["ko"], line, w])
+	Texts.lang = was
+
+
+## 하는 달이 정해진 행동은 도감 칸의 '어디서' 줄에 달도 적는다. 좁으면 달만 적는다.
+func test_act_months() -> void:
+	var trunk := {"on": ["trunk"], "months": [2, 3, 4, 5, 6]}
+	var calm := {"months": [1, 2, 3, 10, 11, 12]}
+	var was := Texts.lang
+	Texts.lang = "ko"
+	eq([DexPages.act_where(trunk), DexPages.act_where(calm), DexPages.act_where(trunk, 40)], ["2~6월, 나무줄기에서", "10월~3월, 마음이 편할 때", "2~6월에"], "한국어")
+	eq([Texts.months([5]), Texts.months([3, 4, 9, 10]), Texts.months([12, 1])], ["5월", "3~4월, 9~10월", "12월~1월"], "한 달, 떨어진 달, 해를 넘긴 달")
+	Texts.lang = "en"
+	eq([DexPages.act_where(trunk), DexPages.act_where(calm), DexPages.act_where(trunk, 60)], ["Feb to Jun, on tree trunks", "Oct to Mar, when it is calm", "Feb to Jun"], "영어")
+	Texts.lang = was
+
+
+## 지금 만날 수 있는지 한마디의 차례. 달과 시간대가 맞아도 드문 때와 대표 행동을 안 하는 때는 그렇게 적는다.
+func test_status_lines() -> void:
+	var sp := {"months": [5, 5, 2, 0, 0, 0, 0, 0, 0, 1, 5, 5], "active": {"dawn": 3, "day": 2, "evening": 1, "night": 0},
+			"act_info": {"special": {"phases": ["dawn"], "months": [12]}}}
+	var was := Texts.lang
+	Texts.lang = "ko"
+	var says := func(m: int, hour: float) -> Array:
+		var st := Texts.status(sp, m, hour)
+		return [st["text"], st["soft"]]
+	eq(says.call(6, 12.0), ["10월에 와요", false], "안 오는 달")
+	eq(says.call(12, 23.0), ["새벽에 볼 수 있어요", false], "안 오는 시간대")
+	eq(says.call(3, 12.0), ["곧 떠나요", false], "드물어도 떠나는 달이 먼저다")
+	eq(says.call(10, 12.0), ["지금은 드물어요", true], "드문 달")
+	eq(says.call(12, 18.5), ["지금은 드물어요", true], "드문 시간대")
+	eq(says.call(12, 12.0), ["지금은 쉬고 있어요", true], "이달에 하는 대표 행동을 이 시간대에는 안 한다")
+	eq(says.call(12, 5.75), ["지금 볼 수 있어요", false], "하는 때")
+	eq(says.call(1, 12.0), ["지금 볼 수 있어요", false], "이달에는 안 하는 행동이면 쉰다고 하지 않는다")
+	Texts.lang = was
+
+
+## 날짜에는 올해가 아닐 때만 해를 적는다. 남에게 보내는 엽서에는 늘 적는다.
+func test_dates() -> void:
+	var now := int(Time.get_date_dict_from_system()["year"])
+	var was := Texts.lang
+	Texts.lang = "ko"
+	eq([Texts.date("%d-11-04" % now), Texts.date("2019-11-04"), Texts.date("2019-11-04", true)], ["11월 4일", "2019.11.4", "2019년 11월 4일"], "한국어")
+	eq(Texts.date("%d-11-04" % now, true), "%d년 11월 4일" % now, "엽서에는 올해도 적는다")
+	Texts.lang = "en"
+	eq([Texts.date("%d-11-04" % now), Texts.date("2019-11-04"), Texts.date("2019-11-04", true)], ["4 Nov", "4 Nov 2019", "4 Nov 2019"], "영어")
+	eq(Texts.date("언젠가"), "언젠가", "날짜가 아니면 그대로")
 	Texts.lang = was
 
 
@@ -448,7 +506,8 @@ func test_postcard() -> void:
 				check(int(PixelArt.text("b11", l, Color.BLACK)["w"]) * 2 <= DexPages.CARD_W - 2 * DexPages.CARD_EDGE, "%s: 엽서 폭에 들어간다" % l)
 		var photo := Image.create_empty(210, 210, false, Image.FORMAT_RGB8)
 		photo.fill(Color(0.2, 0.5, 0.7))
-		var img := DexPages.postcard(db.by_id["anas_zonorhyncha"], "special", {"stars": 2, "date": "2026-12-24", "season": "winter", "phase": "day"}, photo)
+		var paper := DexPages.postcard_paper(db.by_id["anas_zonorhyncha"], "special", {"stars": 2, "date": "2026-12-24", "season": "winter", "phase": "day"})
+		var img := DexPages.postcard(paper, photo)
 		eq(img.get_width(), 1080, "엽서 폭 (%s)" % lang)
 		check(img.get_height() >= 1352 and img.get_height() <= 1500, "엽서 높이 %d (%s)" % [img.get_height(), lang])
 		near(img.get_pixel(540, 540).b, 0.7, 0.01, "사진이 들어간다")

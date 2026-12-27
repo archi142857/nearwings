@@ -4,11 +4,14 @@ extends RefCounted
 ## 그림 이름 규칙: <종ID>.png(앉은 자세), <종ID>_fly1.png·_fly2.png(날개 올림·내림, 크기가 같다), <종ID>_swim.png(헤엄, 있는 종만).
 ## 행동 그림은 <종ID>_<행동>1.png·2.png(두 장은 크기와 발 자리가 같다)이고 때와 차례는 data/life.json에 있다(load_life).
 ## 물 위와 뭍에서 모습이 다른 행동은 물 위 그림(<종ID>_<행동>_water1.png·2.png)이 따로 있다.
+## 철마다 모습이 다른 새는 그림을 한 벌 더 둔다. 종ID 뒤에 '-모습'을 붙인다(<종ID>-winter.png, <종ID>-winter_fly1.png, <종ID>-winter_<행동>1.png).
+## 어느 달에 그 모습인지는 data/life.json의 looks에 있고 dress()가 그달의 그림을 입힌다. 이름을 붙이지 않은 그림이 나머지 달의 모습이다.
 ## 수채 도판(assets/plates/<종ID>.webp)은 크기가 커서 경로만 적어 두고(sp["plate"], 없으면 "") 도감이 붙일 때 읽는다.
 
 const BIRD_DIR := "res://assets/birds/"
 const PLATE_DIR := "res://assets/plates/"
 const FLIGHT_TYPES := ["undulating", "direct", "slow"]
+const FEET_KEYS := ["feet_row", "feet_x", "fly_feet_row"]   # 모습마다 다를 수 있는 발 자리 (species.json, life.json의 looks)
 
 var list: Array[Dictionary] = []
 var by_id := {}
@@ -18,15 +21,22 @@ func load_file(path: String) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	for s: Dictionary in data["species"]:
 		var id: String = s["id"]
-		var tex := {"stand": load(BIRD_DIR + id + ".png"), "swim": null,
-				"fly": [load(BIRD_DIR + id + "_fly1.png"), load(BIRD_DIR + id + "_fly2.png")]}
-		if ResourceLoader.exists(BIRD_DIR + id + "_swim.png"):
-			tex["swim"] = load(BIRD_DIR + id + "_swim.png")
-		s["tex"] = tex
+		s["tex"] = _poses(BIRD_DIR + id)
 		var plate := PLATE_DIR + id + ".webp"
 		s["plate"] = plate if ResourceLoader.exists(plate) else ""
 		list.append(s)
 		by_id[id] = s
+
+
+## 앉고 날고 헤엄치는 그림. base: 그림 경로에서 종ID(와 모습)까지.
+static func _poses(base: String) -> Dictionary:
+	var swim := base + "_swim.png"
+	return {"stand": load(base + ".png"), "swim": load(swim) if ResourceLoader.exists(swim) else null,
+			"fly": [load(base + "_fly1.png"), load(base + "_fly2.png")]}
+
+
+static func _pair(base: String) -> Array:
+	return [load(base + "1.png"), load(base + "2.png")]
 
 
 ## 도감 글을 종마다 sp["text"][언어]에 붙인다: length(몸길이), status(상태), note(상태의 괄호 설명), desc(설명).
@@ -52,40 +62,85 @@ func load_text(path: String, lang := "ko") -> void:
 ## wary(예민한 정도), mark(구별 포인트), hint(못 찾았을 때의 단서), pass(지나가기만 하는 비율), acts(행동).
 ## 그림이 아직 없는 행동은 뺀다. 그래도 도감 칸은 있어야 하니 sp["act_info"]에는 다 남긴다: {"common": ..., "special": ...}.
 ## 물 위 그림이 따로 있는 행동은 그림과 발끝 점만 바꾼 것을 act["wet"]에 넣는다.
-## 행동의 when은 그 행동을 하는 시간대들(빈 칸은 아무 때나), 종의 night_on은 밤에 앉는 횃대 종류들(없으면 앉던 데 다)이다.
+## 행동의 when에는 그 행동을 하는 시간대 이름과 달(1~12)을 함께 적는다. 시간대가 없으면 아무 시간대나, 달이 없으면 아무 달이나 한다.
+## 종의 night_on은 밤에 앉는 횃대 종류들(없으면 앉던 데 다), alone은 혼자 지내서 같은 종이 둘 오지 않는 달들, looks는 철마다 다른 모습이다: {모습: {months: 그 모습인 달들, 발 자리, acts: 행동마다의 발끝 점}}.
 func load_life(path: String) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var all: Dictionary = data["species"]
 	for sp in list:
 		var d: Dictionary = all.get(sp["id"], {})
-		for key in ["months", "active", "wary", "mark", "hint", "pass", "night_on"]:
+		for key in ["months", "active", "wary", "mark", "hint", "pass", "night_on", "looks"]:
 			if d.has(key):
 				sp[key] = d[key]
+		sp["alone"] = d.get("alone", []).map(func(m: float) -> int: return int(m))
 		var acts: Array[Dictionary] = []
 		var info := {}
 		for a: Dictionary in d.get("acts", []):
 			var act := a.duplicate()
 			act["on"] = a.get("on", [])
-			act["when"] = a.get("when", [])
+			var when: Array = a.get("when", [])
+			act["phases"] = when.filter(func(w: Variant) -> bool: return w is String)
+			act["months"] = when.filter(func(w: Variant) -> bool: return not w is String).map(func(m: float) -> int: return int(m))
 			act["air"] = bool(a.get("air", false))
 			act["step"] = float(a.get("step", 0.0))
 			info[a["slot"]] = act
 			var base: String = BIRD_DIR + sp["id"] + "_" + String(a["id"])
 			if a.has("seq") and ResourceLoader.exists(base + "1.png") and ResourceLoader.exists(base + "2.png"):
-				act["tex"] = [load(base + "1.png"), load(base + "2.png")]
+				act["tex"] = _pair(base)
 				if a.has("water"):
 					var wet := act.duplicate()
 					wet["feet"] = a["water"]["feet"]
-					wet["tex"] = [load(base + "_water1.png"), load(base + "_water2.png")]
+					wet["tex"] = _pair(base + "_water")
 					act["wet"] = wet
 				acts.append(act)
 		sp["acts"] = acts
 		sp["act_info"] = info
 
 
-## 그 시간대에 하는 행동인지. 밤에 쉬러 오는 새는 대표 행동을 하지 않는다.
-static func does_at(act: Dictionary, phase: String) -> bool:
-	return act["when"].is_empty() or phase in act["when"]
+## 그 달 그 시간대에 하는 행동인지. 밤에 쉬러 온 새는 사냥하지 않고, 어떤 행동은 봄에만 한다.
+static func does_at(act: Dictionary, phase: String, month: int) -> bool:
+	return (act["phases"].is_empty() or phase in act["phases"]) and (act["months"].is_empty() or month in act["months"])
+
+
+## 그달의 모습을 입힌다 (철마다 모습이 다른 새만). 켤 때와 달이 바뀔 때 부른다. 와 있는 새와 도감도 같은 사전을 보니 함께 바뀐다.
+func dress(month: int) -> void:
+	for sp in list:
+		var look := look_of(sp, month)
+		if look == String(sp.get("look", "")):
+			continue
+		if not sp.has("plain"):   # 처음 갈아입을 때 기본 모습의 발 자리를 적어 둔다
+			sp["plain"] = _feet_of(sp)
+		var at: Dictionary = sp["plain"] if look == "" else sp["looks"][look]
+		var base: String = BIRD_DIR + sp["id"] + ("" if look == "" else "-" + look)
+		sp["look"] = look
+		sp["tex"] = _poses(base)
+		for key: String in FEET_KEYS:
+			sp[key] = at[key]
+		for act: Dictionary in sp["acts"]:
+			var a: Dictionary = at["acts"][act["id"]]
+			act["feet"] = a["feet"]
+			act["tex"] = _pair(base + "_" + act["id"])
+			if act.has("wet"):
+				act["wet"]["feet"] = a["water"]["feet"]
+				act["wet"]["tex"] = _pair(base + "_" + act["id"] + "_water")
+
+
+## 그달의 모습 이름 (기본 모습은 ""). 달만 정해지고 그림이 아직 없는 모습은 뺀다.
+static func look_of(sp: Dictionary, month: int) -> String:
+	var looks: Dictionary = sp.get("looks", {})
+	for look: String in looks:
+		if looks[look].has("acts") and looks[look]["months"].any(func(m: float) -> bool: return int(m) == month):
+			return look
+	return ""
+
+
+static func _feet_of(sp: Dictionary) -> Dictionary:
+	var out := {"feet_row": float(feet_row(sp)), "feet_x": sp["feet_x"], "fly_feet_row": sp["fly_feet_row"], "acts": {}}
+	for act: Dictionary in sp["acts"]:
+		out["acts"][act["id"]] = {"feet": act["feet"]}
+		if act.has("wet"):
+			out["acts"][act["id"]]["water"] = {"feet": act["wet"]["feet"]}
+	return out
 
 
 ## 행동 그림의 왼쪽 위에서 발끝 점까지 (새 칸). feet_point와 같은 뜻이다.
