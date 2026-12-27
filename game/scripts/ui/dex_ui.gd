@@ -107,7 +107,7 @@ var view_slot := ""              # 크게 보고 있는 칸
 var view_note := ""              # 크게 본 종이의 맨 아랫줄 (Texts 이름): 별이 같거나 적어서 도감 사진은 그대로다, 바꿨다
 var view_saved := false          # 크게 본 사진을 엽서로 남겼는지
 var view_busy := false           # 엽서를 만드는 중이다: 저장과 보내기를 누를 수 없다
-var view_failed := ""            # 방금 못 한 것 (save_failed, send_failed). 잠깐 단추에 적었다가 걷는다
+var view_failed := ""            # 방금 못 한 것 (save_failed, save_denied, send_failed). 잠깐 단추에 적었다가 걷는다
 var view_fail_left := 0.0
 var just := {}                   # 방금 찍었는데 칸에 안 남은 사진 {"slot", "rec", "photo"}: 크게 본 화면을 닫을 때까지만 들고 있는다
 var card_tex := {}               # 격자 칸 그림: 종 → [_card_key, Texture2D]
@@ -1374,7 +1374,7 @@ func next_view(step: int) -> void:
 
 ## 저장과 보내기에 지금 할 수 있는 말을 적고, 종이 아래 가운데에 나란히 놓는다.
 func _lay_view_buttons() -> void:
-	_label_button(view_save, Texts.get_text("save_failed" if view_failed == "save_failed" else "saved" if view_saved else "save_photo"), not view_busy and not view_saved)
+	_label_button(view_save, Texts.get_text(view_failed if view_failed.begins_with("save") else "saved" if view_saved else "save_photo"), not view_busy and not view_saved)
 	_label_button(view_send, Texts.get_text("send_failed" if view_failed == "send_failed" else "send_photo"), not view_busy)
 	var row := [view_save, view_send].filter(func(b: TextureButton) -> bool: return b.visible)
 	var w := -6.0 * u
@@ -1424,13 +1424,14 @@ func save_postcard() -> void:
 	view_busy = true
 	_lay_view_buttons()
 	var png := await _postcard()
-	var ok := not png.is_empty() and Share.save(png, file_name) != ""
+	var ok := not png.is_empty() and (await Share.save(png, file_name)) != ""
+	var why := "save_denied" if Share.denied else "save_failed"
 	main.sound.play("sfx_plate_on" if ok else "sfx_photo_empty")
 	if n == view_n:
 		view_saved = ok
-		_card_done("" if ok else "save_failed")
+		_card_done("" if ok else why)
 	elif not ok:   # 그사이에 사진을 닫았거나 넘겼다
-		main.notice.say(Texts.get_text("save_failed"))
+		main.notice.say(Texts.get_text(why))
 
 
 func send_postcard() -> void:

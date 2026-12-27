@@ -207,6 +207,8 @@ func _notification(what: int) -> void:
 func _others_playing() -> bool:
 	if OS.get_name() == "Android":
 		return JavaClassWrapper.wrap("java.lang.System").getProperty(OTHERS) == "1"
+	if ClassDB.class_exists(Share.IOS):
+		return ClassDB.class_call_static(Share.IOS, "others_playing")
 	return OS.get_environment(OTHERS) == "1"
 
 

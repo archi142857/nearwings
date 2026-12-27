@@ -187,7 +187,7 @@ func test_texts_fit_narrow_screen() -> void:
 func test_fonts_have_every_letter() -> void:
 	var all := ""
 	for key in Texts.T:
-		all += str(Texts.T[key])
+		all += str(Texts.T[key]) + str(Texts.T_IOS.get(key, ""))
 	all += str(Texts.HOW_TO)
 	for path in ["res://data/dex_ko.json", "res://data/dex_en.json"]:
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))

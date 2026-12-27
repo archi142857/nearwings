@@ -23,7 +23,7 @@ SLOW = 2 if platform.machine() == "x86_64" else 1   # GitHub의 인텔 맥은 �
 SAVE = "--save=user://look.json"
 FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea"
 SEEN = "--seen=pica_serica,hypsipetes_amaurotis,parus_cinereus,streptopelia_orientalis,ardea_cinerea"
-SELFTEST = ["--seed=7", "--prewarm", "--hour=12", "--fresh", SAVE, "--selftest"]
+SELFTEST = ["--seed=7", "--prewarm", "--hour=12", "--fresh", SAVE, "--selftest", "--nodraw", "--say"]   # GitHub의 맥은 CPU로 그려서, 그리면서 하면 몇 시간이 걸린다
 SCENES = {   # 이름: 게임 인자 (game/scripts/app.gd)
     "park": ["--birds=pica_serica", "--hour=11", "--seed=3"],
     "bag": ["--bag=1", "--hour=11"],
@@ -105,6 +105,7 @@ class Phone:
                 if not left:
                     raise
                 time.sleep(15)
+        simctl("privacy", self.udid, "grant", "photos-add", APP, check=False)   # 자체 시험이 저장을 누를 때 허락을 묻는 창에서 멈추지 않게
         self.home = Path(simctl("get_app_container", self.udid, APP, "data").strip())   # 앱이 파일을 적는 폴더 (user://가 이 안에 있다)
 
     def start(self, args: list[str], log: str) -> None:
@@ -139,6 +140,23 @@ class Phone:
                 return bool(done())
             time.sleep(0.5)
         return bool(done())
+
+    def last_words(self, since: float, n=12) -> list[str]:
+        """멈춘 까닭을 볼 줄들: 앱이 끝난 값, 마지막에 내보낸 n줄, 앱이 죽었으면 어디서 죽었는지 (since 뒤의 충돌 기록)."""
+        code = self.running.poll() if self.running else None
+        out = [f"앱: {'아직 켜져 있다' if code is None else f'끝났다 ({code})'}", *self.lines[-n:]]
+        reports = Path.home() / "Library/Logs/DiagnosticReports"
+        for f in sorted(reports.glob("nearwings*.ips"), key=lambda p: p.stat().st_mtime)[-1:]:
+            if f.stat().st_mtime < since:
+                continue
+            try:
+                body = json.loads(f.read_text(encoding="utf-8", errors="replace").split("\n", 1)[1])
+                frames = body["threads"][body.get("faultingThread", 0)]["frames"][:14]
+                out.append(f"충돌: {json.dumps(body.get('exception'))[:200]} {json.dumps(body.get('termination'))[:200]}")
+                out += [f"  {x.get('symbol', '?')[:120]}" for x in frames]
+            except (ValueError, KeyError, IndexError) as e:
+                out.append(f"충돌 기록을 읽지 못했다 ({f.name}: {e})")
+        return out
 
     def screenshot(self, name: str) -> None:
         """폰 화면 그대로: 상단바와 홈 막대, 둥근 모서리와 노치까지."""
@@ -179,13 +197,15 @@ def look(short: str, name: str, kind: str, want: str, runtime: str, app: Path, o
         t = time.time()
         phone.start([*SELFTEST, *([f"--expect_set={want}"] if want else [])], "selftest")
         over = lambda: any(re.search(r"자체 시험 (통과|실패 \d+건)", s) for s in phone.lines)
-        phone.wait(over, 900)
+        phone.wait(over, 600)
         said = [s for s in phone.lines if "자체 시험" in s or re.match(r"(ERROR|SCRIPT ERROR)", s)]
         ok = any("자체 시험 통과" in s for s in said)
         if not ok:
             phone.screenshot("selftest_stuck")
         notes.append(f"{'ok' if ok else '!!'}  {name}: " + (said[-1] if said else "자체 시험이 끝나지 않았다") + f" ({time.time() - t:.0f}초)")
         notes += [f"      {s}" for s in said[:-1][:20]]
+        if not over():   # 끝까지 못 갔다: 어디까지 했고 왜 멈췄는지
+            notes += [f"      {s[:200]}" for s in phone.last_words(t)]
         for scene, args in SCENES.items():
             t = time.time()
             phone.start(["--nosplash", "--prewarm", "--fresh", SAVE, "--sound=0", "--at=1.2", f"--capture=user://look_{scene}.png", *args], scene)
@@ -195,7 +215,8 @@ def look(short: str, name: str, kind: str, want: str, runtime: str, app: Path, o
                 shutil.copy(shot(), out / f"{scene}.png")
                 notes.append(f"      {scene}: {time.time() - t:.0f}초")
             else:
-                notes.append(f"      {scene}: 그림이 나오지 않았다")
+                notes.append(f"      {scene}: 그림이 나오지 않았다 ({time.time() - t:.0f}초)")
+                notes += [f"        {s[:200]}" for s in phone.last_words(t, 4)]
         # 폰 화면 그대로 한 장씩: 켜지는 장면, 공원, 도감 (상단바, 홈 막대, 카메라 자리가 게임 위에 어떻게 겹치는지)
         phone.start(["--prewarm", "--fresh", SAVE, *SCENES["park"]], "real_park")
         for sec, shot_name in ((0.7, "real_start"), (12, "real_park")):

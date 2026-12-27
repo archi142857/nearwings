@@ -5,8 +5,9 @@
 거기 있으면 안드로이드만 만드는 PC의 Godot도 아이폰 템플릿을 찾기 때문이다. 윈도우와 맥에서 된다(4분쯤).
 사진첩 저장과 공유 창을 맡는 부품(ios/nearwings_ios.m)은 맥에서만 지을 수 있다. 윈도우에서 만든 프로젝트에는 그것이 빠진다.
 
-사용법: python3 -I tools/ios_project.py <결과 폴더> [빌드 번호] [--plain]
+사용법: python3 -I tools/ios_project.py <결과 폴더> [빌드 번호] [--plain] [--release]
         --plain: 맥에서도 부품을 뺀다 (부품이 지어지지 않을 때 나머지를 보려고)
+        --release: 앱스토어에 올릴 판 (tools/ios_release.sh). 안 적으면 시뮬레이터에서 볼 디버그 판이다
 환경 변수: GODOT(편집기), IOS_TEMPLATE(공식 내보내기 템플릿 묶음에 든 templates/ios.zip)
 """
 import os
@@ -49,7 +50,7 @@ dedicated_server=false
 custom_features=""
 export_filter="all_resources"
 include_filter="*.json,*.txt"
-exclude_filter="tests/*,{files}/*.png"
+exclude_filter="tests/*,{files}/*.png,assets/licenses/*_android.json"
 export_path=""
 
 [preset.0.options]
@@ -158,8 +159,9 @@ def godot(game: Path, *args: str) -> str:
 
 
 def main() -> None:
-    args = [a for a in sys.argv[1:] if a != "--plain"]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
     plain = "--plain" in sys.argv
+    kind = "release" if "--release" in sys.argv else "debug"
     out = Path(args[0]).resolve()
     build = args[1] if len(args) > 1 else "1"
     template = Path(os.environ["IOS_TEMPLATE"]).resolve()
@@ -181,7 +183,7 @@ def main() -> None:
             files=FILES, template=template.as_posix(), team=TEAM, app=APP, build=build,
             version=(ROOT / "VERSION").read_text(encoding="utf-8").strip(), paper=", ".join(map(str, PAPER))), encoding="utf-8")
         godot(game, "--import")
-        log = godot(game, "--export-debug", "iOS", str(out / "nearwings.xcodeproj"))
+        log = godot(game, f"--export-{kind}", "iOS", str(out / "nearwings.xcodeproj"))
     bad = [s for s in log.splitlines() if re.match(r"\s*(ERROR|SCRIPT ERROR)", s)]
     if not (out / "nearwings.xcodeproj" / "project.pbxproj").is_file() or not (out / "nearwings.pck").is_file():
         sys.exit("Xcode 프로젝트가 나오지 않았다\n" + "\n".join(bad[:10] or log.splitlines()[-10:]))
