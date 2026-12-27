@@ -38,6 +38,8 @@ Godot 4.7.2 프로젝트다. 계획과 결정은 `..\멀티 세션용 공유 폴
 | `docs/images/` | 맨 위 `README.md`에 넣은 화면 네 장(`tools/check.sh`가 찍은 `binoculars_phone`, `shoot_done_phone`, `photos_phone`, `dusk_phone`) |
 | `web/` | GitHub Pages로 올리는 웹 페이지(https://archi142857.github.io/nearwings/). 첫 화면 `index.html`(손으로 씀), `privacy/`·`terms/`·`support/`와 영어 `en/`, 이전 판 `privacy/<시행일>/`·`terms/<시행일>/`(`tools/legal_pages.py`가 만든 파일이라 고치지 않는다), `icons/`(아이콘 B, 이름 글자, 까치) |
 | `.github/workflows/pages.yml` | main에 푸시하면 페이지가 원문과 같은지 보고 `web/`을 GitHub Pages로 올린다. 처음 한 번은 레포 Settings → Pages → Source를 GitHub Actions로 바꾼다 |
+| `.github/workflows/ios-look.yml` | `code-ios`로 시작하는 브랜치에 푸시하면 GitHub의 맥이 아이폰 판을 시뮬레이터용으로 짓고, 자체 시험을 돌리고, 화면을 찍는다. `ios/`의 부품을 넣은 판(full)과 뺀 판(plain)을 나란히 돌린다. 결과는 실행 화면에 짧게 남고(로그인하지 않아도 보인다), 그림과 기록은 Actions의 산출물 `nearwings-ios-look-…`에 두 주 남는다(로그인해야 받는다). 서명과 열쇠는 쓰지 않는다 |
+| `ios/` | 아이폰에서만 쓰는 부품 `nearwings_ios.m`(사진첩에 저장, 공유 창, 다른 앱이 소리를 내는지)과 Godot의 C 인터페이스 헤더(`godot --dump-gdextension-interface`가 적은 그대로). 게임에서는 `NearWingsIos` 클래스의 정적 함수로 부른다 |
 | `build/` | 만든 APK와 화면 캡처 (보관하지 않는다. 남길 것은 `..\시험판\`, `..\멀티 세션용 공유 폴더\화면 캡처\`에 둔다) |
 
 ## 명령 (윈도우 Git Bash, 리눅스)
@@ -62,6 +64,17 @@ Godot 4.7.2 프로젝트다. 계획과 결정은 `..\멀티 세션용 공유 폴
 - `python3 tools/splash_import.py`: `art/splash/`의 디자인 원본과 배치값으로 로딩 화면 그림(`game/assets/splash/`)과 앱 아이콘(`game/assets/icon/`, `game/icon.png`)을 만든다. 만들기 전에 아이콘 B가 앞 층의 창과 같은지, 원본으로 그린 폰 마지막 화면이 디자인 시안 화면과 화소까지 같은지 본다.
 - `python3 tools/ground_import.py`: `art/ground/`의 바닥 그림을 벌마다 색 번호(`ground_index.png`)로 바꾼다. 색표에 없는 색이 있으면 멈춘다(색표는 디자인 세션 원본이다). 이어서 `bake_palettes.py`(흐린 그림도 굽는다).
 - `python3 tools/legal_pages.py`: `docs/legal/`의 원문으로 `web/privacy/`·`web/terms/`·`web/support/`와 영어 쪽(`web/en/`), 이전 판 페이지를 다시 만든다. 내용이 바뀌는 판은 `REVISED`·`TERMS_REVISED`를 올리는 날 + 7일로 맞춘다. `--check`는 만들지 않고 원문과 같은지만 본다(푸시할 때 Actions가 돌린다). 위치가 앱에 들어가는 판(1단계)에서는 안의 `LOCATION_IN_APP`을 켜고 처리방침을 시행일 7일 전에 알린다.
+
+### 아이폰 판
+
+Godot가 Xcode 프로젝트를 내보내고, 맥의 `xcodebuild`가 앱으로 짓는다. 이 PC에는 맥이 없어서 짓는 것은 GitHub의 맥이 한다(`.github/workflows/ios-look.yml`).
+
+- `tools/setup_ios.sh`(맥): Godot 편집기와 아이폰 템플릿 `ios.zip`을 받아 공식 릴리스의 것인지 맞춰 본다.
+- `tools/ios_project.py <결과 폴더> [빌드 번호] [--plain]`: 게임 폴더의 사본에 아이폰 내보내기 설정을 적고 Xcode 프로젝트를 만든다. 윈도우에서도 된다(환경 변수 `GODOT`, `IOS_TEMPLATE`). 다만 `ios/`의 부품은 맥에서만 지을 수 있어 윈도우에서 만든 것에는 빠진다. `game/export_presets.cfg`에는 아이폰 설정을 두지 않는다.
+- `tools/ios_look.py build|run`(맥): 프로젝트를 시뮬레이터용으로 짓고, 기기 넷(최신 Pro, 가장 작은 폰, 접는 폰, 아이패드)에서 자체 시험을 돌리고 화면을 찍는다. 시뮬레이터에 없는 기기는 건너뛴다.
+- `tools/ios_xcode.sh`(맥): 깔려 있는 가장 새 Xcode를 고른다. 앱스토어는 Xcode 26 이상으로 지은 것만 받는다.
+
+앱이 켜지는 동안 iOS가 보여 주는 화면은 종이색 바탕에 게임의 첫 장면과 같은 원(192pt)이다. 앱 아이콘과 이 그림은 `art/splash/icon_b_paper_1x.png`로 그때그때 만든다. 앱 이름은 한국어 폰에서 '새바라기', 다른 말에서는 'NearWings'다.
 
 ### 스토어용 AAB
 
