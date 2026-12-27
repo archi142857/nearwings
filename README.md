@@ -10,7 +10,7 @@
 
 ## 어떤 게임인가
 
-- 배경은 도시의 강가 공원이고, 새는 까치와 참새부터 물총새와 황조롱이까지 21종이다.
+- 배경은 도시의 강가 공원이고, 새는 까치와 참새부터 물총새와 황조롱이까지 22종이다.
 - 쌍안경 가운데에 새를 1초쯤 두면 이름이 뜨고 '동정'(새의 종을 알아봄) 도장이 찍힌다. 카메라로 찍으면 '사진' 도장이 찍힌다. 둘 다 모으면 도감 한 쪽이 완성된다.
 - 새마다 앉은 모습, 나는 모습과 두 가지 행동을 사진으로 모은다. 카메라를 급하게 움직이거나 셔터를 연달아 누르면 새가 놀라 날아간다.
 - 공원의 시간과 계절은 기기의 시계와 달력을 따른다. 달과 시간대에 따라 오는 새도 달라진다.
@@ -38,6 +38,6 @@
 
 ## In English
 
-NearWings is a birdwatching game for Android. The birds are all species found in Korea, and they visit a riverside park no more than two at a time. Identify them with binoculars, photograph them and fill in your field guide. The game has 21 species so far and can be played in Korean or English.
+NearWings is a birdwatching game for Android. The birds are all species found in Korea, and they visit a riverside park no more than two at a time. Identify them with binoculars, photograph them and fill in your field guide. The game has 22 species so far and can be played in Korean or English.
 
 It is not on Google Play yet. To try it on a computer, open `game/project.godot` in Godot 4.7.2 and press F5. The code is under the MIT License. The art, text, sounds, field guide data and names are not.
