@@ -5,6 +5,7 @@ extends RefCounted
 
 const FONT_LICENSE := "res://assets/fonts/Galmuri-OFL.txt"
 const FONT_VERSION := "2.40.3"
+const ADS := "res://assets/licenses/ads_android.json"   # 광고 SDK에 든 오픈소스 (tools/ads_notices.py가 만든다). 광고를 넣지 않은 판에는 이 파일이 없다 (tools/build_aab.sh)
 ## 소리 소재(모두 CC0 1.0): 이름, 만든이. assets/audio/README.md '출처와 라이선스'와 같다. 빠진 것은 tests/test_prefs.gd가 잡는다.
 const SOUNDS := [
 	["VCSL", "Versilian Studios"], ["VSCO 2 CE", "Versilian Studios"], ["50 RPG sound effects", "Kenney"],
@@ -12,7 +13,7 @@ const SOUNDS := [
 	["42 Snow and Gravel Footsteps", "Corsica_S"], ["Bicycle Sounds", "AntumDeluge"], ["Sea and river wave sounds", "RandomMind"],
 	["HyalessaFuscata KR", "kim.min.su"],
 ]
-const CHUNK := 1200         # 글 한 덩이의 글자 수: 화면이 프레임마다 한 덩이씩 만든다
+const CHUNK := 1200         # 글 한 덩이의 글자 수: 화면은 보이는 자리 가까이까지만 한 덩이씩 만든다
 const LONG_LINE := 35       # 이보다 긴 줄은 문장 가운데서 끊긴 것으로 보고 다음 줄과 잇는다
 
 
@@ -28,7 +29,8 @@ static func sections() -> Array:
 	out.append(["body", String(Texts.get_text("plate_credit")).get_slice(": ", 1)])
 	out.append(["head", Texts.get_text("credit_engine")])
 	out.append(["body", "Godot Engine %s\n© Godot Engine contributors, Juan Linietsky, Ariel Manzur\nMIT" % Engine.get_version_info()["string"].get_slice("-", 0)])
-	if Engine.has_singleton("PoingGodotAdMob"):   # 광고를 넣어 만든 판 (core/ads.gd)
+	var ads := FileAccess.file_exists(ADS)
+	if ads:
 		out.append(["head", Texts.get_text("ad_band")])
 		out.append(["body", "Google Mobile Ads SDK\n© Google LLC\n\nGodot AdMob Plugin\n© 2020–present Poing Studios\nMIT"])
 	out.append(["head", Texts.get_text("credit_full")])
@@ -39,6 +41,13 @@ static func sections() -> Array:
 	var texts := Engine.get_license_info()
 	for name: String in texts:
 		_add(out, "Expat (MIT)" if name == "Expat" else name, texts[name])
+	if ads:
+		var notices: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ADS))
+		out.append(["title", Texts.get_text("credit_ads")])
+		_add_paragraphs(out, PackedStringArray(notices["libraries"]))
+		for t: Array in notices["texts"]:
+			out.append(["title", t[0]])
+			_add_paragraphs(out, PackedStringArray(t[1]))
 	return out
 
 

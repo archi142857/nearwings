@@ -24,6 +24,7 @@ if [[ "$COMMIT" == now ]]; then
 else
   git -c core.autocrlf=false archive "$COMMIT" | tar -x -C "$WORK/src"
 fi
+[[ -n "$ADS" ]] || rm -f "$WORK/src/game/assets/licenses/ads_android.json"   # 광고 SDK의 오픈소스 알림 (tools/ads_notices.py)
 VERSION="$(cat "$WORK/src/VERSION")"
 CODE=$(( ($(date -u +%s) - 1767225600) / 60 ))
 NAME="nearwings-${VERSION}-${CODE}${ADS}-unsigned.aab"
@@ -39,7 +40,8 @@ sed -i -E "s/^version\/code=.*/version\/code=${CODE}/; s/^version\/name=.*/versi
 sed -i "/^\[preset.0.options\]/a gradle_build/export_format=1\ngradle_build/custom_theme_attributes={\n\"[splash]android:windowSplashScreenBackground\": \"#EFE6D2\"\n}" "$CFG"
 
 # Godot는 이 폴더의 설정과 빌드 템플릿으로 돌린다 (윈도우는 APPDATA, 리눅스는 XDG_*).
-# 끝날 때 adb 서버를 끄지 않게 한다. 그 서버는 에뮬레이터나 안드로이드 스튜디오가 쓰는 중일 수 있다
+# Godot는 adb 서버가 없으면 띄우고, 있던 것이라도 끝날 때 끈다. 에뮬레이터나 안드로이드 스튜디오가 쓰는 서버를 끄지 않게 빌드만 쓰는 포트를 준다.
+# (끄지 않게 하는 설정 shutdown_adb_on_exit는 쓰지 않는다. 띄운 서버가 남아 있으면 윈도우의 Godot 실행 파일이 그것을 기다리느라 끝나지 않는다)
 JAVA="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
 cat > "$GODOT_HOME/editor_settings-${GODOT_VERSION%.*}.tres" <<TRES
 [gd_resource type="EditorSettings" format=3]
@@ -47,11 +49,10 @@ cat > "$GODOT_HOME/editor_settings-${GODOT_VERSION%.*}.tres" <<TRES
 [resource]
 export/android/java_sdk_path = "$(native "$JAVA")"
 export/android/android_sdk_path = "$(native "$GRADLE_SDK")"
-export/android/shutdown_adb_on_exit = false
 TRES
 CONFIG="$(native "$(dirname "$GODOT_HOME")")"
 godot() {
-  env APPDATA="$CONFIG" XDG_CONFIG_HOME="$CONFIG" XDG_DATA_HOME="$CONFIG" \
+  env APPDATA="$CONFIG" XDG_CONFIG_HOME="$CONFIG" XDG_DATA_HOME="$CONFIG" ANDROID_ADB_SERVER_PORT=5991 \
     TMP="$(native "$WORK/tmp")" TEMP="$(native "$WORK/tmp")" TMPDIR="$(native "$WORK/tmp")" \
     GRADLE_USER_HOME="$(native "$GRADLE_DIR/gradle-home")" ANDROID_USER_HOME="$(native "$GRADLE_DIR/android-home")" \
     "$GODOT" --headless --path "$(native "$WORK/src/game")" "$@"

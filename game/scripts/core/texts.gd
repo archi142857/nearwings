@@ -58,6 +58,7 @@ const T := {
 	"credit_engine": ["게임 엔진", "Game engine"],
 	"credit_full": ["라이선스 전문", "Full licence texts"],
 	"credit_parts": ["Godot에 포함된 오픈소스", "Open-source software in Godot"],
+	"credit_ads": ["광고 SDK에 포함된 오픈소스", "Open-source software in the ads SDK"],
 	"close": ["닫기", "Close"],
 	# 0.2.0: 사진 네 칸, 별, 빙고
 	"star_sharp": ["또렷", "Sharp"],

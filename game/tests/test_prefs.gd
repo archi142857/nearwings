@@ -114,6 +114,27 @@ func test_credits_have_all_licences() -> void:
 	check(Credits.sections().all(func(s: Array) -> bool: return String(s[1]).strip_edges() != ""), "빈 글이 없다")
 
 
+## 광고 SDK의 알림(tools/ads_notices.py): 되풀이되는 글은 몇 번과 같은지만 적으므로, 가리키는 번호가 꼭 앞에 있어야 한다.
+func test_ads_notices() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Credits.ADS))
+	check(data["made_from"].any(func(l: String) -> bool: return "ads-mobile-sdk" in l), "광고 SDK가 목록에 있다")
+	var link := RegEx.create_from_string("^\\[Same text as in ([0-9]+): ")
+	var links := 0
+	for i: int in data["texts"].size():
+		var t: Array = data["texts"][i]
+		check(String(t[0]).begins_with("%d. " % (i + 1)), "번호 %s" % t[0])
+		check(not t[1].is_empty() and t[1].all(func(p: String) -> bool: return p.strip_edges() != ""), "빈 글이 없다: %s" % t[0])
+		for p: String in t[1]:
+			var m := link.search(p)
+			if m:
+				links += 1
+				check(int(m.get_string(1)) <= i + 1, "앞의 글을 가리킨다: %s" % p.left(60))
+	check(links > 50 and "Apache License" in data["texts"][0][1][0], "가장 많이 가리키는 Apache 라이선스가 맨 앞에 있다")
+	var all := "\n".join(Credits.sections().map(func(s: Array) -> String: return s[1]))
+	for l: String in ["Google Mobile Ads SDK", "The Chromium Authors", "ads-mobile-sdk"]:
+		check(all.contains(l), "출처와 라이선스에 '%s'가 있다" % l)
+
+
 ## 설정 화면의 버전은 project.godot에서 읽는다. 저장소의 VERSION과 어긋나면 옛 번호가 보인다.
 func test_version_matches() -> void:
 	var file := ProjectSettings.globalize_path("res://").path_join("../VERSION")

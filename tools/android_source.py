@@ -7,6 +7,8 @@ ui/splash.gd).
 - 안드로이드 12 이상은 걷으면서 아이콘부터 흐리게 지운다. 흐리지 않고 바로 걷는다.
 - 켤 때와 돌아올 때 다른 앱의 음악이 나오고 있는지 자바 속성 OTHER_MUSIC에 적는다(audio/sound.gd가 읽고 게임 음악을 쉰다).
   엔진이 소리를 내기 시작하면 우리 소리와 가릴 수 없으므로 그 앞에서 묻는다.
+- 첫 장면을 그리는 동안 나갔다 오면 화면이 까맣게 남는다. 엔진의 그리는 스레드가, 그림판(surface)이 없어졌다가 새로 생긴 것을
+  모르고 없어진 것에 그려서다. 첫 장면이 나오기 전에 나가면 그리는 뷰를 감추고, 그리던 것이 끝난 뒤에 다시 내놓는다.
 - 안드로이드 15까지는 뒤로 단추를 누르고 있으면 뒤로 가기가 되풀이해서 온다. 엔진이 그것을 다 따로 누른 것으로 쳐서 화면이 한꺼번에
   닫히거나 앱이 꺼진다. 되풀이된 것은 버린다.
 
@@ -36,6 +38,7 @@ import android.util.Log;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.KeyEvent;
+import android.view.View;
 """),
         ("""	private final Runnable updateWindowAppearance = () -> {
 """, """	private volatile boolean firstFrameShown = false;
@@ -52,6 +55,21 @@ import android.view.KeyEvent;
 			return true;
 		}
 		return super.dispatchKeyEvent(event);
+	}
+
+	@Override
+	protected void onStop() {
+		super.onStop();
+		Godot godot = getGodot();
+		if (firstFrameShown || godot == null || godot.getRenderView() == null) {
+			return;
+		}
+		View view = godot.getRenderView().getView();
+		view.setVisibility(View.INVISIBLE);
+		godot.runOnRenderThread(() -> view.postDelayed(() -> {
+			view.setVisibility(View.VISIBLE);
+			view.requestFocus();
+		}, 100));
 	}
 
 	private final Runnable updateWindowAppearance = () -> {

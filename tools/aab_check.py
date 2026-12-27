@@ -1,6 +1,7 @@
 """스토어용 AAB 확인. 사용법: source tools/env.sh 다음에 python3 -I tools/aab_check.py <aab>
 
 - bundletool validate, 매니페스트(패키지, 버전, min/target SDK, 디버그 아님, 권한), 번들 설정
+- 광고가 든 판이면 광고 SDK의 오픈소스 알림이 들어 있고 라이브러리의 판이 그대로인지(tools/ads_notices.py). 광고가 없는 판에는 없어야 한다
 - 네이티브 라이브러리가 64비트이고 16KB 페이지에 맞춰 있는지(ELF LOAD 정렬)
 - 라이브러리의 함수 이름(네이티브 디버그 심볼): 있으면 라이브러리와 같은 빌드인지 build-id로 본다
 - 서명: 없으면 없다고 적는다. 있으면 jarsigner로 확인하고 인증서 지문을 적는다(키 파일은 쓰지 않는다)
@@ -14,6 +15,9 @@ import sys
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # -I 로 돌리면 이 폴더가 빠진다
+import ads_notices
 
 aab = Path(sys.argv[1])
 BUNDLETOOL = os.environ["BUNDLETOOL"]   # tools/env.sh가 정한다
@@ -85,6 +89,11 @@ allowed = {f"android.permission.{p}" for p in {"VIBRATE"} | (ADS_NEED if ads els
 print("    광고:", f"있음, 앱 번호 {(re.search(r'ca-app-pub-[0-9]+~[0-9]+', man) or ['없음'])[0]}" if ads else "없음")
 ok(set(perms) <= allowed, "권한: " + (", ".join(p.split(".")[-1] for p in perms) or "없음") + " (데이터 보안 답과 맞다)",
    "더 들어간 권한: " + ", ".join(sorted(set(perms) - allowed)))
+if ads:
+    changed = ads_notices.check(aab)
+    ok(not changed, "광고 SDK의 오픈소스 알림이 라이브러리와 맞다", f"알림을 다시 만든다 (tools/ads_notices.py {aab}): {', '.join(changed[:12])}")
+else:
+    ok(not ads_notices.inside(aab), "광고 SDK의 오픈소스 알림 없음", "광고가 없는 판에 광고 SDK의 알림이 들어 있다")
 print("    번들 설정:", " ".join(out["config"].split())[:240])
 
 # 네이티브 라이브러리: 64비트, 16KB 정렬, 함수 이름
