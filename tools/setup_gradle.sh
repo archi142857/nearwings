@@ -3,6 +3,7 @@
 #   - Godot 안드로이드 빌드 템플릿 원본(android_source.zip, 템플릿 묶음에서 범위 요청으로 받는다)
 #   - 진짜 안드로이드 SDK: 명령줄 도구, platform-tools, 플랫폼·빌드 도구(Godot 템플릿 config.gradle의 값)
 #   - AAB 검사(tools/aab_check.py)에 쓰는 bundletool
+#   - 광고 플러그인(Poing Studios의 AdMob 플러그인). 광고를 넣는 판(tools/build_aab.sh ads)에만 쓴다
 #   - 엔진의 함수 이름(네이티브 디버그 심볼). Godot이 공식 템플릿과 같은 빌드로 내는 것에서 arm64 것만 받아 이름만 남긴다
 # 윈도우에서는 안드로이드 스튜디오의 SDK에 더 깔지 않고 따로 둔다. SDK 라이선스는 안드로이드 스튜디오에서 동의한 것을 쓴다.
 set -euo pipefail
@@ -11,6 +12,8 @@ source "$ROOT/tools/env.sh"
 REL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
 CLT_VER="16111833"   # cmdline-tools 23.0
 BT_VER="1.18.3"
+ADS_VER="5.1.0"      # 플러그인이 쓰는 광고 SDK의 판은 tools/android_source.py에 적는다. 게임이 부르는 법은 core/ads.gd
+ADS_SHA="f7fdf644d50c0e231d8f02ae044057e489d0bcafcf50e908a4858477e7ee05ee"
 NDK_VER="r29"        # 템플릿 config.gradle의 ndkVersion(29.0.14206865). 통째로 깔지 않고 도구 둘만 꺼내 쓴다
 PACKAGES=("platform-tools" "platforms;android-36" "build-tools;36.1.0")
 DL="$GRADLE_DIR/dl"
@@ -54,6 +57,15 @@ if [[ ! -f "$GRADLE_DIR/bundletool.jar" ]]; then
   curl -sSL --fail -o "$DL/bundletool.jar" \
     "https://github.com/google/bundletool/releases/download/${BT_VER}/bundletool-all-${BT_VER}.jar"
   mv "$DL/bundletool.jar" "$GRADLE_DIR/bundletool.jar"
+fi
+
+if [[ ! -f "$ADS_DIR/poing-godot-admob-ads-release.aar" ]]; then
+  echo "== 광고 플러그인 받는 중"
+  curl -sSL --fail -o "$DL/ads.zip" \
+    "https://github.com/poingstudios/godot-admob-plugin/releases/download/v${ADS_VER}/android-template-v${GODOT_VERSION}.zip"
+  echo "$ADS_SHA *$DL/ads.zip" | sha256sum -c -
+  mkdir -p "$ADS_DIR"
+  unzip -q -o -j "$DL/ads.zip" ads/libs/poing-godot-admob-ads-release.aar ads/libs/poing-godot-admob-core-release.aar -d "$ADS_DIR"
 fi
 
 if [[ ! -f "$SYMBOLS/arm64-v8a/libgodot_android.so.sym" ]]; then

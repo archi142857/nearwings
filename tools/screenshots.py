@@ -208,7 +208,7 @@ def bag_check():
 def bino_frame_check():
     """쌍안경 시야 테두리가 디자인 원본(art/binoculars/frame_phone_1080x2400_cells.png, 4px 칸 알파)과 같은지:
     원본에서 다 어두운 칸(알파 255)은 캡처에서 #1d1a16, 시야 안 칸(알파 0)은 #1d1a16이 아니어야 한다.
-    가방 윗단·화살표(아래 160화소)와 고리, 도구 바꾸기 단추는 빼고 본다(binoculars_look_phone: 겨누지 않은 화면)."""
+    가방 윗단·화살표(아래 160화소)와 고리, 도구 바꾸기 단추, '도구 넣기' 이름표는 빼고 본다(binoculars_look_phone: 겨누지 않은 화면)."""
     shot = np.array(Image.open(OUT / "binoculars_look_phone.png").convert("RGB")).astype(int)
     ref = np.array(Image.open(ROOT / "art/binoculars/frame_phone_1080x2400_cells.png").convert("RGBA"))[:, :, 3].astype(int)
     centre = shot[2::4, 2::4][: ref.shape[0], : ref.shape[1]]
@@ -217,6 +217,7 @@ def bino_frame_check():
     use[(2400 - 160) // 4:] = False
     use[1200 // 4 - 12:1200 // 4 + 12, 540 // 4 - 12:540 // 4 + 12] = False   # 고리
     use[2080 // 4:2200 // 4, 780 // 4:930 // 4] = False                            # 도구 바꾸기 단추
+    use[8:26, 12:72] = False                                                       # '도구 넣기' 이름표
     bad_dark = int(((ref == 255) & ~dark & use).sum())
     bad_in = int(((ref == 0) & dark & use).sum())
     ok = bad_dark == 0 and bad_in == 0

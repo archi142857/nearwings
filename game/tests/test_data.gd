@@ -18,7 +18,7 @@ func _perches(set_name: String) -> Perches:
 
 func test_species_ids_and_sprites() -> void:
 	var db := _db()
-	eq(db.list.size(), 21, "0.2.0은 21종")
+	eq(db.list.size(), 22, "22종")
 	var re := RegEx.create_from_string("^[a-z]+_[a-z]+$")
 	for sp in db.list:
 		var id: String = sp["id"]
@@ -29,10 +29,23 @@ func test_species_ids_and_sprites() -> void:
 	check(db.list.filter(func(sp: Dictionary) -> bool: return sp["plate"] != "").size() >= 10, "수채 도판은 처음 열 종에 있다")
 
 
+## 철마다 모습이 다른 새는 모습마다 한 번씩 본다: body(종, 종 이름과 모습).
+func _each_look(body: Callable) -> void:
+	var db := _db()
+	db.load_life("res://data/life.json")
+	var done := {}
+	for month in range(1, 13):
+		db.dress(month)
+		for sp in db.list:
+			var name: String = String(sp["id"]) + ("" if sp.get("look", "") == "" else "-" + sp["look"])
+			if not done.has(name):
+				done[name] = true
+				body.call(sp, name)
+
+
 ## 날개 두 장은 크기가 같아야 번갈아 그려도 몸이 떨리지 않고, 앉은 그림의 발끝 줄과 맞출 줄이 있어야 앉을 때 튀지 않는다.
 func test_wing_sprites() -> void:
-	for sp in _db().list:
-		var id: String = sp["id"]
+	_each_look(func(sp: Dictionary, id: String) -> void:
 		var up: Texture2D = sp["tex"]["fly"][0]
 		var down: Texture2D = sp["tex"]["fly"][1]
 		eq(up.get_size(), down.get_size(), "%s: 날개 올림과 내림의 크기" % id)
@@ -43,15 +56,14 @@ func test_wing_sprites() -> void:
 		# 날개 올린 그림의 몸은 앉은 그림의 몸 자리에 온다: 다리를 접거나 뒤로 뻗은 만큼(앉은 키의 3분의 1까지) 발끝 줄보다 위에서 끝난다
 		var used := up.get_image().get_used_rect()
 		var gap := row - (used.end.y - 1)
-		check(gap >= 0 and gap <= ceili((SpeciesDB.feet_row(sp) + 1) * 0.34), "%s: 몸 아랫줄이 발끝 줄에서 %d칸 위" % [id, gap])
+		check(gap >= 0 and gap <= ceili((SpeciesDB.feet_row(sp) + 1) * 0.34), "%s: 몸 아랫줄이 발끝 줄에서 %d칸 위" % [id, gap]))
 
 
 ## 두 발의 가운데(feet_x)가 횃대의 앉을 점에 온다. 발끝 줄에서 그 점의 양옆 한 칸 안에 발이 있어야 갈대처럼 가는 줄기에 걸친다.
 ## 나무줄기에만 붙는 새는 그 점이 줄기의 옆면이라 줄기 쪽에는 그림이 없다.
 ## 날 때와 헤엄칠 때도 같은 만큼 옮겨야 내려앉을 때 튀지 않고, 오른쪽을 볼 때는 좌우가 바뀐다.
 func test_feet_on_the_perch_point() -> void:
-	for sp in _db().list:
-		var id: String = sp["id"]
+	_each_look(func(sp: Dictionary, id: String) -> void:
 		var img: Image = (sp["tex"]["stand"] as Texture2D).get_image()
 		var row := SpeciesDB.feet_row(sp)
 		var x := float(sp["feet_x"])
@@ -66,7 +78,51 @@ func test_feet_on_the_perch_point() -> void:
 		near(SpeciesDB.feet_point(sp, "stand", false).x, img.get_width() - x, 1e-6, "%s: 오른쪽을 볼 때" % id)
 		for pose in ["fly", "swim"]:
 			var middle := SpeciesDB.sprite_size(sp, pose).x * 0.5
-			near(SpeciesDB.feet_point(sp, pose, true).x - middle, x - img.get_width() * 0.5, 1e-6, "%s: %s 그림도 같은 만큼" % [id, pose])
+			near(SpeciesDB.feet_point(sp, pose, true).x - middle, x - img.get_width() * 0.5, 1e-6, "%s: %s 그림도 같은 만큼" % [id, pose]))
+
+
+## 행동 그림 두 장은 크기가 같고, 발끝 점이 그림 안에 있다. 물 위 그림도 같다.
+func test_act_sprites() -> void:
+	_each_look(func(sp: Dictionary, id: String) -> void:
+		eq(sp["acts"].size(), 2, "%s: 그림이 있는 행동 둘" % id)
+		for a: Dictionary in sp["acts"]:
+			for act: Dictionary in [a, a["wet"]] if a.has("wet") else [a]:
+				var s: Vector2 = act["tex"][0].get_size()
+				eq(act["tex"][1].get_size(), s, "%s %s: 두 장의 크기" % [id, a["id"]])
+				check(act["feet"][0] >= 0 and act["feet"][0] <= s.x and act["feet"][1] >= 0 and act["feet"][1] < s.y, "%s %s: 발끝 점이 그림 안" % [id, a["id"]]))
+
+
+## 철마다 다른 모습(looks)에는 그림 한 벌과 그 모습인 달이 다 있고 달이 겹치지 않는다. 갈아입었다가 돌아오면 처음 그대로다.
+func test_looks_by_month() -> void:
+	var db := _db()
+	db.load_life("res://data/life.json")
+	for sp in db.list:
+		var id: String = sp["id"]
+		var worn := []
+		for look: String in sp.get("looks", {}):
+			var at: Dictionary = sp["looks"][look]
+			check(at.has("acts"), "%s-%s: 그림이 있다" % [id, look])
+			check(not at["months"].is_empty(), "%s-%s: 그 모습인 달이 있다" % [id, look])
+			for m in at["months"]:
+				check(int(m) in range(1, 13) and not int(m) in worn, "%s-%s: %d월" % [id, look, int(m)])
+				worn.append(int(m))
+	var was := db.list.map(func(sp: Dictionary) -> Array: return _worn(sp))
+	for month in [1, 4, 7, 10]:
+		db.dress(month)
+		for sp in db.list:
+			eq(sp.get("look", ""), SpeciesDB.look_of(sp, month), "%s: %d월의 모습" % [sp["id"], month])
+	for i in db.list.size():
+		if db.list[i].has("plain"):
+			for month in range(1, 13):
+				if SpeciesDB.look_of(db.list[i], month) == "":
+					db.dress(month)
+					eq(_worn(db.list[i]), was[i], "%s: %d월에는 기본 모습" % [db.list[i]["id"], month])
+
+
+## 지금 입은 그림과 발 자리.
+func _worn(sp: Dictionary) -> Array:
+	return [sp["tex"]["stand"], sp["tex"]["fly"], sp["tex"]["swim"], sp["feet_row"], sp["feet_x"], sp["fly_feet_row"],
+			sp["acts"].map(func(a: Dictionary) -> Array: return [a["tex"], a["feet"], a["wet"]["tex"] if a.has("wet") else null])]
 
 
 func test_three_sets_exist_with_right_shapes() -> void:
@@ -91,12 +147,11 @@ func test_three_sets_exist_with_right_shapes() -> void:
 
 
 func test_every_species_has_a_perch_kind_in_each_set() -> void:
-	var db := _db()
 	for set_name in Layout.SET_NAMES:
 		var perches := _perches(set_name)
-		for sp in db.list:
+		_each_look(func(sp: Dictionary, id: String) -> void:
 			var w := SpeciesDB.sprite_size(sp, "stand").x
-			check(not perches.for_species(sp, w).is_empty(), "%s/%s: 이 벌에 앉을 곳이 있다" % [set_name, sp["id"]])
+			check(not perches.for_species(sp, w).is_empty(), "%s/%s: 이 벌에 앉을 곳이 있다" % [set_name, id]))
 
 
 func test_perches_inside_scene() -> void:
@@ -146,28 +201,37 @@ func _palettes() -> Array:
 	return out
 
 
-func test_night_visitors() -> void:
-	# 행동마다 하는 시간대(when)를, 종마다 밤에 앉는 곳(night_on)을 따로 정할 수 있다. 밤에 오는 새는 밤에도 할 행동이 있다
-	check(SpeciesDB.does_at({"when": []}, "night") and SpeciesDB.does_at({"when": ["dawn", "night"]}, "night") and not SpeciesDB.does_at({"when": ["day"]}, "night"), "때를 적은 행동은 그때만 한다")
+func test_acts_in_their_time() -> void:
+	# 행동마다 하는 시간대와 달(when)을, 종마다 밤에 앉는 곳(night_on)을 따로 정할 수 있다. 새는 언제 오든 할 행동이 하나는 있다
+	check(SpeciesDB.does_at({"phases": [], "months": []}, "night", 7), "때를 안 적은 행동은 아무 때나 한다")
+	var spring := {"phases": ["dawn", "day"], "months": [2, 3, 4]}
+	check(SpeciesDB.does_at(spring, "day", 3) and not SpeciesDB.does_at(spring, "night", 3) and not SpeciesDB.does_at(spring, "day", 7), "때를 적은 행동은 그 달 그 시간대에만 한다")
+	check(SpeciesDB.does_at({"phases": [], "months": [12, 1]}, "night", 12), "달만 적으면 시간대는 아무 때나")
 	var db := _db()
 	db.load_life("res://data/life.json")
 	for sp in db.list:
 		var id: String = sp["id"]
 		for a: Dictionary in sp["acts"]:
-			for p in a["when"]:
+			for p in a["phases"]:
 				check(p in Arrivals.PHASES, "%s %s: 시간대 이름 %s" % [id, a["id"], p])
-			if int(sp["active"]["night"]) > 0 and not SpeciesDB.does_at(a, "night"):
-				check(sp["acts"].any(func(o: Dictionary) -> bool: return not o["air"] and o["on"].is_empty() and SpeciesDB.does_at(o, "night")), "%s: 밤에도 하는 행동이 있다" % id)
+			for m in a["months"]:
+				check(m in range(1, 13), "%s %s: %d월" % [id, a["id"], m])
+		for month in range(1, 13):
+			for phase: String in Arrivals.PHASES:
+				if int(sp["months"][month - 1]) > 0 and int(sp["active"][phase]) > 0:
+					check(sp["acts"].any(func(o: Dictionary) -> bool: return not o["air"] and o["on"].is_empty() and SpeciesDB.does_at(o, phase, month)),
+							"%s: %d월 %s에도 하는 행동이 있다" % [id, month, phase])
+		check(sp["alone"].all(func(m: Variant) -> bool: return m is int and m >= 1 and m <= 12), "%s: 혼자 지내는 달 %s" % [id, sp["alone"]])
 		for k in sp.get("night_on", []):
 			check(k in sp["perches"], "%s: 밤에 앉는 곳 %s" % [id, k])
 	# 큰 새도 앉는 곳으로 적은 데는 모두 앉을 수 있다 (단서 쪽의 '앉는 곳'이 맞게)
 	for set_name in Layout.SET_NAMES:
 		var perches := Perches.new()
 		perches.load_file("%s/%s/perches.json" % [HABITAT, set_name])
-		for sp in db.list:
+		_each_look(func(sp: Dictionary, name: String) -> void:
 			var width := SpeciesDB.sprite_size(sp, "stand").x
 			for k in sp["perches"]:
-				check(perches.for_species(sp, width).any(func(p: Dictionary) -> bool: return p["kind"] == k), "%s: %s(%d칸)가 %s에 앉을 수 있다" % [set_name, sp["id"], int(width), k])
+				check(perches.for_species(sp, width).any(func(p: Dictionary) -> bool: return p["kind"] == k), "%s: %s(%d칸)가 %s에 앉을 수 있다" % [set_name, name, int(width), k]))
 
 
 func test_dex_text_for_every_species() -> void:

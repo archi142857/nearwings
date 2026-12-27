@@ -48,7 +48,7 @@
    "length": "c. 59 cm",
    "status": "Winter visitor",
    "note": "(some stay on to breed)",
-   "desc": "Males have a green head and a thin white neck ring, while females are mottled brown. Most arrive in autumn and leave in spring, resting on the water by day and flying to rice fields to feed at dusk."
+   "desc": "Males have a green head and a thin white neck ring, but in summer they turn mottled brown like the females. Most arrive in autumn and leave in spring, resting on the water by day and flying to rice fields to feed at dusk."
   },
   "ardea_cinerea": {
    "length": "c. 93 cm",
@@ -71,8 +71,8 @@
   "ardea_alba": {
    "length": "c. 90 cm",
    "status": "Summer visitor",
-   "note": "(some also pass through or winter here)",
-   "desc": "Pure white, with a very long neck and long black legs. In spring and summer it has a black bill and lacy plumes down its back, and in winter a yellow bill and no plumes."
+   "note": "(a larger subspecies comes for the winter)",
+   "desc": "Pure white, with a very long neck and legs. From spring to early summer it has a black bill and lacy plumes down its back, and for the rest of the year a yellow bill and no plumes."
   },
   "falco_tinnunculus": {
    "length": "33-38 cm",
@@ -96,12 +96,12 @@
    "length": "17 cm",
    "status": "Summer visitor",
    "note": "(some also winter here)",
-   "desc": "Brilliant blue above and orange below, with a head and bill that look too big for its body. It drops into the water like a dart and comes up with a fish, and it nests at the end of a tunnel longer than your arm, dug into a bank."
+   "desc": "Brilliant blue above and orange below, with a head and bill that look too big for its body. It drops into the water like a dart and comes up with a fish, and it nests at the end of a tunnel up to a metre long, dug into a bank."
   },
   "larus_crassirostris": {
-   "length": "43-51 cm",
-   "status": "Summer visitor",
-   "note": "(many also winter here)",
+   "length": "44-48 cm",
+   "status": "Resident",
+   "note": "",
    "desc": "Its yellow bill ends in a black band and a red tip, and a black band crosses the white tail. Its Korean name means 'cat gull', after its mewing call, and it breeds in big colonies on uninhabited islands."
   },
   "fulica_atra": {
@@ -112,21 +112,27 @@
   },
   "phalacrocorax_carbo": {
    "length": "c. 82 cm",
-   "status": "Summer visitor",
-   "note": "(many also winter here)",
-   "desc": "A big dark bird with a long neck and a bill hooked at the tip. It hunts by chasing fish under water, and a flock flying in line is easily mistaken for geese."
+   "status": "Resident",
+   "note": "(once only a winter visitor)",
+   "desc": "A big dark bird with a long neck and a bill hooked at the tip. It hunts by chasing fish under water, and flocks fly in a line like geese."
   },
   "phoenicurus_auroreus": {
    "length": "14 cm",
    "status": "Resident",
    "note": "(some also arrive for the winter)",
-   "desc": "The male has a silvery crown, a black face and an orange belly, while the female is plain brown. Both show a white spot on the wing and live close to people, often perching out in the open."
+   "desc": "The male has a black face, an orange belly and a crown that turns from brownish to silver by spring, while the female is plain brown. Both show a white spot on the wing and often perch out in the open near houses."
   },
   "nycticorax_nycticorax": {
    "length": "c. 57 cm",
    "status": "Summer visitor",
    "note": "(a few also winter here)",
    "desc": "Black crown and back, deep red eyes, and two or three long white plumes trailing from the nape. It hunts mostly after dark, and its scientific name means 'night raven'."
+  },
+  "otus_semitorques": {
+   "length": "c. 24 cm",
+   "status": "Resident",
+   "note": "(some also arrive for the winter)",
+   "desc": "A small owl with tall ear tufts, orange-red eyes and feathers right down to its toes. Its Korean name hints at a 'sojjeok' call, but that sound comes from a smaller cousin that visits in summer."
   }
  }
 }

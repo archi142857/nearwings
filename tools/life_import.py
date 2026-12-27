@@ -5,12 +5,16 @@
   그림/birds/<종>_<행동>1.png, 2.png    행동 그림 두 장 (크기와 발 자리가 같다)
   그림/birds/<종>_<행동>_water1.png, 2.png   물 위와 뭍에서 모습이 다른 행동의 물 위 그림
   그림/birds/<종>.png, _fly1, _fly2, _swim   새로 들어오는 종의 그림
+  그림/birds/<종>-<모습>.png, <종>-<모습>_fly1.png, <종>-<모습>_<행동>1.png …   철마다 모습이 다른 새의 다른 모습 한 벌 (기본 모습에 있는 그림은 다 있어야 한다)
   그림/birds/배치.json                  행동마다 feet, seq, step, water(물 위 그림의 feet) / 새 종은 cells, feet_x, feet_row, fly_feet_row도
+                                        looks: {모습: 기본 모습과 다른 발 자리만 feet_x, feet_row, fly_feet_row, acts: {행동: {feet, water: {feet}}}}
   그림/plates/<종>.webp                 수채 도판
   그림/공원/palettes.json, <벌>/*.png, <벌>/perches.json   계절 배경의 원본 → assets/habitats/urban_river_park/
                                         (옮긴 뒤 tools/bake_palettes.py로 굽는다)
   그림/ui/*.png                         카메라·도감 화면 그림 → assets/ui/field/
   글/글.json                            종마다 달·시간대·예민함·구별 포인트·단서·행동 글, 새 종의 이름과 도감 글, 빙고 문장
+                                        looks: {모습: [그 모습인 달들]}. 행동의 when에는 시간대 이름과 달(1~12)을 섞어 적는다(["dawn", "day", 2, 3, 4])
+                                        alone: 혼자 지내는 달들. 그 달에는 같은 종이 둘 오지 않는다
 
 쓰는 곳: game/data/life.json, species.json, dex_ko.json, dex_en.json, bingo.json과 game/assets/birds, plates, ui/field.
 행동이 어느 칸(흔한·대표)에 들고 어디서 나오는지는 아래 ACTS에 있다. 이어서 `godot --headless --path game --import`를 돌린다.
@@ -57,6 +61,7 @@ ACTS = {
     "phalacrocorax_carbo": ("preen", "dry", ["post", "lamp"], {}),
     "phoenicurus_auroreus": ("bob", "quiver", [], {}),
     "nycticorax_nycticorax": ("hunch", "neck", [], {}),
+    "otus_semitorques": ("blink", "turn", ["branch"], {}),
 }
 POSES = ("", "_fly1", "_fly2", "_swim")
 
@@ -84,6 +89,9 @@ def copy_png(src: Path, to: Path) -> tuple:
 def copy_pair(sp: str, act: str, feet: list, art: Path) -> None:
     """행동 그림 두 장을 옮긴다. 크기가 같고 발끝 점이 그림 안에 있어야 한다."""
     files = [art / f"{sp}_{act}{n}.png" for n in (1, 2)]
+    missing = [f.name for f in files if not f.exists()]
+    if missing:
+        raise SystemExit(f"그림이 없다: {', '.join(missing)}")
     sizes = {copy_png(f, BIRDS / f.name) for f in files}
     if len(sizes) != 1:
         raise SystemExit(f"{sp} {act}: 두 장의 크기가 다르다 {sizes}")
@@ -122,25 +130,63 @@ def put_acts(sp: str, entry: dict, given: dict, art: Path) -> None:
         entry["pass"] = extra["pass"]
 
 
-def put_words(entry: dict, w: dict) -> None:
+def put_looks(sp: str, entry: dict, row: dict, given: dict, art: Path) -> None:
+    """철마다 모습이 다른 새: 모습마다 그림 한 벌과 발 자리를 옮긴다. 배치.json에 없는 발 자리는 기본 모습과 같은 것으로 친다."""
+    for look, g in given.items():
+        name = f"{sp}-{look}"
+        to = entry.setdefault("looks", {}).setdefault(look, {"months": []})
+        for pose in POSES:
+            if (BIRDS / f"{sp}{pose}.png").exists():
+                if not (art / f"{name}{pose}.png").exists():
+                    raise SystemExit(f"그림이 없다: {name}{pose}.png")
+                copy_png(art / f"{name}{pose}.png", BIRDS / f"{name}{pose}.png")
+        for key in ("feet_row", "feet_x", "fly_feet_row"):
+            to[key] = g.get(key, row[key])
+        to["acts"] = {}
+        for a in entry["acts"]:
+            if "seq" not in a:
+                continue
+            at = g.get("acts", {}).get(a["id"], {})
+            to["acts"][a["id"]] = {"feet": at.get("feet", a["feet"])}
+            copy_pair(name, a["id"], to["acts"][a["id"]]["feet"], art)
+            if "water" in a:
+                to["acts"][a["id"]]["water"] = {"feet": at.get("water", a["water"])["feet"]}
+                copy_pair(name, a["id"] + "_water", to["acts"][a["id"]]["water"]["feet"], art)
+
+
+def put_words(sp: str, entry: dict, w: dict) -> list:
+    """글과 달, 시간대를 옮긴다. 그림이 아직 없는 모습은 달을 적지 않고 그 이름을 돌려준다."""
+    waiting = []
     for key in ("months", "active", "wary", "mark", "hint"):
         if key in w:
             entry[key] = w[key]
     if len(entry["months"]) != 12:
         raise SystemExit("months는 열두 칸이어야 한다")
-    if w:   # 빈 것은 적지 않는다: when이 없으면 아무 때나, night_on이 없으면 앉던 데 다
-        entry.pop("night_on", None)
-        if w.get("night_on"):
-            entry["night_on"] = w["night_on"]
+    if w:   # 빈 것은 적지 않는다: when이 없으면 아무 때나, night_on이 없으면 앉던 데 다, alone이 없으면 같은 종이 둘 와도 된다
+        for key in ("night_on", "alone"):
+            entry.pop(key, None)
+            if w.get(key):
+                entry[key] = w[key]
+        if set(entry.get("alone", [])) - set(range(1, 13)):
+            raise SystemExit(f"alone에는 달(1~12)만 적는다 {entry['alone']}")
+        for look, months in w.get("looks", {}).items():
+            if (BIRDS / f"{sp}-{look}.png").exists():
+                entry.setdefault("looks", {}).setdefault(look, {})["months"] = months
+            else:
+                waiting.append(f"{sp}-{look}")
+        worn = [m for look in entry.get("looks", {}).values() for m in look["months"]]
+        if len(worn) != len(set(worn)) or set(worn) - set(range(1, 13)):
+            raise SystemExit(f"looks의 달이 겹치거나 1~12가 아니다 {worn}")
     for a in entry["acts"]:
         t = w.get("acts", {}).get(a["id"])
         if t:
             a["name"], a["desc"] = t["name"], t["desc"]
             a.pop("when", None)
             if t.get("when"):
-                if set(t["when"]) - set(entry["active"]):
-                    raise SystemExit(f"{a['id']}: when에 모르는 시간대가 있다 {t['when']}")
+                if set(t["when"]) - set(entry["active"]) - set(range(1, 13)):
+                    raise SystemExit(f"{a['id']}: when에는 시간대 이름과 달(1~12)만 적는다 {t['when']}")
                 a["when"] = t["when"]
+    return waiting
 
 
 def species_line(sp: dict) -> str:
@@ -167,6 +213,7 @@ def main() -> None:
     known = {s["id"]: s for s in species["species"]}
 
     added = []
+    waiting = []
     for sp in ACTS:
         g, w = layout.get(sp, {}), told.get(sp, {})
         if sp not in known:   # 새로 들어오는 종: 그림, 배치값, 글이 다 있을 때만
@@ -190,12 +237,14 @@ def main() -> None:
         for key in ("cells", "feet_row", "feet_x", "fly_feet_row"):
             if key in g:
                 row[key] = g[key]
-        if w.get("base", {}).get("perches"):
-            row["perches"] = w["base"]["perches"]
+        for key in ("season", "perches"):
+            if w.get("base", {}).get(key):
+                row[key] = w["base"][key]
         entry = life["species"].setdefault(sp, {"months": [3] * 12, "active": {"day": 3, "dawn": 2, "evening": 2, "night": 0},
                                                 "wary": 0.4, "mark": {"ko": "", "en": ""}, "hint": {"ko": "", "en": ""}})
         put_acts(sp, entry, g.get("acts", {}), art)
-        put_words(entry, w)
+        put_looks(sp, entry, row, g.get("looks", {}), art)
+        waiting += put_words(sp, entry, w)
         for lang in dex:
             if "dex" in w:
                 dex[lang]["species"][sp] = w["dex"][lang]
@@ -209,8 +258,9 @@ def main() -> None:
     (DATA / "species.json").write_text(f'{{\n "note": {head},\n "species": [\n{rows}\n ]\n}}\n', encoding="utf-8", newline="\n")
     life["note"] = ("들판 자료. months: 1~12월에 도시 하천 공원에서 만날 만한 정도(0 없음~5 아주 흔함). active: 시간대마다 움직이는 정도(0 안 보임~3). "
                     "wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. "
-                    "night_on: 밤에 앉는 횃대(없으면 앉던 데 다). "
-                    "acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대(없으면 아무 때나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], "
+                    "night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. "
+                    "looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. "
+                    "acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], "
                     "step 한 바퀴에 나아가는 칸, water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서). tools/life_import.py가 쓴다.")
     write(DATA / "life.json", {"note": life["note"], "species": {k: life["species"][k] for k in ACTS if k in life["species"]}})
     for lang, d in dex.items():
@@ -228,6 +278,8 @@ def main() -> None:
             shutil.copyfile(f, to)
     drawn = sum(1 for e in life["species"].values() for a in e["acts"] if "seq" in a)
     print(f"종 {len(species['species'])}가지(새로 {', '.join(added) or '없음'}), 그림 있는 행동 {drawn}가지, 글 {len(told)}종, 화면 그림 {len(ui)}장")
+    if waiting:
+        print(f"그림이 아직 없어 넣지 않은 모습: {', '.join(waiting)}")
 
 
 if __name__ == "__main__":

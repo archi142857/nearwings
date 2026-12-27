@@ -35,8 +35,8 @@ SCENES = [
      ["--dex", FOUND, SEEN, "--fresh", SAVE, "--at=1.0"]),
     ("dusk", "해 질 녘 공원", "Park at dusk",
      ["--birds=ardea_cinerea", "--pass=anas_platyrhynchos", "--hour=18.4", "--at=0.8", "--seed=3"]),
-    ("night", "밤 공원", "Park at night",   # 한 마리만 (두 마리는 드물고 앞 장면에 이미 둘이다)
-     ["--birds=anas_platyrhynchos", "--hour=22", "--at=1.0", "--seed=7"]),
+    ("night", "밤 공원", "Park at night",   # 밤에만 오는 새 한 마리 (두 마리는 드물고 앞 장면에 이미 둘이다)
+     ["--birds=otus_semitorques", "--hour=22", "--at=1.0", "--seed=3"]),
     ("bag", "가방", "Bag",
      ["--bag=1", "--hour=11", "--at=1.0"]),
 ]

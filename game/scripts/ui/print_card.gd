@@ -101,9 +101,9 @@ func stay_until(sec: float) -> void:
 	stay = maxf(stay, sec - all_landed())
 
 
-## 다 들어와서 누를 수 있는지 (내려가는 중에는 못 누른다).
+## 누를 수 있는지. 들어오는 동안에도 누를 수 있고, 내려가는 중에는 못 누른다.
 func can_tap() -> bool:
-	return not info.is_empty() and t >= t0 + IN_SEC and t < all_landed() + stay
+	return not info.is_empty() and t >= t0 and t < all_landed() + stay
 
 
 ## 바로 치운다.

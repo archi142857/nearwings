@@ -23,6 +23,11 @@ static func _active(sp: Dictionary, phase: String) -> float:
 	return ACTIVE_WEIGHT[clampi(int(a.get(phase, 3)), 0, 3)] if not a.is_empty() else 1.0
 
 
+## 지금 또 와도 되는 새들. 혼자 지내는 새(alone: 그 달들)는 같은 종이 화면에 있는 동안 뺀다. here: 화면에 있는 종의 ID들
+static func free_to_come(list: Array, month: int, here: Array) -> Array:
+	return list.filter(func(sp: Dictionary) -> bool: return not (sp["id"] in here and month in sp.get("alone", [])))
+
+
 ## 다음에 올 새의 번호. 그 달 그 시간대에 올 새가 없으면 그 달에 있는 새 가운데서, 그것도 없으면 아무 새나 고른다.
 static func pick(list: Array, month: int, hour: float, roll: float) -> int:
 	var blend := TimeOfDay.blend(hour)

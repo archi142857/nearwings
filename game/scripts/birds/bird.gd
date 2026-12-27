@@ -50,7 +50,8 @@ var spot := Rect2()             # 앉을 자리 (겹침 검사용, 월드 칸)
 var bird_cell := 0.8            # 새 한 칸 = 배경 몇 칸 (배경 칸 1.25배면 0.8)
 var step := 0.2                 # 화면 한 화소 = 배경 몇 칸
 var snap_cells := false         # 칸 단위로 끊어 움직이기 (비교용)
-var phase := "day"              # 지금 시간대 (TimeOfDay.phase). 어떤 행동은 정해진 때에만 한다
+var phase := "day"              # 지금 시간대 (TimeOfDay.phase)와 달. 어떤 행동은 정해진 때에만 한다
+var month := 1
 var sprite: Sprite2D
 var mind: BirdMind
 var act := {}                   # 지금 하는 행동 (sp["acts"]의 하나, 없으면 빈 사전)
@@ -119,7 +120,8 @@ func leave(to: Vector2, scared := false) -> void:
 			go_t = 0.0
 			go_to = to
 			_stop()
-			facing_left = to.x < feet.x
+			if not perch.has("face"):   # 줄기에 붙은 새는 날아오르면서 돈다
+				facing_left = to.x < feet.x
 		return
 	fled = true
 	_take_off(to)
@@ -211,6 +213,7 @@ func _next_act_step() -> int:
 
 
 func perch_now(at_feet: Vector2, on: Dictionary) -> void:
+	_stop()
 	perch = on
 	kind = on["kind"]
 	feet = at_feet
@@ -225,6 +228,11 @@ func perch_now(at_feet: Vector2, on: Dictionary) -> void:
 
 func is_flying() -> bool:
 	return state != State.PERCHED
+
+
+## 자리를 옮기는 중인지: 날거나, 폴짝 뛰거나, 걷거나, 나아가는 행동을 한다. 그림만 바뀌는 행동과 물에 떠서 느리게 가는 것은 아니다.
+func is_moving() -> bool:
+	return is_flying() or hop_t >= 0.0 or walk_to != INF or float(act.get("step", 0.0)) > 0.0
 
 
 ## 지금 보이는 행동 그림의 번호 (0이면 앉거나 나는 그림).
@@ -318,7 +326,7 @@ func _perched(delta: float) -> void:
 func act_options() -> Array:
 	var out := []
 	for a: Dictionary in sp.get("acts", []):
-		if not a["air"] and (a["on"].is_empty() or kind in a["on"]) and SpeciesDB.does_at(a, phase):
+		if not a["air"] and (a["on"].is_empty() or kind in a["on"]) and SpeciesDB.does_at(a, phase, month):
 			out.append({"id": a["id"], "special": a["slot"] == "special"})
 	return out
 

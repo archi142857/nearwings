@@ -8,7 +8,7 @@ extends RefCounted
 
 const COL := {
 	"dark": Color("1d1a16"), "tag": Color("efe8d6"), "tag_lo": Color("d5ccb5"), "crease": Color("b2a482"),
-	"ink": Color("6f6250"), "ink_soft": Color("998b72"), "seal": Color("c25440"), "seal_hi": Color("d9806b"),
+	"ink": Color("4f4436"), "ink_soft": Color("6f6250"), "seal": Color("c25440"), "seal_hi": Color("d9806b"),
 	"photo": Color("44558a"), "photo_hi": Color("7686b0"), "paper": Color("f6f1e3"), "paper_lo": Color("e9e1cc"),
 	"rule": Color("e6dec8"), "slot": Color("d5ccb5"), "flash": Color("fffaf0"),
 }
@@ -167,6 +167,31 @@ static func tag_frame(dst: Image, r: Rect2i) -> void:
 	dst.fill_rect(Rect2i(x0 + 1, y0 + h - 2, w - 2, 1), COL["tag_lo"])
 
 
+const LIP := 0.42     # 그림자 줄이 바탕보다 진한 정도 (ink 쪽으로)
+const PRESS := 0.12   # 눌린 것이 어두워지는 정도
+
+## 누를 수 있다는 표시: 틀 r 바로 아래의 그림자 한 줄. 누를 수 없는 것과 이미 골라 둔 것(탭, 표지 색)에는 긋지 않는다.
+static func lip(dst: Image, r: Rect2i) -> void:
+	var y := r.end.y
+	if y >= dst.get_height():
+		return
+	for x in range(maxi(0, r.position.x + 1), mini(dst.get_width(), r.end.x - 1)):
+		var c := dst.get_pixel(x, y)
+		dst.set_pixel(x, y, Color(COL["ink"], LIP) if c.a < 1.0 else c.lerp(COL["ink"], LIP))
+
+
+## 눌린 모양: 틀 r이 한 칸 내려앉아 그림자 줄을 덮는다. 결과는 r보다 한 줄 긴 그림이고 r의 왼쪽 위에 놓는다.
+static func pressed(img: Image, r: Rect2i) -> Image:
+	var out := Image.create_empty(r.size.x, r.size.y + 1, false, Image.FORMAT_RGBA8)
+	if r.position.y > 0:   # 비켜난 첫 줄은 틀 위의 바탕색
+		out.fill_rect(Rect2i(0, 0, r.size.x, 1), img.get_pixel(r.get_center().x, r.position.y - 1))
+	out.blit_rect(img, r, Vector2i(0, 1))
+	var shade := Image.create_empty(r.size.x, r.size.y, false, Image.FORMAT_RGBA8)   # 조금 어두워진다: 손가락에 가려도 가장자리로 보이게
+	shade.fill(Color(COL["ink"], PRESS))
+	out.blend_rect_mask(shade, img.get_region(r), Rect2i(Vector2i.ZERO, r.size), Vector2i(0, 1))
+	return out
+
+
 ## 이름표: 이름(굵게), 그 위 작은 줄(9, 없으면 ""), 오른쪽 끝 도장들(Image, 왼쪽부터). 그림이 max_w칸보다 넓어지면
 ## 이름을 여러 줄로 나눈다(0이면 나누지 않는다).
 ## 결과: img, frame(틀 자리), stamps([Rect2i] 도장 자리). 도장이 있으면 마지막 도장이 틀 밖으로 3칸 나가고,
@@ -290,6 +315,26 @@ static func margin(W: int) -> int:
 	return 12 + maxi(0, (W - PAGE_MAX) / 2)
 
 
+const SPREAD_MIN := 440   # 화면이 이만큼(칸) 넓으면 도감을 두 쪽으로 펼친다: 펼친 폴더블, 가로 태블릿
+
+## 두 쪽으로 펼칠 때 한 쪽의 폭 (칸, 여백까지). 한 쪽만 보이는 화면이면 0. 두 쪽은 화면 가운데(폴더블의 접는 선)에서 만난다.
+static func half(W: int) -> int:
+	return mini(W / 2, PAGE_MAX) if W >= SPREAD_MIN else 0
+
+
+## 한 쪽짜리 쪽에서 글과 그림을 놓는 자리 [왼쪽 x, 폭].
+static func page(W: int) -> Vector2i:
+	return Vector2i(margin(W), W - 2 * margin(W))
+
+
+## 글과 그림을 놓는 자리들: 한 쪽이면 하나, 펼치면 둘.
+static func pages(W: int) -> Array[Vector2i]:
+	var p := half(W)
+	if p == 0:
+		return [page(W)]
+	return [Vector2i(W / 2 - p + 12, p - 24), Vector2i(W / 2 + 12, p - 24)]
+
+
 ## 가운데가 cx인 폭 w칸 그림이나 글의 왼쪽 자리. 폭 W칸 쪽의 끝에서 side칸 안으로 민다.
 static func centered_x(cx: int, w: int, W: int, side: int) -> int:
 	return clampi(cx - w / 2, side, maxi(side, W - side - w))
@@ -301,12 +346,18 @@ static func line_color(light: float) -> Color:
 	return (COL["ink"] as Color).lerp(COL["tag"], light)
 
 
+## 그 선 바로 안쪽에 나란히 긋는 반대 밝기의 줄: 선이 묻히는 데(낮의 나무줄기)에서는 이 줄이 보인다.
+static func edge_color(light: float) -> Color:
+	return COL["tag" if light < 0.5 else "dark"]
+
+
 ## 고리가 차오르는 색. light는 line_color와 같다.
 static func ring_color(light: float) -> Color:
 	return (COL["seal"] as Color).lerp(RING_LIT, light)
 
 
 ## 겨눈 곳 고리(36×36칸): 평소 ink 60%(어두울 때는 이름표 색), 12시부터 시계 방향으로 progress만큼 ring_color로 찬다(배치값 '고리').
+## 고리 안쪽에 edge_color 한 줄이 붙어 있다.
 static func ring(progress: float, light := 0.0) -> Image:
 	var mask := image("ring")
 	var img := Image.create_empty(mask.get_width(), mask.get_height(), false, Image.FORMAT_RGBA8)
@@ -320,6 +371,15 @@ static func ring(progress: float, light := 0.0) -> Image:
 			var d := Vector2(x + 0.5, y + 0.5) - c
 			var ang := fposmod(atan2(d.x, -d.y), TAU) / TAU
 			img.set_pixel(x, y, full if ang < progress else idle)
+	var edge := Color(edge_color(light), 0.6)
+	for y in mask.get_height():
+		for x in mask.get_width():
+			if mask.get_pixel(x, y).a > 0.0 or Vector2(x + 0.5, y + 0.5).distance_to(c) > RING_R - 0.5:
+				continue
+			for n: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if mask.get_pixel(clampi(x + n.x, 0, mask.get_width() - 1), clampi(y + n.y, 0, mask.get_height() - 1)).a > 0.0:
+					img.set_pixel(x, y, edge)
+					break
 	return img
 
 
@@ -339,6 +399,7 @@ static func back_tag(img: Image, at: Vector2i, s: String) -> Rect2i:
 	var t := text("g9", s, COL["ink"])
 	var r := Rect2i(at, Vector2i(int(t["w"]) + 10, 18))
 	tag_frame(img, r)
+	lip(img, r)
 	put_text(img, t, at.x + 5, at.y + 4)
 	return r
 
@@ -384,14 +445,41 @@ static func put_bird(dst: Image, tex: Texture2D, at: Vector2i, k: int, silhouett
 
 
 ## 그림판에 새를 세울 자리: x = 배율(새 한 칸이 3칸, 판에 안 들어가면 2칸), y = 발끝 줄(판 아래에서 18칸 위).
-## 꼬리는 판 밖으로 3칸까지만 나온다(시안의 직박구리). 더 내려오는 새는 그만큼 올려 세운다. 안 그러면 판 아래의 이름에 겹친다.
+## 꼬리가 길면 꼬리 끝이 아래 테두리에서 새 한 칸만큼 떨어지게 올려 세운다. 줄기에 매달린 새는 꼬리 끝을 18칸 위에 둔다.
 static func board_stand(sp: Dictionary, board: Rect2i) -> Vector2i:
 	var at := Vector2i.ZERO
 	for k: int in [3, 2]:
-		at = Vector2i(k, board.end.y - maxi(18, SpeciesDB.below_feet(sp) * k - 3))
+		var tail := SpeciesDB.below_feet(sp) * k
+		at = Vector2i(k, board.end.y - (18 + tail if on_trunk(sp) else maxi(18, tail + k + 1)))
 		if sp["tex"]["stand"].get_width() * k <= board.size.x - 20 and (SpeciesDB.feet_row(sp) + 1) * k <= at.y - board.position.y - 8:
 			break
 	return at
+
+
+## 나무줄기에만 앉는 새인지 (딱다구리). 매달린 자세로 그려서, 발밑에 가로줄을 그으면 허공에 뜬 것처럼 보인다.
+static func on_trunk(sp: Dictionary) -> bool:
+	return sp["perches"] == ["trunk"]
+
+
+## 그림판에서 새가 앉은 줄의 자리: 발밑의 가로줄, 줄기에 매달린 새는 발가락이 닿는 세로줄. 그림보다 앞뒤로 14칸씩 길다. cx: 그림 가운데
+static func board_line(sp: Dictionary, stand: Vector2i, cx: int) -> Rect2i:
+	var size := Vector2i(sp["tex"]["stand"].get_size()) * stand.x
+	if on_trunk(sp):
+		return Rect2i(cx - size.x / 2 - 1, stand.y + SpeciesDB.below_feet(sp) * stand.x - size.y - 14, 1, size.y + 28)
+	var half := size.x / 2 + 14
+	return Rect2i(cx - half, stand.y, half * 2, 1)
+
+
+## 그림판 오른쪽 위의 '수채 도판' 이름표: 누르면 도판이 붙는다는 표시. at: 이름표의 오른쪽 위.
+static func _plate_tag(img: Image, at: Vector2i) -> void:
+	var mark := image("plate_mark")
+	var t := text("g9", String(Texts.get_text("plate_open")), COL["ink"])
+	var w := 5 + mark.get_width() + 4 + int(t["w"]) + 5
+	var r := Rect2i(at.x - w, at.y, w, 18)
+	tag_frame(img, r)
+	lip(img, r)
+	put(img, mark, r.position + Vector2i(5, (18 - mark.get_height()) / 2))
+	put_text(img, t, r.position.x + 9 + mark.get_width(), r.position.y + 4)
 
 
 ## 도감 쪽 (배치값 '도감_쪽', 폰 270×600칸). W: 쪽 폭(칸), min_h: 쪽 높이 최소(칸, 화면 높이).
@@ -410,8 +498,11 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	put_text(img, num, W - M - int(num["w"]), 13)
 	# 그림판: x M~W-M, y 46~236
 	var board := Rect2i(M, 46, W - 2 * M, 190)
-	img.fill_rect(board, COL["crease"])
+	var tap: bool = sp["plate"] != ""
+	img.fill_rect(board, COL["crease"] if tap else COL["rule"])
 	img.fill_rect(board.grow(-1), COL["paper_lo"])
+	if tap:
+		lip(img, board)
 	var tex: Texture2D = sp["tex"]["stand"]
 	var bw := tex.get_width()
 	var above := SpeciesDB.feet_row(sp) + 1
@@ -419,12 +510,10 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	var k := stand.x
 	var line_y := stand.y
 	var cx := W / 2
-	var half := bw * k / 2 + 14
-	img.fill_rect(Rect2i(cx - half, line_y, half * 2, 1), COL["crease"])
+	img.fill_rect(board_line(sp, stand, cx), COL["crease"])
 	put_bird(img, tex, Vector2i(cx - bw * k / 2, line_y - above * k), k)
-	if sp["plate"] != "":
-		var mark := image("plate_mark")
-		put(img, mark, Vector2i(board.end.x - 5 - mark.get_width(), board.position.y + 5))
+	if tap:
+		_plate_tag(img, Vector2i(board.end.x - 5, board.position.y + 5))
 	# 글: 국명(굵게 2배, 두 줄이면 28칸 간격), 7칸 아래부터 14칸 간격으로 '영명 · 학명', '몸길이 · 상태', 상태의 괄호 설명
 	var tx := M
 	var tw := W - 2 * M
@@ -463,7 +552,7 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 		y += LINE
 	# 도장: 위끝 = max(글 끝 + 24, 420). 가운데 x = 쪽 가운데 ∓ 66(좁은 쪽은 가운데로 모은다), 아래끝을 위끝 + 48에 맞춘다(도장 1칸 = 2칸)
 	var apart := mini(66, W / 2 - 57)
-	var top := maxi(y + 24, 420)
+	var top := maxi(y + 24, mini(420, min_h - 134))   # 낮은 화면에서는 도장이 화면 안에 들어오게 올린다
 	var stamps := {}
 	for i in 2:
 		var kind: String = ["seen", "photo"][i]
@@ -481,7 +570,8 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 			put_text(img, c1, centered_x(sx, int(c1["w"]), W, M), cap_y)
 			var first := String(e.get(kind + "_first", e.get("first", "")))
 			if first != "":
-				var c2 := text("g9", Texts.fmt("first", Texts.date(first)), COL["ink_soft"])
+				var says := Texts.fmt("first", Texts.date(first))
+				var c2 := text("g9" if ink_width("g9", says) <= W / 2 - M - 3 else "g7", says, COL["ink_soft"])   # 해까지 적은 영어 날짜는 좁은 화면에서 옆 도장의 것과 겹친다
 				put_text(img, c2, centered_x(sx, int(c2["w"]), W, M), cap_y + LINE)
 		else:
 			var c0 := text("g9", String(Texts.get_text("seen_empty" if kind == "seen" else "photo_empty")), COL["ink"])
@@ -492,7 +582,7 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 		done_rect = Rect2i(cx - int(dn["w"]) / 2, top + 96, int(dn["w"]), int(dn["h"]))
 		if pending.is_empty():
 			put_text(img, dn, done_rect.position.x, done_rect.position.y)
-	var h := maxi(min_h, top + 96 + LINE + 24)
+	var h := maxi(min_h, top + 96 + 9 + 14)
 	return {"img": img.get_region(Rect2i(0, 0, W, h)), "back": back, "board": board, "stamps": stamps, "done": done_rect}
 
 const LINE := 14

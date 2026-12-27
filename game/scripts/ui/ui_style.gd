@@ -107,7 +107,8 @@ static func insets() -> Vector4:
 		return desk_insets
 	var safe := DisplayServer.get_display_safe_area()
 	var screen := DisplayServer.screen_get_size()
-	return Vector4(safe.position.x, safe.position.y, screen.x - safe.end.x, screen.y - safe.end.y)
+	# 창 크기가 바뀌는 동안에는 둘 가운데 하나가 먼저 바뀌어 0보다 작게 나올 때가 있다
+	return Vector4(safe.position.x, safe.position.y, screen.x - safe.end.x, screen.y - safe.end.y).max(Vector4.ZERO)
 
 
 ## 칸 느낌의 동그란 셔터 그림 (22×22칸): 바깥 테 가장 어두운 베이지, 안쪽 테, 가운데 밝은 베이지.

@@ -12,23 +12,31 @@ const KINDS := {   # 조각 수(배경 1000칸 넓이마다 0.35개 기준의 �
 
 const BESIDE := 10.0   # 양옆으로 이만큼 넓게 뿌린다 (칸)
 
-var kind := ""
+var wanted := ""       # 지금 날씨 (Seasons.drift). 그쳤으면 ""
+var kind := ""         # 그리고 있는 것. 그친 뒤에도 내리던 것이 다 땅에 닿을 때까지 남는다
 var area := Rect2()
 var bits: Array[Dictionary] = []
 var clock := 0.0
 
 
+## 앱을 켤 때나 화면이 바뀔 때는 벌써 내리던 것처럼 온 화면에 뿌린다. 보는 동안 날씨가 바뀌면 위에서부터 내려오기 시작하고, 그치면 내리던
+## 것만 마저 떨어진다.
 func set_kind(k: String, view: Rect2) -> void:
-	if k == kind and view.grow(4.0) == area:
+	var moved := view.grow(4.0) != area
+	if k == wanted and not moved:
 		return   # 달력은 30초마다 다시 본다: 그때마다 새로 뿌리면 내리던 눈이 한꺼번에 튄다
-	kind = k
+	wanted = k
 	area = view.grow(4.0)
+	if k == "" and not moved:
+		return
+	kind = k
 	bits.clear()
 	if KINDS.has(k):
 		var d: Dictionary = KINDS[k]
+		var from := area.position.y - (0.0 if moved else area.size.y)
 		for i in int(area.get_area() / 1000.0 * 0.35 * float(d["n"])):
 			var b := _new_bit(d)
-			b["y"] = randf_range(area.position.y, area.end.y)
+			b["y"] = randf_range(from, from + area.size.y)
 			bits.append(b)
 	set_process(not bits.is_empty())
 	queue_redraw()
@@ -49,8 +57,13 @@ func _process(delta: float) -> void:
 		b["x"] += float(d["wind"]) * delta
 		if b["x"] > area.end.x + BESIDE:   # 바람에 밀려 나간 것은 반대쪽에서 들어온다. 위에서만 새로 내리면 바람이 불어오는 쪽 아래가 빈다
 			b["x"] -= area.size.x + 2.0 * BESIDE
-		if b["y"] > area.end.y:
+		if b["y"] > area.end.y and wanted == kind:
 			bits[i] = _new_bit(d)
+	if wanted != kind:   # 그쳤다
+		bits = bits.filter(func(b: Dictionary) -> bool: return b["y"] <= area.end.y)
+		if bits.is_empty():
+			kind = ""
+			set_process(false)
 	queue_redraw()
 
 

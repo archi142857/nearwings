@@ -15,7 +15,8 @@ extends RefCounted
 ##     "met": 그 종을 찍은 적이 있는 시간대와 계절들(0.2.2). 칸의 사진이 바뀌어도 줄지 않는다. 없으면 칸에 남은 사진으로 채운다
 ##   맨 위 "bingo": {"card": 판 번호, "done": [아홉 칸], "lines": 지금까지 채운 줄, "full": 다 채운 판},
 ##   "stickers": {스티커: 붙인 날}, "cover": 고른 표지 색(Covers), "tips": 이미 본 안내들,
-##   "goals_new": 도감의 '목표'에 아직 안 본 것(채운 줄, 스티커, 표지 색)이 있다
+##   "goals_new": 도감의 '목표'에 아직 안 본 것(채운 줄, 스티커, 표지 색)이 있다,
+##   "peeked": 광고를 보고 색을 미리 본 새들(0.2.4). 아직 못 찾은 새의 단서 쪽에서 그림자 대신 제 색으로 보인다
 
 const SCHEMA := 3
 const DEFAULT_PATH := "user://save.json"
@@ -29,6 +30,7 @@ var stickers := {}
 var cover := Covers.PLAIN
 var tips: Array[String] = []
 var goals_new := false
+var peeked: Array[String] = []
 var unsaved := false         # 마지막 저장이 안 됐다 (저장 공간이 꽉 찼을 때)
 
 
@@ -43,6 +45,7 @@ func _clear() -> void:
 	cover = Covers.PLAIN
 	tips = []
 	goals_new = false
+	peeked = []
 
 
 static func new_bingo(card: int, lines := 0, full := 0) -> Dictionary:
@@ -115,6 +118,10 @@ func _load_extras(parsed: Dictionary) -> void:
 	if parsed.get("tips") is Array:
 		for t in parsed["tips"]:
 			tips.append(String(t))
+	if parsed.get("peeked") is Array:
+		for id in parsed["peeked"]:
+			if id is String:
+				peek(ALIASES.get(id, id))
 
 
 static func _read_slots(v: Variant) -> Dictionary:
@@ -153,7 +160,7 @@ func _merge(id: String, rec: Dictionary) -> void:
 
 ## 적지 못했으면 false이고 앞의 기록은 그대로다. 늘 전부를 적으므로, 다음에 적히면 그사이의 것도 다 남는다.
 func save() -> bool:
-	unsaved = not SafeFile.write_json(path, {"schema": SCHEMA, "species": species, "bingo": bingo, "stickers": stickers, "cover": cover, "tips": tips, "goals_new": goals_new})
+	unsaved = not SafeFile.write_json(path, {"schema": SCHEMA, "species": species, "bingo": bingo, "stickers": stickers, "cover": cover, "tips": tips, "goals_new": goals_new, "peeked": peeked})
 	return not unsaved
 
 
@@ -237,23 +244,29 @@ func mark_shown(id: String, key: String) -> void:
 
 # ---- 사진 네 칸 ----
 
-## 찍은 사진을 그 종의 칸(slot)에 넣는다. photo()로 도감에 올린 뒤에 부른다. 전보다 별이 많거나, 같은 별을 새로 찍었으면
-## 새 사진이 칸에 남는다(별이 줄어드는 일은 없다).
-## 돌려주는 값: {"new": 이 칸이 처음, "keep": 이 사진을 칸에 남긴다, "gain": 늘어난 별, "full": 이번에 네 칸이 다 찼다}
+## 찍은 사진을 그 종의 칸(slot)에 넣는다. photo()로 도감에 올린 뒤에 부른다. 칸에는 별이 더 많은 사진이 남는다.
+## 별이 같으면 먼저 찍은 것을 두고, 바꿀지는 크게 본 화면에서 고른다(swap_shot).
+## 돌려주는 값: {"new": 이 칸이 처음, "keep": 이 사진을 칸에 남긴다, "gain": 늘어난 별, "full": 이번에 네 칸이 다 찼다, "rec": 이 사진의 기록}
 func add_shot(id: String, slot: String, stars: int, info: Dictionary) -> Dictionary:
 	var slots: Dictionary = species[id]["slots"]
 	var first := not slots.has(slot)
 	var old := 0 if first else int(slots[slot]["stars"])
 	var n := 0 if first else int(slots[slot]["n"])
-	var keep := first or stars >= old
+	var keep := first or stars > old
 	_meet(species[id], info.get("phase", ""))
 	_meet(species[id], info.get("season", ""))
+	var rec := {"stars": stars, "n": n + 1, "date": info.get("date", ""), "lens": info.get("lens", 0),
+			"phase": info.get("phase", ""), "season": info.get("season", ""), "swim": info.get("swim", false), "fresh": true}
 	if keep:
-		slots[slot] = {"stars": stars, "n": n + 1, "date": info.get("date", ""), "lens": info.get("lens", 0),
-				"phase": info.get("phase", ""), "season": info.get("season", ""), "swim": info.get("swim", false), "fresh": true}
+		slots[slot] = rec
 	else:
 		slots[slot]["n"] = n + 1
-	return {"new": first, "keep": keep, "gain": maxi(0, stars - old), "full": first and slots.size() == Shot.SLOTS.size()}
+	return {"new": first, "keep": keep, "gain": maxi(0, stars - old), "full": first and slots.size() == Shot.SLOTS.size(), "rec": rec}
+
+
+## 칸의 사진을 방금 찍은 사진으로 바꾼다 (별이 같을 때 고를 수 있다). rec: add_shot이 돌려준 기록.
+func swap_shot(id: String, slot: String, rec: Dictionary) -> void:
+	species[id]["slots"][slot] = rec.merged({"fresh": false}, true)   # 크게 보면서 바꾸니 벌써 본 사진이다
 
 
 func slot(id: String, name: String) -> Dictionary:
@@ -385,6 +398,16 @@ func choose_cover(id: String) -> bool:
 		return false
 	cover = id
 	return true
+
+
+## 아직 못 찾은 새의 색을 미리 봤다. 찾은 것으로 치지 않는다.
+func peek(id: String) -> void:
+	if not id in peeked:
+		peeked.append(id)
+
+
+func has_peeked(id: String) -> bool:
+	return id in peeked
 
 
 ## 그 안내를 아직 안 봤으면 본 것으로 적고 true.

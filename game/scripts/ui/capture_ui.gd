@@ -17,6 +17,7 @@ signal put_pressed
 const SHUTTER_CELLS := 22.0
 const LENS_SEC := 0.14       # 렌즈를 바꿀 때 괄호가 줄고 느는 시간
 const OVER := 0.25           # 뷰파인더가 화면 옆으로 나갈 수 있는 정도 (한 변의 비율). 배경이 이어지는 데까지만
+const BUTTON_W := 40         # 그 단추들의 폭 (UI 칸). 가장 긴 렌즈 이름의 이름표까지 들어간다
 const BUTTON_OFF := 0.29     # 셔터 양옆 단추가 화면 가운데에서 떨어진 정도 (화면 폭 비율, 넓은 화면은 150dp까지)
 
 var main: Node
@@ -140,8 +141,8 @@ func _draw_buttons() -> void:
 	var other := FieldArt.icon("binoculars" if tool == "camera" else "camera")
 	for p: Array in [[lens_btn, label], [swap_btn, other]]:
 		var b: TextureButton = p[0]
-		b.texture_normal = PixelArt.texture(FieldArt.button(p[1]))
-		b.texture_pressed = PixelArt.texture(FieldArt.button(p[1], 36, 34, true))
+		b.texture_normal = PixelArt.texture(FieldArt.button(p[1], BUTTON_W))
+		b.texture_pressed = PixelArt.texture(FieldArt.button(p[1], BUTTON_W, 34, true))
 		b.size = Vector2(b.texture_normal.get_size()) * main.ui_cell()
 
 
@@ -268,6 +269,9 @@ func _place_finder() -> void:
 	c.x = clampf(c.x, side, vs.x - side)
 	c.y = clampf(c.y, top + half.y, maxf(top + half.y, bottom - half.y))
 	finder.position = (c - half).round()
+	# 풀밭 아래쪽의 새를 담으면 괄호 아래의 별이 셔터에 가린다. 네 칸 여유가 생겨야 도로 내려온다(손가락 떨림에 오르내리지 않게)
+	var need: float = (16.0 if finder.above else 12.0) * finder.ui_px
+	finder.above = finder.position.y + finder.size.y + need > shutter.position.y
 	finder.queue_redraw()
 
 
@@ -331,9 +335,9 @@ func show_print(shot: Dictionary) -> void:
 	main.sound.play("sfx_print", TAG_START)
 
 
-## 다 나온 인화지를 누른 것인지.
+## 나온 인화지를 누른 것인지. 들어오는 동안에는 다 들어왔을 자리로 본다.
 func print_hit(p: Vector2) -> bool:
-	return print_card.can_tap() and Rect2(print_card.position, print_card.pic.size).has_point(p)
+	return print_card.can_tap() and Rect2(print_card.home, print_card.pic.size).has_point(p)
 
 
 ## 빈 사진: '괄호 안에 새가 없어요' 같은 까닭 한 줄 (Shot.why_missed).

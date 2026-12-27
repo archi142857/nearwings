@@ -1,12 +1,13 @@
 class_name Share
 extends RefCounted
-## 그림 한 장을 폰 사진첩에 남기거나(save) 공유 창으로 다른 앱에 보낸다(send). 새 권한은 쓰지 않는다.
+## 그림 한 장(PNG)을 폰 사진첩에 남기거나(save) 공유 창으로 다른 앱에 보낸다(send). 새 권한은 쓰지 않는다.
 ## 안 되는 기기에서는 ""과 false를 돌려준다. 단추를 보일지는 can_save()와 can_send()로 먼저 묻는다.
 ## 자바 쪽 자료형은 GDScript가 모르므로 var에 형을 적지 않는다.
 
-const DIR := "user://share"   # 보내는 그림을 두는 곳. 늘 마지막 한 장만 있다
 const IMAGES := "content://media/external/images/media"   # MediaStore.Images.Media.EXTERNAL_CONTENT_URI
 const FIRST_SDK := 29         # 안드로이드 10부터 권한 없이 사진첩에 넣을 수 있다
+
+static var dir := "user://share"   # 보내는 그림을 두는 곳. 늘 마지막 한 장만 있다 (자체 시험은 여러 개가 같이 돌아 저마다 다른 곳을 쓴다)
 
 
 static func _android() -> bool:
@@ -24,11 +25,11 @@ static func can_send() -> bool:
 
 
 ## 사진첩(Pictures/앱 이름)에 PNG로 남긴다. 같은 이름이 있으면 폰이 뒤에 번호를 붙인다. 결과: 남긴 자리, 못 하면 "".
-static func save(img: Image, file_name: String) -> String:
+static func save(png: PackedByteArray, file_name: String) -> String:
 	if not can_save():
 		return ""
 	if not _android():
-		return ProjectSettings.globalize_path(_keep(img, file_name))
+		return ProjectSettings.globalize_path(_keep(png, file_name))
 	var album := "Pictures/" + ("새바라기" if Texts.ko() else "NearWings")
 	var resolver = _activity().getContentResolver()
 	var row = JavaClassWrapper.wrap("android.content.ContentValues").ContentValues()
@@ -40,7 +41,7 @@ static func save(img: Image, file_name: String) -> String:
 		return ""
 	var out = resolver.openOutputStream(uri)
 	if out != null:
-		out.write(img.save_png_to_buffer())
+		out.write(png)
 		var failed := JavaClassWrapper.get_exception() != null   # 저장 공간이 모자랄 때 등
 		out.close()
 		if not failed:
@@ -50,10 +51,10 @@ static func save(img: Image, file_name: String) -> String:
 
 
 ## 공유 창을 연다. 받는 앱에는 이 그림 파일 하나만 읽게 해 준다(Godot 안드로이드 라이브러리에 든 FileProvider).
-static func send(img: Image, file_name: String, title: String) -> bool:
+static func send(png: PackedByteArray, file_name: String, title: String) -> bool:
 	if not can_send():
 		return false
-	var path := _keep(img, file_name)
+	var path := _keep(png, file_name)
 	if path == "":
 		return false
 	var activity = _activity()
@@ -81,9 +82,9 @@ static func png_name(file_name: String) -> String:
 
 
 ## 앱 폴더에 이 그림 한 장만 둔다. 결과: 경로, 못 적으면 "".
-static func _keep(img: Image, file_name: String) -> String:
-	DirAccess.make_dir_recursive_absolute(DIR)
-	for f in DirAccess.get_files_at(DIR):
-		DirAccess.remove_absolute(DIR.path_join(f))
-	var path := DIR.path_join(png_name(file_name))
-	return path if SafeFile.write(path, img.save_png_to_buffer()) else ""
+static func _keep(png: PackedByteArray, file_name: String) -> String:
+	DirAccess.make_dir_recursive_absolute(dir)
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	var path := dir.path_join(png_name(file_name))
+	return path if SafeFile.write(path, png) else ""

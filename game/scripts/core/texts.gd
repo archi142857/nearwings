@@ -23,7 +23,14 @@ const T := {
 	"seen_empty": ["쌍안경으로 동정하기", "Use the binoculars"],
 	"photo_empty": ["카메라로 찍기", "Use the camera"],
 	"complete": ["한 쪽 완성", "Page complete"],
+	"plate_open": ["수채 도판", "Watercolour"],
 	"plate_credit": ["수채 도판: Aves (Korea) 조류 도감 · 생성형 AI 그림", "Watercolour: Aves (Korea) · AI-generated"],
+	# 도감의 광고. ad_band는 AdMob 규칙에 있는 말만 쓸 수 있다
+	"ad_band": ["광고", "Advertisements"],
+	"ad_watch": ["광고 보고 새의 색 미리 보기", "Watch an ad to see its colours"],
+	"ad_watch_two": ["광고 보고\n새의 색 미리 보기", "Watch an ad to\nsee its colours"],   # 한 줄에 안 들어갈 때
+	"ad_failed": ["광고를 불러오지 못했어요", "Could not load the ad"],
+	"ad_after": ["이름은 새를 찾으면 나와요", "Find it to learn its name"],
 	# 설정 화면
 	"settings": ["설정", "Settings"],
 	"back_settings": ["‹ 설정", "‹ Settings"],
@@ -35,10 +42,12 @@ const T := {
 	"device_language": ["기기 언어", "Device"],
 	"on": ["켬", "On"],
 	"off": ["끔", "Off"],
+	"howto": ["하는 법", "How to play"],
 	"credits": ["출처와 라이선스", "Credits and licences"],
 	"privacy": ["개인정보 처리방침", "Privacy policy"],
 	"terms": ["이용약관", "Terms of use"],
 	"support": ["문의", "Contact"],
+	"report_ad": ["광고 신고", "Report an ad"],
 	"version": ["버전 %s", "Version %s"],
 	"debug_on": ["시험용 표시 켬", "test display on"],
 	"credit_font": ["글꼴", "Font"],
@@ -94,6 +103,8 @@ const T := {
 	"when_title": ["만날 수 있는 때", "When to look"],
 	"status_now": ["지금 볼 수 있어요", "Around right now"],
 	"status_last": ["곧 떠나요", "Leaving soon"],
+	"status_rare": ["지금은 드물어요", "Rare right now"],
+	"status_rest": ["지금은 쉬고 있어요", "Resting right now"],
 	"status_phase": ["%s에 볼 수 있어요", "Best time: %s"],
 	"status_month": ["%s에 와요", "Arrives in %s"],
 	"perches": ["앉는 곳: %s", "Where to look: %s"],
@@ -102,13 +113,18 @@ const T := {
 	"flight_slow": ["크고 느린 날갯짓으로 천천히 난다.", "Flies with big, slow wingbeats."],
 	"bingo_title": ["탐조 빙고 %d", "Birding bingo %d"],
 	"bingo_sub": ["사진을 찍으면 맞는 칸이 채워져요", "Each photo fills the squares it matches"],
+	"bingo_when": ["요즘 %s은 %s~%s", "%s these days: %s-%s"],
 	"bingo_stats": ["채운 줄 %d", "Lines filled: %d"],
 	"bingo_next": ["다음 판으로", "Next card"],
-	"bingo_sure": ["한 번 더 누르면 바뀌어요", "Tap again to change it"],
+	"bingo_sure": ["한 번 더 누르면 다음 판으로", "Tap again for the next card"],
 	"bingo_need": ["한 줄을 채우면 다음 판으로 갈 수 있어요", "Fill a line to unlock the next card"],
 	"save_photo": ["사진첩에 저장", "Save to gallery"],
 	"send_photo": ["보내기", "Share"],
 	"saved": ["사진첩에 저장했어요", "Saved to your gallery"],
+	"kept_same": ["별이 같아서 도감 사진은 그대로예요", "Same stars, so the earlier one stays"],
+	"kept_fewer": ["별이 적어서 도감 사진은 그대로예요", "Fewer stars, so the earlier one stays"],
+	"swap_photo": ["이 사진으로 바꾸기", "Use this photo"],
+	"swapped": ["이 사진으로 바꿨어요", "This photo is now in your guide"],
 	"save_failed": ["저장하지 못했어요", "Could not save it"],
 	"not_saved": ["도감을 저장하지 못했어요. 저장 공간을 확인해 주세요", "Could not save your guide. Check your storage space"],
 	"send_failed": ["보내지 못했어요", "Could not share it"],
@@ -117,6 +133,19 @@ const T := {
 	"lines": ["%d줄", "%d lines"],
 	"stickers_title": ["야장 스티커 %s", "Notebook stickers %s"],
 }
+## 설정의 '하는 법': [제목, 글] 다섯 토막. 첫 안내(tip_)에 쓰는 말과 맞춘다
+const HOW_TO := [
+	[["가방", "Bag"], ["화면 아래에서 위로 밀면 가방이 열려요. 가방에서 도구를 꺼내 쓰고, 다 쓰면 왼쪽 위의 '‹ 도구 넣기'를 눌러요.",
+			"Swipe up from the bottom to open the bag. Take out a tool, and tap '‹ Put away' at the top left when you are done."]],
+	[["쌍안경", "Binoculars"], ["새를 가운데 고리에 잠깐 두면 이름이 떠요. 끌거나 눌러서 둘러봐요. 새가 하는 행동을 지켜보면 도감에 행동 이름이 적혀요.",
+			"Hold a bird in the ring to see its name. Drag or tap to look around. Watch what a bird does and your guide will name the behaviour."]],
+	[["카메라", "Camera"], ["새를 눌러 괄호에 담고 셔터로 찍어요. 또렷하게, 크게, 가운데에 담으면 별이 하나씩 붙어요. 괄호가 빨갛게 조여들 때 찍으면 또렷하고, 왼쪽 버튼으로 렌즈를 바꾸면 크게 찍혀요. 새 위가 반짝이면 아직 사진에 못 담은 모습이에요.",
+			"Tap a bird to frame it, then tap the shutter. A photo earns one star each for being sharp, big and centred. For a sharp photo, wait until the frame turns red. To get closer, change the lens with the button on the left. A sparkle marks a moment you have not photographed."]],
+	[["새", "Birds"], ["계절과 시간에 따라 오는 새가 달라요. 새가 눈치채면 가만히 있어 보세요. 서두르면 놀라 날아가요.",
+			"Different birds come at different times of day and year. If a bird notices you, keep still. If you rush, it will fly off."]],
+	[["도감", "Field guide"], ["새마다 네 가지 모습을 사진으로 모아요. 빙고판과 스티커는 도감의 '목표'에 있어요.",
+			"Photograph all four moments of each bird. Your bingo card and stickers are under Goals in the guide."]],
+]
 const PHASES := {"dawn": ["새벽", "Dawn"], "day": ["낮", "Day"], "evening": ["해 질 녘", "Dusk"], "night": ["밤", "Night"]}
 const SEASONS := {"spring": ["봄", "Spring"], "summer": ["여름", "Summer"], "autumn": ["가을", "Autumn"], "winter": ["겨울", "Winter"]}
 const PERCHES := {
@@ -126,7 +155,7 @@ const PERCHES := {
 }
 const STICKERS := {
 	"feather": ["첫 깃털", "First feather"], "camera": ["한 종 네 모습", "One full page"], "bird": ["다섯 종", "Five species"],
-	"star": ["별 백 개", "A hundred stars"], "binoculars": ["열 종 동정", "Ten identified"], "moon": ["밤의 새 세 종", "Three night birds"],
+	"star": ["별 백 개", "100 stars"], "binoculars": ["열 종 동정", "Ten identified"], "moon": ["밤의 새 세 종", "Three night birds"],
 	"film": ["열 종 네 모습", "Ten full pages"], "wing": ["스무 종", "Twenty species"], "snow": ["겨울 새 여섯 종", "Six winter birds"],
 	"blossom": ["봄 새 여섯 종", "Six spring birds"], "sun": ["여름 새 여섯 종", "Six summer birds"], "maple": ["가을 새 여섯 종", "Six autumn birds"],
 	"bingo": ["첫 빙고", "First bingo"],
@@ -179,16 +208,20 @@ static func nth_photo(n: int) -> String:
 	return "%d%s photo" % [n, suf]
 
 
-## 날짜(YYYY-MM-DD)를 '11월 4일' / '4 Nov'로.
-static func date(d: String) -> String:
+## 날짜(YYYY-MM-DD)를 '11월 4일' / '4 Nov'로. 올해가 아니면 해도 적는다: '2025.11.4' / '4 Nov 2025'.
+## full: 언제 봐도 알 수 있게 늘 해까지 적는다 (엽서): '2026년 11월 4일'.
+static func date(d: String, full := false) -> String:
 	var p := d.split("-")
 	if p.size() < 3:
 		return d
 	var m := int(p[1])
 	var day := int(p[2])
-	if ko():
-		return "%d월 %d일" % [m, day]
-	return "%d %s" % [day, MONTHS_EN[clampi(m - 1, 0, 11)]]
+	var with_year := full or int(p[0]) != int(Time.get_date_dict_from_system()["year"])
+	if not ko():
+		return "%d %s" % [day, MONTHS_EN[clampi(m - 1, 0, 11)]] + (" " + p[0] if with_year else "")
+	if full:
+		return "%s년 %d월 %d일" % [p[0], m, day]
+	return "%s.%d.%d" % [p[0], m, day] if with_year else "%d월 %d일" % [m, day]
 
 
 ## 종 이름: 한국어 화면은 국명, 영어 화면은 영명.
@@ -204,6 +237,15 @@ static func bingo(task: String) -> String:
 	if _bingo.is_empty():
 		_bingo = JSON.parse_string(FileAccess.get_file_as_string("res://data/bingo.json"))["tasks"]
 	return String(_bingo.get(task, {}).get(current(), task))
+
+
+## '하는 법'의 글을 차례대로 [모양, 글]로 (Credits.sections와 같은 꼴).
+static func how_to() -> Array:
+	var out := []
+	for part: Array in HOW_TO:
+		out.append(["head", pick(part[0])])
+		out.append(["body", pick(part[1])])
+	return out
 
 
 static func pick(pair: Array) -> String:
@@ -242,20 +284,54 @@ static func month(m: int) -> String:
 	return "%d월" % m if ko() else MONTHS_EN[clampi(m - 1, 0, 11)]
 
 
-## 지금 만날 수 있는지 한마디: 지금 볼 수 있어요 / 낮에 볼 수 있어요 / 3월에 와요 / 곧 떠나요
-static func status(sp: Dictionary, m: int, hour: float) -> String:
+## 하는 달이 정해진 행동의 달: '2~6월' / 'Feb to Jun'. 해를 넘겨도 한 묶음이고(앞 달에도 '월'을 붙인다: 10월~3월), 떨어진 달은 쉼표로 나눈다.
+static func months(list: Array) -> String:
+	var out := PackedStringArray()
+	for first in range(1, 13):
+		if not first in list or (first + 10) % 12 + 1 in list:   # 앞 달에서 이어진 달은 그 묶음에 들어 있다
+			continue
+		var last := first
+		while last % 12 + 1 in list:
+			last = last % 12 + 1
+		if last == first:
+			out.append(month(first))
+		else:
+			out.append(("%d~%d월" if first < last else "%d월~%d월") % [first, last] if ko() else "%s to %s" % [month(first), month(last)])
+	return ", ".join(out)
+
+
+## 하는 달이 정해진 행동을 볼 수 있는 때와 자리: '2~6월, 나무줄기에서'. where가 없으면 달만 '2~6월에'.
+static func in_months(list: Array, where := "") -> String:
+	if where == "":
+		return months(list) + ("에" if ko() else "")
+	return "%s, %s" % [months(list), where if ko() else where.left(1).to_lower() + where.substr(1)]
+
+
+## 지금 만날 수 있는지 한마디와, 그것을 옅은 색으로 적을지: {"text", "soft"}. 위에서부터 먼저 맞는 것이다:
+## 3월에 와요 / 낮에 볼 수 있어요 / 곧 떠나요 / 지금은 드물어요 / 지금은 쉬고 있어요(이달에 하는 대표 행동을 이 시간대에는 안 한다) / 지금 볼 수 있어요
+static func status(sp: Dictionary, m: int, hour: float) -> Dictionary:
 	var months: Array = sp.get("months", [])
+	var much := int(months[m - 1]) if months.size() == 12 else 5
 	var active: Dictionary = sp.get("active", {})
-	if months.size() == 12 and int(months[m - 1]) == 0:
+	var now := TimeOfDay.phase(hour)
+	var moves := int(active.get(now, 3))
+	if much == 0:
 		var next := Seasons.next_month(months, m)
-		return fmt("status_month", month(next)) if next > 0 else ""
-	if int(active.get(TimeOfDay.phase(hour), 3)) > 0:
-		return String(get_text("status_last" if Seasons.leaving_soon(months, m) else "status_now"))
-	var best := "day"
-	for p in ["day", "dawn", "evening", "night"]:
-		if int(active.get(p, 0)) > int(active.get(best, 0)):
-			best = p
-	return fmt("status_phase", phase(best) if ko() else phase(best).to_lower())
+		return {"text": fmt("status_month", month(next)) if next > 0 else "", "soft": false}
+	if moves == 0:
+		var best := "day"
+		for p in ["day", "dawn", "evening", "night"]:
+			if int(active.get(p, 0)) > int(active.get(best, 0)):
+				best = p
+		return {"text": fmt("status_phase", phase(best) if ko() else phase(best).to_lower()), "soft": false}
+	if Seasons.leaving_soon(months, m):
+		return {"text": get_text("status_last"), "soft": false}
+	if much <= 2 or moves <= 1:
+		return {"text": get_text("status_rare"), "soft": true}
+	var act: Dictionary = sp.get("act_info", {}).get("special", {})
+	if not act.is_empty() and SpeciesDB.does_at(act.merged({"phases": []}, true), now, m) and not SpeciesDB.does_at(act, now, m):
+		return {"text": get_text("status_rest"), "soft": true}
+	return {"text": get_text("status_now"), "soft": false}
 
 
 ## 종마다 두 언어로 적힌 글 (mark 구별 포인트, hint 단서). 없으면 "".

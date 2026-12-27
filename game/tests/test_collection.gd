@@ -50,20 +50,35 @@ func test_save_and_load_round_trip() -> void:
 	c.see("anas_platyrhynchos", "2026-10-21")
 	c.photo("anas_platyrhynchos", "2026-10-21")
 	c.photo("anas_platyrhynchos", "2026-10-22")
+	c.peek("alcedo_atthis")
+	c.peek("alcedo_atthis")
 	check(c.save(), "저장 성공")
 	var d := Collection.new()
 	d.load_file(PATH)
 	eq(d.found_count(), 2, "다시 읽은 종 수")
+	eq(d.peeked, ["alcedo_atthis"] as Array[String], "색을 미리 본 새는 한 번만 적고, 찾은 새로 치지 않는다")
+	check(d.has_peeked("alcedo_atthis") and not d.is_found("alcedo_atthis") and not d.has_peeked("ardea_cinerea"), "다시 읽은 미리 본 새")
 	eq(int(d.entry("anas_platyrhynchos")["photo"]), 2, "다시 읽은 찍은 횟수")
 	eq(int(d.entry("anas_platyrhynchos")["seen"]), 1, "다시 읽은 본 횟수")
 	check(not FileAccess.file_exists(PATH + ".tmp"), "임시 파일이 남지 않는다")
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	eq(saved.keys(), ["bingo", "cover", "goals_new", "schema", "species", "stickers", "tips"], "저장 파일 맨 위 항목")
+	eq(saved.keys(), ["bingo", "cover", "goals_new", "peeked", "schema", "species", "stickers", "tips"], "저장 파일 맨 위 항목")
 	eq(int(saved["schema"]), 3, "3판으로 저장")
 	for id in saved["species"]:
 		var keys: Array = (saved["species"][id] as Dictionary).keys()
 		keys.sort()
 		eq(keys, ["first", "met", "photo", "photo_first", "seen", "seen_first", "shown", "slots", "watched"], "%s: 날짜·횟수·도장 받은 날·보여 준 도장만 (위치 값 없음)" % id)
+
+
+## 색을 미리 본 새: 옛 ID는 새 ID로 읽고, 이상한 것은 버린다. 그 항목이 없던 때의 파일도 읽는다.
+func test_peeked_birds() -> void:
+	_write("{\"schema\": 3, \"species\": {}, \"peeked\": [\"parus_minor\", 3, \"alcedo_atthis\"]}")
+	var c := Collection.new()
+	c.load_file(PATH)
+	eq(c.peeked, ["parus_cinereus", "alcedo_atthis"] as Array[String], "읽은 새")
+	_write("{\"schema\": 3, \"species\": {}}")
+	c.load_file(PATH)
+	check(c.peeked.is_empty(), "없던 때의 파일")
 
 
 func test_old_file_is_moved_to_new_form() -> void:

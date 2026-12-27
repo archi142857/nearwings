@@ -39,7 +39,6 @@ var arrows: Sprite2D
 var arrows_lit: Sprite2D          # 어두운 곳(쌍안경 띠, 밤 공원) 위에서는 화살표를 tag 색 알파 0.7로 그린다 (디자인 원본 1104는 0.55인데, 계절 배경에서는 흐려서 올렸다)
 var dark_band := 0.0
 var news: Sprite2D                # 도감 이름표의 작은 점: 아직 안 본 사진·도장·목표가 있다
-var tag_en := {}                  # 영어 화면: id → 영어 이름표 그림 (PixelArt.bag_tag)
 var items := {}                   # id → {shadow, art, tag, rect}
 var order: Array[String] = []
 var tool_k := 0.8                 # 도구 한 칸 = 가방 몇 칸
@@ -84,7 +83,6 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 			"art": _sprite(null, sharp_mat),
 			"tag": _sprite(null, sharp_mat),
 			"art_k": _cell_k(t["art"]),
-			"tag_k": _cell_k(t["tag"]),
 		}
 		for key in ["shadow", "art", "tag"]:
 			bag_root.add_child(it[key])
@@ -112,15 +110,12 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 ## 글자가 든 그림을 지금 언어로 입힌다: 가방 라벨, 도감 표지, 이름표. 설정에서 언어를 바꾸면 다시 부르고 on_resized로 자리를 다시 셈한다.
 func dress() -> void:
 	base_img = _load(data["bag"]).get_image()
-	tag_en.clear()
 	for t in data["tools"]:
 		var id := String(t["id"])
 		var art := _tex(t["art"])
 		items[id]["shadow"].texture = art
 		items[id]["art"].texture = art
-		if not Texts.ko():   # 영어 화면: 같은 틀에 영어 이름
-			tag_en[id] = PixelArt.texture(PixelArt.bag_tag(String(Texts.BAG_TAGS_EN.get(id, id))))
-		items[id]["tag"].texture = tag_en.get(id, _tex(t["tag"]))
+		items[id]["tag"].texture = _tex(t["tag"]) if Texts.ko() else PixelArt.texture(PixelArt.bag_tag(Texts.BAG_TAGS_EN[id]))   # 영어 화면: 같은 틀에 영어 이름
 	news.position = Vector2(items["dogam"]["tag"].texture.get_width() - 4, -3)
 	refresh_cover(main.collection)
 
@@ -135,7 +130,7 @@ func _load(piece: Dictionary) -> Texture2D:
 	return load(DIR + "/" + (file if Texts.ko() else String(piece.get("file_en", file))))
 
 
-## 이 그림 한 칸이 가방 몇 칸인지 (도구·이름표 0.8).
+## 이 그림 한 칸이 가방 몇 칸인지 (도구 0.8).
 func _cell_k(key: String) -> float:
 	return float(data["pieces"][key]["px_per_cell"]) / BagLayout.DESIGN_PX
 
@@ -152,24 +147,23 @@ func _sprite(tex: Texture2D, mat: Material) -> Sprite2D:
 ## 화면 크기가 바뀌면 배치를 다시 셈하고 가방 그림을 다시 만든다.
 func on_resized() -> void:
 	var view: Vector2 = main.view_cells
-	lay = BagLayout.compute(view, data)
+	var tags := {}
+	for id in order:
+		tags[id] = items[id]["tag"].texture.get_size()
+	lay = BagLayout.compute(view, data, tags)
+	if float(lay["tag_k"]) * cell_px() < main.CELL_DP * App.density():   # 화면을 나눈 창처럼 작은 곳: 이름표는 다른 화면의 글과 같은 칸으로 그린다
+		lay = BagLayout.compute(view, data, tags, main.ui_cell() / float(main.bg_px))
 	var img := BagLayout.build_image(base_img, lay, data)
 	bag_sprite.texture = ImageTexture.create_from_image(img)
 	shade.set_size(Vector2(img.get_size()))
 	for it in lay["items"]:
 		var n: Dictionary = items[it["id"]]
 		n["rect"] = it["art"].merge(it["tag"])
-		var art: Rect2 = it["art"]
-		var tag: Rect2 = it["tag"]
-		if tag_en.has(it["id"]):   # 영어 이름표는 폭이 달라 원래 이름표 가운데에 맞춘다
-			var w := float(tag_en[it["id"]].get_width()) * float(n["tag_k"])
-			tag = Rect2(tag.position.x + (tag.size.x - w) * 0.5, tag.position.y, w, tag.size.y)
-			n["rect"] = art.merge(tag)
-		n["art_pos"] = art.position
-		n["tag_pos"] = tag.position
+		n["art_pos"] = it["art"].position
+		n["tag_pos"] = it["tag"].position
 		for key in ["shadow", "art"]:
 			n[key].scale = Vector2.ONE * float(n["art_k"])
-		n["tag"].scale = Vector2.ONE * float(n["tag_k"])
+		n["tag"].scale = Vector2.ONE * float(lay["tag_k"])
 	_place()
 
 

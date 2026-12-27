@@ -1,54 +1,5 @@
-extends "res://tests/test_case.gd"
-## 글이 종이나 칸 밖으로 나가거나 서로 겹치지 않는지. 모든 새 × 모습 × 한국어·영어 × 화면 폭으로 인화지, 도감의 쪽, 엽서, 목표 쪽을 그려 본다.
-## 화면 캡처에는 안 나오는 드문 글(네 모습을 다 모았을 때, 백 번째 사진, 다 채운 빙고판)까지 본다.
-
-const WIDTHS := [226, 270, 640]   # 폴더블 바깥 화면, 폰, 넓은 화면 (UI 칸)
-const LONG := {"date": "2026-12-24", "lens": 2, "phase": "evening", "season": "autumn", "stars": 3}
-
-var db: SpeciesDB
-
-
-func _init() -> void:
-	db = SpeciesDB.new()
-	db.load_file("res://data/species.json")
-	db.load_text("res://data/dex_ko.json", "ko")
-	db.load_text("res://data/dex_en.json", "en")
-	db.load_life("res://data/life.json")
-	check(db.list.all(func(sp: Dictionary) -> bool: return Texts.of(sp, "hint") != "" and Texts.dex(sp).get("desc", "") != ""), "자료를 다 읽었다")
-
-
-## draw가 찍은 글이 모두 limit(그림마다 같다) 안에 있고, 칸(boxes: 결과에서 뽑는다) 안의 글은 그 칸 안에 있으며, 서로 겹치지 않는지.
-func _fits(what: String, draw: Callable, limit: Rect2i, boxes := Callable()) -> void:
-	PixelArt.drawn = []
-	var res: Variant = draw.call()
-	var rows: Array = PixelArt.drawn
-	PixelArt.drawn = null
-	check(not rows.is_empty(), what + ": 찍은 글이 없다")
-	var cells: Array = boxes.call(res) if boxes.is_valid() else []
-	for i in rows.size():
-		var r: Rect2i = rows[i][1]
-		if r.size.x == 0:
-			continue
-		var box := limit
-		for c: Rect2i in cells:
-			if c.has_point(r.get_center()):
-				box = c.grow(-2)
-		check(r.position.x >= box.position.x and r.end.x <= box.end.x, "%s: '%s' %d~%d가 %d~%d 밖으로 나간다" % [what, rows[i][0], r.position.x, r.end.x, box.position.x, box.end.x])
-		for j in i:
-			var o: Rect2i = rows[j][1]
-			if rows[j][2] == rows[i][2] and o.size.x > 0 and r.intersects(o):
-				check(false, "%s: '%s'와 '%s'가 겹친다" % [what, rows[j][0], rows[i][0]])
-
-
-func _each_lang(f: Callable) -> void:
-	for lang in ["ko", "en"]:
-		Texts.lang = lang
-		f.call(lang)
-	Texts.lang = ""
-
-
-func _slot_names(sp: Dictionary) -> Array:
-	return [String(Texts.get_text("slot_swim"))] + Shot.SLOTS.map(func(s: String) -> String: return Texts.slot_name(sp, s))
+extends "res://tests/fit_case.gd"
+## 인화지, 이름표, 도감의 쪽, 알림의 글이 제자리에 들어가는지.
 
 
 func test_prints() -> void:
@@ -72,16 +23,8 @@ func test_binocular_tags() -> void:
 					check(tag["img"].get_width() <= W - 8, "이름표 %s %s '%s' %d칸이 %d칸 화면을 넘는다" % [lang, sp["ko"], small, tag["img"].get_width(), W]))
 
 
-func _full(sp: Dictionary, swim: bool) -> Collection:
-	var c := Collection.new()
-	c.photo(sp["id"], LONG["date"])
-	for s in Shot.SLOTS:
-		c.add_shot(sp["id"], s, 3, LONG.merged({"swim": swim}))
-	return c
-
-
 func test_pages() -> void:
-	var e := {"seen": 128, "photo": 128, "seen_first": "2026-12-24", "photo_first": "2026-12-24"}
+	var e := {"seen": 128, "photo": 128, "seen_first": LONG["date"], "photo_first": LONG["date"]}   # 해까지 적는 지난해 날짜가 더 길다
 	_each_lang(func(lang: String) -> void:
 		for sp in db.list:
 			for W: int in WIDTHS:
@@ -95,7 +38,22 @@ func test_pages() -> void:
 							func(res: Dictionary) -> Array: return res["slots"].values().map(func(s: Dictionary) -> Rect2i: return s["card"]))
 				for slot in Shot.SLOTS:
 					var w := mini(W - 20, 250)
-					_fits("큰 사진 %s %s" % [what, slot], func() -> Variant: return DexPages.photo_view(sp, slot, LONG.merged({"swim": slot == "perch"}), W), Rect2i(6, 0, w - 12, 9999)))
+					for note: String in ["", "kept_same", "kept_fewer", "swapped"]:
+						_fits("큰 사진 %s %s %s" % [what, slot, note], func() -> Variant: return DexPages.photo_view(sp, slot, LONG.merged({"swim": slot == "perch"}), W, 9999,
+								"" if note == "" else String(Texts.get_text(note)), note in ["kept_same", "swapped"], note == "swapped"), Rect2i(6, 0, w - 12, 9999)))
+
+
+## 크게 본 사진의 종이는 준 높이를 넘지 않는다. '이 사진으로 바꾸기' 단추는 사진 아래, 종이 안에 있고, 바꾼 뒤에도 종이 크기가 그대로다.
+func test_view_paper() -> void:
+	_each_lang(func(lang: String) -> void:
+		for sp in db.list:
+			for size: Vector2i in [Vector2i(226, 520), Vector2i(270, 540), Vector2i(270, 237), Vector2i(160, 520)]:   # 폴더블 바깥, 폰, 창을 반으로 나눈 폰, 좁은 창
+				var same := DexPages.photo_view(sp, "special", LONG, size.x, size.y, Texts.get_text("kept_same"), true)
+				var done := DexPages.photo_view(sp, "special", LONG, size.x, size.y, Texts.get_text("swapped"), true, true)
+				var what := "%s %s %s칸" % [lang, sp["ko"], size]
+				check(same["size"].y <= size.y, "%s: 종이 높이 %d칸" % [what, same["size"].y])
+				check(same["swap"].y > same["photo"].end.y and same["swap"].y + 34 <= same["size"].y, "%s: 단추 자리 %s, 종이 %s" % [what, same["swap"], same["size"]])
+				eq(done["size"], same["size"], what + ": 바꾼 뒤의 종이"))
 
 
 ## 넓은 화면에서 쪽의 글과 그림판은 가운데 300칸 안에 있다. 사진 네 칸만 한 줄에 다 들어가는 화면에서 글보다 넓게 놓는다.
@@ -119,7 +77,7 @@ func test_when_lines() -> void:
 		for sp in db.list:
 			for m in range(1, 13):
 				for hour: float in [5.5, 12.0, 18.0, 23.0]:
-					var says := Texts.status(sp, m, hour)
+					var says: String = Texts.status(sp, m, hour)["text"]
 					if seen.has(says):
 						continue
 					seen[says] = true
@@ -145,32 +103,8 @@ func test_notices_fit_the_screen() -> void:
 				check(lines.size() <= 4, "%s %d칸: 알림 '%s'가 %d줄이다" % [lang, W, t, lines.size()]))
 
 
-func test_goals_pages() -> void:
-	_each_lang(func(lang: String) -> void:
-		for n in 24:
-			var c := Collection.new()
-			c.bingo["card"] = n
-			if n % 2 == 1:   # 다 채운 판, 다 받은 스티커와 표지
-				c.bingo["done"] = [true, true, true, true, true, true, true, true, true]
-				c.bingo["lines"] = 128
-				for s: Array in Stickers.LIST:
-					c.add_sticker(s[0], "2026-12-24")
-			for W: int in WIDTHS:
-				var inner := W - 24   # 도감 화면이 양옆 12칸을 뺀 폭으로 그린다
-				_fits("목표 쪽 %s %d판 %d칸" % [lang, n + 1, W], func() -> Variant: return DexPages.goals_page(c, inner, 400), Rect2i(0, 0, inner, 9999),
-						func(res: Dictionary) -> Array: return res["cells"] + (res["covers"].values() + res["stickers"]).map(func(r: Rect2i) -> Rect2i: return r.grow(2))))
-
-
 ## 단추 글: 영어의 g, y 꼬리가 잘리지 않는다.
 func test_button_text_keeps_tails() -> void:
 	var a := FieldArt.text_image("g9", "Save to gallery", Color.BLACK)
 	var b := FieldArt.text_image("g9", "Save to", Color.BLACK)
 	check(a.get_used_rect().end.y > b.get_used_rect().end.y + 3 and a.get_height() == b.get_height() + 6, "꼬리까지 그린다 (%s, %s)" % [str(a.get_used_rect()), str(b.get_used_rect())])
-
-
-func test_postcards() -> void:
-	_each_lang(func(lang: String) -> void:
-		for sp in db.list:
-			for slot in Shot.SLOTS:
-				var rec := LONG.merged({"swim": slot == "perch"})
-				_fits("엽서 %s %s %s" % [lang, sp["ko"], slot], func() -> Variant: return DexPages.postcard_paper(sp, slot, rec), Rect2i(DexPages.CARD_EDGE, 0, DexPages.CARD_W - 2 * DexPages.CARD_EDGE, 9999)))

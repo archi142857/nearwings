@@ -1,5 +1,6 @@
 extends CanvasLayer
 ## 시험용 화면 요소: FPS와 가장 느린 프레임, 설정 버튼과 설정 창. 평소에는 숨어 있고, 설정 화면의 버전을 일곱 번 누르거나 --ui=1이면 나온다.
+## 처음 보일 때 만든다. 글이 든 버튼은 만들 때 폰의 시스템 글꼴까지 읽어서, 앱을 켤 때마다 만들면 켜지는 시간이 그만큼 길어진다(에뮬레이터에서 1.2초).
 ## 크기는 dp로 잡는다(1dp = App.density() 화소). 그래서 기기가 달라도 손가락에 닿는 크기가 같다.
 
 var main: Node
@@ -20,6 +21,20 @@ func dp(v: float) -> int:
 func setup(main_node: Node) -> void:
 	main = main_node
 	layer = 10
+	App.settings_changed.connect(_update_info)
+	App.pref_changed.connect(func(_key: String) -> void: _refresh())
+	_refresh()
+
+
+func _refresh() -> void:
+	visible = App.pref("debug")
+	set_process(visible)
+	if visible and not root:
+		_build()
+		on_resized()
+
+
+func _build() -> void:
 	dens = App.density()
 	root = Control.new()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -38,9 +53,6 @@ func setup(main_node: Node) -> void:
 
 	_build_panel()
 	panel.visible = App.args.has("panel")   # 화면 캡처에서 설정 창까지 보려면 --panel
-	visible = App.pref("debug")
-	App.settings_changed.connect(_update_info)
-	App.pref_changed.connect(func(_key: String) -> void: visible = App.pref("debug"))
 
 
 func _process(delta: float) -> void:
@@ -62,6 +74,8 @@ func _process(delta: float) -> void:
 
 
 func on_resized() -> void:
+	if not root:
+		return
 	var vs: Vector2 = main.view_px
 	root.position = Vector2.ZERO
 	root.size = vs
@@ -76,7 +90,7 @@ func on_resized() -> void:
 
 ## 뒤로 가기: 설정 창이 열려 있으면 닫는다. 닫은 것이 있으면 true.
 func back() -> bool:
-	if panel.visible:
+	if visible and panel.visible:
 		panel.visible = false
 		return true
 	return false
@@ -161,6 +175,8 @@ func _toggle(title: String, key: String) -> Button:
 
 
 func _update_info() -> void:
+	if not root:
+		return
 	var vs: Vector2 = main.view_px
 	var cells: Vector2 = main.view_cells
 	var scene: Vector2 = main.scene_cells

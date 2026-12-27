@@ -39,25 +39,31 @@ static func _dots(img: Image, x: int, y: int, w: int) -> void:
 		img.fill_rect(Rect2i(x + i, y, mini(2, w - i), 1), _c("rule"))
 
 
-## 나란한 탭 단추. 결과: img, rects([각 단추 자리, img 안]). mark: 점을 찍을 단추 번호들.
+## 나란한 탭 단추. 고른 것은 한 칸 내려앉아 붉은 밑줄이 있고, 고를 수 있는 것은 아래에 그림자 줄이 있다.
+## 결과: img, rects([각 단추 자리, img 안]). mark: 점을 찍을 단추 번호들.
 static func tabs(labels: Array, chosen: int, mark: Array = [], min_w := 0) -> Dictionary:
 	var ts := []
 	var w := 0
 	for i in labels.size():
-		var t := PixelArt.text("g9", String(labels[i]), _c("ink") if i == chosen else _c("ink_soft"))
+		var t := PixelArt.text("g9", String(labels[i]), _c("ink"))
 		ts.append(t)
 		w = maxi(w, int(t["w"]) + 14)
 	w = maxi(w, min_w)
-	var img := Image.create_empty(w * labels.size() + 1, 18, false, Image.FORMAT_RGBA8)
+	var img := Image.create_empty(w * labels.size() + 1, 19, false, Image.FORMAT_RGBA8)
 	var rects: Array[Rect2i] = []
 	for i in labels.size():
 		var r := Rect2i(w * i, 0, w + 1, 18)
-		_box(img, r, _c("tag") if i == chosen else _c("paper_lo"), _c("crease"))
-		if i == chosen:
-			img.fill_rect(Rect2i(r.position.x + 1, 15, w - 1, 2), _c("seal"))
-		PixelArt.put_text(img, ts[i], r.position.x + (w + 1 - int(ts[i]["w"])) / 2, 4)
+		var on := i == chosen
+		if on:
+			_box(img, Rect2i(r.position + Vector2i(0, 1), r.size), _c("paper_lo"), _c("crease"))
+			img.fill_rect(Rect2i(r.position.x + 1, 16, w - 1, 2), _c("seal"))
+		else:
+			_box(img, r, _c("tag"), _c("crease"))
+			img.fill_rect(Rect2i(r.position.x + 1, 16, w - 1, 1), _c("tag_lo"))
+			PixelArt.lip(img, r)
+		PixelArt.put_text(img, ts[i], r.position.x + (w + 1 - int(ts[i]["w"])) / 2, 4 + int(on))
 		if i in mark:
-			_dot(img, Vector2i(r.end.x - 6, 3))
+			_dot(img, Vector2i(r.end.x - 6, 3 + int(on)))
 		rects.append(r)
 	return {"img": img, "rects": rects}
 
@@ -68,21 +74,22 @@ static func _dot(img: Image, at: Vector2i) -> void:
 
 
 ## 쪽의 위 띠: 돌아가기 이름표와 번호. 결과: 돌아가기 자리.
-static func band(img: Image, number: int, total: int, back_to := "back_dex") -> Rect2i:
+static func band(img: Image, number: int, total: int, back_to := "back_dex", ps: Array[Vector2i] = []) -> Rect2i:
 	var W := img.get_width()
-	var M := PixelArt.margin(W)
+	if ps.is_empty():
+		ps = [PixelArt.page(W)]
 	img.fill_rect(Rect2i(0, 0, W, BAND), _c("paper_lo"))
 	img.fill_rect(Rect2i(0, BAND, W, 1), _c("crease"))
-	var back := PixelArt.back_tag(img, Vector2i(M, 8), Texts.get_text(back_to))
+	var back := PixelArt.back_tag(img, Vector2i(ps[0].x, 8), Texts.get_text(back_to))
 	var num := PixelArt.text("g9", "%d / %d" % [number, total], _c("ink_soft"))
-	PixelArt.put_text(img, num, W - M - int(num["w"]), 13)
+	PixelArt.put_text(img, num, ps[-1].x + ps[-1].y - int(num["w"]), 13)
 	return back
 
 
 # ---- 사진 쪽 ----
 
 ## 모습 네 칸. c: 도감 기록. 결과: img, back, slots({칸: {"card", "photo"(사진 자리), "has"}}).
-static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W: int, min_h: int, month: int, hour: float, back_to := "back_dex") -> Dictionary:
+static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W: int, min_h: int, month: int, hour: float, back_to := "back_dex", title := "") -> Dictionary:
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(_c("paper"))
 	var back := band(img, number, total, back_to)
@@ -95,7 +102,7 @@ static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W
 	var cx := W - M - int(ct["w"])
 	PixelArt.put_text(img, ct, cx, y)
 	PixelArt.put(img, FieldArt.star(true), Vector2i(cx - 15, y))
-	for l: Array in FieldArt.fit_lines(Texts.name(sp), cx - 22 - M):
+	for l: Array in FieldArt.fit_lines(title if title != "" else Texts.name(sp), cx - 22 - M):
 		_write(img, l[0], l[1], _c("ink"), M, y)
 		y += 13
 	y += 2
@@ -139,7 +146,7 @@ static func _slot_card(img: Image, sp: Dictionary, c: Collection, slot: String, 
 		PixelArt.put(img, stars, Vector2i(cx - w / 2, y + 11))
 		PixelArt.put_text(img, d, cx - w / 2 + stars.get_width() + 6, y + 11)
 		return {"card": r, "photo": photo, "has": true}
-	_box(img, r, _c("paper_lo"), _c("rule"))
+	_dashed(img, r)
 	var info: Dictionary = sp.get("act_info", {}).get(slot, {})
 	var known: bool = slot in ["perch", "fly"] or c.has_watched(id, String(info.get("id", "")))
 	if known:
@@ -154,6 +161,17 @@ static func _slot_card(img: Image, sp: Dictionary, c: Collection, slot: String, 
 	return {"card": r, "photo": photo, "has": false}
 
 
+## 아직 비어 있는 자리: 종이 그대로에 점선 테두리만. 누를 수 없다.
+static func _dashed(img: Image, r: Rect2i) -> void:
+	var c := _c("crease")
+	for x in range(0, r.size.x, 6):
+		for y: int in [r.position.y, r.end.y - 1]:
+			img.fill_rect(Rect2i(r.position.x + x, y, mini(3, r.size.x - x), 1), c)
+	for y in range(0, r.size.y, 6):
+		for x: int in [r.position.x, r.end.x - 1]:
+			img.fill_rect(Rect2i(x, r.position.y + y, 1, mini(3, r.size.y - y)), c)
+
+
 ## 폭에 맞춰 가운데에 적는다. 안 들어가면 작은 글자로.
 static func _fit_mid(img: Image, s: String, color: Color, cx: int, y: int, width: int, key := "g9") -> void:
 	if key == "g9" and PixelArt.ink_width(key, s) > width:
@@ -165,16 +183,24 @@ static func slot_label(sp: Dictionary, slot: String, rec: Dictionary) -> String:
 	return String(Texts.get_text("slot_swim")) if slot == "perch" and rec.get("swim", false) else Texts.slot_name(sp, slot)
 
 
-## 행동을 볼 수 있는 자리 한 줄. width(칸)를 넘으면 첫 곳만 적는다.
+## 행동을 볼 수 있는 자리 한 줄. 하는 달이 정해져 있으면 달도 적는다. width(칸)를 넘으면 첫 곳만, 그래도 넘으면 달만 적는다.
 static func act_where(info: Dictionary, width := 1000) -> String:
-	if info.get("air", false):
-		return String(Texts.get_text("slot_air"))
 	var on: Array = info.get("on", [])
-	if on.is_empty():
-		return String(Texts.get_text("slot_anywhere"))
-	var key := "slot_where_in" if on[0] == "shallow" else "slot_where"
-	var s := Texts.fmt(key, Texts.places(on))
-	return s if PixelArt.ink_width("g7", s) <= width else Texts.fmt(key, Texts.places([on[0]]))
+	var says := []   # 자세한 것부터
+	if info.get("air", false):
+		says = [Texts.get_text("slot_air")]
+	elif on.is_empty():
+		says = [Texts.get_text("slot_anywhere")]
+	else:
+		var key := "slot_where_in" if on[0] == "shallow" else "slot_where"
+		says = [Texts.fmt(key, Texts.places(on)), Texts.fmt(key, Texts.places([on[0]]))]
+	var months: Array = info.get("months", [])
+	if not months.is_empty():
+		says = says.map(func(s: String) -> String: return Texts.in_months(months, s)) + [Texts.in_months(months)]
+	for s: String in says:
+		if PixelArt.ink_width("g7", s) <= width:
+			return s
+	return says[-1]
 
 
 static func _slot_texture(sp: Dictionary, slot: String, info: Dictionary) -> Texture2D:
@@ -204,13 +230,14 @@ static func _shadow(img: Image, tex: Texture2D, r: Rect2i) -> void:
 # ---- 언제 볼 수 있나 ----
 
 ## 열두 달 막대와 시간대. 다 그린 다음 줄의 y를 돌려준다.
-static func _when(img: Image, sp: Dictionary, month: int, hour: float, y: int) -> int:
-	var W := img.get_width()
-	var x0 := PixelArt.margin(W)
-	var inner := W - 2 * x0
+static func _when(img: Image, sp: Dictionary, month: int, hour: float, y: int, at := Vector2i.ZERO) -> int:
+	if at == Vector2i.ZERO:
+		at = PixelArt.page(img.get_width())
+	var x0 := at.x
+	var inner := at.y
 	_write(img, "g9", String(Texts.get_text("when_title")), _c("ink"), x0, y)
 	var st := Texts.status(sp, month, hour)
-	var s := PixelArt.text("g9", st, _c("seal"))
+	var s := PixelArt.text("g9", st["text"], _c("ink_soft") if st["soft"] else _c("seal"))
 	PixelArt.put_text(img, s, x0 + inner - int(s["w"]), y)
 	y += 15
 	var step := inner / 12
@@ -244,44 +271,90 @@ static func _when(img: Image, sp: Dictionary, month: int, hour: float, y: int) -
 
 # ---- 단서 쪽 ----
 
-## 아직 못 찾은 새: 그림자, 단서, 볼 수 있는 달과 시간대, 앉는 곳.
-static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: int, month: int, hour: float, back_to := "back_dex") -> Dictionary:
+## 아직 못 찾은 새: 그림자, 단서, 볼 수 있는 달과 시간대, 앉는 곳. ps: 글을 놓을 쪽들 (PixelArt.pages)
+## watch: '???' 줄의 오른쪽 끝에 둘 것. "ready"면 광고 단추, "failed"면 광고를 못 띄운 단추, "after"면 광고를 본 뒤의 한 줄, ""이면 없음.
+## peeked: 광고를 보고 색을 미리 봤다. 그림자 대신 제 색으로 그린다.
+## 결과: img, back, bird(새 그림의 왼쪽 위와 배율), watch("ready"이고 자리가 있을 때만: 단추를 누르는 자리)
+static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: int, month: int, hour: float, back_to := "back_dex", ps: Array[Vector2i] = [], watch := "", peeked := false) -> Dictionary:
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(_c("paper"))
-	var back := band(img, number, total, back_to)
-	var M := PixelArt.margin(W)
-	var board := Rect2i(M, 46, W - 2 * M, 190)
-	_box(img, board, _c("paper_lo"), _c("crease"))
+	if ps.is_empty():
+		ps = [PixelArt.page(W)]
+	var back := band(img, number, total, back_to, ps)
+	var x0 := ps[0].x
+	var tw := ps[0].y
+	var cx := x0 + tw / 2
+	var board := Rect2i(x0, 46, tw, 190)
+	_box(img, board, _c("paper_lo"), _c("rule"))
 	var tex: Texture2D = sp["tex"]["stand"]
 	var above := SpeciesDB.feet_row(sp) + 1
 	var stand := PixelArt.board_stand(sp, board)
 	var k := stand.x
 	var line_y := stand.y
-	var half := tex.get_width() * k / 2 + 14
-	img.fill_rect(Rect2i(W / 2 - half, line_y, half * 2, 1), _c("crease"))
-	PixelArt.put_bird(img, tex, Vector2i(W / 2 - tex.get_width() * k / 2, line_y - above * k), k, _c("crease"))
-	var tw := W - 2 * M
+	img.fill_rect(PixelArt.board_line(sp, stand, cx), _c("crease"))
+	var out := {"back": back, "bird": Vector3i(cx - tex.get_width() * k / 2, line_y - above * k, k)}
+	PixelArt.put_bird(img, tex, Vector2i(out["bird"].x, out["bird"].y), k, Color.TRANSPARENT if peeked else _c("crease"))
 	var y := 248
-	_write(img, "b11", String(Texts.get_text("unknown")), _c("ink"), M, y, 2)
+	var name_w := _write(img, "b11", String(Texts.get_text("unknown")), _c("ink"), x0, y, 2)
+	if watch == "after":
+		var t := PixelArt.text("g9", Texts.get_text("ad_after"), _c("ink_soft"))
+		PixelArt.put_text(img, t, x0 + tw - int(t["w"]), y + 7)
+	elif watch != "":
+		var b := AdBand.button(tw - name_w - 12, watch == "failed")
+		if b != null:
+			var r := Rect2i(x0 + tw - b.get_width(), y + 11 - b.get_height() / 2, b.get_width(), b.get_height() - 1)
+			img.blend_rect(b, Rect2i(Vector2i.ZERO, b.get_size()), r.position)
+			if watch == "ready":
+				out["watch"] = r
 	y += 30
 	for l in PixelArt.wrap_lines("g9", Texts.of(sp, "hint"), tw):
-		_write(img, "g9", l, _c("ink"), M, y)
+		_write(img, "g9", l, _c("ink"), x0, y)
 		y += LINE
 	y += 4
 	for l in PixelArt.wrap_lines("g9", Texts.fmt("perches", Texts.places(sp["perches"])), tw):
-		_write(img, "g9", l, _c("ink_soft"), M, y)
+		_write(img, "g9", l, _c("ink_soft"), x0, y)
 		y += LINE
 	y += 4
-	_dots(img, M, y, tw)
-	y = _when(img, sp, month, hour, y + 10)
-	return {"img": img.get_region(Rect2i(0, 0, W, maxi(min_h, y + 24))), "back": back}
+	if ps.size() > 1:   # 펼치면 오른쪽 쪽에 볼 수 있는 때
+		y = maxi(y, _when(img, sp, month, hour, 47, ps[1]))
+	else:
+		_dots(img, x0, y, tw)
+		y = _when(img, sp, month, hour, y + 10)
+	out["img"] = img.get_region(Rect2i(0, 0, W, maxi(min_h, y + 14)))
+	return out
+
+
+# ---- 두 쪽 펼치기 ----
+
+## 두 쪽(PixelArt.dex_page와 photo_page, 폭 p칸씩)을 나란히 놓은 그림. 위 띠는 하나로 잇는다. 자리들은 새 그림에 맞춰 옮긴다.
+static func spread(l: Dictionary, r: Dictionary, W: int, p: int, number: int, total: int, back_to: String) -> Dictionary:
+	var h := maxi(l["img"].get_height(), r["img"].get_height())
+	var img := Image.create_empty(W, h, false, Image.FORMAT_RGBA8)
+	img.fill(_c("paper"))
+	var off := Vector2i(W / 2 - p, 0)
+	img.blit_rect(l["img"], Rect2i(Vector2i.ZERO, l["img"].get_size()), off)
+	img.blit_rect(r["img"], Rect2i(Vector2i.ZERO, r["img"].get_size()), Vector2i(W / 2, 0))
+	var out := {"img": img, "back": band(img, number, total, back_to, PixelArt.pages(W)), "board": Rect2i(l["board"].position + off, l["board"].size), "stamps": {}, "slots": {}}
+	out["done"] = Rect2i(l["done"].position + off, l["done"].size)
+	for k: String in l["stamps"]:
+		out["stamps"][k] = Rect2i(l["stamps"][k].position + off, l["stamps"][k].size)
+	for k: String in r["slots"]:
+		var s: Dictionary = r["slots"][k].duplicate()
+		for part: String in ["card", "photo"]:
+			s[part] = Rect2i(s[part].position + Vector2i(W / 2, 0), s[part].size)
+		out["slots"][k] = s
+	return out
 
 
 # ---- 크게 보기 ----
 
+const SWAP_H := 34 - 3        # '이 사진으로 바꾸기' 단추의 자리 (단추 34칸의 위아래 빈 줄은 글과 겹쳐도 된다)
+
 ## 찍은 사진 한 장을 크게 보는 종이. 높이는 max_h칸을 넘지 않게 사진을 줄인다.
 ## 결과: img(그림자 포함), photo(사진 자리), size(그림자 뺀 크기).
-static func photo_view(sp: Dictionary, slot: String, rec: Dictionary, W: int, max_h := 9999) -> Dictionary:
+## note: 도감 사진이 왜 그대로인지 한 줄 (없으면 ""). swap이면 그 아래에 '이 사진으로 바꾸기' 단추 자리를 비운다(결과의 swap: 단추 위끝 가운데).
+## done: 바꾼 뒤다. 종이 크기는 그대로 두고 글만 그 자리 가운데에 놓는다.
+static func photo_view(sp: Dictionary, slot: String, rec: Dictionary, W: int, max_h := 9999, note := "", swap := false, done := false) -> Dictionary:
 	var w := mini(W - 20, 250)
 	var side := w - 2 * 6
 	var info: Dictionary = sp.get("act_info", {}).get(slot, {})
@@ -293,8 +366,18 @@ static func photo_view(sp: Dictionary, slot: String, rec: Dictionary, W: int, ma
 		words = Texts.of(sp, "mark")
 	var lines := PixelArt.wrap_lines("g9", words, side - 4) if words != "" else PackedStringArray()
 	var under := 8 + 13 + 13 + (6 + LINE * lines.size() if not lines.is_empty() else 0) + 8 + 9 + 7
-	side = clampi(max_h - 6 - under, 120, side)
-	var h := 6 + side + under
+	var notes := PixelArt.wrap_lines("g9", note, side - 4) if note != "" else PackedStringArray()
+	var ask := 0
+	var rows := notes.size()
+	if done:   # 좁은 창에서는 바꾸기 전의 글이 한 줄 더 길다
+		rows = maxi(rows, PixelArt.wrap_lines("g9", String(Texts.get_text("kept_same")), side - 4).size())
+	if note != "":
+		ask = 10 + LINE * rows + (SWAP_H if swap else 0)
+		if max_h - 6 - under - ask < 120 and not lines.is_empty():   # 낮은 화면(창 나누기, 작은 폰)에서는 설명을 뺀다. 사진 쪽에서 다시 읽을 수 있다
+			under -= 6 + LINE * lines.size()
+			lines.clear()
+	side = clampi(max_h - 6 - under - ask, mini(80, side), side)
+	var h := 6 + side + under + ask
 	var img := Image.create_empty(w + 2, h + 3, false, Image.FORMAT_RGBA8)
 	img.fill_rect(Rect2i(2, 3, w, h), Color(_c("ink"), 0.35))
 	_box(img, Rect2i(0, 0, w, h), Color("fffdf6"), _c("crease"))
@@ -314,7 +397,14 @@ static func photo_view(sp: Dictionary, slot: String, rec: Dictionary, W: int, ma
 			y += LINE
 	y += 6
 	_write(img, "g9", " · ".join(_when_taken(rec) + [Shot.LENS_LABELS[int(rec["lens"])]]), _c("ink_soft"), 8, y)
-	return {"img": img, "photo": photo, "size": Vector2i(w, h)}
+	if note != "":
+		y += 9 + 7
+		_dots(img, 8, y, w - 16)
+		y += 9 + ((SWAP_H + LINE * (rows - notes.size())) / 2 if done else 0)
+		for l in notes:
+			_write_mid(img, "g9", l, _c("ink"), w / 2, y)
+			y += LINE
+	return {"img": img, "photo": photo, "size": Vector2i(w, h), "swap": Vector2i(w / 2, y - 3)}
 
 
 ## 별 셋을 오른쪽 끝 x에 맞춰 놓는다.
@@ -323,9 +413,9 @@ static func _put_stars(img: Image, n: int, right: int, y: int) -> void:
 		PixelArt.put(img, FieldArt.star(i < n), Vector2i(right - 35 + i * 12, y))
 
 
-## 언제 찍었는지: 날짜, 계절, 시간대.
-static func _when_taken(rec: Dictionary) -> Array:
-	var out := [Texts.date(rec["date"])]
+## 언제 찍었는지: 날짜(full이면 해까지), 계절, 시간대.
+static func _when_taken(rec: Dictionary, full := false) -> Array:
+	var out := [Texts.date(rec["date"], full)]
 	if rec.get("season", "") != "":
 		out.append(Texts.season(rec["season"]))
 	if rec.get("phase", "") != "":
@@ -339,8 +429,9 @@ const CARD_PX := 4        # 한 칸 = 몇 화소 (1080×1352)
 const CARD_EDGE := 15
 
 ## 남에게 보내는 엽서: 찍은 사진, 새 이름, 모습과 별, 찍은 때, 앱 이름. 사진 한 장을 온전한 그림 한 장으로 만든다.
-static func postcard(sp: Dictionary, slot: String, rec: Dictionary, photo: Image) -> Image:
-	var img := postcard_paper(sp, slot, rec)
+## 종이(postcard_paper)를 CARD_PX배로 키우고 사진을 얹는다. 글꼴과 그림 파일은 건드리지 않아서 다른 스레드에서 해도 된다.
+static func postcard(paper: Image, photo: Image) -> Image:
+	var img := paper.duplicate() as Image
 	img.resize(CARD_W * CARD_PX, img.get_height() * CARD_PX, Image.INTERPOLATE_NEAREST)
 	var big := photo.duplicate() as Image
 	big.convert(Image.FORMAT_RGBA8)
@@ -369,7 +460,7 @@ static func postcard_paper(sp: Dictionary, slot: String, rec: Dictionary) -> Ima
 	var x := CARD_EDGE + _write(img, "g9", slot_label(sp, slot, rec), _c("ink"), CARD_EDGE, y) + 6
 	_put_stars(img, int(rec["stars"]), x + 35, y - 2)
 	y += 14
-	_write(img, "g9", " · ".join(_when_taken(rec)), _c("ink_soft"), CARD_EDGE, y)
+	_write(img, "g9", " · ".join(_when_taken(rec, true)), _c("ink_soft"), CARD_EDGE, y)
 	var logo := (load("res://assets/splash/name_%s.png" % Texts.current()) as Texture2D).get_image()
 	logo.convert(Image.FORMAT_RGBA8)
 	PixelArt.put(img, logo, Vector2i(frame.end.x - logo.get_width(), y + 9 - logo.get_height()))
@@ -380,12 +471,15 @@ static func postcard_paper(sp: Dictionary, slot: String, rec: Dictionary) -> Ima
 
 ## 탐조 빙고판, 표지 색, 야장 스티커. 결과: img, next(다음 판 단추 자리, 못 누르면 빈 사각형), cells([아홉 칸 자리]),
 ##   covers({표지: 누를 자리}), stickers([스티커 줄 자리])
-## sure: 다음 판 단추를 한 번 눌러서, 정말 바꿀지 묻는 중이다.
-static func goals_page(c: Collection, W: int, min_h: int, sure := false) -> Dictionary:
+## sure: 다음 판 단추를 한 번 눌러서, 정말 바꿀지 묻는 중이다. sun: 오늘 해 뜨고 지는 때(TimeOfDay.sun_times). 주면 못 채운 시간 칸이 몇 시인지 적는다.
+## ps: 글을 놓는 자리들(PixelArt.pages). 둘이면 왼쪽에 빙고, 오른쪽에 표지 색과 스티커를 놓는다.
+static func goals_page(c: Collection, W: int, min_h: int, sure := false, sun := Vector2.ZERO, ps: Array[Vector2i] = []) -> Dictionary:
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(_c("paper"))
-	var inner := mini(W, 300)
-	var x0 := (W - inner) / 2
+	if ps.is_empty():
+		ps = [Vector2i((W - mini(W, 300)) / 2, mini(W, 300))]
+	var inner := ps[0].y
+	var x0 := ps[0].x
 	var n := int(c.bingo["card"])
 	var done: Array = c.bingo["done"]
 	var y := 4
@@ -393,19 +487,28 @@ static func goals_page(c: Collection, W: int, min_h: int, sure := false) -> Dict
 	var st := PixelArt.text("g9", Texts.fmt("bingo_stats", int(c.bingo["lines"])), _c("ink_soft"))
 	PixelArt.put_text(img, st, x0 + inner - int(st["w"]), y + 1)
 	y += 15
-	for l in PixelArt.wrap_lines("g9", String(Texts.get_text("bingo_sub")), inner):
+	var tasks := Bingo.card(n)
+	var subs := PixelArt.wrap_lines("g9", String(Texts.get_text("bingo_sub")), inner)
+	if sun != Vector2.ZERO:
+		for i in 9:
+			if tasks[i] in Bingo.TIMES and not done[i]:
+				var span := TimeOfDay.phase_span(tasks[i], sun)
+				subs.append(Texts.fmt("bingo_when", [Texts.phase(tasks[i]), TimeOfDay.format(span.x), TimeOfDay.format(span.y)]))
+	for l in subs:
 		_write(img, "g9", l, _c("ink_soft"), x0, y)
 		y += 12
 	y += 4
 	var gap := 5
-	var cw := (inner - 2 * gap) / 3
-	var tasks := Bingo.card(n)
+	var cw := inner / 3
 	var cells: Array[Rect2i] = []
+	var sheet := Rect2i(x0, y, cw * 3 + 1, CELL_H * 3 + 1)
+	for i in 4:   # 누르는 단추로 보이지 않게, 칸을 띄우지 않고 종이에 줄만 긋는다
+		img.fill_rect(Rect2i(sheet.position.x + i * cw, sheet.position.y, 1, sheet.size.y), _c("crease"))
+		img.fill_rect(Rect2i(sheet.position.x, sheet.position.y + i * CELL_H, sheet.size.x, 1), _c("crease"))
 	for i in 9:
-		var r := Rect2i(x0 + (i % 3) * (cw + gap), y + (i / 3) * (CELL_H + gap), cw, CELL_H)
+		var r := Rect2i(x0 + (i % 3) * cw + 1, y + (i / 3) * CELL_H + 1, cw - 1, CELL_H - 1)
 		cells.append(r)
-		_box(img, r, _c("tag") if done[i] else _c("paper_lo"), _c("crease") if done[i] else _c("rule"))
-		var lines := PixelArt.even_lines("g9", Texts.bingo(tasks[i]), cw - 8)
+		var lines := PixelArt.even_lines("g9", Texts.bingo(tasks[i]), cw - 18)   # 채우면 치는 동그라미 안에 들어가게
 		var ty := r.get_center().y - (lines.size() * 12 - 3) / 2
 		for l in lines:
 			_write_mid(img, "g9", l, _c("ink"), r.get_center().x, ty)
@@ -416,23 +519,30 @@ static func goals_page(c: Collection, W: int, min_h: int, sure := false) -> Dict
 	for l: Array in Bingo.LINES:   # 채운 줄에는 줄을 긋는다
 		if l.all(func(i: int) -> bool: return done[i]):
 			_stroke(img, cells[l[0]].get_center(), cells[l[2]].get_center())
-	y += 3 * (CELL_H + gap) + 3
+	y += 3 * CELL_H + 10
 	var next := Rect2i()
 	if Bingo.line_count(done) > 0:
 		var t := PixelArt.text("g9", String(Texts.get_text("bingo_sure" if sure else "bingo_next")), _c("ink"))
 		var w := int(t["w"]) + 24
-		next = Rect2i(W / 2 - w / 2, y, w, 20)
+		next = Rect2i(x0 + inner / 2 - w / 2, y, w, 20)
 		PixelArt.tag_frame(img, next)
+		PixelArt.lip(img, next)
 		PixelArt.put_text(img, t, next.position.x + 12, next.position.y + 5)
 		y += 28
 	else:
 		for l in PixelArt.wrap_lines("g9", String(Texts.get_text("bingo_need")), inner):
-			_write_mid(img, "g9", l, _c("ink_soft"), W / 2, y)
+			_write_mid(img, "g9", l, _c("ink_soft"), x0 + inner / 2, y)
 			y += 12
 		y += 8
-	_dots(img, x0, y, inner)
-	y += 11
-	# 표지 색: 열린 것은 이름, 아직인 것은 채워야 하는 줄. 고른 것은 붉은 밑줄
+	var left_end := y
+	if ps.size() > 1:   # 오른쪽 쪽으로 넘어간다
+		x0 = ps[1].x
+		inner = ps[1].y
+		y = 4
+	else:
+		_dots(img, x0, y, inner)
+		y += 11
+	# 표지 색: 열린 것은 누를 수 있는 이름표, 고른 것은 눌린 채 붉은 밑줄, 아직인 것은 틀 없이 채워야 하는 줄만
 	var head := _write(img, "b11", String(Texts.get_text("covers_title")), _c("ink"), x0, y)
 	var sub := PixelArt.text("g9", String(Texts.get_text("covers_sub")), _c("ink_soft"))
 	if head + 10 + int(sub["w"]) <= inner:
@@ -440,8 +550,9 @@ static func goals_page(c: Collection, W: int, min_h: int, sure := false) -> Dict
 	else:   # 폴더블 바깥 화면의 영어: 다음 줄에
 		y += LINE
 		PixelArt.put_text(img, sub, x0, y)
-	y += 18
+	y += 21
 	var covers := {}
+	var frames := {}
 	var step := inner / Covers.LIST.size()
 	var needs := Covers.LIST.map(func(l: Array) -> String: return Texts.fmt("lines", Covers.need(l[0])))
 	if not _all_fit("g7", needs, step - 5):   # 줄 수가 서로 붙으면 숫자만
@@ -451,14 +562,23 @@ static func goals_page(c: Collection, W: int, min_h: int, sure := false) -> Dict
 		var id: String = Covers.LIST[i][0]
 		var open := c.cover_open(id)
 		var cx := x0 + step * i + step / 2
-		PixelArt.put(img, FieldArt.cover(id, not open), Vector2i(cx - FieldArt.COVER_SIZE.x / 2, y))
+		var on := id == c.cover
+		var dy := int(on)
+		if open:
+			var f := Rect2i(cx - step / 2 + 1, y - 5 + dy, step - 2, FieldArt.COVER_SIZE.y + 23)
+			if on:
+				_box(img, f, _c("paper_lo"), _c("crease"))
+				img.fill_rect(Rect2i(f.position.x + 1, f.end.y - 3, f.size.x - 2, 2), _c("seal"))
+			else:
+				PixelArt.tag_frame(img, f)
+				PixelArt.lip(img, f)
+				frames[id] = f
+		PixelArt.put(img, FieldArt.cover(id, not open), Vector2i(cx - FieldArt.COVER_SIZE.x / 2, y + dy))
 		var label := Texts.pick(Texts.COVERS[id]) if open else String(needs[i])
 		var key := ("g9" if PixelArt.ink_width("g9", label) <= step - 6 else "g7") if open else need_key
-		_write_mid(img, key, label, _c("ink") if open else _c("ink_soft"), cx, y + FieldArt.COVER_SIZE.y + 4)
-		if id == c.cover:
-			img.fill_rect(Rect2i(cx - 10, y + FieldArt.COVER_SIZE.y + 15, 20, 2), _c("seal"))
-		covers[id] = Rect2i(x0 + step * i, y - 3, step, FieldArt.COVER_SIZE.y + 22)
-	y += FieldArt.COVER_SIZE.y + 24
+		_write_mid(img, key, label, _c("ink") if open else _c("ink_soft"), cx, y + FieldArt.COVER_SIZE.y + 4 + dy)
+		covers[id] = Rect2i(x0 + step * i, y - 5, step, FieldArt.COVER_SIZE.y + 24)
+	y += FieldArt.COVER_SIZE.y + 30
 	_dots(img, x0, y, inner)
 	y += 11
 	# 스티커: 붙인 것은 그림, 아직인 것은 옅은 자리와 얼마나 왔는지
@@ -467,9 +587,11 @@ static func goals_page(c: Collection, W: int, min_h: int, sure := false) -> Dict
 	var labels := Stickers.LIST.map(func(s: Array) -> String:
 		var label := Texts.pick(Texts.STICKERS[s[0]])
 		return label if c.stickers.has(s[0]) else label + "  %d/%d" % [mini(Stickers.count(c, s[1]), int(s[2])), int(s[2])])
+	var longest := Stickers.LIST.map(func(s: Array) -> String:   # 별이 늘 때마다 한 줄과 두 줄을 오가지 않게, 수가 가장 길 때로 잰다
+		return Texts.pick(Texts.STICKERS[s[0]]) + "  %s/%d" % ["0".repeat(str(int(s[2]) - 1).length()), int(s[2])])
 	var half := (inner - gap) / 2
-	var cols := 2 if _all_fit("g7", labels, half - 20) else 1   # 작은 글자로도 두 줄에 안 들어가면 한 줄로
-	var key := "g9" if cols == 1 or _all_fit("g9", labels, half - 20) else "g7"   # 한 목록은 한 크기로
+	var cols := 2 if _all_fit("g7", longest, half - 20) else 1   # 작은 글자로도 두 줄에 안 들어가면 한 줄로
+	var key := "g9" if cols == 1 or _all_fit("g9", longest, half - 20) else "g7"   # 한 목록은 한 크기로
 	var rows: Array[Rect2i] = []
 	for i in labels.size():
 		var r := Rect2i(x0 + (i % cols) * (half + gap), y + (i / cols) * 20, half if cols == 2 else inner, 18)
@@ -478,8 +600,8 @@ static func goals_page(c: Collection, W: int, min_h: int, sure := false) -> Dict
 		PixelArt.put(img, pic, r.position + Vector2i(8, 8) - pic.get_size() / 2)
 		_write(img, key, labels[i], _c("ink") if had else _c("ink_soft"), r.position.x + 20, r.position.y + (4 if key == "g9" else 5))
 		rows.append(r)
-	y += 20 * ((labels.size() + cols - 1) / cols)
-	return {"img": img.get_region(Rect2i(0, 0, W, maxi(min_h, y + 14))), "next": next, "cells": cells, "covers": covers, "stickers": rows}
+	y = maxi(left_end, y + 20 * ((labels.size() + cols - 1) / cols))
+	return {"img": img.get_region(Rect2i(0, 0, W, maxi(min_h, y + 14))), "next": next, "cells": cells, "covers": covers, "frames": frames, "stickers": rows}
 
 
 static func _all_fit(key: String, labels: Array, width: int) -> bool:

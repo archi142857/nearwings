@@ -1,5 +1,5 @@
 extends CanvasLayer
-## 설정 화면: 음악·환경음·효과음 크기(열 칸), 진동, 언어, 출처와 라이선스, 개인정보 처리방침·이용약관·문의(웹 페이지), 버전.
+## 설정 화면: 음악·환경음·효과음 크기(열 칸), 진동, 언어, 하는 법, 출처와 라이선스, 개인정보 처리방침·이용약관·문의(웹 페이지), 버전.
 ## 가방을 열면 오른쪽 위에 톱니 이름표가 뜨고, 누르면 도감과 같은 종이 쪽이 열린다. 값은 App.pref()·App.set_pref()에 있다.
 ## 버전을 일곱 번 누르면 시험용 표시(debug_ui: fps, 시험용 설정)를 켜고 끈다.
 ## 처리방침 링크는 앱 안에도 있어야 한다(Play 사용자 데이터 정책, 데이터를 받지 않는 앱도).
@@ -7,7 +7,9 @@ extends CanvasLayer
 
 const SITE := "https://archi142857.github.io/nearwings/"
 const LEVELS := ["music", "ambience", "sfx"]
+const PAGES := ["howto", "credits"]              # 앱 안에서 펼치는 글 쪽: 하는 법, 출처와 라이선스
 const LINKS := ["privacy", "terms", "support"]   # Texts의 이름이면서 SITE 아래 폴더 이름
+const REPORT := "report_ad"                      # 맞지 않는 광고를 알린다: 문의 쪽을 연다. 광고가 나오는 사람에게만 보인다
 const BAND := 35           # 위 띠 (칸)
 const ROW_DP := 48.0       # 줄 높이: 손가락으로 누를 수 있게
 const GROUP := 9           # 줄 묶음 사이 (칸), 가운데에 점선
@@ -39,9 +41,11 @@ var drag := ""                 # 지금 끌고 있는 소리 크기
 var drag_was := 0.0             # 끌기 전 크기
 var press_at := Vector2.ZERO
 var taps := 0
-var credits_scroll: TouchScroll
-var credits_box: VBoxContainer
-var waiting := []              # 아직 만들지 않은 글 (Credits.sections)
+var reading := ""              # 펼친 글 쪽 (PAGES, 없으면 "")
+var text_scroll: TouchScroll
+var text_box: VBoxContainer
+var more: Array[MoreMark] = []  # 아래에 더 있다는 표시: 설정, 글 쪽
+var waiting := []              # 아직 만들지 않은 글 (Credits.sections, Texts.how_to)
 var last_part := ""            # 마지막에 붙인 글의 모양
 var last_link := ""            # 마지막으로 연 웹 주소 (자체 시험용)
 
@@ -73,15 +77,18 @@ func setup(main_node: Node) -> void:
 	pic = _rect(scroll)
 	pic.mouse_filter = Control.MOUSE_FILTER_PASS
 	pic.gui_input.connect(_on_pic_input)
-	credits_scroll = TouchScroll.new()
-	root.add_child(credits_scroll)
-	credits_box = VBoxContainer.new()
-	credits_box.mouse_filter = Control.MOUSE_FILTER_PASS
-	credits_scroll.add_child(credits_box)
+	text_scroll = TouchScroll.new()
+	root.add_child(text_scroll)
+	text_box = VBoxContainer.new()
+	text_box.mouse_filter = Control.MOUSE_FILTER_PASS
+	text_scroll.add_child(text_box)
+	for s: ScrollContainer in [scroll, text_scroll]:
+		more.append(MoreMark.new(s))
+		root.add_child(more[-1])
 	band = _rect(root)
 	band.mouse_filter = Control.MOUSE_FILTER_STOP
 	band.gui_input.connect(_on_band_input)
-	credits_scroll.visible = false
+	text_scroll.visible = false
 	visible = false
 	App.pref_changed.connect(_on_pref)
 
@@ -105,10 +112,6 @@ func is_open() -> bool:
 	return visible
 
 
-func credits_open() -> bool:
-	return visible and credits_scroll.visible
-
-
 func open() -> void:
 	main.sound.play("sfx_dex_card")
 	visible = true
@@ -123,24 +126,27 @@ func close() -> void:
 	visible = false
 
 
-func open_credits() -> void:
+## 글 쪽을 펼친다 (PAGES).
+func open_text(id: String) -> void:
 	main.sound.play("sfx_dex_card")
-	credits_scroll.visible = true
-	credits_scroll.scroll_vertical = 0
+	reading = id
+	text_scroll.visible = true
+	text_scroll.scroll_vertical = 0
 	_refresh()
 
 
-func close_credits() -> void:
+func close_text() -> void:
 	main.sound.play("sfx_ui_back")
-	credits_scroll.visible = false
-	_clear_credits()
+	reading = ""
+	text_scroll.visible = false
+	_clear_text()
 	_refresh()
 
 
-## 뒤로 가기: 출처와 라이선스 → 설정 차례로 닫는다. 닫은 것이 있으면 true.
+## 뒤로 가기: 펼친 글 → 설정 차례로 닫는다. 닫은 것이 있으면 true.
 func back() -> bool:
-	if credits_open():
-		close_credits()
+	if visible and reading != "":
+		close_text()
 		return true
 	if visible:
 		close()
@@ -158,7 +164,7 @@ func on_resized() -> void:
 func _on_pref(key: String) -> void:
 	if key == "debug":
 		_place_gear()
-	if visible and not credits_scroll.visible:
+	if visible and reading == "":
 		_draw_page()
 
 
@@ -168,7 +174,7 @@ func _process(delta: float) -> void:
 	gear.visible = gear.modulate.a > 0.0
 	gear.disabled = not on
 	if not waiting.is_empty():
-		_add_credit(waiting.pop_front())
+		_add_text(waiting.pop_front())
 
 
 ## 톱니 이름표: 오른쪽 위, 위 띠의 돌아가기 이름표와 같은 높이. 시험용 설정 버튼이 나와 있으면 그 아래.
@@ -199,18 +205,19 @@ func _refresh() -> void:
 	u = main.ui_cell()
 	var vs: Vector2 = main.view_px
 	root.size = vs
-	var on_credits := credits_scroll.visible
-	scroll.visible = not on_credits
-	var top := _draw_band(String(Texts.get_text("credits" if on_credits else "settings")), String(Texts.get_text("back_settings" if on_credits else "back_bag")))
+	scroll.visible = reading == ""
+	var top := _draw_band(Texts.get_text("settings" if reading == "" else reading), Texts.get_text("back_bag" if reading == "" else "back_settings"))
 	scroll.position = Vector2(0.0, top)
 	scroll.size = Vector2(vs.x, vs.y - top)
-	credits_scroll.position = Vector2(_margin() * u, top)
-	credits_scroll.size = Vector2(_inner() * u, vs.y - top)
-	if on_credits:
-		_clear_credits()
-		waiting = Credits.sections()
-	else:
+	text_scroll.position = Vector2(_margin() * u, top)
+	text_scroll.size = Vector2(_inner() * u, vs.y - top)
+	for m in more:
+		m.lay(u, vs, ceili(UiStyle.insets().w / u))
+	if reading == "":
 		_draw_page()
+	else:
+		_clear_text()
+		waiting = Texts.how_to() if reading == "howto" else Credits.sections()
 
 
 func _width() -> int:
@@ -243,7 +250,8 @@ func _draw_page() -> void:
 	var M := _margin()
 	var right := M + _inner()
 	var row_h := maxi(24, ceili(UiStyle.dp(ROW_DP, App.density()) / float(u)))
-	var groups := [LEVELS, ["haptics", "language"], ["credits"] + LINKS, ["version"]]
+	var ads: bool = main.ads.wanted(main.collection.found_count())
+	var groups := [LEVELS, ["haptics", "language"], PAGES + LINKS + ([REPORT] if ads else []), ["version"]]
 	var h := GROUP + ceili(UiStyle.insets().w / u)
 	for g: Array in groups:
 		h += g.size() * row_h + GROUP
@@ -296,8 +304,8 @@ func _draw_row(img: Image, id: String, r: Rect2i) -> void:
 		var on: bool = App.pref(id)
 		_draw_switch(img, Vector2i(r.end.x - VALUE_W - SWITCH.x, mid - SWITCH.y / 2), on)
 		_put_right(img, Texts.get_text("on" if on else "off"), r.end.x, mid)
-	elif id in ["credits"] + LINKS:
-		_put_right(img, "›" if id == "credits" else "↗", r.end.x - 1, mid)
+	elif id in PAGES + LINKS + [REPORT]:
+		_put_right(img, "›" if id in PAGES else "↗", r.end.x - 1, mid)
 
 const SWITCH := Vector2i(26, 14)
 
@@ -376,6 +384,8 @@ func _row_at(p: Vector2) -> String:
 func _set_level(x: float) -> void:
 	var before: float = App.pref(drag)
 	App.set_pref(drag, ceilf((x / u - bar_x) / bar_step) / Prefs.STEPS)
+	if drag == "music":
+		main.sound.wake_music()
 	if drag == "sfx" and App.pref(drag) != before:
 		main.sound.play("sfx_tool_press")   # 바꾼 크기로 한 번 들려준다. 음악과 환경음은 이 쪽에서도 계속 들린다
 
@@ -395,8 +405,8 @@ func _choose(id: String) -> void:
 			App.set_pref(id, not App.pref(id))
 			main.sound.play("sfx_tool_press")
 			App.buzz("stamp")   # 켰으면 어떤 느낌인지 바로 안다
-		"credits":
-			open_credits()
+		"howto", "credits":
+			open_text(id)
 		"version":
 			taps += 1
 			if taps == TAPS:
@@ -404,22 +414,22 @@ func _choose(id: String) -> void:
 				App.set_pref("debug", not App.pref("debug"))
 		_:
 			main.sound.play("sfx_dex_card")
-			last_link = SITE + ("" if Texts.ko() else "en/") + id + "/"
+			last_link = SITE + ("" if Texts.ko() else "en/") + ("support" if id == REPORT else id) + "/"
 			if not App.args.has("selftest"):
 				OS.shell_open(last_link)
 
 
-# ---- 출처와 라이선스 ----
+# ---- 글 쪽 (하는 법, 출처와 라이선스) ----
 
-func _clear_credits() -> void:
+func _clear_text() -> void:
 	waiting = []
-	for c in credits_box.get_children():
-		credits_box.remove_child(c)
+	for c in text_box.get_children():
+		text_box.remove_child(c)
 		c.queue_free()
 
 
 ## 글 한 덩이를 붙인다. 라이선스 글이 8만 자가 넘어 한꺼번에 만들면 멈칫하므로 프레임마다 하나씩 부른다.
-func _add_credit(part: Array) -> void:
+func _add_text(part: Array) -> void:
 	var font: String = FONTS[part[0]]
 	var l := Label.new()
 	l.text = part[1]
@@ -432,8 +442,9 @@ func _add_credit(part: Array) -> void:
 	l.size.x = l.custom_minimum_size.x
 	if part[0] in ["head", "title"] or (part[0] == "fine" and last_part == "fine"):
 		var gap := Control.new()
+		gap.mouse_filter = Control.MOUSE_FILTER_IGNORE   # 빈틈에서 끌어도 넘어가게
 		gap.custom_minimum_size.y = EXTRA_GAP[part[0]] * u
-		credits_box.add_child(gap)
+		text_box.add_child(gap)
 	last_part = part[0]
-	credits_box.add_theme_constant_override("separation", PART_GAP * u)
-	credits_box.add_child(l)
+	text_box.add_theme_constant_override("separation", PART_GAP * u)
+	text_box.add_child(l)

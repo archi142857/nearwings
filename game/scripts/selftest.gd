@@ -12,6 +12,7 @@ var failures: Array[String] = []
 
 func run(main_node: Node) -> void:
 	main = main_node
+	Share.dir = main.collection.path.get_basename() + "_share"
 	var vs: Vector2 = main.view_px
 	var cu: CanvasLayer = main.capture_ui
 	var bag: CanvasLayer = main.bag
@@ -61,11 +62,26 @@ func run(main_node: Node) -> void:
 		var want_phase := TimeOfDay.phase(float(App.args["hour"]))
 		_check(main.background.shown().has(want_phase), "시각 %s시 배경: %s를 그려야 하는데 %s" % [App.args["hour"], want_phase, str(main.background.shown())])
 	_check(main.spawner.active_birds().size() <= BirdRules.MAX_BIRDS + 1, "새는 많아야 %d마리 (떠나는 새 하나 더)" % BirdRules.MAX_BIRDS)
+	var dice: int = App.rng.state
+	var here: Array = main.spawner.active_birds().map(func(b: Bird) -> String: return b.sp["id"])
+	var alone: Array = main.db.list.filter(func(sp: Dictionary) -> bool: return main.month in sp["alone"] and not sp["id"] in here and Arrivals.weight(sp, main.month, TimeOfDay.blend(main.sky_hour)) > 0.0)
+	var loner: Bird = main.spawner._make(alone[0])
+	var picks := func() -> int: return range(600).filter(func(_i: int) -> bool: return main.spawner.next_species()["id"] == alone[0]["id"]).size()
+	var with_loner: int = picks.call()
+	loner.free()
+	var without: int = picks.call()
+	App.rng.state = dice   # 뒤의 시험이 늘 같은 새로 돌게
+	_check(with_loner == 0 and without > 0, "혼자 지내는 새가 와 있으면 같은 종은 또 안 온다 (%d번, 없을 때 %d번)" % [with_loner, without])
 
 	# 2-1. 기본 화면의 뒤로 가기는 바로 끝내지 않고 한 번 알린다
+	var left := [0]
+	main.leave = func() -> void: left[0] += 1
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _wait(0.3)
-	_check(main.back_left > 0.0 and main.notice.busy, "뒤로 가기: 한 번은 알리기만 한다")
+	_check(main.back_left > 0.0 and main.notice.busy and left[0] == 0, "뒤로 가기: 한 번은 알리기만 한다")
+	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	_check(left[0] == 1, "뒤로 가기: 한 번 더 누르면 끝낸다")
+	main.leave = App.quit
 	main.back_left = 0.0
 
 	# 3. 옆으로 밀거나 조금만 위로 밀면 장면은 그대로고 가방도 닫힌 채다
@@ -198,6 +214,31 @@ func run(main_node: Node) -> void:
 		_check(not book.is_open() and bag.is_closed() and main.tool == "camera" and cu.finder.visible
 				and cu.finder.get_rect().get_center().distance_to(aimed) < 1.0, "한 번 더 닫으면 카메라를 든 채 공원이다")
 
+		# 7-0-1. 별이 같은 사진은 도감에 안 남지만, 인화지를 누르면 그 사진이 보이고 도감 사진을 그것으로 바꿀 수 있다
+		_keep_still(target)
+		_aim_finder(target)
+		for k in 3:   # 똑같이 두 번 찍으면 별도 같다
+			await _until(func() -> bool: return main.focused, 2.0)
+			await _click(cu.shutter.get_rect().get_center())
+			await _wait(main.SHUTTER_SEC)
+			if not main.print_of["kept"]:
+				break
+		var stars_then := int(main.collection.slot(id, "perch")["stars"])
+		_check(not main.print_of["kept"] and int(main.print_of["rec"]["stars"]) == stars_then, "별이 같으면 먼저 찍은 사진이 남는다")
+		await _click(cu.print_card.home + cu.print_card.pic.size * 0.5)
+		await _wait(0.3)
+		_check(book.view_open() and book.view_note == "kept_same" and book.view_swap.visible, "별이 같은 사진도 크게 보이고, 바꾸는 단추가 있다")
+		var sheet: Rect2 = book.view_pic.get_global_rect()
+		_check(Rect2(Vector2.ZERO, vs).encloses(sheet.merge(book.view_save.get_global_rect())) and sheet.encloses(book.view_swap.get_global_rect())
+				and not book.view_swap.get_global_rect().intersects(book.view_photo.get_global_rect()), "바꾸는 단추가 종이 안, 사진 아래에 있다 %s" % str(sheet))
+		var taken: Dictionary = book.just["rec"]
+		await _click(book.view_swap.get_global_rect().get_center())
+		_check(book.view_note == "swapped" and not book.view_swap.visible and book.view_pic.get_global_rect() == sheet and int(main.collection.slot(id, "perch")["n"]) == int(taken["n"]) and book.just.is_empty(),
+				"'이 사진으로 바꾸기'를 누르면 도감 사진이 바뀐다")
+		main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+		await _wait(0.3)
+		await _click(_on_page("back"))
+
 		# 7-1. 렌즈 단추를 누르면 괄호가 좁아진다. 세 번 누르면 처음 렌즈로 돌아온다
 		var wide: float = cu.finder.size.x
 		await _click(cu.lens_btn.get_rect().get_center())
@@ -305,8 +346,9 @@ func run(main_node: Node) -> void:
 	await _click(Vector2(knob.end.x + cu.dp(8), knob.get_center().y))
 	_check(main.shutter_left > 0.0, "셔터를 살짝 비껴 눌러도 찍힌다")
 	await _wait(main.SHUTTER_SEC)
-	await _click(Vector2((knob.end.x + cu.swap_btn.position.x) * 0.5 + cu.dp(6), knob.get_center().y))
-	_check(main.shutter_left <= 0.0 and cu.finder.get_rect().get_center().distance_to(kept) < 1.0 and main.tool == "camera", "단추 사이를 눌러도 겨눈 것이 그대로다")
+	if cu.swap_btn.position.x - knob.end.x > cu.dp(20):   # 아주 좁은 창에는 사이가 없다
+		await _click(Vector2((knob.end.x + cu.swap_btn.position.x) * 0.5 + cu.dp(6), knob.get_center().y))
+		_check(main.shutter_left <= 0.0 and cu.finder.get_rect().get_center().distance_to(kept) < 1.0 and main.tool == "camera", "단추 사이를 눌러도 겨눈 것이 그대로다")
 
 	# 9-2. 두 손가락: 한 손가락으로 뷰파인더를 끌면서 다른 손가락으로 셔터와 렌즈를 누른다. 셔터를 누른 채 다른 손가락으로 끌어도 된다
 	await _wait(main.SHUTTER_SEC)
@@ -353,6 +395,20 @@ func run(main_node: Node) -> void:
 	_finger(0, knob.get_center(), false)
 	await _frames(2)
 	_check(main.first_finger == -1 and main.second_finger == -1, "두 손가락: 다 떼면 처음으로 돌아간다")
+	_finger(0, spot, true)
+	await _frames(2)
+	for to: String in ["binoculars", "camera"]:   # 한 손가락을 댄 채 다른 손가락으로 도구를 바꿔도 그 손가락으로 이어서 끈다
+		_finger(1, cu.swap_btn.get_rect().get_center(), true)
+		await _frames(2)
+		_finger(1, cu.swap_btn.get_rect().get_center(), false)
+		await _wait(Binoculars.RAISE_SEC + 0.2)
+		var aim_at := func() -> Vector2: return main.bino_aim if to == "binoculars" else cu.finder.get_rect().get_center()
+		var aim0: Vector2 = aim_at.call()
+		_finger_drag(0, spot, Vector2(0.0, vs.y * 0.06))
+		await _frames(2)
+		_check(main.tool == to and aim0.distance_to(aim_at.call()) > 1.0, "두 손가락: 손가락을 댄 채 %s로 바꿔도 이어서 끈다 (%s → %s)" % [to, aim0.round(), aim_at.call().round()])
+	_finger(0, spot, false)
+	await _frames(2)
 
 	# 10. 뷰파인더를 잡고 끌면 따라온다 (위로 끌어도 가방이 열리지 않는다)
 	var start: Vector2 = cu.finder.get_rect().get_center()
@@ -362,11 +418,24 @@ func run(main_node: Node) -> void:
 	await _drag(start, move)
 	var moved: Vector2 = cu.finder.get_rect().get_center()
 	_check((moved - start).dot(move.normalized()) > move.length() * 0.5 and bag.is_closed(), "뷰파인더 끌기: %s → %s (끈 거리 %s)" % [str(start.round()), str(moved.round()), str(move.round())])
+	for y: float in [0.3, 1.0]:   # 지금 누르면 받을 별은 셔터에 가리지 않는다: 아래에 자리가 없으면 괄호 위에 있다
+		cu.move_finder_to(vs * Vector2(0.5, y))
+		var stars: Rect2 = Rect2(cu.finder.global_position + cu.finder.stars_rect().position, cu.finder.stars_rect().size)
+		_check(Rect2(Vector2.ZERO, vs).encloses(stars) and not stars.intersects(cu.shutter.get_global_rect()), "괄호의 별이 화면 안, 셔터 밖에 있다 (%s, 괄호 %s)" % [str(stars), "위" if cu.finder.above else "아래"])
+	_check(cu.finder.above, "맨 아래로 내린 괄호의 별은 위에 있다")
+	cu.move_finder_to(moved)
 	await _birds(true)
 
 	# 11. 가방을 열고 아래로 밀면 닫히고, 위쪽 흐린 바닥을 눌러도 닫힌다. 카메라는 그대로 들고 있다
+	main.notice.clear()
+	main.notice.hold = 0.0
+	main.notice.say(Texts.get_text("tip_lens"))
+	await _until(func() -> bool: return main.notice.busy, 2.0)
 	await _open_bag(vs)
 	_check(not cu.finder.visible, "가방을 열면 뷰파인더와 셔터가 숨는다")
+	var read_for: float = main.notice.tag.t
+	await _wait(0.5)
+	_check(main.notice.busy and main.notice.tag.t == read_for, "알림은 가방에 가린 동안 시간이 가지 않는다 (%.2f초에서 %.2f초)" % [read_for, main.notice.tag.t])
 	await _drag(Vector2(vs.x * 0.5, vs.y * 0.25), Vector2(0.0, vs.y * 0.35))
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
 	_check(bag.is_closed() and cu.finder.visible, "아래로 밀면 닫히고 카메라는 그대로")
@@ -394,7 +463,7 @@ func run(main_node: Node) -> void:
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
 
 	# 11-0-1. 가방이 열리는 동안 도구를 누르면, 다 열렸을 때 그 도구를 누른 것이 된다
-	await _swipe(Vector2(vs.x * 0.5, bag.hint_top_px() + 4.0), Vector2(0.0, -vs.y * 0.2))
+	await _swipe(Vector2(vs.x * 0.5, bag.hint_top_px() + 4.0), Vector2(0.0, -maxf(vs.y * 0.2, cu.dp(120))))   # 낮은 화면에서도 휙 민 것이 되게
 	var moving: bool = not bag.is_open()
 	_press(tool_spot, true)
 	await _frames(1)
@@ -451,6 +520,8 @@ func run(main_node: Node) -> void:
 		await RenderingServer.frame_post_draw
 		var seen: Image = main.get_viewport().get_texture().get_image()
 		var end_x: float = main.to_screen(Vector2(0.0 if corner.x < 0.0 else main.scene_cells.x, 0.0)).x   # 배경 그림의 끝
+		if end_x < 0.0 or end_x > vs.x:   # 좁은 창에서는 끝까지 밀어도 그림이 더 넓다
+			continue
 		var out := seen.get_pixelv(Vector2(end_x + corner.x * 12.0, vs.y * 0.55))
 		var lit := seen.get_pixelv(Vector2(end_x - corner.x * 15.0 * main.ui_cell(), vs.y * 0.55))
 		_check(out.get_luminance() < 0.15 and lit.get_luminance() > 0.2, "쌍안경: 배경 그림의 끝에서 어두워진다 (밖 %s, 안 %s)" % [out.to_html(false), lit.to_html(false)])
@@ -513,6 +584,7 @@ func run(main_node: Node) -> void:
 	main.sound.played.clear()
 	await _open_page(true, true)
 	_check(dex.page_open() and not dex.plate_open(), "도감: 찾은 새의 칸을 누르면 도감 쪽이 펼쳐진다")
+	await _pressed_looks()
 	await _wait(0.8)
 	_heard("도감 쪽 펼치기", ["sfx_dex_card", "sfx_dex_detail", "sfx_stamp"])
 	var board := _on_page("board")
@@ -546,6 +618,8 @@ func run(main_node: Node) -> void:
 	_check(not dex.is_open() and bag.is_open(), "'‹ 가방'을 누르면 도감을 덮는다")
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
+	if main.ads is FakeAds:
+		await _ads(vs)
 
 	# 15. (--rotate) 화면을 돌리면 벌과 가방 배치를 다시 고르고, 앉아 있던 새는 새 장면 안에 다시 앉는다
 	if App.args.has("rotate"):
@@ -562,19 +636,90 @@ func run(main_node: Node) -> void:
 				seated += 1
 				_check(scene2.encloses(b.drawn_rect()), "돌린 뒤 %s가 장면 안에 앉아 있다" % b.sp["ko"])
 		_check(seated > 0, "돌린 뒤에도 앉아 있는 새가 있다")
+		var lower := Vector2i(size.y, int(size.x * 0.85))   # 벌은 그대로이고 창만 낮아지면, 셔터 줄에 가리게 된 새만 옮겨 앉는다
+		if Layout.choose_set(Vector2(lower), main.set_sizes) == main.scene_set:
+			main.get_tree().root.size = lower
+			await _frames(5)
+			for b in main.spawner.active_birds():
+				if b.state == Bird.State.PERCHED:
+					_check(b.limits.grow(0.5).encloses(b.spot) and main.play_rect().grow(0.5).encloses(b.spot) or b.perch.has("face"), "창이 낮아져도 %s가 셔터 줄에 가리지 않는다" % b.sp["ko"])
+			main.get_tree().root.size = Vector2i(size.y, size.x)
+			await _frames(5)
 		var vs2: Vector2 = main.view_px
 		await _open_bag(vs2)
 		var br: Rect2 = bag.bag_rect_px()
 		_check(bag.is_open() and br.position.x >= 0.0 and br.end.x <= vs2.x + 1.0, "돌린 뒤 가방이 화면 안에 열린다: %s" % str(br))
 		await _click(bag.item_center("dogam"))   # 도판을 붙인 채 돌리면 새 화면 폭에 맞춰 다시 붙는다
 		await _frames(5)
+		dex.page_pick = "photos"   # 접은 화면에서 '사진'을 골라 두고 펼친 것처럼. 도판을 붙이고 접으면 그림판이 있는 '설명' 쪽이어야 한다
 		await _open_page(true, true)
 		await _click(_on_page("board"))
 		main.get_tree().root.size = size
 		await _wait(0.3)
 		var again: Rect2 = dex.plate_card.get_global_rect()
 		_check(dex.plate_open() and again.has_point(_on_page("board")) and again.end.x <= size.x, "도판을 붙인 채 돌려도 그림판 자리에 있다: %s" % str(again))
-		_check_true_size("도감을 편 채 돌리기", [dex.band, dex.tabs, dex.page_pic, dex.page_tabs, dex.plate_card])
+		_check_true_size("도감을 편 채 돌리기", [dex.band, dex.tabs, dex.page_pic, dex.page_band, dex.plate_card] + ([dex.page_tabs] if dex.page_tabs.visible else []))
+		if main.collection.has_photo(dex.page_sp["id"]):   # 크게 본 사진도 그대로 떠 있다
+			dex.show_page("photos")
+			await _frames(2)
+			dex.show_view(Shot.SLOTS.filter(func(s: String) -> bool: return dex.photos[s].visible)[0])
+			var shown: String = dex.view_slot
+			main.get_tree().root.size = Vector2i(size.y, size.x)
+			await _wait(0.3)
+			var big: Rect2 = dex.view_pic.get_global_rect().merge(dex.view_save.get_global_rect())
+			_check(dex.view_open() and dex.view_slot == shown and Rect2(Vector2.ZERO, main.view_px).encloses(big), "크게 본 사진은 돌려도 화면 안에 그대로 있다: %s" % str(big))
+			main.get_tree().root.size = size
+			await _wait(0.3)
+		else:
+			_fail("돌리기: 사진이 있는 새가 없어 크게 본 사진을 시험하지 못했다")
+
+	# 15-1. 밤에 앱으로 돌아오면, 밤에는 안 오는 새가 앉아 있지 않다
+	var day_bird: Bird = null
+	for sp in main.db.list:
+		if day_bird == null and int(sp["active"]["night"]) == 0 and int(sp["months"][main.month - 1]) > 0:
+			main.spawner.waiting = sp
+			day_bird = main.spawner._spawn(main.view_rect(), true)
+	_check(day_bird != null, "낮에 오는 새를 앉힌다")
+	main.clock_frozen = true
+	main.sky_hour = 23.0
+	main.propagate_notification(NOTIFICATION_APPLICATION_RESUMED)
+	await _frames(3)
+	_check(not is_instance_valid(day_bird), "밤에 돌아오면 낮의 새는 없다")
+
+	# 15-2. 아무도 안 움직이고 손도 안 대면 덜 그리고, 손을 대면 바로 제 빠르기로 돌아온다
+	for i in 6:   # 화면을 돌려 본 뒤에는(--rotate) 도감이 펼쳐져 있다. 뒤로 가기로 하나씩 덮는다
+		if dex.is_open() or bag.is_open():
+			main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+			await _wait(0.4)
+	if main.tool != "":
+		main._put_away()
+	await _until(func() -> bool: return bag.is_closed() and not main.notice.busy, 8.0)
+	_check(bag.is_closed() and not dex.is_open(), "공원만 보이게 도감과 가방을 덮는다")
+	main.spawner.set_process(false)
+	for b in main.spawner.active_birds():
+		b.queue_free()
+	main.drift.set_process(false)
+	App.rest_left -= main.CALM_AFTER
+	await _wait(main.STILL_AFTER + 0.2)
+	_check(Engine.max_fps == main.CALM_FPS, "조용하면 덜 그린다 (초당 %d장까지)" % Engine.max_fps)
+	main.spawner.waiting = main.db.by_id["pica_serica"]
+	var sitter: Bird = main.spawner._spawn(main.view_rect(), true)
+	_keep_still(sitter)
+	sitter.keep_doing("preen")
+	await _wait(main.STILL_AFTER + 0.2)
+	_check(not sitter.act.is_empty() and Engine.max_fps == main.CALM_FPS, "앉아서 그림만 바뀌는 행동을 하는 동안에도 덜 그린다 (%d장, %s)" % [Engine.max_fps, sitter.act.get("id", "")])
+	sitter._end_act()
+	sitter.hop_from = sitter.feet
+	sitter.hop_to = sitter.feet
+	sitter.hop_t = 0.0
+	await _frames(2)
+	_check(Engine.max_fps == main.full_fps, "새가 폴짝 뛰면 바로 제 빠르기다 (%d장)" % Engine.max_fps)
+	_press(vs * Vector2(0.5, 0.3), true)
+	await _frames(2)
+	_check(Engine.max_fps == main.full_fps and main.full_fps == 60, "손을 대면 바로 제 빠르기다 (%d장)" % Engine.max_fps)
+	_press(vs * Vector2(0.5, 0.3), false)
+	main.spawner.set_process(true)
+	main.drift.set_process(not main.drift.bits.is_empty())
 
 	# 16. 게임 시각은 기기 시계다 (결정 기록 2026-10-23). --hour로 멈춘 것을 풀면 기기 시각을 오늘의 해에 맞춘 때로 간다
 	main.clock_frozen = false
@@ -600,7 +745,7 @@ func _full_storage(target: Bird) -> void:
 		return int(d.entry(id).get("photo", 0))
 	var photo := PhotoStore.file_for(c.path, id, "perch")
 	PhotoStore.finish()
-	await _until(func() -> bool: return main.notice.queue.is_empty() and not main.notice.busy, 12.0)
+	await _until(func() -> bool: return main.notice.queue.is_empty() and not main.notice.busy, 25.0)
 	var before: int = on_disk.call()
 	for p: String in [c.path, photo]:   # 임시 파일 자리에 폴더를 두면 적지 못한다
 		DirAccess.make_dir_recursive_absolute(p + SafeFile.TMP)
@@ -637,6 +782,9 @@ func _settings() -> void:
 		return ui.pic.global_position + Vector2(x, ui.rows[id].get_center().y) * ui.u
 	var on_row := func(id: String) -> Vector2:
 		return at.call(id, ui.rows[id].get_center().x)
+	var bring := func(id: String) -> void:   # 낮은 화면(창 나누기)에서는 그 줄이 보이게 넘긴다
+		ui.scroll.scroll_vertical = roundi(ui.rows[id].get_center().y * ui.u - ui.scroll.size.y * 0.5)
+		await _frames(2)
 	_check(ui.gear.visible and ui.gear.modulate.a == 1.0, "설정: 가방을 열면 톱니가 떠 있다")
 	await _click(ui.gear_center())
 	await _wait(main.sound.bank.dex_sec + 0.1)
@@ -650,6 +798,10 @@ func _settings() -> void:
 	_check(_world_hz() > 15000.0, "설정: 열어 둔 동안에는 가방 속이어도 먹먹하지 않다 (%.0f Hz)" % _world_hz())
 	var bars_end: float = main.view_px.x - at.call("music", ui.bar_x + 96.0).x
 	_check(bars_end >= UiStyle.dp(40, App.density()), "설정: 막대 끝이 화면 옆 '뒤로' 쓸기 자리 밖이다 (%d화소)" % int(bars_end))
+	main.sound.others = true
+	main.sound._refresh()
+	await _click(at.call("music", ui.bar_x + (roundi(App.pref("music") * Prefs.STEPS) - 0.7) * ui.bar_step))
+	_check(App.pref("music") == 1.0 and not main.sound.others and main.sound.music.on == sound_on, "설정: 다른 앱의 음악 때문에 쉬던 음악은 지금 크기를 다시 눌러도 켜진다 (%s)" % App.pref("music"))
 	await _click(at.call("music", ui.bar_x - 4.0))
 	_check(App.pref("music") == 0.0, "설정: 첫 막대 왼쪽을 누르면 0 (%s)" % App.pref("music"))
 	await _drag(at.call("sfx", ui.bar_x + 95.0), Vector2(-50.0 * ui.u, 0.0))
@@ -677,7 +829,7 @@ func _settings() -> void:
 		await _click(pick.call(Texts.LANGUAGES.keys().find(id)))
 		await _frames(2)
 		_check(App.pref("language") == id and Texts.current() == id, "설정: 언어를 %s로 바꾼다 (%s)" % [Texts.LANGUAGES[id], Texts.current()])
-		_check(main.bag.tag_en.is_empty() == (id == "ko"), "설정: 가방 이름표도 %s다" % Texts.LANGUAGES[id])
+		_check((main.bag.items["camera"]["tag"].texture.resource_path != "") == (id == "ko"), "설정: 가방 이름표도 %s다" % Texts.LANGUAGES[id])   # 한국어 이름표만 파일로 있다
 	_check(main.bag.base_img != label, "설정: 가방 그림을 다시 읽었다")
 	await _click(pick.call(0))
 	_check(App.pref("language") == "", "설정: 기기 언어를 다시 따른다")
@@ -686,37 +838,63 @@ func _settings() -> void:
 	_check(saved.values == App.prefs.values and saved.values != Prefs.DEFAULTS, "설정: 파일에 남는다 %s" % str(saved.values))
 	App.set_pref("sfx", 1.0)
 	App.set_pref("music", 1.0)
+	await bring.call("privacy")
 	await _click(on_row.call("privacy"))
 	_check(ui.last_link.ends_with("/privacy/"), "설정: 개인정보 처리방침을 누르면 웹 페이지를 연다 (%s)" % ui.last_link)
 	ui.last_link = ""
 	await _drag(on_row.call("terms"), Vector2.ZERO, 0, true)
 	_check(ui.last_link == "", "설정: 폰이 손짓을 가져가면(화면 옆을 민 뒤로 가기) 웹 페이지를 열지 않는다 (%s)" % ui.last_link)
 	var kept: Dictionary = App.prefs.values.duplicate()   # 상단바를 불러내는 첫 번째 '뒤로' 손짓은 앱에도 그대로 온다
+	await bring.call("music")
 	for id: String in ["music", "haptics"]:
 		await _drag(Vector2(main.view_px.x - 2.0, on_row.call(id).y), Vector2(-main.view_px.x * 0.4, 0.0))
 	_check(App.prefs.values == kept, "설정: 화면 옆 끝에서 민 것으로는 아무것도 바뀌지 않는다 %s" % str(App.prefs.values))
+	await bring.call("version")
+	_check(App.args.has("ui") or main.debug_ui.root == null, "설정: 시험용 표시는 켜기 전에는 만들지 않는다")
 	for on in [true, false]:
 		for i in ui.TAPS:
 			await _click(on_row.call("version"))
 		_check(main.debug_ui.visible == on, "설정: 버전을 일곱 번 누르면 시험용 표시가 %s" % ("나온다" if on else "사라진다"))
+	await bring.call("howto")
+	await _click(on_row.call("howto"))
+	await _until(func() -> bool: return ui.waiting.is_empty(), 5.0)
+	await _frames(2)
+	var parts: Array = ui.text_box.get_children().filter(func(c: Control) -> bool: return c is Label).map(func(c: Label) -> String: return c.text)
+	_check(ui.reading == "howto" and parts == Texts.how_to().map(func(p: Array) -> String: return p[1]), "설정: 하는 법이 열린다 (%d덩이)" % parts.size())
+	var room: float = ui.text_box.size.y - ui.text_scroll.size.y
+	if room > 40.0 * ui.u:   # 글 사이 빈틈에서 시작해도 끌린다
+		var gap: Control = ui.text_box.get_children().filter(func(c: Control) -> bool: return not c is Label)[1]
+		await _drag(gap.get_global_rect().get_center(), Vector2(0.0, -30.0 * ui.u))
+		_check(ui.text_scroll.scroll_vertical > 0, "설정: 글 사이 빈틈에서 끌어도 넘어간다")
+	await _click(ui.back_rect.get_center())
+	await _frames(2)
+	await bring.call("credits")
 	await _click(on_row.call("credits"))
-	_check(ui.credits_open(), "설정: 출처와 라이선스가 열린다")
+	_check(ui.reading == "credits", "설정: 출처와 라이선스가 열린다")
 	await _until(func() -> bool: return ui.waiting.is_empty(), 15.0)
 	var text := ""
-	for c in ui.credits_box.get_children():
+	for c in ui.text_box.get_children():
 		if c is Label:
 			text += c.text + "\n"
 			_check(c.size.x <= main.view_px.x, "라이선스: 글이 화면 폭 안에 있다")
 	for want in ["SIL OPEN FONT LICENSE", "© 2019–2025 Lee Minseo", "Permission is hereby granted, free of charge", "FreeType", "Apache License"]:   # 글꼴 라이선스는 내보낸 앱에서 빠지기 쉬운 .txt다
 		_check(text.contains(want), "라이선스: '%s'가 있다" % want)
 	await _click(ui.back_rect.get_center())
-	_check(ui.is_open() and not ui.credits_open(), "설정: '‹ 설정'을 누르면 설정으로 돌아온다")
+	_check(ui.is_open() and ui.reading == "", "설정: '‹ 설정'을 누르면 설정으로 돌아온다")
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _wait(main.sound.bank.dex_sec + 0.1)
 	_check(not ui.is_open() and main.bag.is_open(), "설정: 뒤로 가기로 닫으면 가방이 그대로 있다")
 	_heard("설정 닫기", ["sfx_ui_back"])
 	if sound_on:
 		_check(main.sound.music.park.playing and _world_hz() < 1500.0, "설정: 닫으면 음악이 다시 돌고 가방 속처럼 먹먹하다")
+		OS.set_environment(main.sound.OTHERS, "1")   # 다른 앱의 음악을 켠 채 돌아왔다
+		main.propagate_notification(NOTIFICATION_APPLICATION_RESUMED)
+		await _wait(0.7)
+		_check(not main.sound.music.park.playing and main.sound.ambience.loops["amb_urban_river_park_bed"].playing, "소리: 듣던 음악이 있으면 우리 음악만 쉰다")
+		main.sound.wake_music()
+		await _wait(0.2)
+		_check(main.sound.music.park.playing, "소리: 설정에서 음악 막대를 누르면 다시 튼다")
+		OS.set_environment(main.sound.OTHERS, "")
 	App.buzzed.clear()
 
 
@@ -726,7 +904,7 @@ func _open_page(found := true, plate := false) -> void:
 	var pick := -1
 	for i in main.db.list.size():
 		var id: String = main.db.list[i]["id"]
-		if plate and main.db.list[i]["plate"] == "":
+		if plate and main.db.list[i]["plate"] == "" or not found and main.collection.has_peeked(id):
 			continue
 		if main.collection.is_found(id) == found and (pick < 0 or (main.collection.has_photo(id) and not main.collection.has_photo(main.db.list[pick]["id"]))):
 			pick = i
@@ -745,7 +923,9 @@ func _dex_scroll() -> void:
 	var list: TouchScroll = dex.scroll
 	var bar := list.get_v_scroll_bar()
 	var room: float = bar.max_value - bar.page
-	var card: Vector2 = dex.grid.get_child(dex.grid.columns).get_global_rect().get_center()   # 둘째 줄 첫 칸
+	var card: Vector2 = dex.grid.get_child(dex.grid.columns).get_global_rect().get_center()   # 둘째 줄 첫 칸 (낮은 화면에서는 첫 칸)
+	if card.y > main.view_px.y - UiStyle.dp(40, App.density()):
+		card = dex.grid.get_child(0).get_global_rect().get_center()
 	var slip := UiStyle.dp(UiStyle.SLIP_DP, App.density())
 	var by := minf(UiStyle.dp(120, App.density()), room)
 	if room > slip * 3.0:
@@ -764,6 +944,12 @@ func _dex_scroll() -> void:
 		_check(list.scroll_vertical == stood and not dex.page_open(), "도감: 미끄러질 때 누르면 서기만 한다 (%d → %d)" % [stood, list.scroll_vertical])
 	list.scroll_vertical = 0
 	await _frames(2)
+	_check(dex.more.visible == (room > MoreMark.NEAR * dex.u), "도감: 아래에 더 있으면 표시가 있다 (남은 %d화소)" % int(room))
+	list.scroll_vertical = 100000
+	await _frames(2)
+	_check(not dex.more.visible, "도감: 끝까지 내리면 표시가 없다")
+	list.scroll_vertical = 0
+	await _frames(2)
 	await _drag(card, Vector2(slip * 3.0, 0.0))
 	_check(not dex.page_open(), "도감: 칸 위에서 옆으로 끈 것은(화면 끝을 민 뒤로 가기) 누른 것이 아니다")
 	await _drag(card, Vector2(0.0, slip * 0.6))
@@ -776,6 +962,33 @@ func _dex_scroll() -> void:
 func _on_page(part: String) -> Vector2:
 	var dex: CanvasLayer = main.dex_ui
 	return dex.page_pic.global_position + Rect2(dex.page[part]).get_center() * dex.u
+
+
+## 쪽의 누를 수 있는 것은 누르고 있는 동안 내려앉고, 끌기 시작하거나 떼면 도로 올라온다. 위 띠는 쪽을 내려도 그 자리에 있다.
+func _pressed_looks() -> void:
+	var dex: CanvasLayer = main.dex_ui
+	await _wait(0.8)   # 도장을 다 찍을 때까지
+	dex.page_scroll.scroll_vertical = 0
+	await _frames(2)
+	for part: String in ["board", "back"]:
+		var at := _on_page(part)
+		_press(at, true)
+		await _frames(2)
+		_check(is_instance_valid(dex.sunk) and dex.sunk.is_visible_in_tree() and dex.sunk.get_global_rect().has_point(at), "도감: %s 를 누르고 있으면 내려앉는다" % part)
+		var away := Vector2(0.0, UiStyle.dp(30, App.density()))
+		for k in 3:
+			_move(at + away * (k + 1) / 3.0, away / 3.0)
+			await _frames(1)
+		_check(not is_instance_valid(dex.sunk), "도감: %s 에서 끌면 도로 올라온다" % part)
+		_press(at + away, false)
+		await _frames(2)
+		_check(dex.page_open() and not dex.plate_open(), "도감: %s 에서 끌다 떼면 아무 일도 없다" % part)
+	dex.page_scroll.scroll_vertical = 100000
+	await _frames(2)
+	_check(dex.page_band.global_position.y == dex.top * dex.u, "도감 쪽: 내려 읽어도 위 띠가 그 자리에 있다")
+	_check(not dex.page_more.visible, "도감 쪽: 끝까지 내리면 더 있다는 표시가 없다")
+	dex.page_scroll.scroll_vertical = 0
+	await _frames(2)
 
 
 ## 위 띠는 노치 아래에서 시작하고, 끝까지 내리면 마지막 것이 홈 막대 위로 올라온다 (--safe).
@@ -798,13 +1011,16 @@ func _dex_pages(vs: Vector2) -> void:
 	await _open_page()
 	await _wait(0.9)   # 도장을 다 찍을 때까지
 	await _inside_safe_area("도감 쪽", dex.page_pic, dex.page_scroll, dex.page_pic)
-	await _click(dex.page_tabs.global_position + Rect2(dex.page_tab_rects[1]).get_center() * dex.u)
+	var open := PixelArt.half(dex._cells().x) > 0   # 두 쪽으로 펼친 화면은 탭이 없고 사진이 오른쪽에 같이 있다
+	_check(dex.page_tabs.visible != open, "도감: 한 쪽이면 탭이 있고 펼치면 없다")
+	if not open:
+		await _click(dex.page_tabs.global_position + Rect2(dex.page_tab_rects[1]).get_center() * dex.u)
 	await _frames(3)
 	var slot := ""
 	for s: String in Shot.SLOTS:
 		if main.collection.has_slot(dex.page_sp["id"], s):
 			slot = s
-	_check(dex.page_kind == "photos" and slot != "" and dex.photos[slot].visible, "도감: '사진'을 누르면 찍은 사진이 칸에 있다")
+	_check((open or dex.page_kind == "photos") and slot != "" and dex.photos[slot].visible, "도감: '사진'을 누르면 찍은 사진이 칸에 있다")
 	if slot != "":
 		var at: Rect2 = dex.photos[slot].get_global_rect()
 		_check(at.position.x >= 0.0 and at.end.x <= vs.x, "사진이 화면 폭 안에 있다 %s" % str(at))
@@ -816,11 +1032,23 @@ func _dex_pages(vs: Vector2) -> void:
 		_check_true_size("크게 본 사진", [dex.view_pic])
 		var paper: Rect2 = dex.view_pic.get_global_rect()
 		_check(dex.view_open() and Rect2(Vector2.ZERO, vs).encloses(paper), "사진을 누르면 화면 안에 크게 보인다 %s" % str(paper))
+		var blank: Rect2 = dex.view_paper.get_global_rect()
+		_check(blank == Rect2(0.0, dex.page_band.get_global_rect().end.y, vs.x, dex.floor_y - blank.position.y), "크게 본 사진 뒤로 쪽의 글이 비치지 않는다 %s" % str(blank))
 		var save: Rect2 = dex.view_save.get_global_rect()
 		_check(dex.view_save.visible and Rect2(Vector2.ZERO, vs).encloses(save) and not save.intersects(paper), "'저장' 단추가 사진 아래 화면 안에 있다 %s" % str(save))
 		await _click(save.get_center())
-		await _frames(2)
+		_check(dex.view_busy or dex.view_saved, "'저장'을 누르면 바로 만들기 시작한다")
+		await _until(func() -> bool: return not dex.view_busy, 10.0)
 		_check(dex.view_open() and dex.view_saved and dex.view_save.disabled, "'저장'을 누르면 엽서 한 장이 남고 사진은 그대로 떠 있다")
+		dex.show_view(slot)   # 저장할 자리가 없으면 못 했다고 잠깐 적는다. 바로 다시 누를 수 있다
+		var stuck: String = Share.dir.path_join(Share.png_name(dex._postcard_name())) + SafeFile.TMP
+		DirAccess.make_dir_recursive_absolute(stuck)
+		await _click(dex.view_save.get_global_rect().get_center())
+		await _until(func() -> bool: return not dex.view_busy, 10.0)
+		_check(dex.view_failed == "save_failed" and not dex.view_save.disabled and not dex.view_saved, "저장하지 못하면 그렇게 적고, 다시 누를 수 있다")
+		await _wait(dex.VIEW_FAIL_SEC + 0.2)
+		_check(dex.view_failed == "", "조금 뒤에 단추의 글이 돌아온다")
+		DirAccess.remove_absolute(stuck)
 		var have := Shot.SLOTS.filter(func(s: String) -> bool: return dex.photos[s].visible)
 		await _drag(vs * Vector2(0.4, 0.5), Vector2(vs.x * 0.3, 0.0))
 		_check(dex.view_open() and dex.view_slot == have[maxi(0, have.find(slot) - 1)], "크게 본 사진을 옆으로 밀면 옆 사진이다 (%d장, %s → %s)" % [have.size(), slot, dex.view_slot])
@@ -833,13 +1061,13 @@ func _dex_pages(vs: Vector2) -> void:
 	await _drag(vs * Vector2(0.99 if way == 1 else 0.01, 0.7), Vector2(-way * vs.x * 0.3, 0.0))
 	_check(main.db.list.find(dex.page_sp) == at_i and dex.page_open(), "도감: 화면 옆 끝에서 민 것은 뒤로 가기라 넘어가지 않는다")
 	await _drag(vs * Vector2(0.5, 0.7), Vector2(-way * vs.x * 0.3, 0.0))
-	await _wait(0.3)
+	await _slid()
 	_check(main.db.list.find(dex.page_sp) == at_i + way and dex.page_open() and dex.page_scroll.position.x == 0.0 and not dex.page_under.visible,
 			"도감: 옆으로 밀면 옆 새의 쪽이다 (%d → %d)" % [at_i + 1, main.db.list.find(dex.page_sp) + 1])
 	await _drag(vs * Vector2(0.5, 0.7), Vector2(way * vs.x * 0.3, 0.0))
-	await _wait(0.3)
+	await _slid()
 	_check(main.db.list.find(dex.page_sp) == at_i, "도감: 반대로 밀면 되돌아온다")
-	_check(dex.page_kind == "photos", "도감: 고른 '사진' 탭은 다른 새의 쪽을 지나도 그대로다")
+	_check(open or dex.page_kind == "photos", "도감: 고른 '사진' 탭은 다른 새의 쪽을 지나도 그대로다")
 	var slip := UiStyle.dp(UiStyle.SLIP_DP, App.density())   # 끄는 동안 쪽이 따라오고, 조금 끌다 멈춰 놓으면 제자리다
 	var hold_at := vs * Vector2(0.5, 0.7)
 	var pull := Vector2(-way * (slip + UiStyle.dp(24, App.density())), 0.0)
@@ -851,10 +1079,11 @@ func _dex_pages(vs: Vector2) -> void:
 	var followed: float = dex.page_scroll.position.x
 	await _wait(0.2)
 	_press(hold_at + pull, false)
-	await _wait(0.3)
+	await _slid()
 	_check(absf(followed - pull.x - way * slip) < 2.0, "도감: 옆으로 끄는 동안 쪽이 손가락을 따라온다 (%.0f화소)" % followed)
 	_check(main.db.list.find(dex.page_sp) == at_i and dex.page_scroll.position.x == 0.0 and not dex.page_under.visible, "도감: 조금만 끌다 놓으면 제자리로 돌아온다")
-	await _click(dex.page_tabs.global_position + Rect2(dex.page_tab_rects[0]).get_center() * dex.u)
+	if not open:
+		await _click(dex.page_tabs.global_position + Rect2(dex.page_tab_rects[0]).get_center() * dex.u)
 	await _frames(3)
 	_check(dex.page_kind == "text" and dex.page_pick == "text", "도감: '설명'을 누르면 설명 쪽이다")
 	await _drag(vs * Vector2(0.5, 0.7), Vector2(0.0, -vs.y * 0.2))
@@ -903,9 +1132,133 @@ func _dex_pages(vs: Vector2) -> void:
 	_check(int(main.collection.bingo["card"]) == board_n + 1 and not main.collection.bingo["done"].has(true), "이어서 한 번 더 누르면 다음 판이다")
 	dex.scroll.scroll_vertical = 0
 	await _frames(2)
-	await _click(dex.tabs.global_position + Vector2(Rect2(dex.tab_rects[0]).get_center().x * dex.u, dex.tabs.size.y + beside))
+	await _click(dex.tabs.global_position + Vector2(Rect2(dex.tab_rects[0]).get_center().x, Rect2(dex.tab_rects[0]).end.y) * dex.u + Vector2(0.0, beside))
 	await _frames(3)
 	_check(dex.tab == "birds" and dex.grid.visible, "'새'를 누르면 격자로 돌아온다")
+	main.sound.played.clear()
+
+
+## 도감의 광고 (--ads: 가짜 광고). 다섯 종을 찾기 전에는 아무것도 부르지 않는다. 그 뒤에는 도감을 펼칠 때 이미 와 있는 배너만 띠에 보이고,
+## 단서 쪽의 단추로 광고를 끝까지 보면 그 새의 색이 드러난다. 닫힌 가방에서 시작해 그대로 끝난다.
+func _ads(vs: Vector2) -> void:
+	var dex: CanvasLayer = main.dex_ui
+	var ui: CanvasLayer = main.settings_ui
+	var c: Collection = main.collection
+	var ads: FakeAds = main.ads
+	var back := func() -> void:
+		main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+		await _frames(3)
+	var open_dex := func() -> void:
+		await _click(main.bag.item_center("dogam"))
+		await _frames(5)
+	if c.found_count() < Ads.FOUND_MIN:
+		_check(ads.calls.is_empty() and not ui.rows.has(ui.REPORT), "광고: %d종을 찾기 전에는 아무것도 부르지 않는다 %s" % [Ads.FOUND_MIN, ads.calls])
+	for sp in main.db.list:
+		if c.found_count() < Ads.FOUND_MIN:
+			c.see(sp["id"], Collection.today())
+	# 펼칠 때 아직 안 온 배너는 그 번에는 보이지 않는다
+	ads.load_sec = 1.0
+	await _open_bag(vs)
+	await open_dex.call()
+	_check(dex.is_open() and not ads.has_banner(vs), "광고: 도감을 펼칠 때 배너가 아직 안 왔다 %s" % str(ads.calls))
+	_check(ads.started and ads.calls.is_empty(), "광고: 손을 대고 있던 바로 뒤에는 켜지 않고 기다린다 %s" % str(ads.calls))
+	await _until(func() -> bool: return ads.has_banner(vs) and ads.has_reward(), 8.0)
+	_check(ads.calls.has("rules") and ads.calls.find("rules") < mini(ads.calls.find("banner"), ads.calls.find("reward")), "광고: 등급은 첫 광고를 부르기 전에 넣는다 %s" % str(ads.calls))
+	await _frames(3)
+	_check(ads.has_banner(vs) and not dex.ad_band.visible and not ads.box.visible, "광고: 보는 중에 온 배너는 띄우지 않는다")
+	await _click(dex.band_back.get_center())
+	await _click(ui.gear_center())
+	await _wait(0.3)
+	_check(ui.is_open() and ui.rows.has(ui.REPORT), "광고: 설정에 '광고 신고'가 있다")
+	await back.call()
+	# 다시 펼치면 띠가 있고, 목록은 띠 위에서 끝난다
+	ads.load_sec = FakeAds.LOAD_SEC
+	await open_dex.call()
+	var ad := ads.box.get_global_rect()
+	var band: Rect2 = dex.ad_band.get_global_rect()
+	var list: Rect2 = dex.scroll.get_global_rect()
+	_check(dex.ad_band.visible and ads.box.visible and ad.size == ads.banner_px, "광고: 다시 펼치면 띠에 배너가 보인다 %s" % str(ad))
+	_check(ad.size.x <= ceilf(Ads.WIDE_DP * App.density()) and absf(ad.get_center().x - vs.x * 0.5) <= App.density(), "광고: 배너는 %ddp를 넘지 않고 화면 가운데에 있다 %s" % [Ads.WIDE_DP, str(ad)])
+	_check(ad.position.y >= band.position.y + AdBand.ROWS * dex.u and ad.end.y <= vs.y - maxf(UiStyle.insets().w, UiStyle.dp(AdBand.LOW_DP, App.density())),
+			"광고: 배너는 띠의 천 아래, 홈 막대 위에 있다 (띠 %s, 배너 %s)" % [str(band), str(ad)])
+	_check(list.end.y <= band.position.y and ad.position.y - list.end.y >= UiStyle.dp(8, App.density()), "광고: 누를 수 있는 것과 배너가 8dp 넘게 떨어져 있다 (목록 끝 %.0f)" % list.end.y)
+	dex.scroll.scroll_vertical = 100000
+	await _frames(2)
+	_check(dex.grid.get_child(-1).get_global_rect().end.y <= band.position.y, "광고: 끝까지 내리면 마지막 칸이 띠 위로 올라온다")
+	dex.scroll.scroll_vertical = 0
+	await _click(band.position + Vector2(vs.x * 0.5, AdBand.ROWS * dex.u * 0.5))
+	_check(dex.is_open() and not dex.page_open(), "광고: 띠를 눌러도 아무 일이 없다")
+	# 단서 쪽의 단추: 중간에 닫으면 주지 않고, 끝까지 보면 색이 드러난다
+	await _open_page(false)
+	await _until(func() -> bool: return dex.page.has("watch"), 3.0)
+	if not dex.page.has("watch"):
+		_fail("광고: 단서 쪽에 단추가 없다")
+		return
+	_check(_on_page("watch").y < band.position.y - 12 * dex.u, "광고: 단추는 쪽을 내리지 않아도 보인다")
+	var id: String = dex.page_sp["id"]
+	var found := c.found_count()
+	ads.skip = true
+	await _click(_on_page("watch"))
+	_check(ads.full.visible and AudioServer.is_bus_mute(0), "광고: 단추를 누르면 광고가 뜨고, 그동안 게임 소리가 없다")
+	await _until(func() -> bool: return dex.watching == "", 5.0)
+	_check(not AudioServer.is_bus_mute(0) and not c.has_peeked(id) and dex.page.has("watch"), "광고: 중간에 닫으면 색을 주지 않고 단추는 그대로다")
+	ads.skip = false
+	await _click(_on_page("watch"))   # 다음 것을 아직 받는 중이면 조금 기다렸다가 띄운다
+	await _until(func() -> bool: return ads.full.visible, 3.0)
+	OS.set_environment(main.sound.OTHERS, "1")   # 광고 창이 뜨면 게임은 멈췄다가, 닫으면 돌아온다
+	for what: int in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_RESUMED]:
+		main.propagate_notification(what)
+	OS.set_environment(main.sound.OTHERS, "")
+	_check(ads.full.visible and not main.sound.others, "광고: 닫고 돌아올 때 나는 소리를 다른 앱의 음악으로 알지 않는다")
+	await _until(func() -> bool: return is_instance_valid(dex.unveil), 5.0)
+	_check(c.has_peeked(id) and is_instance_valid(dex.unveil) and not dex.page.has("watch"), "광고: 끝까지 보면 단추가 없어지고 색이 퍼진다")
+	var saved := Collection.new()
+	saved.load_file(c.path)
+	_check(saved.has_peeked(id) and not c.is_found(id) and c.found_count() == found, "광고: 색을 본 것은 바로 저장되고, 찾은 새로 치지 않는다")
+	await _until(func() -> bool: return dex.unveil == null, 3.0)
+	_check(dex.unveil == null and dex.watch_look == "after", "광고: 색이 다 퍼지면 단추 자리에 한 줄이 나온다")
+	# 띄우지 못하면 그렇게 적는다. 쪽을 벗어나면 처음으로 돌아간다
+	await back.call()
+	await _open_page(false)
+	await _until(func() -> bool: return dex.page.has("watch"), 3.0)
+	_check(dex.page_sp["id"] != id and dex.page.has("watch"), "광고: 다른 새의 단서 쪽에도 단추가 있다")
+	ads.fails = PackedStringArray(["show"])
+	await _click(_on_page("watch"))
+	await _until(func() -> bool: return dex.watch_failed, 3.0)
+	_check(dex.watch_look == "failed" and not dex.page.has("watch") and not AudioServer.is_bus_mute(0) and not c.has_peeked(dex.page_sp["id"]), "광고: 띄우지 못하면 단추의 글이 바뀌고 눌리지 않는다")
+	ads.fails = PackedStringArray()
+	await back.call()
+	_check(not dex.page_open() and not dex.watch_failed, "광고: 쪽을 벗어나면 못 띄운 표시가 사라진다")
+	# 사진을 크게 보는 동안 광고는 숨고 띠는 남는다. 인화지로 연 쪽에는 띠가 없다
+	await _open_page()
+	dex.show_page("photos")
+	await _frames(2)
+	var slots := Shot.SLOTS.filter(func(s: String) -> bool: return dex.photos[s].visible)
+	if slots.is_empty():
+		_fail("광고: 사진이 있는 새가 없어 크게 본 사진을 시험하지 못했다")
+		return
+	dex.show_view(slots[0])
+	await _wait(0.4)
+	var big: Rect2 = dex.view_pic.get_global_rect().merge(dex.view_save.get_global_rect())
+	_check(dex.view_open() and not ads.box.visible and dex.ad_band.visible and big.end.y <= band.position.y, "광고: 사진을 크게 보면 배너만 숨고, 사진은 띠 위에 있다 (%s)" % str(big))
+	await back.call()
+	await _wait(dex.AD_REST * 0.5)
+	_check(not dex.view_open() and not ads.box.visible, "광고: 크게 본 사진을 닫자마자는 배너가 없다")
+	await _wait(dex.AD_REST)
+	_check(ads.box.visible, "광고: 조금 뒤에 배너가 돌아온다")
+	var sp: Dictionary = dex.page_sp
+	await back.call()
+	await back.call()
+	_check(not dex.is_open() and not ads.box.visible, "광고: 도감을 덮으면 배너도 없다")
+	await back.call()
+	await _until(func() -> bool: return main.bag.is_closed(), 3.0)
+	dex.open_photo({"sp": sp, "slot": slots[0], "kept": true})
+	await _wait(0.3)
+	dex.hide_view()
+	await _wait(dex.AD_REST + 0.3)
+	_check(dex.page_open() and not dex.ad_band.visible and not ads.box.visible, "광고: 공원에서 인화지로 연 쪽에는 띠가 없다")
+	await back.call()
+	_check(not dex.is_open() and main.bag.is_closed(), "광고: 공원으로 돌아온다")
 	main.sound.played.clear()
 
 
@@ -1091,6 +1444,13 @@ func _swipe(from: Vector2, by: Vector2, sec := 0.12) -> void:
 		done = u
 	_press(from + by, false)
 	await _frames(3)
+
+
+## 도감의 쪽이 제자리로 다 미끄러질 때까지 기다린다. 한 장면에 나아가는 만큼이 정해져 있어서(FLIP_STEP) PC가 바쁘면 더 걸린다.
+func _slid() -> void:
+	await _frames(2)   # 손을 뗀 것이 들어갈 때까지
+	await _until(func() -> bool: return main.dex_ui.flip_t >= 1.0, 3.0)
+	await _frames(1)
 
 
 ## hold: 떼기 전에 멈추는 프레임, canceled: 떼는 대신 폰이 손짓을 가져간다.

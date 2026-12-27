@@ -11,8 +11,8 @@ func test_names_are_safe_png_names() -> void:
 func test_save_keeps_only_the_last_picture() -> void:
 	var img := Image.create_empty(6, 4, false, Image.FORMAT_RGBA8)
 	img.fill(Color.RED)
-	var first := Share.save(img, "시험 하나")
-	var path := Share.save(img, "시험 둘.png")
+	var first := Share.save(img.save_png_to_buffer(), "시험 하나")
+	var path := Share.save(img.save_png_to_buffer(), "시험 둘.png")
 	check(path.ends_with("시험 둘.png") and FileAccess.file_exists(path), "남긴 자리를 돌려준다: %s" % path)
 	check(not FileAccess.file_exists(first), "앱 폴더에는 마지막 한 장만 둔다")
 	eq(Image.load_from_file(path).get_size(), Vector2i(6, 4), "크기가 그대로")
@@ -21,4 +21,4 @@ func test_save_keeps_only_the_last_picture() -> void:
 
 func test_pc_cannot_send() -> void:
 	check(not Share.can_send(), "PC에는 공유 창이 없다")
-	check(not Share.send(Image.create_empty(2, 2, false, Image.FORMAT_RGBA8), "x.png", "보내기"), "보내지 못하면 false")
+	check(not Share.send(PackedByteArray([1]), "x.png", "보내기"), "보내지 못하면 false")

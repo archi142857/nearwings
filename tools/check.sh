@@ -18,14 +18,14 @@ py tools/perch_check.py | tail -n 5
 # 자체 시험: 가상 화면에서 입력을 흉내 내 가방 여닫기·카메라·셔터·배경 벌·뷰파인더·도감·뒤로 가기를 해 본다 (벌 세 가지를 다 거친다)
 # 태블릿은 세로로 시작해 가로로 돌려 본다(벌이 바뀌고 앉은 새를 다시 앉힌다)
 # 폰은 로딩 화면을 띄운 채 시작해서 눌러 넘기기부터 해 본다. 노치와 홈 막대가 있는 폰으로 친다
-# 소리는 기본으로 켜져 있고, 태블릿 세로는 소리를 끈 채 해 본다
+# 소리는 기본으로 켜져 있고, 태블릿 세로는 소리를 끈 채 해 본다. 광고는 가짜로 해 본다(--ads)
 DEVS=("1080x2400 2.625 portrait --splash_live --safe=59,34" "2400x2160 2.625 square" "1600x2560 2.0 portrait --rotate --sound=0" "2560x1600 2.0 landscape")
 LOGS="$(mktemp -d)"
 trap 'rm -rf "$LOGS"' EXIT
 for i in "${!DEVS[@]}"; do
   set -- ${DEVS[$i]}
   py tools/godot_run.py --rendering-driver opengl3 --audio-driver Dummy --resolution "$1" -- --density="$2" --seed=7 --prewarm --hour=12 \
-    --fresh --save="user://selftest_$i.json" --expect_set="$3" "${@:4}" --selftest >"$LOGS/$i" 2>&1 &
+    --fresh --save="user://selftest_$i.json" --expect_set="$3" "${@:4}" --ads --selftest >"$LOGS/$i" 2>&1 &
   (( (i + 1) % JOBS )) || wait
 done
 wait

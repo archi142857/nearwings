@@ -73,9 +73,13 @@ def load(habitat: Path):
     species = json.loads((GAME / "data" / "species.json").read_text(encoding="utf-8"))
     species = species["species"] if isinstance(species, dict) else species
     life = json.loads((GAME / "data" / "life.json").read_text(encoding="utf-8"))["species"]
-    for sp in species:
+    birds = GAME / "assets" / "birds"
+    for sp in list(species):   # 철마다 모습이 다른 새는 모습마다 따로 본다
         sp["night_on"] = life.get(sp["id"], {}).get("night_on", [])
-        birds = GAME / "assets" / "birds"
+        for look, at in life.get(sp["id"], {}).get("looks", {}).items():
+            if "acts" in at:
+                species.append({**sp, "id": f"{sp['id']}-{look}", "ko": f"{sp['ko']}({look})", "feet_x": at["feet_x"], "feet_row": at["feet_row"]})
+    for sp in species:
         sp["stand"] = png_size(birds / f"{sp['id']}.png")
         sp["ahead"] = abs(sp["stand"][0] / 2 - sp["feet_x"])   # 두 발의 가운데가 그림 가운데에서 벗어난 칸 (species_db.gd feet_ahead)
         swim = birds / f"{sp['id']}_swim.png"
@@ -228,7 +232,7 @@ def check(habitat: Path) -> int:
         everywhere = [sp["ko"] for sp in species if not spots(sp, sets[s]["perches"], r, rng)]
         print(f"  {LABEL[s]} {size[0]}×{size[1]}: x {r[0]:.0f}~{r[2]:.0f}, y {r[1]:.0f}~{r[3]:.0f}"
               f" ({(r[2] - r[0]) / size[0] * 100:.0f}%×{(r[3] - r[1]) / size[1] * 100:.0f}%)"
-              + (f", 이 안에 자리가 없는 종: {', '.join(everywhere)}" if everywhere else f", {len(species)}종 모두 자리 있음"))
+              + (f", 이 안에 자리가 없는 종: {', '.join(everywhere)}" if everywhere else f", {len(species)}가지 모두 자리 있음"))
     if DRAW:
         draw(habitat, sets, safe, DRAW)
     return bad

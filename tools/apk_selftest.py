@@ -40,7 +40,7 @@ def extract(package: str, out: Path) -> int:
 def selftest(name: str) -> tuple[bool, list[str]]:
     size, density, extra = RUNS[name]
     r = godot_run.run(["--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", size, "--", f"--density={density}",
-                       "--seed=7", "--prewarm", "--hour=12", "--fresh", f"--save=user://apk_selftest_{size}.json", *extra, "--selftest"])
+                       "--seed=7", "--prewarm", "--hour=12", "--fresh", f"--save=user://apk_selftest_{size}.json", *extra, "--ads", "--selftest"])
     lines = [s for s in r.stdout.splitlines() if "자체 시험" in s or (re.match("ERROR|SCRIPT ERROR", s) and not re.search("alsa|audio", s, re.I))]
     return len(lines) == 1 and "자체 시험 통과" in lines[0], lines
 
