@@ -15,7 +15,8 @@ extends RefCounted
 ##     "met": 그 종을 찍은 적이 있는 시간대와 계절들(0.2.2). 칸의 사진이 바뀌어도 줄지 않는다. 없으면 칸에 남은 사진으로 채운다
 ##   맨 위 "bingo": {"card": 판 번호, "done": [아홉 칸], "lines": 지금까지 채운 줄, "full": 다 채운 판},
 ##   "stickers": {스티커: 붙인 날}, "cover": 고른 표지 색(Covers), "tips": 이미 본 안내들,
-##   "goals_new": 도감의 '목표'에 아직 안 본 것(채운 줄, 스티커, 표지 색)이 있다
+##   "goals_new": 도감의 '목표'에 아직 안 본 것(채운 줄, 스티커, 표지 색)이 있다,
+##   "peeked": 광고를 보고 색을 미리 본 새들(0.2.4). 아직 못 찾은 새의 단서 쪽에서 그림자 대신 제 색으로 보인다
 
 const SCHEMA := 3
 const DEFAULT_PATH := "user://save.json"
@@ -29,6 +30,7 @@ var stickers := {}
 var cover := Covers.PLAIN
 var tips: Array[String] = []
 var goals_new := false
+var peeked: Array[String] = []
 var unsaved := false         # 마지막 저장이 안 됐다 (저장 공간이 꽉 찼을 때)
 
 
@@ -43,6 +45,7 @@ func _clear() -> void:
 	cover = Covers.PLAIN
 	tips = []
 	goals_new = false
+	peeked = []
 
 
 static func new_bingo(card: int, lines := 0, full := 0) -> Dictionary:
@@ -115,6 +118,10 @@ func _load_extras(parsed: Dictionary) -> void:
 	if parsed.get("tips") is Array:
 		for t in parsed["tips"]:
 			tips.append(String(t))
+	if parsed.get("peeked") is Array:
+		for id in parsed["peeked"]:
+			if id is String:
+				peek(ALIASES.get(id, id))
 
 
 static func _read_slots(v: Variant) -> Dictionary:
@@ -153,7 +160,7 @@ func _merge(id: String, rec: Dictionary) -> void:
 
 ## 적지 못했으면 false이고 앞의 기록은 그대로다. 늘 전부를 적으므로, 다음에 적히면 그사이의 것도 다 남는다.
 func save() -> bool:
-	unsaved = not SafeFile.write_json(path, {"schema": SCHEMA, "species": species, "bingo": bingo, "stickers": stickers, "cover": cover, "tips": tips, "goals_new": goals_new})
+	unsaved = not SafeFile.write_json(path, {"schema": SCHEMA, "species": species, "bingo": bingo, "stickers": stickers, "cover": cover, "tips": tips, "goals_new": goals_new, "peeked": peeked})
 	return not unsaved
 
 
@@ -391,6 +398,16 @@ func choose_cover(id: String) -> bool:
 		return false
 	cover = id
 	return true
+
+
+## 아직 못 찾은 새의 색을 미리 봤다. 찾은 것으로 치지 않는다.
+func peek(id: String) -> void:
+	if not id in peeked:
+		peeked.append(id)
+
+
+func has_peeked(id: String) -> bool:
+	return id in peeked
 
 
 ## 그 안내를 아직 안 봤으면 본 것으로 적고 true.

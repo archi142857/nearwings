@@ -73,14 +73,15 @@ func run(main_node: Node) -> void:
 	App.rng.state = dice   # 뒤의 시험이 늘 같은 새로 돌게
 	_check(with_loner == 0 and without > 0, "혼자 지내는 새가 와 있으면 같은 종은 또 안 온다 (%d번, 없을 때 %d번)" % [with_loner, without])
 
-	# 2-1. 기본 화면의 뒤로 가기는 바로 끝내지 않고 한 번 알린다. 뒤로 단추를 누르고 있어서 되풀이된 것으로도 끝내지 않는다
+	# 2-1. 기본 화면의 뒤로 가기는 바로 끝내지 않고 한 번 알린다
+	var left := [0]
+	main.leave = func() -> void: left[0] += 1
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _wait(0.3)
-	_check(main.back_left > 0.0 and main.notice.busy, "뒤로 가기: 한 번은 알리기만 한다")
+	_check(main.back_left > 0.0 and main.notice.busy and left[0] == 0, "뒤로 가기: 한 번은 알리기만 한다")
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
-	_check(main.quit_left > 0.0, "뒤로 가기: 한 번 더 누르면 끝낸다")
-	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
-	_check(main.quit_left == 0.0, "뒤로 가기: 단추를 누르고 있으면 끝내지 않는다")
+	_check(left[0] == 1, "뒤로 가기: 한 번 더 누르면 끝낸다")
+	main.leave = App.quit
 	main.back_left = 0.0
 
 	# 3. 옆으로 밀거나 조금만 위로 밀면 장면은 그대로고 가방도 닫힌 채다
@@ -617,6 +618,8 @@ func run(main_node: Node) -> void:
 	_check(not dex.is_open() and bag.is_open(), "'‹ 가방'을 누르면 도감을 덮는다")
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
+	if main.ads is FakeAds:
+		await _ads(vs)
 
 	# 15. (--rotate) 화면을 돌리면 벌과 가방 배치를 다시 고르고, 앉아 있던 새는 새 장면 안에 다시 앉는다
 	if App.args.has("rotate"):
@@ -795,6 +798,10 @@ func _settings() -> void:
 	_check(_world_hz() > 15000.0, "설정: 열어 둔 동안에는 가방 속이어도 먹먹하지 않다 (%.0f Hz)" % _world_hz())
 	var bars_end: float = main.view_px.x - at.call("music", ui.bar_x + 96.0).x
 	_check(bars_end >= UiStyle.dp(40, App.density()), "설정: 막대 끝이 화면 옆 '뒤로' 쓸기 자리 밖이다 (%d화소)" % int(bars_end))
+	main.sound.others = true
+	main.sound._refresh()
+	await _click(at.call("music", ui.bar_x + (roundi(App.pref("music") * Prefs.STEPS) - 0.7) * ui.bar_step))
+	_check(App.pref("music") == 1.0 and not main.sound.others and main.sound.music.on == sound_on, "설정: 다른 앱의 음악 때문에 쉬던 음악은 지금 크기를 다시 눌러도 켜진다 (%s)" % App.pref("music"))
 	await _click(at.call("music", ui.bar_x - 4.0))
 	_check(App.pref("music") == 0.0, "설정: 첫 막대 왼쪽을 누르면 0 (%s)" % App.pref("music"))
 	await _drag(at.call("sfx", ui.bar_x + 95.0), Vector2(-50.0 * ui.u, 0.0))
@@ -822,7 +829,7 @@ func _settings() -> void:
 		await _click(pick.call(Texts.LANGUAGES.keys().find(id)))
 		await _frames(2)
 		_check(App.pref("language") == id and Texts.current() == id, "설정: 언어를 %s로 바꾼다 (%s)" % [Texts.LANGUAGES[id], Texts.current()])
-		_check(main.bag.tag_en.is_empty() == (id == "ko"), "설정: 가방 이름표도 %s다" % Texts.LANGUAGES[id])
+		_check((main.bag.items["camera"]["tag"].texture.resource_path != "") == (id == "ko"), "설정: 가방 이름표도 %s다" % Texts.LANGUAGES[id])   # 한국어 이름표만 파일로 있다
 	_check(main.bag.base_img != label, "설정: 가방 그림을 다시 읽었다")
 	await _click(pick.call(0))
 	_check(App.pref("language") == "", "설정: 기기 언어를 다시 따른다")
@@ -843,6 +850,7 @@ func _settings() -> void:
 		await _drag(Vector2(main.view_px.x - 2.0, on_row.call(id).y), Vector2(-main.view_px.x * 0.4, 0.0))
 	_check(App.prefs.values == kept, "설정: 화면 옆 끝에서 민 것으로는 아무것도 바뀌지 않는다 %s" % str(App.prefs.values))
 	await bring.call("version")
+	_check(App.args.has("ui") or main.debug_ui.root == null, "설정: 시험용 표시는 켜기 전에는 만들지 않는다")
 	for on in [true, false]:
 		for i in ui.TAPS:
 			await _click(on_row.call("version"))
@@ -883,10 +891,9 @@ func _settings() -> void:
 		main.propagate_notification(NOTIFICATION_APPLICATION_RESUMED)
 		await _wait(0.7)
 		_check(not main.sound.music.park.playing and main.sound.ambience.loops["amb_urban_river_park_bed"].playing, "소리: 듣던 음악이 있으면 우리 음악만 쉰다")
-		App.set_pref("music", 0.9)
+		main.sound.wake_music()
 		await _wait(0.2)
-		_check(main.sound.music.park.playing, "소리: 음악 크기를 만지면 다시 튼다")
-		App.set_pref("music", 1.0)
+		_check(main.sound.music.park.playing, "소리: 설정에서 음악 막대를 누르면 다시 튼다")
 		OS.set_environment(main.sound.OTHERS, "")
 	App.buzzed.clear()
 
@@ -897,7 +904,7 @@ func _open_page(found := true, plate := false) -> void:
 	var pick := -1
 	for i in main.db.list.size():
 		var id: String = main.db.list[i]["id"]
-		if plate and main.db.list[i]["plate"] == "":
+		if plate and main.db.list[i]["plate"] == "" or not found and main.collection.has_peeked(id):
 			continue
 		if main.collection.is_found(id) == found and (pick < 0 or (main.collection.has_photo(id) and not main.collection.has_photo(main.db.list[pick]["id"]))):
 			pick = i
@@ -1025,6 +1032,8 @@ func _dex_pages(vs: Vector2) -> void:
 		_check_true_size("크게 본 사진", [dex.view_pic])
 		var paper: Rect2 = dex.view_pic.get_global_rect()
 		_check(dex.view_open() and Rect2(Vector2.ZERO, vs).encloses(paper), "사진을 누르면 화면 안에 크게 보인다 %s" % str(paper))
+		var blank: Rect2 = dex.view_paper.get_global_rect()
+		_check(blank == Rect2(0.0, dex.page_band.get_global_rect().end.y, vs.x, dex.floor_y - blank.position.y), "크게 본 사진 뒤로 쪽의 글이 비치지 않는다 %s" % str(blank))
 		var save: Rect2 = dex.view_save.get_global_rect()
 		_check(dex.view_save.visible and Rect2(Vector2.ZERO, vs).encloses(save) and not save.intersects(paper), "'저장' 단추가 사진 아래 화면 안에 있다 %s" % str(save))
 		await _click(save.get_center())
@@ -1126,6 +1135,130 @@ func _dex_pages(vs: Vector2) -> void:
 	await _click(dex.tabs.global_position + Vector2(Rect2(dex.tab_rects[0]).get_center().x, Rect2(dex.tab_rects[0]).end.y) * dex.u + Vector2(0.0, beside))
 	await _frames(3)
 	_check(dex.tab == "birds" and dex.grid.visible, "'새'를 누르면 격자로 돌아온다")
+	main.sound.played.clear()
+
+
+## 도감의 광고 (--ads: 가짜 광고). 다섯 종을 찾기 전에는 아무것도 부르지 않는다. 그 뒤에는 도감을 펼칠 때 이미 와 있는 배너만 띠에 보이고,
+## 단서 쪽의 단추로 광고를 끝까지 보면 그 새의 색이 드러난다. 닫힌 가방에서 시작해 그대로 끝난다.
+func _ads(vs: Vector2) -> void:
+	var dex: CanvasLayer = main.dex_ui
+	var ui: CanvasLayer = main.settings_ui
+	var c: Collection = main.collection
+	var ads: FakeAds = main.ads
+	var back := func() -> void:
+		main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+		await _frames(3)
+	var open_dex := func() -> void:
+		await _click(main.bag.item_center("dogam"))
+		await _frames(5)
+	if c.found_count() < Ads.FOUND_MIN:
+		_check(ads.calls.is_empty() and not ui.rows.has(ui.REPORT), "광고: %d종을 찾기 전에는 아무것도 부르지 않는다 %s" % [Ads.FOUND_MIN, ads.calls])
+	for sp in main.db.list:
+		if c.found_count() < Ads.FOUND_MIN:
+			c.see(sp["id"], Collection.today())
+	# 펼칠 때 아직 안 온 배너는 그 번에는 보이지 않는다
+	ads.load_sec = 1.0
+	await _open_bag(vs)
+	await open_dex.call()
+	_check(dex.is_open() and not ads.has_banner(vs), "광고: 도감을 펼칠 때 배너가 아직 안 왔다 %s" % str(ads.calls))
+	_check(ads.started and ads.calls.is_empty(), "광고: 손을 대고 있던 바로 뒤에는 켜지 않고 기다린다 %s" % str(ads.calls))
+	await _until(func() -> bool: return ads.has_banner(vs) and ads.has_reward(), 8.0)
+	_check(ads.calls.has("rules") and ads.calls.find("rules") < mini(ads.calls.find("banner"), ads.calls.find("reward")), "광고: 등급은 첫 광고를 부르기 전에 넣는다 %s" % str(ads.calls))
+	await _frames(3)
+	_check(ads.has_banner(vs) and not dex.ad_band.visible and not ads.box.visible, "광고: 보는 중에 온 배너는 띄우지 않는다")
+	await _click(dex.band_back.get_center())
+	await _click(ui.gear_center())
+	await _wait(0.3)
+	_check(ui.is_open() and ui.rows.has(ui.REPORT), "광고: 설정에 '광고 신고'가 있다")
+	await back.call()
+	# 다시 펼치면 띠가 있고, 목록은 띠 위에서 끝난다
+	ads.load_sec = FakeAds.LOAD_SEC
+	await open_dex.call()
+	var ad := ads.box.get_global_rect()
+	var band: Rect2 = dex.ad_band.get_global_rect()
+	var list: Rect2 = dex.scroll.get_global_rect()
+	_check(dex.ad_band.visible and ads.box.visible and ad.size == ads.banner_px, "광고: 다시 펼치면 띠에 배너가 보인다 %s" % str(ad))
+	_check(ad.size.x <= ceilf(Ads.WIDE_DP * App.density()) and absf(ad.get_center().x - vs.x * 0.5) <= App.density(), "광고: 배너는 %ddp를 넘지 않고 화면 가운데에 있다 %s" % [Ads.WIDE_DP, str(ad)])
+	_check(ad.position.y >= band.position.y + AdBand.ROWS * dex.u and ad.end.y <= vs.y - maxf(UiStyle.insets().w, UiStyle.dp(AdBand.LOW_DP, App.density())),
+			"광고: 배너는 띠의 천 아래, 홈 막대 위에 있다 (띠 %s, 배너 %s)" % [str(band), str(ad)])
+	_check(list.end.y <= band.position.y and ad.position.y - list.end.y >= UiStyle.dp(8, App.density()), "광고: 누를 수 있는 것과 배너가 8dp 넘게 떨어져 있다 (목록 끝 %.0f)" % list.end.y)
+	dex.scroll.scroll_vertical = 100000
+	await _frames(2)
+	_check(dex.grid.get_child(-1).get_global_rect().end.y <= band.position.y, "광고: 끝까지 내리면 마지막 칸이 띠 위로 올라온다")
+	dex.scroll.scroll_vertical = 0
+	await _click(band.position + Vector2(vs.x * 0.5, AdBand.ROWS * dex.u * 0.5))
+	_check(dex.is_open() and not dex.page_open(), "광고: 띠를 눌러도 아무 일이 없다")
+	# 단서 쪽의 단추: 중간에 닫으면 주지 않고, 끝까지 보면 색이 드러난다
+	await _open_page(false)
+	await _until(func() -> bool: return dex.page.has("watch"), 3.0)
+	if not dex.page.has("watch"):
+		_fail("광고: 단서 쪽에 단추가 없다")
+		return
+	_check(_on_page("watch").y < band.position.y - 12 * dex.u, "광고: 단추는 쪽을 내리지 않아도 보인다")
+	var id: String = dex.page_sp["id"]
+	var found := c.found_count()
+	ads.skip = true
+	await _click(_on_page("watch"))
+	_check(ads.full.visible and AudioServer.is_bus_mute(0), "광고: 단추를 누르면 광고가 뜨고, 그동안 게임 소리가 없다")
+	await _until(func() -> bool: return dex.watching == "", 5.0)
+	_check(not AudioServer.is_bus_mute(0) and not c.has_peeked(id) and dex.page.has("watch"), "광고: 중간에 닫으면 색을 주지 않고 단추는 그대로다")
+	ads.skip = false
+	await _click(_on_page("watch"))   # 다음 것을 아직 받는 중이면 조금 기다렸다가 띄운다
+	await _until(func() -> bool: return ads.full.visible, 3.0)
+	OS.set_environment(main.sound.OTHERS, "1")   # 광고 창이 뜨면 게임은 멈췄다가, 닫으면 돌아온다
+	for what: int in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_RESUMED]:
+		main.propagate_notification(what)
+	OS.set_environment(main.sound.OTHERS, "")
+	_check(ads.full.visible and not main.sound.others, "광고: 닫고 돌아올 때 나는 소리를 다른 앱의 음악으로 알지 않는다")
+	await _until(func() -> bool: return is_instance_valid(dex.unveil), 5.0)
+	_check(c.has_peeked(id) and is_instance_valid(dex.unveil) and not dex.page.has("watch"), "광고: 끝까지 보면 단추가 없어지고 색이 퍼진다")
+	var saved := Collection.new()
+	saved.load_file(c.path)
+	_check(saved.has_peeked(id) and not c.is_found(id) and c.found_count() == found, "광고: 색을 본 것은 바로 저장되고, 찾은 새로 치지 않는다")
+	await _until(func() -> bool: return dex.unveil == null, 3.0)
+	_check(dex.unveil == null and dex.watch_look == "after", "광고: 색이 다 퍼지면 단추 자리에 한 줄이 나온다")
+	# 띄우지 못하면 그렇게 적는다. 쪽을 벗어나면 처음으로 돌아간다
+	await back.call()
+	await _open_page(false)
+	await _until(func() -> bool: return dex.page.has("watch"), 3.0)
+	_check(dex.page_sp["id"] != id and dex.page.has("watch"), "광고: 다른 새의 단서 쪽에도 단추가 있다")
+	ads.fails = PackedStringArray(["show"])
+	await _click(_on_page("watch"))
+	await _until(func() -> bool: return dex.watch_failed, 3.0)
+	_check(dex.watch_look == "failed" and not dex.page.has("watch") and not AudioServer.is_bus_mute(0) and not c.has_peeked(dex.page_sp["id"]), "광고: 띄우지 못하면 단추의 글이 바뀌고 눌리지 않는다")
+	ads.fails = PackedStringArray()
+	await back.call()
+	_check(not dex.page_open() and not dex.watch_failed, "광고: 쪽을 벗어나면 못 띄운 표시가 사라진다")
+	# 사진을 크게 보는 동안 광고는 숨고 띠는 남는다. 인화지로 연 쪽에는 띠가 없다
+	await _open_page()
+	dex.show_page("photos")
+	await _frames(2)
+	var slots := Shot.SLOTS.filter(func(s: String) -> bool: return dex.photos[s].visible)
+	if slots.is_empty():
+		_fail("광고: 사진이 있는 새가 없어 크게 본 사진을 시험하지 못했다")
+		return
+	dex.show_view(slots[0])
+	await _wait(0.4)
+	var big: Rect2 = dex.view_pic.get_global_rect().merge(dex.view_save.get_global_rect())
+	_check(dex.view_open() and not ads.box.visible and dex.ad_band.visible and big.end.y <= band.position.y, "광고: 사진을 크게 보면 배너만 숨고, 사진은 띠 위에 있다 (%s)" % str(big))
+	await back.call()
+	await _wait(dex.AD_REST * 0.5)
+	_check(not dex.view_open() and not ads.box.visible, "광고: 크게 본 사진을 닫자마자는 배너가 없다")
+	await _wait(dex.AD_REST)
+	_check(ads.box.visible, "광고: 조금 뒤에 배너가 돌아온다")
+	var sp: Dictionary = dex.page_sp
+	await back.call()
+	await back.call()
+	_check(not dex.is_open() and not ads.box.visible, "광고: 도감을 덮으면 배너도 없다")
+	await back.call()
+	await _until(func() -> bool: return main.bag.is_closed(), 3.0)
+	dex.open_photo({"sp": sp, "slot": slots[0], "kept": true})
+	await _wait(0.3)
+	dex.hide_view()
+	await _wait(dex.AD_REST + 0.3)
+	_check(dex.page_open() and not dex.ad_band.visible and not ads.box.visible, "광고: 공원에서 인화지로 연 쪽에는 띠가 없다")
+	await back.call()
+	_check(not dex.is_open() and main.bag.is_closed(), "광고: 공원으로 돌아온다")
 	main.sound.played.clear()
 
 

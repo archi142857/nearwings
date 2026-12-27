@@ -30,5 +30,6 @@ fi
 if [[ "${OS:-}" == "Windows_NT" ]]; then GRADLE_DIR="${NEARWINGS_GRADLE:-/d/nearwings-gradle}"; else GRADLE_DIR="${NEARWINGS_GRADLE:-$NEARWINGS_TOOLS/gradle}"; fi
 GRADLE_SDK="$GRADLE_DIR/sdk"
 if [[ "${OS:-}" == "Windows_NT" ]]; then GODOT_HOME="$GRADLE_DIR/godot-home/Godot"; else GODOT_HOME="$GRADLE_DIR/godot-home/godot"; fi
+ADS_DIR="$GRADLE_DIR/ads"                      # 광고 플러그인 (tools/build_aab.sh ads)
 SYMBOLS="$GRADLE_DIR/symbols/$GODOT_VERSION"   # 엔진의 함수 이름(네이티브 디버그 심볼). tools/aab_symbols.py가 AAB에 넣는다
 export BUNDLETOOL="$(native "$GRADLE_DIR/bundletool.jar")"   # tools/aab_check.py가 읽는다

@@ -9,6 +9,7 @@ extends RefCounted
 ##     넓으면 가방만 옆으로 늘인다(8칸 묶음, 무늬가 이어지는 곳에서).
 ##   - 넓은 화면(가로÷세로 0.75 이상: 폴더블 펼침, 태블릿 가로): 가방을 옆으로 늘이고 도구를 한 줄로 놓는다.
 ##     가방 높이는 화면의 절반쯤이 되게 안감 줄(12줄 묶음)을 더하거나 뺀다.
+##   - 이름표는 도구와 같이 줄이지만, 읽기 어려울 만큼 작아지는 창에서는 이름표만 화면의 다른 글과 같은 칸으로 그린다(tag_cell).
 ## 단위: '가방 칸' = 시안 5화소. 화면에서는 가방 한 칸 = 배경 s칸.
 
 const ROW_ASPECT := 0.75                 # 화면 가로÷세로가 이 이상이면 도구를 한 줄로
@@ -26,12 +27,15 @@ const FOCUS_FROM := 0.25                 # 바닥이 흐려지기 시작하는 s
 const FOCUS_TO := 0.85                   # 다 흐려지는 s
 
 
-## 화면(배경 칸)에 맞춘 배치. 결과:
+## 화면(배경 칸)에 맞춘 배치.
+##   tags: 이름표 그림의 크기 {도구: Vector2(이름표 칸)}. 언어마다 폭이 다르다. 없으면 한국어 이름표
+##   tag_cell: 이름표 한 칸을 이만큼(배경 칸)까지 키운다. 안감에 들어가고 서로 붙지 않는 만큼만
+## 결과:
 ##   row: 한 줄 배치인지, s: 가방 한 칸 = 배경 몇 칸, cols: 양쪽 늘임 구간마다 더한 8칸 묶음 수,
 ##   rows: 안감 늘임 구간마다 더한(음수면 뺀) 12줄 묶음 수 [Array], extra: 아래에 덧붙인 줄 수,
 ##   size: 가방 크기(가방 칸), open_pos / closed_pos: 가방 왼쪽 위(화면, 배경 칸), arrows_pos, arrows_size(배경 칸),
-##   items: [{id, art: Rect2, tag: Rect2}] 가방 왼쪽 위 기준(가방 칸)
-static func compute(view: Vector2, d: Dictionary) -> Dictionary:
+##   tag_k: 이름표 한 칸 = 가방 몇 칸, items: [{id, art: Rect2, tag: Rect2}] 가방 왼쪽 위 기준(가방 칸)
+static func compute(view: Vector2, d: Dictionary, tags := {}, tag_cell := 0.0) -> Dictionary:
 	var base := _vec(d["bag"]["size"])                     # 206×248
 	var lining: Dictionary = d["lining"]
 	var lining_rows := int(lining["bottom"]) - int(lining["top"]) + 1
@@ -42,14 +46,27 @@ static func compute(view: Vector2, d: Dictionary) -> Dictionary:
 	var s := 1.0
 	var rows_add := [0, 0, 0]
 	var vis_rows := 0.0
+	var tool_k := float(d["tool_cell_px"]) / DESIGN_PX
+	var tag_k := tool_k                                    # 시안: 도구와 같은 칸
+	var tag_rows := 0.0
+	var tag_cols := 0.0
+	for t in d["tools"]:
+		tag_rows = maxf(tag_rows, _tag_size(d, t, tags).y)
+		tag_cols += _tag_size(d, t, tags).x
 	if not row:
 		var s_h := minf(1.0, view.y / DESIGN_VIEW.y)
 		s = minf(s_h, minf(1.0, avail_w / base.x))
 		vis_rows = target / s
+		var lowest := 0.0                                  # 가장 아래 이름표의 윗변. 안감 끝에서 한 줄은 띄운다
+		for t in d["tools"]:
+			lowest = maxf(lowest, _piece_rect(d, t["tag"], _vec(d["bag"]["tl_px"]), Vector2.ZERO).position.y)
+		tag_k = maxf(tool_k, minf(tag_cell / s, (float(lining["bottom"]) - lowest) / tag_rows))
 	else:
-		var group_h := _row_group_height(d)
-		var need := float(lining["top"]) + group_h + 2.0 * ROW_MARGIN + FRONT_ROWS
-		s = minf(1.0, target / need)
+		var need := float(lining["top"]) + _art_height(d) + TAG_GAP + 2.0 * ROW_MARGIN + FRONT_ROWS   # 이름표를 뺀 높이
+		s = minf(1.0, target / (need + tag_rows * tool_k))
+		if tag_cell > tool_k * s:
+			s = minf(1.0, (target - tag_rows * tag_cell) / need)
+			tag_k = tag_cell / s
 		vis_rows = target / s
 		var want := vis_rows - float(lining["top"]) - FRONT_ROWS
 		var r := int(round((want - lining_rows) / float(d["stretch"]["row_period"])))
@@ -58,6 +75,8 @@ static func compute(view: Vector2, d: Dictionary) -> Dictionary:
 	var h0 := base.y + _sum(rows_add) * float(d["stretch"]["row_period"])
 	var extra := maxi(0, int(ceil(vis_rows - h0 - 0.001)))
 	var size := Vector2(base.x + 2.0 * cols * float(d["stretch"]["col_period"]), h0 + extra)
+	if row:   # 이름표 사이와 양옆도 위아래만큼 띄운다
+		tag_k = maxf(tool_k, minf(tag_k, (_inner(d, size).y - (d["tools"].size() + 1) * ROW_MARGIN) / tag_cols))
 	out["s"] = s
 	out["cols"] = cols
 	out["rows"] = rows_add
@@ -70,18 +89,27 @@ static func compute(view: Vector2, d: Dictionary) -> Dictionary:
 	var asz := _vec(ap["size"]) * float(ap["px_per_cell"]) / DESIGN_PX * s
 	out["arrows_size"] = asz
 	out["arrows_pos"] = Vector2((view.x - asz.x) * 0.5, out["closed_pos"].y - ARROW_GAP * s)
-	out["items"] = _row_items(d, size, rows_add) if row else _design_items(d, cols)
+	out["tag_k"] = tag_k
+	out["items"] = _row_items(d, size, rows_add, tags, tag_k) if row else _design_items(d, cols, tags, tag_k)
 	return out
 
 
 ## 시안 자리 그대로 (가방 왼쪽 위 기준, 가방 칸). 가방을 옆으로 늘인 만큼 가운데 쪽으로 민다.
-static func _design_items(d: Dictionary, cols: int) -> Array:
+## 이름표는 크기가 시안과 달라도 윗변과 가운데가 시안 자리다.
+static func _design_items(d: Dictionary, cols: int, tags: Dictionary, tag_k: float) -> Array:
 	var bag_tl := _vec(d["bag"]["tl_px"])
 	var shift := Vector2(cols * float(d["stretch"]["col_period"]), 0.0)
 	var out := []
 	for t in d["tools"]:
-		out.append({"id": t["id"], "art": _piece_rect(d, t["art"], bag_tl, shift), "tag": _piece_rect(d, t["tag"], bag_tl, shift)})
+		var was := _piece_rect(d, t["tag"], bag_tl, shift)
+		var tsz := _tag_size(d, t, tags) * tag_k
+		out.append({"id": t["id"], "art": _piece_rect(d, t["art"], bag_tl, shift), "tag": Rect2(was.get_center().x - tsz.x * 0.5, was.position.y, tsz.x, tsz.y)})
 	return out
+
+
+## 이름표 그림의 크기 (이름표 칸).
+static func _tag_size(d: Dictionary, t: Dictionary, tags: Dictionary) -> Vector2:
+	return tags.get(t["id"], _vec(d["pieces"][t["tag"]]["size"]))
 
 
 static func _piece_rect(d: Dictionary, key: String, bag_tl: Vector2, shift: Vector2) -> Rect2:
@@ -95,48 +123,50 @@ static func _piece_size(d: Dictionary, key: String) -> Vector2:
 	return _vec(p["size"]) * float(p["px_per_cell"]) / DESIGN_PX
 
 
-## 한 줄 배치의 도구 무리 높이: 가장 큰 그림 + 간격 + 가장 큰 이름표.
-static func _row_group_height(d: Dictionary) -> float:
-	var art_h := 0.0
-	var tag_h := 0.0
+## 가장 높은 도구 그림의 높이 (가방 칸).
+static func _art_height(d: Dictionary) -> float:
+	var h := 0.0
 	for t in d["tools"]:
-		art_h = maxf(art_h, _piece_size(d, t["art"]).y)
-		tag_h = maxf(tag_h, _piece_size(d, t["tag"]).y)
-	return art_h + TAG_GAP + tag_h
+		h = maxf(h, _piece_size(d, t["art"]).y)
+	return h
 
 
-## 한 줄 배치: 도감·쌍안경·카메라를 안감 안에 같은 간격으로, 그림 아랫변을 맞춰 놓는다.
-static func _row_items(d: Dictionary, size: Vector2, rows_add: Array) -> Array:
+## 도구를 놓을 수 있는 안감: (왼쪽 끝, 폭) (가방 칸).
+static func _inner(d: Dictionary, size: Vector2) -> Vector2:
+	var left := 0.0
+	for v in d["lining"]["left"]:
+		left = maxf(left, float(v))
+	var right := size.x - 1.0 - (float(d["bag"]["size"][0]) - 1.0 - _min(d["lining"]["right"]))
+	return Vector2(left + 2.0, right - left - 4.0)
+
+
+## 한 줄 배치: 도감·쌍안경·카메라를 안감 안에 같은 간격으로, 그림 아랫변을 맞춰 놓는다. 이름표가 그림보다 넓으면 이름표 폭으로 센다.
+static func _row_items(d: Dictionary, size: Vector2, rows_add: Array, tags: Dictionary, tag_k: float) -> Array:
 	var lining: Dictionary = d["lining"]
 	var top := float(lining["top"])
 	var bottom := float(lining["bottom"]) + _sum(rows_add) * float(d["stretch"]["row_period"])
-	var left := 0.0
-	for v in lining["left"]:
-		left = maxf(left, float(v))
-	var right := size.x - 1.0 - (float(d["bag"]["size"][0]) - 1.0 - _min(lining["right"]))
-	var inner_l := left + 2.0
-	var inner_r := right - 2.0
+	var inner := _inner(d, size)
 	var widths := []
 	var total := 0.0
-	var art_h := 0.0
+	var art_h := _art_height(d)
+	var tag_h := 0.0
 	for t in d["tools"]:
-		var w := _piece_size(d, t["art"]).x
+		var tsz := _tag_size(d, t, tags) * tag_k
+		var w := maxf(_piece_size(d, t["art"]).x, tsz.x)
 		widths.append(w)
 		total += w
-		art_h = maxf(art_h, _piece_size(d, t["art"]).y)
-	var gap := maxf(0.0, (inner_r - inner_l - total) / float(widths.size() + 1))
-	var group_h := _row_group_height(d)
-	var baseline := top + ((bottom - top + 1.0) - group_h) * 0.5 + art_h
-	var x := inner_l + gap
+		tag_h = maxf(tag_h, tsz.y)
+	var gap := maxf(0.0, (inner.y - total) / float(widths.size() + 1))
+	var baseline := top + ((bottom - top + 1.0) - (art_h + TAG_GAP + tag_h)) * 0.5 + art_h
+	var x := inner.x + gap
 	var out := []
 	for i in d["tools"].size():
 		var t: Dictionary = d["tools"][i]
 		var asz := _piece_size(d, t["art"])
-		var tsz := _piece_size(d, t["tag"])
-		var art := Rect2(Vector2(x, baseline - asz.y), asz)
-		var tag := Rect2(Vector2(art.get_center().x - tsz.x * 0.5, baseline + TAG_GAP), tsz)
-		out.append({"id": t["id"], "art": art, "tag": tag})
-		x += asz.x + gap
+		var tsz := _tag_size(d, t, tags) * tag_k
+		var mid: float = x + widths[i] * 0.5
+		out.append({"id": t["id"], "art": Rect2(mid - asz.x * 0.5, baseline - asz.y, asz.x, asz.y), "tag": Rect2(mid - tsz.x * 0.5, baseline + TAG_GAP, tsz.x, tsz.y)})
+		x += widths[i] + gap
 	return out
 
 

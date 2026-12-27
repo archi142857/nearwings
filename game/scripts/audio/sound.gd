@@ -20,7 +20,7 @@ var enabled := false
 var park_open := false     # 로딩 화면이 걷히기 시작했다 (그때부터 음악과 환경음이 커진다)
 var players := {}          # id → AudioStreamPlayer
 var waiting: Array[Dictionary] = []   # 조금 뒤에 틀 소리 {id, left}
-var others := false        # 다른 앱의 음악을 들으며 켰다: 환경음과 효과음만 내고 우리 음악은 틀지 않는다. 음악 크기를 만지면 튼다
+var others := false        # 다른 앱의 음악을 들으며 켰다: 환경음과 효과음만 내고 우리 음악은 틀지 않는다. 음악 크기를 만지면 튼다(wake_music)
 var listen := 0.0          # 설정 화면을 열어 소리를 또렷하게 들려주는 정도
 var clock := 0.0
 var last_at := {}          # id → 마지막으로 튼 때
@@ -97,10 +97,15 @@ func _refresh() -> void:
 	ambience.on = enabled and park_open and App.pref("ambience") > 0.0
 
 
-func _on_pref(key: String) -> void:
-	if key == "music":
-		others = false
-		music.end_rest()   # 오래 머물러 음악을 쉬는 중이면, 크기를 바꾸는 동안 들리게 다시 튼다
+func _on_pref(_key: String) -> void:
+	_refresh()
+
+
+## 설정에서 음악 막대를 눌렀다: 다른 앱의 음악 때문이든 오래 머물러서든, 쉬던 음악을 크기를 맞추는 동안 들리게 다시 튼다.
+## 막대가 이미 그 크기여서 값이 그대로여도 튼다.
+func wake_music() -> void:
+	others = false
+	music.end_rest()
 	_refresh()
 
 
@@ -192,7 +197,8 @@ func _notification(what: int) -> void:
 		for p: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
 			p.stream_paused = what == NOTIFICATION_APPLICATION_PAUSED
 	if what == NOTIFICATION_APPLICATION_RESUMED:
-		others = _others_playing()
+		if not main.ads.back_from_ad():   # 방금 본 광고의 소리를 다른 앱의 음악으로 알지 않게
+			others = _others_playing()
 		_refresh()
 
 

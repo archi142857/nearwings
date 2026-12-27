@@ -1,34 +1,6 @@
 extends "res://tests/test_case.gd"
 ## 칸 그림(PixelArt)이 디자인 세션 원본(art/binoculars/ = 1104 쌍안경·도장, art/plates/ = 1224 영어판·수채 도판)과 화소까지 같은지.
 
-const ART := "res://../art/"
-
-
-func _ref(name: String, dir := "binoculars/") -> Image:
-	var img := Image.load_from_file(ProjectSettings.globalize_path(ART + dir + name))
-	img.convert(Image.FORMAT_RGBA8)
-	return img
-
-
-## 크기와 칸마다 색이 같은지(투명한 칸은 색을 보지 않는다). 다르면 처음 몇 곳을 알린다.
-func same(got: Image, want: Image, what: String) -> void:
-	if got.get_size() != want.get_size():
-		check(false, "%s: 크기 %s, 원본 %s" % [what, str(got.get_size()), str(want.get_size())])
-		return
-	var bad := 0
-	var first := ""
-	for y in want.get_height():
-		for x in want.get_width():
-			var a := got.get_pixel(x, y)
-			var b := want.get_pixel(x, y)
-			var differ := (a.a8 != b.a8) or (b.a8 > 0 and (a.r8 != b.r8 or a.g8 != b.g8 or a.b8 != b.b8))
-			if differ:
-				bad += 1
-				if bad <= 3:
-					first += " (%d,%d) %s≠%s" % [x, y, a.to_html(), b.to_html()]
-	check(bad == 0, "%s: %d칸 다르다%s" % [what, bad, first])
-
-
 func test_tags_match_design() -> void:
 	var dj := PixelArt.image("stamp_dongjeong")
 	var ph := PixelArt.image("stamp_photo")
@@ -149,8 +121,10 @@ func test_dex_birds_stay_on_board() -> void:
 	for board: Rect2i in [Rect2i(12, 46, 202, 190), Rect2i(12, 46, 246, 190), Rect2i(12, 46, 403, 190)]:
 		for sp in db.list:
 			var at := PixelArt.board_stand(sp, board)
-			check(at.y + SpeciesDB.below_feet(sp) * at.x <= board.end.y + 3, "%s: 꼬리가 이름 자리까지 내려오지 않는다" % sp["ko"])
+			check(at.y + SpeciesDB.below_feet(sp) * at.x < board.end.y - at.x, "%s: 꼬리 끝이 아래 테두리에서 새 한 칸만큼 떨어져 있다" % sp["ko"])
 			check(at.y - (SpeciesDB.feet_row(sp) + 1) * at.x >= board.position.y + 8, "%s: 머리가 판 안에 있다" % sp["ko"])
+			var line := PixelArt.board_line(sp, at, board.get_center().x)
+			check(board.grow(-1).encloses(line) and (line.size.x == 1) == PixelArt.on_trunk(sp), "%s: 앉은 줄이 판 안에 있다 %s" % [sp["ko"], line])
 
 
 ## 1080×2400 폰(270×600칸)에서는 두 언어 모두 열 종의 도감 쪽이 한 화면에 들어간다(영어 이름이 두 줄이어도).

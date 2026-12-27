@@ -31,8 +31,6 @@ const BINO_TURN := 9.0                           # 쌍안경: 누른 곳으로 �
 const BAG_TIP_SEC := 3.0                         # 가방 여는 법을 처음 알려 줄 때까지 (로딩 화면이 걷힌 뒤)
 const BAG_TIP_AGAIN := 25.0                      # 그래도 안 열면 다시
 const BACK_SEC := 2.5                            # 기본 화면에서 이 안에 뒤로 가기를 한 번 더 하면 앱을 끝낸다
-const BACK_HELD_MS := 100                        # 뒤로 가기가 이보다 촘촘히 이어지면 뒤로 단추를 누르고 있는 것이다 (0.05초마다 되풀이해서 온다)
-const QUIT_WAIT := 0.12                          # 끝내기 전에 이만큼 기다려서, 되풀이된 뒤로 가기가 아닌지 본다
 const TELL_AT := 1.4                             # 찍고 나서 알림이 뜰 때까지 (인화지를 본 뒤에)
 const TIP_STAY := 3.4                            # 찍은 뒤의 첫 안내가 떠 있는 시간
 const UNSAVED_STAY := 5.0                        # 저장하지 못했다는 알림이 떠 있는 시간
@@ -42,6 +40,7 @@ const CELLS_LEAST := 200                         # 화면 폭이 이만큼(칸)�
 const CALM_FPS := 30                             # 손을 안 대고 아무것도 안 움직이는 동안에는 이만큼만 그린다 (_tick_fps)
 const CALM_AFTER := 3.0                          # 마지막 손짓에서 이만큼 지나면 (초). 넘기던 목록과 도장은 그 안에 멈춘다
 const STILL_AFTER := 0.5                         # 움직이던 것이 멈춘 뒤로는 이만큼 지나면 (초)
+const ADS_AFTER := 5.0                           # 공원이 열리고 이만큼 지나면 도감에 띄울 배너를 받아 둔다 (초)
 const LINE_SEC := 0.5                            # 어두워지거나 밝아질 때 공원 위 선의 색을 바꾸는 시간
 const SPLASH := preload("res://scripts/ui/splash.gd")
 const SKIP_JINGLE_SEC := 0.3                     # 로딩 화면을 눌러 넘기면 징글을 이만큼에 걸쳐 줄인다
@@ -55,6 +54,7 @@ var sharp_mat: ShaderMaterial        # 화면 그림(가방·도감 등)이 함�
 var bird_mat: ShaderMaterial         # 공원의 새: 같은 셰이더에 가방을 열 때 흐림·채도 빼기를 더한다
 var db: SpeciesDB
 var collection: Collection
+var ads: Ads                        # 도감의 광고 (띠는 dex_ui가 보인다)
 var spawner: BirdSpawner
 var capture_ui: CanvasLayer
 var bino_ui: CanvasLayer
@@ -128,8 +128,8 @@ var print_of := {}                  # 지금 나온 인화지: 종, 모습 칸, 
 var full_fps := Engine.max_fps      # 제 빠르기 (project.godot)
 var calm_left := STILL_AFTER        # 덜 그리기 시작할 때까지
 var back_left := 0.0                # 한 번 더 뒤로 가면 끝나는 동안
-var back_ms := -1000                # 마지막으로 뒤로 간 때
-var quit_left := 0.0                # 앱을 끝낼 때까지
+var leave: Callable = App.quit      # 앱을 끝낸다 (자체 시험은 바꿔 끼운다)
+var ads_left := ADS_AFTER
 var told_unsaved := false           # 저장하지 못했다고 알렸다 (다시 저장되면 풀린다)
 var bag_tip_left := BAG_TIP_SEC     # 가방을 한 번도 안 열었으면 이만큼 뒤에 여는 법을 알려 준다
 var line_light := 0.0               # 공원 위 선(가방 화살표, 카메라 괄호, 쌍안경 고리)의 색: 0 = 먹색, 1 = 밝은 색 (TimeOfDay.is_dark)
@@ -195,6 +195,9 @@ func _ready() -> void:
 		for id in String(App.args["seen"]).split(","):
 			collection.see(id, Collection.today())
 
+	ads = FakeAds.new() if App.args.has("ads") else Ads.new()
+	add_child(ads)
+
 	bag = preload("res://scripts/ui/bag_menu.gd").new()
 	add_child(bag)
 	bag.setup(self, sharp_mat)
@@ -220,13 +223,12 @@ func _ready() -> void:
 	add_child(dex_ui)
 	dex_ui.setup(self, db, collection, sharp_mat)
 
+	debug_ui = preload("res://scripts/ui/debug_ui.gd").new()   # 설정의 톱니가 이것의 버튼 아래에 놓여서 먼저 만든다
+	add_child(debug_ui)
+	debug_ui.setup(self)
 	settings_ui = preload("res://scripts/ui/settings_ui.gd").new()
 	add_child(settings_ui)
 	settings_ui.setup(self)
-
-	debug_ui = preload("res://scripts/ui/debug_ui.gd").new()
-	add_child(debug_ui)
-	debug_ui.setup(self)
 	for id: String in collection.species:   # 이미 해 본 사람에게는 첫 안내를 다시 띄우지 않는다
 		if collection.has_photo(id):
 			capture_ui.hide_hint()
@@ -261,6 +263,10 @@ func _ready() -> void:
 				var look := String(App.args["look"]).split_floats(",")
 				bino_aim = view_rect().position + view_cells * Vector2(look[0], look[1])
 	if App.args.has("dex"):
+		if ads is FakeAds:
+			ads.fill(view_px)
+		for id in String(App.args.get("peeked", "")).split(",", false):   # 화면 캡처용: 광고를 보고 색을 미리 본 종
+			collection.peek(id)
 		_open_dex()
 		if String(App.args["dex"]) == "goals":
 			dex_ui.show_tab("goals")
@@ -809,13 +815,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED and splash_up:   # 밤에 돌아왔는데 낮의 새가 앉아 있지 않게
 		_read_calendar()
 		spawner.come_back()
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		var held := Time.get_ticks_msec() - back_ms < BACK_HELD_MS
-		back_ms = Time.get_ticks_msec()
-		if held:
-			quit_left = 0.0
-		else:
-			_go_back()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:   # 단추를 누르고 있어서 되풀이된 것은 앱 클래스가 버린다 (tools/android_source.py)
+		_go_back()
 
 
 ## 안드로이드 뒤로 가기: 열린 것부터 닫고, 든 도구를 넣고, 없으면 한 번 묻고 끝낸다.
@@ -826,7 +827,7 @@ func _go_back() -> void:
 		_put_away()
 		return
 	if back_left > 0.0 or is_instance_valid(splash):
-		quit_left = QUIT_WAIT
+		leave.call()
 		return
 	back_left = BACK_SEC   # 화면 양옆을 민 것도 뒤로 가기로 온다. 둘러보려던 사람이 앱 밖으로 나가지 않게
 	notice.say_now(Texts.get_text("back_again"), BACK_SEC)
@@ -1115,10 +1116,6 @@ func _process(delta: float) -> void:
 	_tick_clock()
 	_tick_fps(delta)
 	back_left = maxf(0.0, back_left - delta)
-	if quit_left > 0.0:
-		quit_left -= delta
-		if quit_left <= 0.0:
-			App.quit()
 	day_left -= delta
 	if day_left <= 0.0:
 		_read_calendar()
@@ -1147,6 +1144,11 @@ func _process(delta: float) -> void:
 	capture_ui.set_line(line_light)
 	if bag.is_open() and not bag.is_settling():
 		dex_ui.warm()
+		_want_ads()
+	if ads_left > 0.0 and not is_instance_valid(splash):
+		ads_left -= delta
+		if ads_left <= 0.0:
+			_want_ads()
 	_tick_camera(delta)
 	_tick_binoculars(delta)
 	_tick_bag_tip(delta)
@@ -1181,7 +1183,8 @@ func _process(delta: float) -> void:
 ## 켜 두고 새를 기다리는 게임이라, 새가 가만히 앉아 있거나 아무도 없고 손도 안 대는 동안에는 덜 그려서 배터리를 아낀다.
 ## 무엇이 움직이거나 손을 대면 그 프레임에 바로 제 빠르기로 돌아온다. 여기에 빠뜨린 움직임이 있어도 조금 덜 매끄러울 뿐이다.
 func _tick_fps(delta: float) -> void:
-	var moving: bool = App.untouched() < CALM_AFTER or is_instance_valid(splash) or notice.busy or (bag.is_busy() and not bag.is_open())
+	var moving: bool = App.untouched() < CALM_AFTER or is_instance_valid(splash) or notice.busy or (bag.is_busy() and not bag.is_open()) \
+			or is_instance_valid(dex_ui.unveil)
 	if tool != "":   # 겨눈 새가 있거나, 인화지나 이름표가 떠 있다
 		moving = moving or is_instance_valid(focus_bird) or is_instance_valid(bino_target) \
 				or not capture_ui.print_card.info.is_empty() or not bino_ui.tag.info.is_empty()
@@ -1189,6 +1192,12 @@ func _tick_fps(delta: float) -> void:
 		moving = moving or drift.is_processing() or spawner.active_birds().any(func(b: Bird) -> bool: return b.is_moving())
 	calm_left = STILL_AFTER if moving else calm_left - delta
 	Engine.max_fps = full_fps if calm_left > 0.0 else CALM_FPS
+
+
+## 도감에 띄울 배너를 받아 둔다: 공원이 열리고 조금 뒤와, 가방을 열어 둔 동안. 받아 두지 않으면 도감을 펼칠 때 띠가 없다(dex_ui.ad_on).
+func _want_ads() -> void:
+	if ads.wanted(collection.found_count()) and view_px.y >= AdBand.ROOM_DP * App.density():
+		ads.want_banner(view_px)
 
 
 ## 가방을 한 번도 안 연 사람에게 여는 법을 알려 준다. 가방을 열면 다시 나오지 않는다.

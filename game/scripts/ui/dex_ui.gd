@@ -8,6 +8,8 @@ extends CanvasLayer
 ##   그림판을 누르면 수채 도판('Aves (Korea) 조류 도감', 결정 기록 2026-11-06·07)이 그 자리에 붙고, 다시 누르거나 뒤로
 ##   가면 떨어진다. 쪽과 함께 넘어가서 설명을 읽으며 볼 수 있다(디자인 원본 1224).
 ## 사진 쪽('설명 | 사진' 탭): 앉은·나는·흔한 행동·대표 행동 네 칸에 내가 찍은 사진과 별이 남는다. 누르면 크게 보고 그 행동의 설명을 읽는다.
+## 광고(광고를 넣은 판에서만, core/ads.gd): 도감을 펼칠 때 배너가 와 있으면 맨 아래에 띠(AdBand)를 두고, 도감은 그 위까지만 쓴다(floor_y).
+##   못 찾은 새의 단서 쪽에서 단추로 광고를 끝까지 보면 그림자가 그 새의 색으로 드러난다(Unveil). 이름은 새를 찾아야 나온다.
 ## 그림은 UI 칸(main.ui_cell(), 폰 4화소)으로 그리고 정수배로 키운다. 새 그림과 사진만 칸 경계 섞기 재질로 그린다.
 
 const GAP := 6                   # 격자 칸 사이 (칸)
@@ -33,6 +35,8 @@ const VIEW_SEC := 0.16           # 사진을 크게 볼 때 떠오르는 시간
 const VIEW_DIM := 0.55           # 그때 뒤를 어둡게 하는 정도
 const VIEW_BUTTON_H := 34        # 저장·보내기 단추 (칸)
 const VIEW_FAIL_SEC := 2.5       # 못 했다는 말을 단추에 적어 두는 시간
+const AD_REST := 1.0             # 크게 본 사진을 닫고 이만큼 지나야 광고가 다시 보인다: 닫으려고 이어 누른 손가락이 광고에 닿지 않게
+const AD_WAIT := 3.0             # 광고 단추를 눌렀는데 아직 받는 중이면 이만큼 기다려 본다
 
 var main: Node
 var db: SpeciesDB
@@ -42,6 +46,7 @@ var shadow_mat: ShaderMaterial   # 못 찾은 새: 같은 셰이더로 모양만
 var u := 4
 var top := 0                     # 노치와 카메라 구멍을 피해 내리는 칸
 var low := 0                     # 홈 막대를 피해 비우는 칸
+var floor_y := 0.0               # 도감이 쓰는 자리의 아래끝 (화소): 화면 끝이나 광고 띠의 위끝
 var root: Control
 var band: TextureRect
 var band_back := Rect2()         # 격자 위 띠의 돌아가기 자리 (화면 화소)
@@ -92,6 +97,7 @@ var page_tabs: TextureRect
 var page_tab_rects: Array[Rect2i] = []
 var photos := {}                 # 칸 → TextureRect (찍은 사진)
 var viewer: Control              # 사진 크게 보기
+var view_paper: ColorRect        # 그때 쪽의 내용을 덮는 빈 종이: 뒤의 글이 단추 둘레에서 잘려 보이지 않는다. 위 띠는 남겨서 어디로 돌아가는지 보인다
 var view_dim: ColorRect
 var view_pic: TextureRect
 var view_photo: TextureRect
@@ -112,6 +118,14 @@ var view_bar_y := 0.0            # 단추 줄의 위끝 (화면 화소)
 var view_swap: TextureButton     # '이 사진으로 바꾸기': 방금 찍은 사진의 별이 도감 사진과 같을 때 종이 안에 있다
 var view_save: TextureButton     # '사진첩에 저장' (엽서 한 장으로, Share)
 var view_send: TextureButton     # '보내기'
+var ad_band: AdBand              # 맨 아래의 광고 띠
+var ad_on := false               # 도감을 펼칠 때 배너가 와 있었다. 보는 중에 와도 다음에 펼칠 때부터 보여서 쪽이 밀리지 않는다
+var ad_rest := 0.0               # 배너를 숨겨 두는 남은 시간
+var watching := ""               # 보상형 광고를 보고 있는 새
+var watch_left := 0.0            # 받는 중인 광고를 기다리는 남은 시간
+var watch_failed := false        # 이 단서 쪽에서 광고를 못 띄웠다. 쪽을 벗어나면 다시 해 볼 수 있다
+var watch_look := ""             # 단서 쪽에 그려 둔 것 (DexPages.clue_page의 watch)
+var unveil: Unveil               # 그림자가 색으로 드러나는 중이다
 
 
 func setup(main_node: Node, species_db: SpeciesDB, coll: Collection, mat: ShaderMaterial) -> void:
@@ -205,10 +219,20 @@ func setup(main_node: Node, species_db: SpeciesDB, coll: Collection, mat: Shader
 	notch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(notch)
 
+	ad_band = AdBand.new()
+	root.add_child(ad_band)
+	main.ads.reward_earned.connect(_on_ad_earned)
+	main.ads.reward_closed.connect(_on_ad_closed)
+	main.ads.reward_failed.connect(_on_ad_failed)
+
 	viewer = Control.new()
 	viewer.mouse_filter = Control.MOUSE_FILTER_STOP
 	viewer.gui_input.connect(_on_view_input)
 	root.add_child(viewer)
+	view_paper = ColorRect.new()
+	view_paper.color = PixelArt.COL["paper"]
+	view_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	viewer.add_child(view_paper)
 	view_dim = ColorRect.new()
 	view_dim.color = Color(PixelArt.COL["dark"], VIEW_DIM)
 	view_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -249,7 +273,7 @@ func _lay_spine(t: TextureRect, y: int) -> void:
 	var W := _cells().x
 	t.visible = PixelArt.half(W) > 0
 	t.position = Vector2(W / 2 - 3, y) * u
-	t.size = Vector2(7 * u, main.view_px.y - t.position.y)
+	t.size = Vector2(7 * u, floor_y - t.position.y)
 
 
 func _text_button(pressed: Callable) -> TextureButton:
@@ -330,6 +354,8 @@ func open() -> void:
 	sure_left = 0.0
 	scroll.scroll_vertical = 0
 	_clear_plate()
+	ad_on = main.ads.has_banner(main.view_px)
+	_want_watch()
 	refresh()
 
 
@@ -337,7 +363,7 @@ func open() -> void:
 ## shot: {"sp" 종, "slot" 모습 칸, "kept" 칸에 남았는지, "rec" 기록, "photo" 그림} (main._record)
 func open_photo(shot: Dictionary) -> void:
 	visible = true
-	from_park = true
+	from_park = true   # 이 쪽에는 광고 띠를 두지 않는다. 띠가 뜰 자리가 방금 누르던 셔터와 겹친다
 	page_kind = "photos"
 	page_scroll.scroll_vertical = 0
 	_clear_plate()
@@ -360,6 +386,7 @@ func close() -> void:
 
 func _hide_page() -> void:
 	_lift()
+	_forget_watch()
 	page_scroll.visible = false
 	page_band.visible = false
 	page_spine.visible = false
@@ -402,15 +429,23 @@ func _measure() -> void:
 	var ins := UiStyle.insets()
 	top = ceili(ins.y / u)
 	low = ceili(ins.w / u)
+	floor_y = main.view_px.y
+	ad_on = ad_on and main.ads.has_banner(main.view_px)
+	ad_band.visible = ad_on and not from_park
+	if ad_band.visible:   # 도감은 띠 위까지만 쓴다. 홈 막대 자리는 띠가 맡는다
+		var px: Vector2 = main.ads.banner_px
+		var at := Vector2((main.view_px.x - px.x) * 0.5, AdBand.ad_top(main.view_px, px.y, ins.w, App.density()))
+		floor_y = AdBand.strip_top(main.ads.place_banner(at).y, u)
+		ad_band.lay(main.view_px, u, floor_y)
+		low = 0
 	root.position = Vector2.ZERO
 	root.size = main.view_px
 	notch.size = Vector2(main.view_px.x, top * u)
 
 
-## 도감이 쓰는 칸 수: 노치와 홈 막대 자리는 뺀다.
+## 도감이 쓰는 칸 수: 노치와 홈 막대, 광고 띠 자리는 뺀다.
 func _cells() -> Vector2i:
-	var vs: Vector2 = main.view_px
-	return Vector2i(int(vs.x) / u, ceili(vs.y / u) - top - low)
+	return Vector2i(int(main.view_px.x) / u, ceili(floor_y / u) - top - low)
 
 
 # ---- 격자 ----
@@ -450,10 +485,10 @@ func refresh() -> void:
 		collection.save()
 	_lay_tabs(M, inner)
 	scroll.position = Vector2(0, top + LIST_Y) * u   # 화면 폭을 다 쓴다: 옆 여백에서 끌어도 넘어간다
-	scroll.size = Vector2(vs.x, vs.y - scroll.position.y)
+	scroll.size = Vector2(vs.x, floor_y - scroll.position.y)
 	list.add_theme_constant_override("margin_left", M * u if tab == "birds" else 0)
 	list.add_theme_constant_override("margin_bottom", (low + MoreMark.ROOM) * u)
-	more.lay(u, vs, low)
+	more.lay(u, Vector2(vs.x, floor_y), low)
 	_lay_spine(spine, top + 35)
 	grid.visible = tab == "birds"
 	goals_pic.visible = tab == "goals"
@@ -757,7 +792,10 @@ func show_page(kind: String) -> void:
 ## 도감 쪽 그림을 (다시) 그린다. 수채 도판·넘긴 자리는 그대로 둔다.
 func _render_page(sp: Dictionary, animate: bool) -> void:
 	_lift()
+	_clear_unveil()
 	_measure()   # 인화지로 바로 펼치면 refresh를 거치지 않는다
+	if sp != page_sp:
+		_forget_watch()
 	page_sp = sp
 	var cells := _cells()
 	var number := db.list.find(sp) + 1
@@ -775,7 +813,9 @@ func _render_page(sp: Dictionary, animate: bool) -> void:
 					cells.x, p, number, db.list.size(), back_to)
 			_read_plate_ahead(sp["plate"])
 		"clue":
-			page = DexPages.clue_page(sp, number, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, back_to, PixelArt.pages(cells.x))
+			_want_watch()
+			watch_look = _watch_state(sp["id"])
+			page = DexPages.clue_page(sp, number, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, back_to, PixelArt.pages(cells.x), watch_look, collection.has_peeked(sp["id"]))
 		"photos":
 			page = DexPages.photo_page(sp, collection, number, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, back_to)
 		_:
@@ -785,7 +825,7 @@ func _render_page(sp: Dictionary, animate: bool) -> void:
 	_show(page_band, (page["img"] as Image).get_region(Rect2i(0, 0, cells.x, DexPages.BAND + 1)))
 	page_band.position = Vector2(0, top) * u
 	page_band.visible = true
-	page_more.lay(u, main.view_px, low)
+	page_more.lay(u, Vector2(main.view_px.x, floor_y), low)
 	_lay_spine(page_spine, top + DexPages.BAND + 1)
 	_lay_photos()
 	_lay_page_tabs(cells.x, number)
@@ -794,7 +834,7 @@ func _render_page(sp: Dictionary, animate: bool) -> void:
 	page_paper.size = page_box.custom_minimum_size
 	page_scroll.position = Vector2(0, top) * u
 	page_scroll.modulate.a = 1.0
-	page_scroll.size = main.view_px - page_scroll.position
+	page_scroll.size = Vector2(main.view_px.x, floor_y - page_scroll.position.y)
 	page_scroll.visible = true
 	flip_t = 1.0
 	pulled = false
@@ -856,6 +896,8 @@ func close_page() -> void:
 
 func _process(delta: float) -> void:
 	_collect_plates()
+	ad_rest = AD_REST if view_on else maxf(0.0, ad_rest - delta)
+	main.ads.show_banner(visible and ad_band.visible and ad_rest <= 0.0)
 	if sure_left > 0.0:
 		sure_left -= delta
 		if sure_left <= 0.0 and visible and tab == "goals":
@@ -865,6 +907,8 @@ func _process(delta: float) -> void:
 	_move_plate(delta)
 	_move_view(delta)
 	_move_flip(delta)
+	if page_kind == "clue":
+		_tick_watch(delta)
 	if page_t >= 0.0:
 		_move_stamps(delta)
 
@@ -949,13 +993,15 @@ func _on_page_input(ev: InputEvent) -> void:
 				hide_plate()
 			else:
 				show_plate()
+		"watch":
+			watch_ad()
 		"":
 			pass
 		_:
 			show_view(spot)
 
 
-## 쪽의 p 자리(칸)에 있는 누를 수 있는 것: back, text·photos(탭), board(그림판), 사진 칸의 이름. 없으면 "".
+## 쪽의 p 자리(칸)에 있는 누를 수 있는 것: back, text·photos(탭), board(그림판), watch(광고 단추), 사진 칸의 이름. 없으면 "".
 func _page_spot(p: Vector2) -> String:
 	var spots: Array[Rect2i] = [page["back"]]
 	if page_tabs.visible:
@@ -964,6 +1010,8 @@ func _page_spot(p: Vector2) -> String:
 	var hit := UiStyle.touched(spots, p, u, App.density())
 	if hit >= 0:
 		return ["back", "text", "photos"][hit]
+	if page.has("watch") and UiStyle.touched([page["watch"]], p, u, App.density()) == 0:
+		return "watch"
 	for slot: String in page.get("slots", {}):
 		if photos[slot].visible and Rect2(page["slots"][slot]["card"]).has_point(p):
 			return slot
@@ -983,6 +1031,8 @@ func _sink_spot(spot: String) -> void:
 		"board":
 			if not plate.visible:
 				_sink(page_pic, page["board"])
+		"watch":
+			_sink(page_pic, page["watch"])
 		"":
 			pass
 		_:
@@ -1153,6 +1203,105 @@ func _move_plate(delta: float) -> void:
 		plate.position = plate_at - Vector2(0.0, round(drop * u))
 
 
+# ---- 광고 보고 새의 색 미리 보기 ----
+
+## 색을 아직 못 본 새가 남아 있으면 보상형 광고를 받아 둔다.
+func _want_watch() -> void:
+	if main.ads.wanted(collection.found_count()) \
+			and db.list.any(func(sp: Dictionary) -> bool: return not collection.is_found(sp["id"]) and not collection.has_peeked(sp["id"])):
+		main.ads.want_reward()
+
+
+## 단서 쪽을 벗어났다: 못 띄웠다는 글도, 받기를 기다리던 것도 처음으로 돌린다.
+func _forget_watch() -> void:
+	watch_failed = false
+	watch_left = 0.0
+	watch_look = ""
+
+
+## 단서 쪽의 '???' 옆에 둘 것 (DexPages.clue_page의 watch). 단추는 광고가 준비됐을 때만 보인다.
+## 끝까지 안 보고 닫았을 때는 다음 광고를 받는 동안에도 그대로 둔다(watch_look).
+func _watch_state(id: String) -> String:
+	if collection.has_peeked(id):
+		return "after"
+	if watch_failed:
+		return "failed"
+	if main.ads.wanted(collection.found_count()) and (main.ads.has_reward() or (id == page_sp.get("id", "") and watch_look == "ready" and main.ads.reward == Ads.LOADING)):
+		return "ready"
+	return ""
+
+
+func watch_ad() -> void:
+	main.sound.play("sfx_dex_card")
+	if main.ads.show_reward():
+		watching = page_sp["id"]
+	elif main.ads.reward == Ads.LOADING:
+		watch_left = AD_WAIT
+	else:
+		_on_ad_failed()
+
+
+## 끝까지 봤다. 광고를 닫기 전에 앱이 꺼져도 남게 바로 적는다.
+func _on_ad_earned() -> void:
+	collection.peek(watching)
+	collection.save()
+
+
+func _on_ad_closed() -> void:
+	var id := watching
+	watching = ""
+	_want_watch()
+	if not page_open() or page_kind != "clue" or page_sp["id"] != id:
+		return
+	if collection.has_peeked(id):
+		_begin_unveil()
+	else:
+		_render_page(page_sp, false)
+
+
+func _on_ad_failed() -> void:
+	watching = ""
+	watch_left = 0.0
+	_want_watch()
+	if page_open() and page_kind == "clue":
+		watch_failed = true
+		_render_page(page_sp, false)
+
+
+## 그림자에서 색으로 (Unveil). 그동안 쪽은 단추만 없앤 채 그대로 두고, 다 드러나면 색을 넣어 다시 그린다.
+func _begin_unveil() -> void:
+	var cells := _cells()
+	watch_look = ""
+	page = DexPages.clue_page(page_sp, db.list.find(page_sp) + 1, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, "back_park" if from_park else "back_dex", PixelArt.pages(cells.x))
+	_show(page_pic, page["img"])
+	unveil = Unveil.new()
+	page_box.add_child(unveil)
+	unveil.begin(page_sp["tex"]["stand"], PixelArt.COL["crease"])
+	var at: Vector3i = page["bird"]
+	unveil.position = Vector2(at.x, at.y) * u
+	unveil.size = unveil.texture.get_size() * at.z * u
+	unveil.finished.connect(func() -> void: _render_page(page_sp, false))
+
+
+func _clear_unveil() -> void:
+	if is_instance_valid(unveil):
+		unveil.queue_free()
+	unveil = null
+
+
+## 광고가 준비되면 단추를 보인다. 손가락이 닿아 있거나 쪽이 움직이는 동안에는 기다린다.
+func _tick_watch(delta: float) -> void:
+	if watch_left > 0.0:
+		watch_left -= delta
+		if main.ads.has_reward():
+			watch_left = 0.0
+			watch_ad()
+		elif watch_left <= 0.0 or main.ads.reward != Ads.LOADING:
+			_on_ad_failed()
+	elif unveil == null and watching == "" and flip_t >= 1.0 and not pulled and not page_scroll.held and _watch_state(page_sp["id"]) != watch_look:
+		_render_page(page_sp, false)
+
+
 # ---- 사진 크게 보기 ----
 
 ## 사진 쪽의 한 칸을 크게 본다. 그 행동의 설명과 언제 찍었는지가 같이 나온다.
@@ -1198,9 +1347,11 @@ func _lay_view() -> void:
 	var card := DexPages.photo_view(page_sp, view_slot, _view_rec(), _cells().x, _cells().y - bar - 12, note, view_note in ["kept_same", "swapped"], view_note == "swapped")
 	_show(view_pic, card["img"])
 	var r: Rect2i = card["photo"]
-	var spare: Vector2 = main.view_px / u - Vector2(card["size"] + Vector2i(0, top + low + bar))
+	var spare := Vector2(main.view_px.x, floor_y) / u - Vector2(card["size"] + Vector2i(0, top + low + bar))
 	var at := ((spare * 0.5).round() + Vector2(0, top)) * u
 	view_pic.position = at
+	view_paper.position = Vector2(0.0, (top + DexPages.BAND + 1) * u)
+	view_paper.size = Vector2(main.view_px.x, floor_y - view_paper.position.y)
 	view_bar_y = at.y + (card["size"].y + 4) * u
 	_lay_view_buttons()
 	view_swap.visible = view_note == "kept_same"

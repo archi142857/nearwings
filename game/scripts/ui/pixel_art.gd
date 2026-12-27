@@ -445,14 +445,29 @@ static func put_bird(dst: Image, tex: Texture2D, at: Vector2i, k: int, silhouett
 
 
 ## 그림판에 새를 세울 자리: x = 배율(새 한 칸이 3칸, 판에 안 들어가면 2칸), y = 발끝 줄(판 아래에서 18칸 위).
-## 꼬리는 판 밖으로 3칸까지만 나온다(시안의 직박구리). 더 내려오는 새는 그만큼 올려 세운다. 안 그러면 판 아래의 이름에 겹친다.
+## 꼬리가 길면 꼬리 끝이 아래 테두리에서 새 한 칸만큼 떨어지게 올려 세운다. 줄기에 매달린 새는 꼬리 끝을 18칸 위에 둔다.
 static func board_stand(sp: Dictionary, board: Rect2i) -> Vector2i:
 	var at := Vector2i.ZERO
 	for k: int in [3, 2]:
-		at = Vector2i(k, board.end.y - maxi(18, SpeciesDB.below_feet(sp) * k - 3))
+		var tail := SpeciesDB.below_feet(sp) * k
+		at = Vector2i(k, board.end.y - (18 + tail if on_trunk(sp) else maxi(18, tail + k + 1)))
 		if sp["tex"]["stand"].get_width() * k <= board.size.x - 20 and (SpeciesDB.feet_row(sp) + 1) * k <= at.y - board.position.y - 8:
 			break
 	return at
+
+
+## 나무줄기에만 앉는 새인지 (딱다구리). 매달린 자세로 그려서, 발밑에 가로줄을 그으면 허공에 뜬 것처럼 보인다.
+static func on_trunk(sp: Dictionary) -> bool:
+	return sp["perches"] == ["trunk"]
+
+
+## 그림판에서 새가 앉은 줄의 자리: 발밑의 가로줄, 줄기에 매달린 새는 발가락이 닿는 세로줄. 그림보다 앞뒤로 14칸씩 길다. cx: 그림 가운데
+static func board_line(sp: Dictionary, stand: Vector2i, cx: int) -> Rect2i:
+	var size := Vector2i(sp["tex"]["stand"].get_size()) * stand.x
+	if on_trunk(sp):
+		return Rect2i(cx - size.x / 2 - 1, stand.y + SpeciesDB.below_feet(sp) * stand.x - size.y - 14, 1, size.y + 28)
+	var half := size.x / 2 + 14
+	return Rect2i(cx - half, stand.y, half * 2, 1)
 
 
 ## 그림판 오른쪽 위의 '수채 도판' 이름표: 누르면 도판이 붙는다는 표시. at: 이름표의 오른쪽 위.
@@ -495,8 +510,7 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	var k := stand.x
 	var line_y := stand.y
 	var cx := W / 2
-	var half := bw * k / 2 + 14
-	img.fill_rect(Rect2i(cx - half, line_y, half * 2, 1), COL["crease"])
+	img.fill_rect(board_line(sp, stand, cx), COL["crease"])
 	put_bird(img, tex, Vector2i(cx - bw * k / 2, line_y - above * k), k)
 	if tap:
 		_plate_tag(img, Vector2i(board.end.x - 5, board.position.y + 5))

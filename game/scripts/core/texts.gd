@@ -25,6 +25,12 @@ const T := {
 	"complete": ["한 쪽 완성", "Page complete"],
 	"plate_open": ["수채 도판", "Watercolour"],
 	"plate_credit": ["수채 도판: Aves (Korea) 조류 도감 · 생성형 AI 그림", "Watercolour: Aves (Korea) · AI-generated"],
+	# 도감의 광고. ad_band는 AdMob 규칙에 있는 말만 쓸 수 있다
+	"ad_band": ["광고", "Advertisements"],
+	"ad_watch": ["광고 보고 새의 색 미리 보기", "Watch an ad to see its colours"],
+	"ad_watch_two": ["광고 보고\n새의 색 미리 보기", "Watch an ad to\nsee its colours"],   # 한 줄에 안 들어갈 때
+	"ad_failed": ["광고를 불러오지 못했어요", "Could not load the ad"],
+	"ad_after": ["이름은 새를 찾으면 나와요", "Find it to learn its name"],
 	# 설정 화면
 	"settings": ["설정", "Settings"],
 	"back_settings": ["‹ 설정", "‹ Settings"],
@@ -41,6 +47,7 @@ const T := {
 	"privacy": ["개인정보 처리방침", "Privacy policy"],
 	"terms": ["이용약관", "Terms of use"],
 	"support": ["문의", "Contact"],
+	"report_ad": ["광고 신고", "Report an ad"],
 	"version": ["버전 %s", "Version %s"],
 	"debug_on": ["시험용 표시 켬", "test display on"],
 	"credit_font": ["글꼴", "Font"],

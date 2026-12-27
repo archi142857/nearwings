@@ -10,6 +10,11 @@ const SCREENS := [
 	Vector2(1080, 1150), Vector2(1280, 1600), Vector2(1600, 2560), Vector2(1600, 2400), Vector2(1536, 2048),
 	Vector2(2560, 1600), Vector2(2048, 1536), Vector2(1920, 1080),
 ]
+# 이름표가 1.2dp보다 작아지는 창: [화면 화소, UI 칸(화소), 1.2dp(화소)]. 앞의 넷은 화면을 나눈 창이고 뒤의 둘은 세로 화면이다
+const SMALL := [
+	[Vector2(1080, 1150), 4.0, 3.15], [Vector2(1080, 1200), 4.0, 3.15], [Vector2(1080, 800), 3.0, 3.0], [Vector2(720, 800), 3.0, 2.4],
+	[Vector2(1080, 1920), 4.0, 3.6], [Vector2(832, 2268), 4.0, 3.15],
+]
 
 
 func _data() -> Dictionary:
@@ -52,6 +57,29 @@ func test_every_screen_fits() -> void:
 		check(top_share > 0.4 and top_share < 0.6, "%s: 열린 가방 윗단이 화면 가운데쯤 (%.2f)" % [name, top_share])
 		check(pos.y + size.y * s >= view.y - 0.01, "%s: 가방이 화면 아래 끝까지 닿는다" % name)
 		_check_items(d, lay, name)
+
+
+## 이름표만 키운 배치: 한국어와 영어 이름표 모두 안감 안에 겹치지 않게 놓이고, 1.2dp부터 UI 칸 사이의 크기다.
+func test_small_windows_keep_tags_readable() -> void:
+	var d := _data()
+	for lang in ["ko", "en"]:
+		var tags := {}
+		if lang == "en":
+			for id in Texts.BAG_TAGS_EN:
+				tags[id] = Vector2(PixelArt.bag_tag(Texts.BAG_TAGS_EN[id]).get_size())
+		for c in SMALL:
+			var px: Vector2 = c[0]
+			var bg := Layout.cover_px(px, SCENES[Layout.choose_set(px, SCENES)])
+			var natural := BagLayout.compute(_view(px), d, tags)
+			var lay := BagLayout.compute(_view(px), d, tags, c[1] / bg)
+			var name := "%dx%d %s" % [int(px.x), int(px.y), lang]
+			var cell := func(l: Dictionary) -> float: return float(l["tag_k"]) * float(l["s"]) * bg
+			check(cell.call(natural) < c[2], "%s: 그냥 두면 이름표 한 칸이 %.2f화소" % [name, cell.call(natural)])
+			check(cell.call(lay) > c[2] - 0.03 and cell.call(lay) < c[1] + 0.001, "%s: 이름표 한 칸 %.2f화소 (전에는 %.2f)" % [name, cell.call(lay), cell.call(natural)])
+			if lang == "ko" and lay["row"]:
+				near(cell.call(lay), c[1], 0.001, "%s: 한국어는 UI 칸 그대로" % name)
+			check(lay["s"] > 0.6 and lay["s"] > natural["s"] - 0.12, "%s: 가방은 거의 그대로다 (%.2f, 전에는 %.2f)" % [name, lay["s"], natural["s"]])
+			_check_items(d, lay, name)
 
 
 ## 도구 그림과 이름표가 안감 안에 있고 서로 겹치지 않는다.

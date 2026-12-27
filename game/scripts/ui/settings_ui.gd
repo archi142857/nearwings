@@ -9,6 +9,7 @@ const SITE := "https://archi142857.github.io/nearwings/"
 const LEVELS := ["music", "ambience", "sfx"]
 const PAGES := ["howto", "credits"]              # 앱 안에서 펼치는 글 쪽: 하는 법, 출처와 라이선스
 const LINKS := ["privacy", "terms", "support"]   # Texts의 이름이면서 SITE 아래 폴더 이름
+const REPORT := "report_ad"                      # 맞지 않는 광고를 알린다: 문의 쪽을 연다. 광고가 나오는 사람에게만 보인다
 const BAND := 35           # 위 띠 (칸)
 const ROW_DP := 48.0       # 줄 높이: 손가락으로 누를 수 있게
 const GROUP := 9           # 줄 묶음 사이 (칸), 가운데에 점선
@@ -249,7 +250,8 @@ func _draw_page() -> void:
 	var M := _margin()
 	var right := M + _inner()
 	var row_h := maxi(24, ceili(UiStyle.dp(ROW_DP, App.density()) / float(u)))
-	var groups := [LEVELS, ["haptics", "language"], PAGES + LINKS, ["version"]]
+	var ads: bool = main.ads.wanted(main.collection.found_count())
+	var groups := [LEVELS, ["haptics", "language"], PAGES + LINKS + ([REPORT] if ads else []), ["version"]]
 	var h := GROUP + ceili(UiStyle.insets().w / u)
 	for g: Array in groups:
 		h += g.size() * row_h + GROUP
@@ -302,7 +304,7 @@ func _draw_row(img: Image, id: String, r: Rect2i) -> void:
 		var on: bool = App.pref(id)
 		_draw_switch(img, Vector2i(r.end.x - VALUE_W - SWITCH.x, mid - SWITCH.y / 2), on)
 		_put_right(img, Texts.get_text("on" if on else "off"), r.end.x, mid)
-	elif id in PAGES + LINKS:
+	elif id in PAGES + LINKS + [REPORT]:
 		_put_right(img, "›" if id in PAGES else "↗", r.end.x - 1, mid)
 
 const SWITCH := Vector2i(26, 14)
@@ -382,6 +384,8 @@ func _row_at(p: Vector2) -> String:
 func _set_level(x: float) -> void:
 	var before: float = App.pref(drag)
 	App.set_pref(drag, ceilf((x / u - bar_x) / bar_step) / Prefs.STEPS)
+	if drag == "music":
+		main.sound.wake_music()
 	if drag == "sfx" and App.pref(drag) != before:
 		main.sound.play("sfx_tool_press")   # 바꾼 크기로 한 번 들려준다. 음악과 환경음은 이 쪽에서도 계속 들린다
 
@@ -410,7 +414,7 @@ func _choose(id: String) -> void:
 				App.set_pref("debug", not App.pref("debug"))
 		_:
 			main.sound.play("sfx_dex_card")
-			last_link = SITE + ("" if Texts.ko() else "en/") + id + "/"
+			last_link = SITE + ("" if Texts.ko() else "en/") + ("support" if id == REPORT else id) + "/"
 			if not App.args.has("selftest"):
 				OS.shell_open(last_link)
 

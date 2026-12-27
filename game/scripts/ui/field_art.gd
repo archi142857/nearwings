@@ -34,6 +34,8 @@ static func icon(name: String) -> Image:
 	return file(name)
 
 
+const SHADE := 0.35   # 단추 아래 그림자 줄의 진하기
+
 ## 손가락이 누르기 좋은 크기(W×H칸)의 단추: 가운데에 이름표 틀을 두고 그림이나 글을 넣는다. pressed면 한 칸 눌린다. flat이면 누를 수 없는 것이라 그림자 줄이 없다.
 static func button(content: Image, W: int, H := 34, pressed := false, flat := false) -> Image:
 	var img := Image.create_empty(W, H, false, Image.FORMAT_RGBA8)
@@ -47,7 +49,7 @@ static func button(content: Image, W: int, H := 34, pressed := false, flat := fa
 		PixelArt.put(img, content, r.position + (r.size - content.get_size()) / 2)
 		return img
 	if not pressed:   # 그림자
-		img.fill_rect(Rect2i(r.position + Vector2i(1, fh), Vector2i(fw - 2, 1)), Color(PixelArt.COL["ink"], 0.35))
+		img.fill_rect(Rect2i(r.position + Vector2i(1, fh), Vector2i(fw - 2, 1)), Color(PixelArt.COL["ink"], SHADE))
 	PixelArt.tag_frame(img, r)
 	PixelArt.put(img, content, r.position + (r.size - content.get_size()) / 2)
 	return img

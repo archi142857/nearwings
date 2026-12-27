@@ -21,6 +21,8 @@ extends Node
 ##   --at=<초>        --capture를 프레임 대신 게임 시간으로 찍는다. --shoot_at=<초>(셔터), --aim_at=<초>(쌍안경 겨누기)도 이 시간
 ##   --dex --detail=<종> --plate  도감, 그 종의 도감 쪽, 그 쪽에 붙인 수채 도판을 연 채로 시작한다
 ##   --settings       설정 화면을 연 채로 시작한다 (--settings=credits면 출처와 라이선스, howto면 하는 법)
+##   --ads=<높이>     가짜 광고를 띄운다 (배너 높이 dp, 안 적으면 60). --ads_fail=<banner,reward,show>는 못 받거나 못 띄우는 것 (fake_ads.gd)
+##   --peeked=<종,…>  광고를 보고 색을 미리 본 것으로 쳐 둔다 (화면 캡처용)
 ##   --prefs=<이름:값,…>  사용자 설정을 이 값으로 시작한다. 예: --prefs=music:0.5,haptics:false,language:en (저장하지 않는다)
 ##   --bg_ratio=<r> --smooth=<0|1> --snap=<0|1> --ui=<0|1>(1이면 fps와 시험용 설정 버튼을 보인다. 기본은 숨김)
 
@@ -76,8 +78,8 @@ func _ready() -> void:
 	Texts.choose(pref("language"))
 	if args.has("ui") or args.has("panel"):
 		prefs.put("debug", args.get("ui", "1") != "0")
-	get_tree().root.size_changed.connect(apply_orientation_policy)
-	apply_orientation_policy()
+	get_tree().root.size_changed.connect(_fit_window)
+	_fit_window()
 	if not OS.has_feature("mobile"):
 		get_tree().auto_accept_quit = false   # 데스크톱 창 닫기도 quit()으로 (소리를 먼저 멈춘다)
 
@@ -108,6 +110,7 @@ func untouched() -> float:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED:
 		stay_awake()
+		make_room_for_bars()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not OS.has_feature("mobile"):
 		quit()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
@@ -187,6 +190,22 @@ func density() -> float:
 			return s
 		return maxf(1.0, DisplayServer.screen_get_dpi() / 160.0)
 	return 1.0
+
+
+func _fit_window() -> void:
+	apply_orientation_policy()
+	make_room_for_bars()
+
+
+## 화면을 나눠 쓰는 동안에는 폰이 시계 줄과 뒤로 단추 줄을 늘 꺼내 둔다. 전체 화면인 채로는 그 줄이 우리 화면에 겹치므로 그동안만
+## 전체 화면을 푼다. 그러면 엔진이 그 줄을 비켜 그리고, 비운 자리는 도감과 설정의 위 띠와 같은 색이다. (안드로이드)
+func make_room_for_bars() -> void:
+	if not Engine.has_singleton("AndroidRuntime"):
+		return
+	var split: bool = Engine.get_singleton("AndroidRuntime").getActivity().isInMultiWindowMode()
+	if split == (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN):
+		DisplayServer.window_set_color(PixelArt.COL["paper_lo"])
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if split else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 ## 폰 크기 화면은 세로로 고정하고, 큰 화면(폴더블 펼침, 태블릿)은 모든 방향을 허용한다.

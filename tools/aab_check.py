@@ -75,10 +75,16 @@ print(f"    versionCode {attr('android:versionCode')}, versionName {attr('androi
 mn, tg = int(attr("android:minSdkVersion") or 0), int(attr("android:targetSdkVersion") or 0)
 ok(mn == WANT["minSdk"] and tg >= WANT["targetSdk"], f"minSdk {mn}, targetSdk {tg}", f"SDK 값이 이상하다: min {mn}, target {tg}")
 ok('android:debuggable="true"' not in man, "디버그 빌드 아님", "android:debuggable=true (Play에 못 올린다)")
-perms = sorted(set(re.findall(r'<uses-permission[^>]*android:name="([^"]+)"', man)))
-print("    권한:", ", ".join(p.split(".")[-1] for p in perms) or "없음")
-ok("com.google.android.gms.permission.AD_ID" not in perms, "광고 ID 권한 없음(데이터 보안 답과 맞다)", "광고 ID 권한이 들어 있다")
-ok(not any("LOCATION" in p for p in perms), "위치 권한 없음(지금 판)", "위치 권한이 들어 있다")
+# 앱이 저에게만 보내는 신호를 지키려고 androidx가 넣는 것. 폰의 무엇을 여는 권한이 아니라서 세지 않는다
+OWN = WANT["package"] + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+perms = sorted(set(re.findall(r'<uses-permission[^>]*android:name="([^"]+)"', man)) - {OWN})
+ads = 'android:name="org.godotengine.plugin.v2.PoingGodotAdMob"' in man   # 광고를 넣은 판 (tools/build_aab.sh ads)
+# 광고 SDK가 쓰는 것: 인터넷 둘, 광고 소식을 나중에 보내는 WorkManager의 둘
+ADS_NEED = {"INTERNET", "ACCESS_NETWORK_STATE", "WAKE_LOCK", "FOREGROUND_SERVICE"}
+allowed = {f"android.permission.{p}" for p in {"VIBRATE"} | (ADS_NEED if ads else set())}
+print("    광고:", f"있음, 앱 번호 {(re.search(r'ca-app-pub-[0-9]+~[0-9]+', man) or ['없음'])[0]}" if ads else "없음")
+ok(set(perms) <= allowed, "권한: " + (", ".join(p.split(".")[-1] for p in perms) or "없음") + " (데이터 보안 답과 맞다)",
+   "더 들어간 권한: " + ", ".join(sorted(set(perms) - allowed)))
 print("    번들 설정:", " ".join(out["config"].split())[:240])
 
 # 네이티브 라이브러리: 64비트, 16KB 정렬, 함수 이름

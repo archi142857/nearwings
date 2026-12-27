@@ -271,8 +271,11 @@ static func _when(img: Image, sp: Dictionary, month: int, hour: float, y: int, a
 
 # ---- 단서 쪽 ----
 
-## 아직 못 찾은 새: 그림자, 단서, 볼 수 있는 달과 시간대, 앉는 곳.
-static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: int, month: int, hour: float, back_to := "back_dex", ps: Array[Vector2i] = []) -> Dictionary:
+## 아직 못 찾은 새: 그림자, 단서, 볼 수 있는 달과 시간대, 앉는 곳. ps: 글을 놓을 쪽들 (PixelArt.pages)
+## watch: '???' 줄의 오른쪽 끝에 둘 것. "ready"면 광고 단추, "failed"면 광고를 못 띄운 단추, "after"면 광고를 본 뒤의 한 줄, ""이면 없음.
+## peeked: 광고를 보고 색을 미리 봤다. 그림자 대신 제 색으로 그린다.
+## 결과: img, back, bird(새 그림의 왼쪽 위와 배율), watch("ready"이고 자리가 있을 때만: 단추를 누르는 자리)
+static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: int, month: int, hour: float, back_to := "back_dex", ps: Array[Vector2i] = [], watch := "", peeked := false) -> Dictionary:
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(_c("paper"))
 	if ps.is_empty():
@@ -288,11 +291,21 @@ static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: in
 	var stand := PixelArt.board_stand(sp, board)
 	var k := stand.x
 	var line_y := stand.y
-	var half := tex.get_width() * k / 2 + 14
-	img.fill_rect(Rect2i(cx - half, line_y, half * 2, 1), _c("crease"))
-	PixelArt.put_bird(img, tex, Vector2i(cx - tex.get_width() * k / 2, line_y - above * k), k, _c("crease"))
+	img.fill_rect(PixelArt.board_line(sp, stand, cx), _c("crease"))
+	var out := {"back": back, "bird": Vector3i(cx - tex.get_width() * k / 2, line_y - above * k, k)}
+	PixelArt.put_bird(img, tex, Vector2i(out["bird"].x, out["bird"].y), k, Color.TRANSPARENT if peeked else _c("crease"))
 	var y := 248
-	_write(img, "b11", String(Texts.get_text("unknown")), _c("ink"), x0, y, 2)
+	var name_w := _write(img, "b11", String(Texts.get_text("unknown")), _c("ink"), x0, y, 2)
+	if watch == "after":
+		var t := PixelArt.text("g9", Texts.get_text("ad_after"), _c("ink_soft"))
+		PixelArt.put_text(img, t, x0 + tw - int(t["w"]), y + 7)
+	elif watch != "":
+		var b := AdBand.button(tw - name_w - 12, watch == "failed")
+		if b != null:
+			var r := Rect2i(x0 + tw - b.get_width(), y + 11 - b.get_height() / 2, b.get_width(), b.get_height() - 1)
+			img.blend_rect(b, Rect2i(Vector2i.ZERO, b.get_size()), r.position)
+			if watch == "ready":
+				out["watch"] = r
 	y += 30
 	for l in PixelArt.wrap_lines("g9", Texts.of(sp, "hint"), tw):
 		_write(img, "g9", l, _c("ink"), x0, y)
@@ -307,7 +320,8 @@ static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: in
 	else:
 		_dots(img, x0, y, tw)
 		y = _when(img, sp, month, hour, y + 10)
-	return {"img": img.get_region(Rect2i(0, 0, W, maxi(min_h, y + 14))), "back": back}
+	out["img"] = img.get_region(Rect2i(0, 0, W, maxi(min_h, y + 14)))
+	return out
 
 
 # ---- 두 쪽 펼치기 ----

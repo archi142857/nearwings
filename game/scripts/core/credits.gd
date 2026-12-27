@@ -28,6 +28,9 @@ static func sections() -> Array:
 	out.append(["body", String(Texts.get_text("plate_credit")).get_slice(": ", 1)])
 	out.append(["head", Texts.get_text("credit_engine")])
 	out.append(["body", "Godot Engine %s\n© Godot Engine contributors, Juan Linietsky, Ariel Manzur\nMIT" % Engine.get_version_info()["string"].get_slice("-", 0)])
+	if Engine.has_singleton("PoingGodotAdMob"):   # 광고를 넣어 만든 판 (core/ads.gd)
+		out.append(["head", Texts.get_text("ad_band")])
+		out.append(["body", "Google Mobile Ads SDK\n© Google LLC\n\nGodot AdMob Plugin\n© 2020–present Poing Studios\nMIT"])
 	out.append(["head", Texts.get_text("credit_full")])
 	_add(out, Texts.get_text("credit_font_name"), FileAccess.get_file_as_string(FONT_LICENSE))
 	_add(out, "Godot Engine", Engine.get_license_text())
@@ -55,6 +58,7 @@ static func parts() -> PackedStringArray:
 				licenses.append(p["license"])
 		lines.append(", ".join(licenses))
 		out.append("\n".join(lines))
+	out.append("Kotlin\n© JetBrains s.r.o. and Kotlin Programming Language contributors\nApache-2.0")   # 안드로이드용 엔진에 들어 있는데 엔진의 목록에는 없다
 	return out
 
 
