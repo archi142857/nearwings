@@ -202,10 +202,16 @@ func _fit_window() -> void:
 func make_room_for_bars() -> void:
 	if not Engine.has_singleton("AndroidRuntime"):
 		return
-	var split: bool = Engine.get_singleton("AndroidRuntime").getActivity().isInMultiWindowMode()
-	if split == (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN):
-		DisplayServer.window_set_color(PixelArt.COL["paper_lo"])
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if split else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	var runtime = Engine.get_singleton("AndroidRuntime")
+	var activity = runtime.getActivity()
+	var split: bool = activity.isInMultiWindowMode()
+	if split != (DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN):
+		return
+	DisplayServer.window_set_color(PixelArt.COL["paper_lo"])
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED if split else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	# 엔진은 폰이 여백을 알려 줄 때만 자리를 비우는데, 이미 나뉜 창에는 다시 알려 주지 않을 때가 있어서 알려 달라고 한다
+	var view = activity.getWindow().getDecorView()
+	activity.runOnUiThread(runtime.createRunnableFromGodotCallable(func() -> void: view.requestApplyInsets()))
 
 
 ## 폰 크기 화면은 세로로 고정하고, 큰 화면(폴더블 펼침, 태블릿)은 모든 방향을 허용한다.

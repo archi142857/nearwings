@@ -33,7 +33,7 @@ _copy: Path | None = None
 def godot_path() -> str:
     if os.environ.get("GODOT"):
         return os.environ["GODOT"].replace("_win64_console.exe", "_win64.exe")   # 콘솔판은 게임을 한 번 더 감싸서 띄운다
-    tools = os.environ.get("NEARWINGS_TOOLS") or ("/home/claude/tools" if Path("/home/claude").is_dir() else str(Path.home() / "nearwings-tools"))
+    tools = os.environ.get("NEARWINGS_TOOLS") or str(Path.home() / "nearwings-tools")
     return f"{tools}/godot/Godot_v{VERSION}-stable_" + ("win64.exe" if WINDOWS else "linux.x86_64")
 
 

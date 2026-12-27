@@ -1280,6 +1280,7 @@ func _begin_unveil() -> void:
 	var at: Vector3i = page["bird"]
 	unveil.position = Vector2(at.x, at.y) * u
 	unveil.size = unveil.texture.get_size() * at.z * u
+	page_scroll.scroll_vertical = 0   # 낮은 창에서는 단추를 누르려고 내린 만큼 그림이 위로 가려져 있다
 	unveil.finished.connect(func() -> void: _render_page(page_sp, false))
 
 

@@ -871,13 +871,24 @@ func _settings() -> void:
 	await bring.call("credits")
 	await _click(on_row.call("credits"))
 	_check(ui.reading == "credits", "설정: 출처와 라이선스가 열린다")
-	await _until(func() -> bool: return ui.waiting.is_empty(), 15.0)
+	await _until(func() -> bool: return ui.text_box.size.y > (1.0 + ui.AHEAD) * ui.text_scroll.size.y, 5.0)
+	await _frames(3)
+	var left: int = ui.waiting.size()
+	await _frames(20)
+	_check(left > 0 and ui.waiting.size() == left, "라이선스: 보이는 자리 가까이까지만 만든다 (남은 덩이 %d, 20장 뒤 %d)" % [left, ui.waiting.size()])
+	await _until(func() -> bool:
+		ui.text_scroll.scroll_vertical = int(ui.text_box.size.y)
+		return ui.waiting.is_empty(), 60.0)
+	await _frames(2)
 	var text := ""
 	for c in ui.text_box.get_children():
 		if c is Label:
 			text += c.text + "\n"
 			_check(c.size.x <= main.view_px.x, "라이선스: 글이 화면 폭 안에 있다")
-	for want in ["SIL OPEN FONT LICENSE", "© 2019–2025 Lee Minseo", "Permission is hereby granted, free of charge", "FreeType", "Apache License"]:   # 글꼴 라이선스는 내보낸 앱에서 빠지기 쉬운 .txt다
+	var wants := ["SIL OPEN FONT LICENSE", "© 2019–2025 Lee Minseo", "Permission is hereby granted, free of charge", "FreeType", "Apache License"]   # 글꼴 라이선스는 내보낸 앱에서 빠지기 쉬운 .txt다
+	if FileAccess.file_exists(Credits.ADS):
+		wants.append_array(["Google Mobile Ads SDK", "The Chromium Authors"])
+	for want: String in wants:
 		_check(text.contains(want), "라이선스: '%s'가 있다" % want)
 	await _click(ui.back_rect.get_center())
 	_check(ui.is_open() and ui.reading == "", "설정: '‹ 설정'을 누르면 설정으로 돌아온다")
@@ -1203,8 +1214,12 @@ func _ads(vs: Vector2) -> void:
 	await _until(func() -> bool: return dex.watching == "", 5.0)
 	_check(not AudioServer.is_bus_mute(0) and not c.has_peeked(id) and dex.page.has("watch"), "광고: 중간에 닫으면 색을 주지 않고 단추는 그대로다")
 	ads.skip = false
+	dex.page_box.custom_minimum_size.y += dex.page_scroll.size.y   # 낮은 창에서처럼 쪽을 조금 내린 채로 누른다
+	await _frames(2)
+	dex.page_scroll.scroll_vertical = 6 * dex.u
 	await _click(_on_page("watch"))   # 다음 것을 아직 받는 중이면 조금 기다렸다가 띄운다
 	await _until(func() -> bool: return ads.full.visible, 3.0)
+	var lowered: bool = dex.page_scroll.scroll_vertical > 0
 	OS.set_environment(main.sound.OTHERS, "1")   # 광고 창이 뜨면 게임은 멈췄다가, 닫으면 돌아온다
 	for what: int in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_RESUMED]:
 		main.propagate_notification(what)
@@ -1212,6 +1227,7 @@ func _ads(vs: Vector2) -> void:
 	_check(ads.full.visible and not main.sound.others, "광고: 닫고 돌아올 때 나는 소리를 다른 앱의 음악으로 알지 않는다")
 	await _until(func() -> bool: return is_instance_valid(dex.unveil), 5.0)
 	_check(c.has_peeked(id) and is_instance_valid(dex.unveil) and not dex.page.has("watch"), "광고: 끝까지 보면 단추가 없어지고 색이 퍼진다")
+	_check(lowered and dex.page_scroll.scroll_vertical == 0, "광고: 내려 둔 쪽은 맨 위로 올라와 색이 퍼지는 그림이 보인다")
 	var saved := Collection.new()
 	saved.load_file(c.path)
 	_check(saved.has_peeked(id) and not c.is_found(id) and c.found_count() == found, "광고: 색을 본 것은 바로 저장되고, 찾은 새로 치지 않는다")

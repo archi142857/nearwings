@@ -24,6 +24,7 @@ const FONTS := {"head": "b11", "body": "g9", "title": "g9", "fine": "g7"}   # Cr
 const LINE_GAP := 3        # 라이선스 글의 줄 사이, 덩이 사이 (칸)
 const PART_GAP := 6
 const EXTRA_GAP := {"head": 8, "title": 2, "fine": 3}   # 앞에 더 띄우는 칸. fine은 이어지는 덩이가 문단 사이와 같아지는 값
+const AHEAD := 3.0         # 글은 보이는 자리 아래로 화면 이만큼까지만 만든다. 광고 SDK의 알림까지 다 만들어 두면 메모리를 120MB 쓴다
 
 var main: Node
 var u := 4
@@ -173,7 +174,7 @@ func _process(delta: float) -> void:
 	gear.modulate.a = move_toward(gear.modulate.a, float(on), delta / (GEAR_IN_SEC if on else GEAR_OUT_SEC))
 	gear.visible = gear.modulate.a > 0.0
 	gear.disabled = not on
-	if not waiting.is_empty():
+	if not waiting.is_empty() and text_box.size.y - text_scroll.scroll_vertical < (1.0 + AHEAD) * text_scroll.size.y:
 		_add_text(waiting.pop_front())
 
 
@@ -428,7 +429,7 @@ func _clear_text() -> void:
 		c.queue_free()
 
 
-## 글 한 덩이를 붙인다. 라이선스 글이 8만 자가 넘어 한꺼번에 만들면 멈칫하므로 프레임마다 하나씩 부른다.
+## 글 한 덩이를 붙인다. 라이선스 글이 8만 자(광고를 넣은 판은 47만 자)가 넘어 한꺼번에 만들면 멈칫하므로 프레임마다 하나씩 부른다.
 func _add_text(part: Array) -> void:
 	var font: String = FONTS[part[0]]
 	var l := Label.new()
