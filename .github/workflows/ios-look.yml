@@ -24,13 +24,13 @@ concurrency:
 
 jobs:
   look:
-    name: look (${{ matrix.part }})
+    name: look (${{ matrix.phones }})
     runs-on: macos-26-intel
-    timeout-minutes: 240
+    timeout-minutes: 120
     strategy:
-      fail-fast: false      # 아이폰 부품이 지어지지 않아도, 부품을 뺀 판의 자체 시험과 화면은 본다
+      fail-fast: false      # 한 기기가 안 되어도 다른 기기는 끝까지 본다
       matrix:
-        part: [full, plain]
+        phones: [pro, small fold, pad]      # tools/ios_look.py의 PHONES. 한 기기에 삼십 분 넘게 걸려서 나눠 돌린다
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -47,15 +47,15 @@ jobs:
       - name: Godot and the iPhone template
         run: bash tools/setup_ios.sh
       - name: Xcode project
-        run: python3 -I tools/ios_project.py "$RUNNER_TEMP/project" ${{ matrix.part == 'plain' && '--plain' || '' }}
+        run: python3 -I tools/ios_project.py "$RUNNER_TEMP/project"
       - name: Build for the simulator
         run: python3 -I tools/ios_look.py build "$RUNNER_TEMP/project" "$RUNNER_TEMP/built"
       - name: Self test and pictures
-        run: python3 -I tools/ios_look.py run "$RUNNER_TEMP/built" "$RUNNER_TEMP/look"
+        run: python3 -I tools/ios_look.py run "$RUNNER_TEMP/built" "$RUNNER_TEMP/look" ${{ matrix.phones }}
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: nearwings-ios-look-${{ matrix.part }}
+          name: nearwings-ios-look ${{ matrix.phones }}
           path: |
             ${{ runner.temp }}/look
             ${{ runner.temp }}/built/xcodebuild.log
