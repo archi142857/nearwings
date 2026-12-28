@@ -325,7 +325,7 @@ func run(main_node: Node) -> void:
 	_press(behind, true)
 	await _frames(2)
 	flier._process(0.15)
-	_press(behind, false)
+	_lift(behind)
 	await _frames(2)
 	var flown: Vector2 = main.to_screen(flier.seen_rect().get_center())
 	_check(cu.finder.get_rect().get_center().distance_to(flown) < 3.0, "날아가는 새를 누르면 뗀 뒤에도 뷰파인더가 그 새에 있다: %s, 새 %s" % [str(cu.finder.get_rect().get_center().round()), str(flown.round())])
@@ -391,7 +391,9 @@ func run(main_node: Node) -> void:
 	await _frames(2)
 	_finger(1, spot, true)
 	await _frames(2)
+	main.second_ms = Time.get_ticks_msec()
 	_finger(1, spot, false)
+	Input.flush_buffered_events()
 	await _frames(2)
 	_check(absf(cu.finder.get_rect().get_center().x - spot.x) < vs.x * 0.12, "두 손가락: 셔터를 누른 채 다른 손가락으로 짧게 누르면 그 자리로 온다")
 	_finger(0, knob.get_center(), false)
@@ -469,7 +471,7 @@ func run(main_node: Node) -> void:
 	var moving: bool = not bag.is_open()
 	_press(tool_spot, true)
 	await _frames(1)
-	_press(tool_spot, false)
+	_lift(tool_spot)
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
 	_check(main.tool == "binoculars", "가방이 움직이는 동안(%s) 누른 도구를 꺼낸다" % str(moving))
 	await _click(cu.swap_btn.get_rect().get_center())
@@ -946,7 +948,7 @@ func _dex_scroll() -> void:
 		await _drag(card, Vector2(0.0, by + slip), 12)
 		_check(list.scroll_vertical <= (by + slip) / 6.0, "도감: 반대로 끌면 돌아온다 (%d)" % list.scroll_vertical)
 		list.scroll_vertical = 0
-		await _swipe(card, Vector2(0.0, -room * 0.2), 0.1)
+		await _swipe(card, Vector2(0.0, -room * 0.2), 0.1, list)
 		var let_go := list.scroll_vertical
 		await _wait(0.15)
 		_check(list.scroll_vertical > let_go and not dex.page_open(), "도감: 휙 밀고 놓으면 더 미끄러진다 (%d → %d)" % [let_go, list.scroll_vertical])
@@ -1457,21 +1459,29 @@ func _move(pos: Vector2, rel: Vector2) -> void:
 func _click(pos: Vector2) -> void:
 	_press(pos, true)
 	await _frames(2)
-	_press(pos, false)
+	_lift(pos)
 	await _frames(3)
 
 
-## 휙 밀기: 화면이 느려도 손가락은 같은 빠르기로 움직인다 (sec초 동안 by만큼).
-func _swipe(from: Vector2, by: Vector2, sec := 0.12) -> void:
+## 짧게 누른 손가락을 뗀다. 맥의 시뮬레이터에서는 장면 하나가 0.5초 넘게 끊기기도 해서, 앱이 재는 시계를 손가락에 맞추고 바로 건넨다.
+func _lift(pos: Vector2) -> void:
+	main.touch_ms = Time.get_ticks_msec()
+	_press(pos, false)
+	Input.flush_buffered_events()
+
+
+## 휙 밀기: sec초 동안 by만큼. 장면이 끊겨도 같은 빠르기가 되게 재는 쪽(who)의 시계를 손가락에 맞춘다.
+func _swipe(from: Vector2, by: Vector2, sec := 0.12, who: Node = main) -> void:
 	_press(from, true)
-	var began := Time.get_ticks_msec()
-	var done := 0.0
-	while done < 1.0:
+	Input.flush_buffered_events()
+	var steps := 7
+	for i in range(1, steps + 1):
 		await _frames(1)
-		var u := minf(1.0, (Time.get_ticks_msec() - began) / 1000.0 / sec)
-		_move(from + by * u, by * (u - done))
-		done = u
+		who.touch_ms = Time.get_ticks_msec() - roundi(sec * 1000.0 * i / steps)
+		_move(from + by * i / steps, by / steps)
+		Input.flush_buffered_events()
 	_press(from + by, false)
+	Input.flush_buffered_events()
 	await _frames(3)
 
 

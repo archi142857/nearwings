@@ -40,7 +40,7 @@ PHONES = [   # 짧은 이름, 기기 이름(앞의 것부터, 번호가 가장 �
     ("pro", (r"iPhone (\d+) Pro$", r"iPhone (\d+)$"), "portrait"),
     ("small", (r"iPhone SE \((\d).. generation\)$", r"iPhone (\d+)e$"), "portrait"),
     ("fold", (r"iPhone.* (?:Duo|Fold|Ultra)\b.*$",), ""),
-    ("pad", (r"iPad Pro 13-inch \(M(\d+)\)$", r"iPad Pro .*$", r"iPad .*$"), "portrait"),
+    ("pad", (r"iPad Pro 13-inch \(M(\d+)\)$", r"iPad Pro .*$", r"iPad .*$"), "square"),
 ]
 
 
@@ -113,6 +113,11 @@ class Phone:
 
     def start(self, args: list[str], log: str) -> None:
         self.stop()
+        simctl("terminate", self.udid, APP, check=False)   # 앞에 켠 앱이 다 꺼진 것을 보고 켠다. 안 그러면 wait()가 그것이 꺼지는 것을 새로 켠 앱이 꺼진 것으로 안다
+        for _ in range(60):
+            if not self.alive():
+                break
+            time.sleep(0.5)
         self.said = self.home / "Documents" / f"said_{log}.txt"
         self.said.parent.mkdir(parents=True, exist_ok=True)
         self.said.unlink(missing_ok=True)
