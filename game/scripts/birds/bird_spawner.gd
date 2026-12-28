@@ -162,11 +162,11 @@ func reseat(new_set: bool) -> void:
 
 ## 앱으로 돌아왔다: 그사이 달이나 시간대가 바뀌어 지금은 올 수 없는 새를 치운다. 아무도 안 남으면 앱을 켰을 때처럼 새로 맞는다.
 func come_back() -> void:
-	var blend := TimeOfDay.blend(main.sky_hour)
-	var gone := active_birds().filter(func(b: Bird) -> bool: return Arrivals.weight(b.sp, main.month, blend) <= 0.0)
+	var now := TimeOfDay.phase(main.sky_hour)
+	var gone := active_birds().filter(func(b: Bird) -> bool: return not Arrivals.can_come(b.sp, main.month, now))
 	for b: Bird in gone:
 		b.queue_free()
-	if not waiting.is_empty() and Arrivals.weight(waiting, main.month, blend) <= 0.0:
+	if not waiting.is_empty() and not Arrivals.can_come(waiting, main.month, now):
 		waiting = {}
 	if not gone.is_empty() and active_birds().is_empty():
 		open_scene()

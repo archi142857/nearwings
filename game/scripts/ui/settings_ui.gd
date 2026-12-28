@@ -195,6 +195,12 @@ func _place_gear() -> void:
 	gear.position = (centre - gear.size * 0.5).round()
 
 
+## 보이는 톱니 이름표의 자리 (화면 화소). 누르는 자리(gear)는 이보다 넓다.
+func gear_tag() -> Rect2:
+	var size := gear.texture_normal.get_size() if gear.texture_normal != null else Vector2.ZERO
+	return Rect2(gear_center() - size * 0.5, size)
+
+
 ## 자체 시험용: 톱니의 화면 가운데.
 func gear_center() -> Vector2:
 	return gear.get_rect().get_center()

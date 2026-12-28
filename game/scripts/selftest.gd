@@ -46,7 +46,10 @@ func run(main_node: Node) -> void:
 	for key: String in PixelArt.FONTS:   # 내보낸 앱에는 .ttf가 없다. 글꼴을 원본에서 읽으면 이름표와 도감 글이 비어 나온다 (0.1.8~0.1.10)
 		_check(int(PixelArt.text(key, "새 Bird", Color.BLACK)["w"]) > 0, "글꼴 %s로 글이 그려진다" % key)
 
-	# 1. 기본 화면에는 뷰파인더와 셔터가 없고, 맨 아래에 가방 윗단이 보인다
+	# 1. 공원이 보이면 여기가 어디이고 언제인지 이름표가 뜬다. 뷰파인더와 셔터는 없고, 맨 아래에 가방 윗단이 보인다
+	_check(main.here_label.busy and main.here_label.told == [main.month, TimeOfDay.phase(main.sky_hour)], "공원이 보이면 이름표가 뜬다")
+	var name_tag := Rect2(main.here_label.tag.pic.position, main.here_label.tag.pic.size)
+	_check(Rect2(0.0, UiStyle.insets().y, vs.x, vs.y).encloses(name_tag), "공원 이름표가 화면 안에 있다 %s" % str(name_tag))
 	_check(not cu.finder.visible and not cu.shutter.visible, "기본 화면에는 뷰파인더와 셔터가 없다")
 	_check(bag.is_closed() and bag.bag_rect_px().position.y < vs.y and bag.bag_rect_px().position.y > vs.y * 0.9, "맨 아래에 가방 윗단만 보인다")
 
@@ -70,6 +73,12 @@ func run(main_node: Node) -> void:
 	var with_loner: int = picks.call()
 	loner.free()
 	var without: int = picks.call()
+	var owl: Bird = main.spawner._make(main.db.by_id["otus_semitorques"])
+	var heard: Dictionary = main.sound.played.duplicate()
+	for what: String in ["in", "out", "pass", "flush"]:
+		main.sound.play_bird(owl, what)
+	_check(main.sound.played == heard, "큰소쩍새는 소리 없이 난다")
+	owl.free()
 	App.rng.state = dice   # 뒤의 시험이 늘 같은 새로 돌게
 	_check(with_loner == 0 and without > 0, "혼자 지내는 새가 와 있으면 같은 종은 또 안 온다 (%d번, 없을 때 %d번)" % [with_loner, without])
 
@@ -199,6 +208,7 @@ func run(main_node: Node) -> void:
 		_check(PhotoStore.load_photo(main.collection.path, id, "perch") != null, "찍은 사진이 남는다")
 		_check(cu.print_card.visible, "인화지가 나온다")
 		_check(main.collection.bingo["done"].has(true), "맞는 빙고 칸이 채워진다")
+		_check(main.collection.bingo["marks"].any(func(m: Dictionary) -> bool: return m.get("id", "") == id and m["date"] == Collection.today()), "그 칸에 채운 새와 날이 적힌다")
 		await _wait(1.1)
 		_heard("새로 찾은 새 찍기", ["sfx_focus", "sfx_shutter", "sfx_print", "sfx_star_1", "sfx_star_2", "jingle_new", "sfx_stamp"], ["sfx_photo_again", "sfx_photo_empty", "jingle_page"])
 
@@ -440,7 +450,7 @@ func run(main_node: Node) -> void:
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
 	_check(bag.is_closed() and cu.finder.visible, "아래로 밀면 닫히고 카메라는 그대로")
 	await _open_bag(vs)
-	await _click(Vector2(vs.x * 0.5, bag.top_px() * 0.4))
+	await _click(Vector2(vs.x * 0.5, (bag.here.position.y if bag.here.has_room() else bag.top_px()) * 0.4))
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
 	_check(bag.is_closed(), "흐린 바닥을 누르면 닫힌다")
 	await _open_bag(vs)
@@ -481,10 +491,11 @@ func run(main_node: Node) -> void:
 	await _wait(Binoculars.RAISE_SEC + 0.3)
 	_check(main.tool == "binoculars" and main.bino_amount >= 0.999, "단추를 누르면 바로 쌍안경으로 바뀐다")
 	_check(main.bino_aim.distance_to(Binoculars.clamp_aim(looked, main.view_rect())) < 1.0, "보던 곳을 이어 본다 (%s, %s)" % [str(looked.round()), str(main.bino_aim.round())])
+	await _zoom(vs)
 	await _click(cu.swap_btn.get_rect().get_center())
 	await _wait(Binoculars.RAISE_SEC + 0.3)
 	_check(main.tool == "camera" and cu.finder.visible and main.bino_amount <= 0.0, "다시 누르면 카메라로 돌아온다")
-	_heard("도구 바꾸기", ["sfx_take_binoculars", "sfx_take_camera"])
+	_heard("도구 바꾸기", ["sfx_take_binoculars", "sfx_take_camera", "sfx_lens"])
 
 	# 12. 뒤로 가기: 든 도구를 넣으면 뷰파인더와 셔터가 사라진다
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
@@ -492,12 +503,12 @@ func run(main_node: Node) -> void:
 	_check(main.tool == "" and not cu.finder.visible and not cu.shutter.visible, "뒤로 가기로 카메라를 넣는다")
 	_heard("카메라 넣기", ["sfx_ui_back"])
 
-	# 13. 쌍안경: 가방에서 꺼내면 장면이 2배가 되고, 끌면 풍경이 손가락을 따라오며, 새를 가운데에 1초쯤 두면 '동정'
+	# 13. 쌍안경: 가방에서 꺼내면 장면이 2배가 되고, 끌면 풍경이 손가락을 따라오며, 새를 가운데에 1초쯤 두면 '관찰'
 	await _open_bag(vs)
 	await _click(bag.item_center("binoculars"))
 	await _until(func() -> bool: return bag.is_closed() and main.bino_amount >= 0.999, 3.0)
 	_check(main.tool == "binoculars" and not cu.finder.visible and not cu.shutter.visible, "쌍안경을 들면 뷰파인더와 셔터가 없다")
-	_check(absf(main.camera.zoom.x - main.bg_px * Binoculars.ZOOM) < 0.01, "쌍안경 시야는 장면 2배 (%.2f, 배경 칸 %.2f화소)" % [main.camera.zoom.x, main.bg_px])
+	_check(absf(main.camera.zoom.x - main.bg_px * Binoculars.ZOOM) < 0.01, "가방에서 새로 든 쌍안경은 장면 2배 (%.2f, 배경 칸 %.2f화소)" % [main.camera.zoom.x, main.bg_px])
 	var mark: Vector2 = main.bino_aim   # 장면의 한 점이 화면에서 손가락만큼 움직이는지 본다
 	var mark_at: Vector2 = main.to_screen(mark)
 	var pull := Vector2(vs.x * 0.15, 0.0)
@@ -538,13 +549,20 @@ func run(main_node: Node) -> void:
 		await _wait(Binoculars.HOLD_SEC * 0.5)
 		_check(not main.collection.has_seen(bird.sp["id"]), "쌍안경: 겨누자마자는 알아보지 않는다")
 		await _wait(Binoculars.HOLD_SEC * 0.8)
-		_check(main.collection.has_seen(bird.sp["id"]), "쌍안경: %s를 1초쯤 겨누면 '동정'" % bird.sp["ko"])
+		_check(main.collection.has_seen(bird.sp["id"]), "쌍안경: %s를 1초쯤 겨누면 '관찰'" % bird.sp["ko"])
 		await _wait(0.2)
 		_check(main.bino_ui.tag_visible() and main.bino_ui.tag.name_text == Texts.name(bird.sp), "쌍안경: 이름표 '%s'" % main.bino_ui.tag.name_text)
-		_check(main.bino_ring >= 1.0, "쌍안경: 동정한 새가 고리 안에 있는 동안 고리는 다 찬 채")
+		_check(main.bino_ring >= 1.0, "쌍안경: 관찰한 새가 고리 안에 있는 동안 고리는 다 찬 채")
 		await _wait(0.6)
 		_check(int(main.collection.entry(bird.sp["id"]).get("seen", 0)) == 1, "쌍안경: 계속 겨누고 있어도 한 번만 센다")
 		_heard("쌍안경으로 알아보기", ["jingle_page" if photographed else "sfx_binoculars_id", "sfx_stamp"])
+		if is_instance_valid(bird):   # 아는 새를 다시 알아보면, 지금 이 새가 많이 보이는 까닭이 작은 줄에 있다
+			var months: Array = bird.sp["months"]
+			bird.sp["months"] = range(1, 13).map(func(m: int) -> int: return 5 if m == main.month else 1)   # 이달에 특히 자주 보이는 새로 친다
+			bird.remove_meta("seen")
+			main._identify(bird)
+			_check(main.bino_line == Texts.fmt("here_common", Texts.month_name(main.month)), "쌍안경: 다시 본 %s의 작은 줄 '%s'" % [bird.sp["ko"], main.bino_line])
+			bird.sp["months"] = months
 		var watched: Array = bird.act_options()
 		if not watched.is_empty():   # 알아본 새가 행동하는 것을 지켜보면 도감의 그 칸에 이름이 적힌다
 			var act_id: String = watched[0]["id"]
@@ -616,6 +634,7 @@ func run(main_node: Node) -> void:
 	await _dex_pages(vs)
 	await _click(dex.band_back.get_center())
 	_check(not dex.is_open() and bag.is_open(), "'‹ 가방'을 누르면 도감을 덮는다")
+	await _here(vs)
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
 	if main.ads is FakeAds:
@@ -693,8 +712,23 @@ func run(main_node: Node) -> void:
 			await _wait(0.4)
 	if main.tool != "":
 		main._put_away()
-	await _until(func() -> bool: return bag.is_closed() and not main.notice.busy, 8.0)
+	await _until(func() -> bool: return bag.is_closed() and main.here_label.done() and not main.notice.busy, 12.0)
 	_check(bag.is_closed() and not dex.is_open(), "공원만 보이게 도감과 가방을 덮는다")
+	_check(main.here_label.told == [main.month, "night"], "밤이 되면 공원 이름표가 다시 뜬다 %s" % str(main.here_label.told))
+	for was in range(1, 13):   # 달이 바뀐 뒤 처음 공원을 보면 달라진 새를 한 번 알린다
+		if not Here.change(main.db.list, was, main.month).is_empty():
+			main.collection.month = was
+			await _until(func() -> bool: return main.notice.busy, 2.0)
+			_check(main.notice.busy and main.notice.now["text"].begins_with(Texts.month_name(main.month)) and main.collection.month == main.month, "달이 바뀌면 알린다: %s" % main.notice.now["text"])
+			main.collection.tips.erase("here")
+			main.collection.take_tip("here")
+			main.propagate_notification(NOTIFICATION_APPLICATION_PAUSED)
+			var reread := Collection.new()
+			reread.load_file(main.collection.path)
+			_check(reread.month == main.month and "here" in reread.tips, "새를 기록하지 않아도 앱을 떠날 때 적어서, 알린 달과 본 안내를 다시 켜도 되풀이하지 않는다 (%d월)" % reread.month)
+			main.propagate_notification(NOTIFICATION_APPLICATION_RESUMED)
+			main.notice.clear()
+			break
 	main.spawner.set_process(false)
 	for b in main.spawner.active_birds():
 		b.queue_free()
@@ -1128,7 +1162,8 @@ func _dex_pages(vs: Vector2) -> void:
 	_check(main.collection.cover == "moss", "아직 안 열린 표지 색은 눌러도 그대로다")
 	# '다음 판으로'는 한 번 누르면 묻고, 한 번 더 눌러야 바뀐다. 두었다가 누르면 다시 묻는다
 	var bingo: Dictionary = main.collection.bingo
-	bingo["done"] = [true, true, true, false, true, false, false, false, false]
+	for i: int in [0, 1, 2, 4]:   # 사진으로 채운 칸은 그대로 두고 한 줄을 더 채운다
+		bingo["done"][i] = true
 	dex.refresh()
 	dex.scroll.scroll_vertical = int(dex.goals["next"].position.y - 60) * dex.u
 	await _frames(3)
@@ -1141,12 +1176,116 @@ func _dex_pages(vs: Vector2) -> void:
 	_check(int(bingo["card"]) == board_n and dex.sure_left > 0.0, "두었다가 누르면 다시 묻는다")
 	await _click(next_at)
 	_check(int(main.collection.bingo["card"]) == board_n + 1 and not main.collection.bingo["done"].has(true), "이어서 한 번 더 누르면 다음 판이다")
+	var past: Dictionary = main.collection.past_boards()[-1]
+	_check(past["card"] == board_n and past["done"] == bingo["done"], "지난 판은 채운 대로 남는다")
+	await _past_boards(board_n, past)
 	dex.scroll.scroll_vertical = 0
 	await _frames(2)
 	await _click(dex.tabs.global_position + Vector2(Rect2(dex.tab_rects[0]).get_center().x, Rect2(dex.tab_rects[0]).end.y) * dex.u + Vector2(0.0, beside))
 	await _frames(3)
 	_check(dex.tab == "birds" and dex.grid.visible, "'새'를 누르면 격자로 돌아온다")
 	main.sound.played.clear()
+
+
+## 지난 빙고판: 화살표로 앞뒤의 판을 보고, 칸을 채운 사진을 누르면 그 새의 쪽이 열린다. 다음 판으로 막 넘어온 목표 쪽에서 시작해 그대로 끝난다.
+func _past_boards(n: int, past: Dictionary) -> void:
+	var dex: CanvasLayer = main.dex_ui
+	var arrow := func(which: String) -> Vector2: return dex.goals_pic.global_position + Rect2(dex.goals[which]).get_center() * dex.u
+	await _frames(2)
+	_check(dex.board_at == dex.boards.size() and dex.board_hint and dex.scroll.scroll_vertical == 0, "처음 다음 판으로 넘어오면 판 위에 지난 판을 보는 법이 있다")
+	await _click(arrow.call("prev"))
+	_check(dex.board_at == dex.boards.size() - 1 and dex.boards[dex.board_at]["card"] == n and not Rect2i(dex.goals["next"]).has_area(), "왼쪽 화살표를 누르면 지난 판이고, 다음 판 단추가 없다")
+	var cells := range(9).filter(func(i: int) -> bool: return not past["marks"][i].is_empty())
+	_check(not cells.is_empty() and range(9).all(func(i: int) -> bool: return dex.marks[i].visible == (i in cells)), "사진으로 채운 칸에 그 사진이 있다 %s" % str(cells))
+	if not cells.is_empty():
+		var pic: TextureRect = dex.marks[cells[0]]
+		dex.scroll.ensure_control_visible(pic)
+		await _frames(2)
+		await _click(pic.get_global_rect().get_center())
+		_check(dex.page_open() and dex.page_sp["id"] == past["marks"][cells[0]]["id"], "그 사진을 누르면 그 새의 쪽이 열린다")
+		await _wait(1.0)   # 도장을 다 찍을 때까지
+		main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+		await _frames(3)
+		_check(dex.is_open() and not dex.page_open() and dex.tab == "goals" and dex.board_at == dex.boards.size() - 1, "쪽을 닫으면 보던 지난 판이다")
+		dex.scroll.scroll_vertical = 0
+		await _frames(2)
+	await _click(arrow.call("later"))
+	_check(dex.board_at == dex.boards.size() and not dex.board_hint, "오른쪽 화살표를 누르면 지금 하는 판으로 돌아온다")
+
+
+## 가방 위의 '지금 오는 새': 시간대 단추와 새 누르기, 밀어서 닫기. 열린 가방에서 시작해 그대로 끝난다.
+func _here(vs: Vector2) -> void:
+	var bag: CanvasLayer = main.bag
+	var dex: CanvasLayer = main.dex_ui
+	var list: HereList = bag.here
+	if not list.has_room():
+		_check(bag.top_px() < 150.0 * main.ui_cell(), "자리가 넉넉한데(%d칸) 목록이 없다" % int(bag.top_px() / main.ui_cell()))
+		return
+	var paper := Rect2(list.position, Vector2(list.sheet["paper"].size) * list.u)
+	_check(list.visible and Rect2(0.0, UiStyle.insets().y, vs.x, bag.top_px()).encloses(paper) and paper.end.y <= bag.top_px() and not paper.intersects(main.settings_ui.gear_tag()),
+			"목록이 가방 위에, 톱니를 피해 있다 %s" % str(paper))
+	var now := TimeOfDay.phase(main.sky_hour)
+	var here := func(p: String) -> Array: return Here.birds(main.db.list, main.month, p).map(func(b: Dictionary) -> String: return b["sp"]["id"])
+	var ids := func() -> Array: return list.sheet["list"].map(func(sp: Dictionary) -> String: return sp["id"])
+	_check(list.shown() == now and ids.call() == here.call(now), "가방을 열면 지금 올 수 있는 새들이 있다")
+	_check("here" in main.collection.tips, "목록을 봤으면 목록이 생겼다는 안내는 하지 않는다")
+	main.sound.played.clear()
+	for found: bool in [true, false]:
+		var at := range(ids.call().size()).filter(func(i: int) -> bool: return main.collection.is_found(ids.call()[i]) == found)
+		if at.is_empty():
+			continue
+		await _click(list.spot_center(["bird", at[0]]))
+		_check(dex.page_open() and dex.page_sp["id"] == ids.call()[at[0]] and (dex.page_kind != "clue") == found, "목록의 새를 누르면 그 새의 %s이 열린다" % ("쪽" if found else "단서 쪽"))
+		await _wait(0.9)
+		await _click(_on_page("back"))
+		_check(not dex.is_open() and bag.is_open(), "거기서 '‹ 가방'을 누르면 바로 가방이다")
+	_heard("목록에서 새 누르기", ["sfx_dex_open", "sfx_dex_close"])
+	var other := "day" if now == "night" else "night"
+	await _click(list.spot_center(["phase", other]))
+	_check(list.shown() == other and ids.call() == here.call(other) and bag.is_open() and TimeOfDay.phase(main.sky_hour) == now, "시간대 단추를 누르면 목록만 그때로 바뀐다")
+	await _click(list.position + Vector2(3, 3) * list.u)
+	_check(bag.is_open() and not dex.is_open(), "목록의 빈 자리를 눌러도 그대로다")
+	await _drag(list.spot_center(["bird", 0]), Vector2(0.0, vs.y * 0.35))
+	await _until(func() -> bool: return bag.is_closed(), 3.0)
+	_check(bag.is_closed() and not dex.is_open(), "목록 위에서 아래로 밀어도 가방이 닫힌다")
+	await _open_bag(vs)
+	_check(list.shown() == now and ids.call() == here.call(now), "가방을 다시 열면 지금 시간대다")
+	main.sound.played.clear()
+
+
+## 쌍안경의 배율: 단추는 2 → 3 → 4 → 2배이고, 두 손가락을 벌리면 커져서 떼면 가까운 배율에 선다. 카메라와 바꿔 들어도 그 배율이다.
+## 2배인 쌍안경을 들고 시작해 4배로 끝난다.
+func _zoom(vs: Vector2) -> void:
+	var cu: CanvasLayer = main.capture_ui
+	var times := func() -> float: return main.camera.zoom.x / main.bg_px
+	var stands := func() -> bool: return main.bino_zoom == main.bino_step
+	await _birds(false)
+	for want: float in [3.0, 4.0, 2.0]:
+		await _click(cu.lens_btn.get_rect().get_center())
+		await _until(stands, 2.0)
+		_check(absf(times.call() - want) < 0.01, "쌍안경: 배율 단추를 누르면 %d배 (%.2f)" % [int(want), times.call()])
+	var mid := vs * Vector2(0.5, 0.4)
+	var half := Vector2(minf(vs.x * 0.2, UiStyle.dp(80, App.density())), 0.0)
+	_finger(0, mid - half, true)
+	await _frames(2)
+	_finger(1, mid + half, true)
+	await _frames(2)
+	for k in 5:
+		_finger_drag(0, mid - half * (1.0 + 0.2 * k), -half * 0.2)
+		_finger_drag(1, mid + half * (1.0 + 0.2 * k), half * 0.2)
+		await _frames(1)
+	await _frames(2)
+	_check(main.touch == main.Touch.PINCH and times.call() > 3.8, "쌍안경: 두 손가락을 두 배로 벌리면 4배가 된다 (%.2f)" % times.call())
+	_finger(1, mid + half * 2.0, false)
+	await _frames(2)
+	_finger(0, mid - half * 2.0, false)
+	await _until(stands, 2.0)
+	_check(absf(times.call() - 4.0) < 0.01 and main.touch == main.Touch.NONE and main.pinch.is_empty(), "쌍안경: 손가락을 떼면 그 배율에 선다 (%.2f)" % times.call())
+	for to: String in ["camera", "binoculars"]:
+		await _click(cu.swap_btn.get_rect().get_center())
+		await _wait(Binoculars.RAISE_SEC + 0.3)
+	_check(absf(times.call() - 4.0) < 0.01, "쌍안경: 카메라와 바꿔 들어도 보던 배율이다 (%.2f)" % times.call())
+	await _birds(true)
 
 
 ## 도감의 광고 (--ads: 가짜 광고). 다섯 종을 찾기 전에는 아무것도 부르지 않는다. 그 뒤에는 도감을 펼칠 때 이미 와 있는 배너만 띠에 보이고,

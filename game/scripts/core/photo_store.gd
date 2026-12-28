@@ -4,6 +4,8 @@ extends RefCounted
 ## 화면을 베껴 오지 않는 까닭: 괄호나 단추가 찍히지 않고, 기기 화소 크기와 상관없이 모두 같은 사진이 된다.
 ## 한 칸의 크기는 화면과 같다: 배경 한 칸 = 5화소, 새 한 칸 = 4화소 (1080×2400 폰).
 ## 파일은 저장 파일 곁의 폴더에 둔다: user://photos/<종>_<칸>.png. 종마다 네 장뿐이라 다 모아도 몇 MB다.
+## 빙고 칸을 채운 사진(0.2.6)도 칸마다 따로 남긴다: bingo_<판 번호>_<칸>.png. 도감의 사진은 더 잘 찍은 것으로 바뀌지만 이것은 그때 그대로다.
+##   줄이지 않고 적는다: 칸 그림이라 줄여서 색이 섞이면 파일이 오히려 네 배로 커진다 (한 장 2KB쯤이 10KB쯤으로).
 
 const PX := 5                    # 배경 한 칸
 const SOFT := 3                  # 초점이 안 맞은 사진을 흐리는 정도
@@ -21,6 +23,11 @@ static func dir_for(save_path: String) -> String:
 
 static func file_for(save_path: String, id: String, slot: String) -> String:
 	return "%s/%s_%s.png" % [dir_for(save_path), id, slot]
+
+
+## 빙고 칸을 채운 사진에 종 대신 쓰는 이름. 모습 대신에는 칸 번호를 쓴다.
+static func bingo_id(card: int) -> String:
+	return "bingo_%d" % card
 
 
 ## 사진을 남긴다. PNG로 누르는 데 폰에서 0.1초가 넘게 걸려서 다른 스레드에서 적는다(셔터를 누른 순간 멈칫하지 않게).

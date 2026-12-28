@@ -4,7 +4,7 @@ extends Node2D
 ## (결정 기록 2026-10-22). 화면은 고정이고 밀어서 둘러보지 않는다. 회전·접기·창 크기가 바뀌면 벌을 다시 고른다.
 ## 배경과 새 빛깔은 시간대(새벽·낮·저녁·밤)를 따른다. 게임 시간은 기기 시계다(결정 기록 2026-10-23).
 ## 기본 화면은 맨눈이다. 위로 밀어 가방을 열고 도구를 꺼낸다(결정 기록 2026-11-04 '가방 도구별 기능'):
-## 카메라는 뷰파인더와 셔터로 찍어 '사진'을, 쌍안경은 장면을 2배로 키운 시야에서 새를 가운데에 1초쯤 두어 '동정'을 남긴다.
+## 카메라는 뷰파인더와 셔터로 찍어 '사진'을, 쌍안경은 장면을 2배로 키운 시야에서 새를 가운데에 1초쯤 두어 '관찰'을 남긴다.
 ## 찍은 사진은 모습(앉음·낢·흔한 행동·대표 행동)마다 별과 함께 도감에 남는다(Shot, PhotoStore). 뷰파인더를 휙 움직이거나
 ## 셔터를 이어 누르면 새가 경계하고, 더 하면 날아간다(BirdMind). 계절과 흩날리는 것은 기기 달력을 따른다(Seasons).
 ## 이름표·도장·쌍안경 시야·도감 쪽의 모양과 움직임은 디자인 세션 원본(1104 쌍안경·도장)을 따른다(0.1.8).
@@ -19,7 +19,7 @@ const BIRD_BLUR := 0.9                           # 그때 새를 흐리는 정�
 const DRAG_DP := 10.0                            # 이만큼 움직여야 '밀기'로 본다
 const FLICK_DP := 450.0                          # 손을 뗄 때 1초에 이만큼(dp)보다 빠르면 '휙' 민 것이다: 짧게 밀었어도 가방이 그쪽으로 넘어간다
 const CAMERA := "camera"                         # 뷰파인더와 셔터: '사진'
-const BINO := "binoculars"                       # 쌍안경 시야: '동정'
+const BINO := "binoculars"                       # 쌍안경 시야: '관찰'
 const HAND_TOOLS := [CAMERA, BINO]               # 들고 공원으로 돌아가는 도구 (도감은 가방 위에 연다)
 const BAG_ZONE_DP := 24.0                        # 쌍안경을 들었을 때: 닫힌 가방 화살표에서 이만큼 위까지가 가방을 여는 자리
 const NEAR_SHUTTER_DP := 14.0                    # 셔터를 이만큼 비껴 눌러도 셔터로 친다
@@ -45,7 +45,7 @@ const LINE_SEC := 0.5                            # 어두워지거나 밝아질 
 const SPLASH := preload("res://scripts/ui/splash.gd")
 const SKIP_JINGLE_SEC := 0.3                     # 로딩 화면을 눌러 넘기면 징글을 이만큼에 걸쳐 줄인다
 
-enum Touch { NONE, PENDING, FINDER, OPEN_DRAG, CLOSE_DRAG, TOOL, PAN, PRINT, WAIT }
+enum Touch { NONE, PENDING, FINDER, OPEN_DRAG, CLOSE_DRAG, TOOL, HERE, PAN, PINCH, PRINT, WAIT }
 
 var background: Sprite2D
 var birds_layer: Node2D
@@ -78,6 +78,7 @@ var tool := ""                      # 손에 든 도구: "", camera, binoculars
 var touch := Touch.NONE
 var touch_start := Vector2.ZERO
 var touch_tool := ""
+var touch_here := []                # 가방 위의 '지금 오는 새'에서 누른 것 (HereList.spot_at)
 var touch_reach := 0.0              # 누른 뒤 가장 멀리 움직인 거리 (화소)
 var touch_ms := 0                   # 누른 때
 var touch_bird: Bird = null         # 손가락이 닿을 때 그 자리에 있던 새
@@ -115,6 +116,7 @@ var season := ""                    # 지금 그리는 계절 (Seasons.ORDER)
 var day_left := 0.0                 # 날짜를 다시 볼 때까지 (초)
 var drift: Drift
 var notice: Notice
+var here_label: HereLabel
 var focus_bird: Bird = null         # 카메라: 초점을 맞추는 새
 var focus_t := 0.0                  # 그 새를 괄호 안에 둔 시간
 var focus_lost := 0.0
@@ -123,6 +125,14 @@ var finder_was := Vector2.INF       # 지난 프레임의 뷰파인더 가운데
 var finder_jumped := false          # 이번 프레임에 뷰파인더를 한 번에 옮겼다
 var shutter_left := 0.0
 var bino_from := Vector2.INF        # 카메라에서 바꿔 들었을 때 처음 겨눌 곳 (INF면 화면 가운데)
+var bino_zoom := Binoculars.ZOOM   # 지금 쌍안경 배율 (손가락을 벌리는 동안은 사이 값)
+var bino_step := Binoculars.ZOOM   # 가서 설 배율 (Binoculars.ZOOMS)
+var zoom_p := Vector2.ZERO         # 배율을 바꾸는 동안 제자리에 머물 화면 점
+var zoom_at := Vector2.ZERO        # 벌리기 시작했을 때 그 점에 있던 장면 자리
+var fingers := {}                  # 지금 닿은 손가락: 번호 → 화면 자리
+var pinch := {}                    # 벌리는 중: 두 손가락의 번호, 처음 사이와 배율, 가운데 새를 붙들었는지
+var pinch_ms := -10000             # 벌리기를 마친 때
+var left_finger := -1              # 벌린 뒤 첫 손가락을 먼저 뗐을 때 남은 손가락
 var bino_line := ""                 # 쌍안경 이름표의 작은 줄 (바뀔 때만 다시 그린다)
 var print_of := {}                  # 지금 나온 인화지: 종, 모습 칸, 도감에 남은 사진인지, 기록과 그림 (dex_ui.open_photo)
 var full_fps := Engine.max_fps      # 제 빠르기 (project.godot)
@@ -191,7 +201,7 @@ func _ready() -> void:
 	if App.args.has("found"):   # 화면 캡처용: 찍은 것('사진')으로 쳐 둘 종 (저장하지 않는다)
 		for id in String(App.args["found"]).split(","):
 			collection.photo(id, Collection.today())
-	if App.args.has("seen"):    # 화면 캡처용: 쌍안경으로 동정한 것으로 쳐 둘 종 (저장하지 않는다)
+	if App.args.has("seen"):    # 화면 캡처용: 쌍안경으로 관찰한 것으로 쳐 둘 종 (저장하지 않는다)
 		for id in String(App.args["seen"]).split(","):
 			collection.see(id, Collection.today())
 
@@ -211,9 +221,12 @@ func _ready() -> void:
 	capture_ui.lens_changed.connect(_on_lens_changed)
 	capture_ui.swap_pressed.connect(_on_swap)
 	capture_ui.put_pressed.connect(_put_away)
+	capture_ui.zoom_pressed.connect(_on_zoom)
 	notice = Notice.new()
 	add_child(notice)
 	notice.setup(self)
+	here_label = HereLabel.new()
+	add_child(here_label)
 
 	bino_ui = preload("res://scripts/ui/binocular_ui.gd").new()
 	add_child(bino_ui)
@@ -241,6 +254,7 @@ func _ready() -> void:
 		clock_frozen = true
 	_read_calendar()
 	line_light = float(TimeOfDay.is_dark(sky_hour))
+	here_label.setup(self)
 
 	get_tree().root.size_changed.connect(_on_resized)
 	App.settings_changed.connect(_apply_settings)
@@ -270,6 +284,8 @@ func _ready() -> void:
 		_open_dex()
 		if String(App.args["dex"]) == "goals":
 			dex_ui.show_tab("goals")
+			for i in int(App.args.get("past", 0)):   # 화면 캡처용: 이만큼 앞의 빙고판
+				dex_ui.turn_board(-1)
 		if App.args.has("detail"):
 			dex_ui.show_detail(db.by_id[String(App.args["detail"])])
 			if App.args.has("photos"):   # 화면 캡처용: 사진 쪽, --photos=<칸>이면 그 사진을 크게
@@ -552,6 +568,62 @@ func _on_lens_changed(_i: int) -> void:
 	focus_t = 0.0
 
 
+## 쌍안경 배율 단추: 2 → 3 → 4 → 2배. 가운데를 두고 커진다.
+func _on_zoom() -> void:
+	zoom_p = view_px * 0.5
+	_set_step(Binoculars.next_zoom(bino_step))
+	if is_instance_valid(bino_target) and bino_step > bino_zoom:   # 고리 안의 새를 한가운데에 두고 커진다
+		bino_goal = Binoculars.clamp_aim(bino_target.seen_rect().get_center(), view_rect())
+
+
+func _set_step(z: float) -> void:
+	if z == bino_step:
+		return
+	bino_step = z
+	capture_ui.set_zoom(z)
+	sound.play("sfx_lens")
+
+
+## 두 손가락이 닿았다. 고리 안에 새가 있으면 그 새(가운데)를 두고 커지고, 없으면 두 손가락 가운데 있던 곳이 손가락을 따라온다.
+func _begin_pinch(a: int, b: int) -> void:
+	touch = Touch.PINCH
+	left_finger = -1
+	bino_goal = Vector2.INF
+	bino_slide = Vector2.ZERO
+	pinch = {"a": a, "b": b, "gap": _pinch_gap(a, b), "from": bino_zoom, "hold": is_instance_valid(bino_target)}
+	zoom_p = view_px * 0.5 if pinch["hold"] else (fingers[a] + fingers[b]) * 0.5
+	zoom_at = bino_aim if pinch["hold"] else to_scene(zoom_p)
+
+
+## 두 손가락 사이 (화소). 아주 가까이서 벌리기 시작하면 조금만 움직여도 배율이 튀어서 바닥을 둔다.
+func _pinch_gap(a: int, b: int) -> float:
+	return maxf((fingers[a] as Vector2).distance_to(fingers[b]), UiStyle.dp(64.0, App.density()))
+
+
+func _move_pinch() -> void:
+	var a: int = pinch["a"]
+	var b: int = pinch["b"]
+	if not pinch["hold"]:
+		zoom_p = (fingers[a] + fingers[b]) * 0.5
+	bino_zoom = clampf(pinch["from"] * _pinch_gap(a, b) / pinch["gap"], Binoculars.ZOOMS[0], Binoculars.ZOOMS[-1])
+	bino_aim = Binoculars.aim_for(zoom_at, zoom_p, view_px, bg_px * bino_zoom, view_rect())
+	if pinch["hold"] and is_instance_valid(bino_target) and bino_target.state == Bird.State.PERCHED and bino_zoom > pinch["from"]:   # 벌리는 만큼 그 새 한가운데로
+		bino_aim = Binoculars.clamp_aim(zoom_at.lerp(bino_target.seen_rect().get_center(), minf(1.0, bino_zoom / pinch["from"] * 2.0 - 2.0)), view_rect())
+	_set_step(Binoculars.settle(bino_zoom, pinch["from"]))
+
+
+## 한 손가락을 뗐다: 가까운 배율로 가서 서고, 남은 손가락은 이어서 풍경을 끈다.
+func _end_pinch(gone: int) -> void:
+	var rest: int = pinch["b"] if gone == pinch["a"] else pinch["a"]
+	pinch = {}
+	pinch_ms = Time.get_ticks_msec()
+	touch_trail.clear()
+	if rest == first_finger:
+		touch = Touch.PAN
+	else:
+		left_finger = rest
+
+
 ## 카메라 ↔ 쌍안경. 보고 있던 곳을 그대로 이어 보고, 끌던 손가락으로도 이어서 끈다.
 func _on_swap() -> void:
 	if touch in [Touch.FINDER, Touch.PAN]:
@@ -632,10 +704,12 @@ func _record(b: Bird, grade: Dictionary, photo: Image, present: int, show: bool)
 		PhotoStore.save(collection.path, id, slot, photo)
 	if not b.mind.spooked:
 		b.visit_shots += 1
-	var bingo := collection.mark_bingo({"id": id, "length_cm": b.sp["length_cm"], "slot": slot, "act": b.act.get("id", ""),
+	var bingo := collection.mark_bingo({"id": id, "date": Collection.today(), "length_cm": b.sp["length_cm"], "slot": slot, "act": b.act.get("id", ""),
 			"stars": grade["stars"], "lens": capture_ui.lens, "perch": b.kind, "phase": TimeOfDay.phase(sky_hour),
 			"present": present, "new_slot": got["new"] or collection.full_count() >= db.list.size(),   # 다 모은 사람은 새 모습이 더 없다
 			"seen": seen_before, "calm": b.visit_shots})
+	for i: int in bingo["cells"]:   # 채운 칸에 이 사진을 붙여 둔다
+		PhotoStore.save(collection.path, PhotoStore.bingo_id(int(collection.bingo["card"])), str(i), photo)
 	if show:
 		var small := ""
 		if res["new"]:
@@ -704,8 +778,9 @@ func _tell_unsaved() -> void:
 	told_unsaved = bad
 
 
+## 앱을 떠날 때와 돌아왔을 때: 적지 못한 것과 미뤄 둔 것을 적는다.
 func _save_again() -> void:
-	if collection != null and collection.unsaved:
+	if collection != null and (collection.unsaved or collection.later):
 		collection.save()
 	PhotoStore.retry()
 
@@ -731,7 +806,7 @@ func _tip_after_shot(grade: Dictionary) -> void:
 
 
 ## 이름표 한 장(쌍안경): 작은 줄과 보일 도장, 이번에 찍는 도장 (배치값 '이름표.상황').
-##   도감에 처음: '새로 찾았다!' + 이번 도장 / 이번에 두 도장이 다 모임: '한 쪽 완성!' + 동정·사진(이번 것을 찍는다)
+##   도감에 처음: '새로 찾았다!' + 이번 도장 / 이번에 두 도장이 다 모임: '한 쪽 완성!' + 관찰·사진(이번 것을 찍는다)
 func _shot_row(sp: Dictionary, res: Dictionary, kind: String) -> Dictionary:
 	var id: String = sp["id"]
 	var have: Array[String] = []
@@ -772,13 +847,20 @@ func _on_bag_closed() -> void:
 
 ## 도구를 든다. 카메라면 뷰파인더와 셔터가 나오고, 쌍안경이면 테두리가 닫히고 시야가 2배로 커진다. ""이면 넣는다.
 func _hold(id: String) -> void:
+	var was := tool
 	var was_bino := tool == BINO
 	tool = id
 	capture_ui.set_tool(id)
 	bino_from = Vector2.INF
 	if id == CAMERA:
 		_warm_camera()
+	pinch = {}
+	left_finger = -1
 	if id == BINO and not bino_up:
+		if was != CAMERA:   # 가방에서 새로 들면 넓게 보며 찾는다. 카메라와 바꿔 들 때는 보던 배율 그대로다
+			bino_zoom = Binoculars.ZOOM
+			bino_step = Binoculars.ZOOM
+			capture_ui.set_zoom(bino_step)
 		bino_aim = cam_base   # 들 때는 화면 가운데를 겨눈다 (2배로 바뀔 때 가운데 그대로)
 		bino_up = true
 		bino_t = 0.0
@@ -810,11 +892,15 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:   # 손가락을 떼는 것을 못 볼 수 있다
 		first_finger = -1
 		second_finger = -1
+		left_finger = -1
+		fingers.clear()
+		pinch = {}
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
 		_save_again()
 	if what == NOTIFICATION_APPLICATION_RESUMED and splash_up:   # 밤에 돌아왔는데 낮의 새가 앉아 있지 않게
 		_read_calendar()
 		spawner.come_back()
+		here_label.come_back()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:   # 단추를 누르고 있어서 되풀이된 것은 앱 클래스가 버린다 (tools/android_source.py)
 		_go_back()
 
@@ -827,6 +913,7 @@ func _go_back() -> void:
 		_put_away()
 		return
 	if back_left > 0.0 or is_instance_valid(splash):
+		_save_again()
 		leave.call()
 		return
 	back_left = BACK_SEC   # 화면 양옆을 민 것도 뒤로 가기로 온다. 둘러보려던 사람이 앱 밖으로 나가지 않게
@@ -843,13 +930,22 @@ func _go_back() -> void:
 ##   쌍안경을 들었을 때: 어디서든 끌면 풍경이 손가락을 따라오고, 새를 누르면 시야가 그쪽으로 돌아간다. 가방은 닫힌 가방 윗단·화살표
 ##   자리에서 위로 밀어야 열린다(시야를 위아래로 옮기는 것과 헷갈리지 않게).
 ##   도구를 들었을 때: 왼쪽 위 '‹ 도구 넣기'를 누르거나 뒤로 가면 도구를 넣는다. 새가 있는 띠에서는 화면 옆 끝을 밀어도 뒤로 가지 않는다.
-##   열린 가방: 도구를 누르면 고른다. 아래로 밀거나 위쪽 흐린 바닥을 누르면 닫힌다.
+##   열린 가방: 도구를 누르면 고른다. 그 위의 '지금 오는 새'에서 새를 누르면 그 새의 쪽이, 시간대 단추를 누르면 그때의 목록이 나온다.
+##   아래로 밀거나 위쪽 흐린 바닥을 누르면 닫힌다. 목록 위에서 밀어도 닫히고, 목록의 빈 자리는 눌러도 그대로다.
 ##   가방이 움직이는 동안(0.5초쯤) 닿은 손가락은 다 움직인 뒤에 닿은 것으로 친다.
 ## 두 손가락: 한 손가락으로 새를 쫓으면서 다른 손가락으로 셔터나 렌즈를 누른다. 셔터에 손가락을 댄 채 뷰파인더를 끌어도 된다.
 ## 첫 손가락은 Godot이 마우스로 바꿔 주어(emulate_mouse_from_touch) _unhandled_input이 받고, 단추는 몇째 손가락이든 스스로 받는다.
 ## 여기서는 단추 밖에 닿은 둘째 손가락과, 셔터에서 시작한 손짓을 본다(단추가 먹어서 _unhandled_input에는 오지 않는다).
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
+		if event.pressed:
+			fingers[event.index] = event.position
+		else:
+			fingers.erase(event.index)
+			if not pinch.is_empty() and event.index in [pinch["a"], pinch["b"]]:
+				_end_pinch(event.index)
+			elif event.index == left_finger:
+				left_finger = -1
 		if not event.pressed:
 			if event.index == first_finger:
 				first_finger = -1
@@ -859,8 +955,20 @@ func _input(event: InputEvent) -> void:
 					_point_at(event.position)
 		elif first_finger < 0 or event.index == first_finger:
 			first_finger = event.index
+			if left_finger >= 0 and touch == Touch.PENDING:   # 뗀 손가락이 다시 닿았다: 이어서 벌린다
+				_begin_pinch(first_finger, left_finger)
+		elif tool == BINO and bino_ready() and bag.is_closed() and not dex_ui.is_open() and pinch.is_empty() \
+				and touch in [Touch.PENDING, Touch.PAN] and not capture_ui.on_button(event.position):
+			_begin_pinch(first_finger, event.index)
 		elif tool == CAMERA and bag.is_closed():
 			_second_down(event.index, event.position)
+	elif event is InputEventScreenDrag and not pinch.is_empty():
+		if fingers.has(event.index):
+			fingers[event.index] = event.position
+			_move_pinch()
+	elif event is InputEventScreenDrag and event.index == left_finger:
+		fingers[event.index] = event.position
+		bino_aim = Binoculars.look(bino_aim, event.relative, bg_px * bino_zoom, view_rect())
 	elif event is InputEventScreenDrag and event.index == second_finger:
 		second_reach = maxf(second_reach, event.position.distance_to(second_start))
 		capture_ui.move_finder_by(event.relative)
@@ -951,6 +1059,7 @@ func _touch_down(p: Vector2, late := false) -> void:
 	touch_late = late
 	late_tap = Vector2.INF
 	touch_tool = ""
+	touch_here = []
 	touch_reach = 0.0
 	touch_ms = Time.get_ticks_msec()
 	touch_bird = null
@@ -963,6 +1072,10 @@ func _touch_down(p: Vector2, late := false) -> void:
 			touch = Touch.TOOL
 			return
 		touch = Touch.PENDING
+		touch_here = bag.here.spot_at(p)
+		if touch_here.size() > 1 and not late:   # 가방이 움직이는 동안 닿은 손가락은 목록의 무엇을 겨눈 것이 아니다
+			bag.here.press(touch_here)
+			touch = Touch.HERE
 	elif bag.is_closed():
 		if tool == CAMERA and capture_ui.print_hit(p):
 			touch = Touch.PRINT
@@ -1017,7 +1130,7 @@ func _touch_move(p: Vector2, rel: Vector2) -> void:
 			capture_ui.move_finder_by(rel)
 		Touch.PAN:
 			bino_goal = Vector2.INF
-			bino_aim = Binoculars.look(bino_aim, rel, bg_px * Binoculars.ZOOM, view_rect())
+			bino_aim = Binoculars.look(bino_aim, rel, bg_px * bino_zoom, view_rect())
 		Touch.OPEN_DRAG:
 			bag.drag_to(-d.y / view_px.y)
 		Touch.CLOSE_DRAG:
@@ -1029,6 +1142,11 @@ func _touch_move(p: Vector2, rel: Vector2) -> void:
 		Touch.TOOL:
 			if far:   # 도구에서 손가락이 벗어나면 누른 것을 무른다
 				bag.release(false)
+				touch = Touch.PENDING
+				_touch_move(p, rel)
+		Touch.HERE:
+			if far:
+				bag.here.release()
 				touch = Touch.PENDING
 				_touch_move(p, rel)
 		Touch.PENDING:
@@ -1046,7 +1164,7 @@ func _touch_move(p: Vector2, rel: Vector2) -> void:
 					bag.drag_to(-d.y / view_px.y)
 				elif tool == BINO:
 					touch = Touch.PAN
-					bino_aim = Binoculars.look(bino_aim, d, bg_px * Binoculars.ZOOM, view_rect())
+					bino_aim = Binoculars.look(bino_aim, d, bg_px * bino_zoom, view_rect())
 				elif tool == CAMERA:
 					touch = Touch.FINDER   # 단추 줄에서 옆으로 끌어도 뷰파인더가 손가락을 따라온다
 					_grab_finder(p)
@@ -1073,13 +1191,17 @@ func _touch_up(p: Vector2, canceled := false) -> void:
 	match touch:
 		Touch.TOOL:
 			bag.release(not canceled and bag.tool_at(p) == touch_tool)
+		Touch.HERE:
+			bag.here.release()
+			if not canceled and bag.is_open():
+				bag.here.choose(touch_here)
 		Touch.OPEN_DRAG:
 			bag.end_drag(true, -INF if canceled else -_flick().y)
 		Touch.CLOSE_DRAG:
 			bag.end_drag(false, INF if canceled else -_flick().y)
 		Touch.PAN:
-			if not canceled and _flick().length() > Binoculars.GO_DP:   # 휙 밀고 놓았다: 풍경이 그쪽으로 조금 더 간다
-				bino_slide = -_flick() * App.density() / (bg_px * Binoculars.ZOOM)
+			if not canceled and _flick().length() > Binoculars.GO_DP and Time.get_ticks_msec() - pinch_ms > 250:   # 휙 밀고 놓았다: 풍경이 그쪽으로 조금 더 간다
+				bino_slide = -_flick() * App.density() / (bg_px * bino_zoom)
 		Touch.FINDER:
 			if _was_tap(touch_ms, touch_reach):
 				_point_at(p)
@@ -1090,7 +1212,7 @@ func _touch_up(p: Vector2, canceled := false) -> void:
 				late_tap = p
 		Touch.PENDING:   # 짧게 눌렀다
 			if bag.is_open():
-				if p.y < bag.top_px() and not touch_late:   # 여는 손짓을 되풀이한 것으로는 닫지 않는다
+				if p.y < bag.top_px() and touch_here.is_empty() and not touch_late:   # 여는 손짓을 되풀이한 것으로는 닫지 않는다
 					bag.close()   # 위쪽 흐린 바닥을 누르면 닫힌다
 			elif bag.is_closed() and tool == CAMERA:
 				# 단추 줄: 셔터를 살짝 비껴 눌러도 찍고, 다른 빈 곳을 눌러도 겨눈 것이 흐트러지지 않는다
@@ -1102,6 +1224,8 @@ func _touch_up(p: Vector2, canceled := false) -> void:
 					bino_goal = Binoculars.clamp_aim(to_scene(p) if b == null else b.seen_rect().get_center(), view_rect())
 			elif bag.is_closed() and tool == "" and bag_tip_left < BAG_TIP_AGAIN - 5.0:
 				bag_tip_left = 0.0   # 아직 가방을 모르는 사람이 화면을 눌러 본다: 여는 법을 바로 알려 준다
+				if not "bag" in collection.tips:
+					here_label.leave()
 	touch = Touch.NONE
 
 
@@ -1121,7 +1245,11 @@ func _process(delta: float) -> void:
 		_read_calendar()
 	bino_t = minf(bino_t + delta, Binoculars.RAISE_SEC)
 	var was_zoom := float(bino_state["zoom"])
-	bino_state = Binoculars.raise_state(bino_t, bino_up)
+	if pinch.is_empty() and bino_zoom != bino_step:   # 벌리기를 마쳤거나 단추를 눌렀다: 그 배율까지 매끄럽게
+		var at := bino_aim + (zoom_p - view_px * 0.5) / (bg_px * bino_zoom)
+		bino_zoom = move_toward(bino_zoom, bino_step, Binoculars.ZOOM_RATE * delta)
+		bino_aim = Binoculars.aim_for(at, zoom_p, view_px, bg_px * bino_zoom, view_rect())
+	bino_state = Binoculars.raise_state(bino_t, bino_up, bino_zoom)
 	if was_zoom == 1.0 and float(bino_state["zoom"]) > 1.0:
 		bino_aim = cam_base if bino_from == Vector2.INF else bino_from   # 2배로 바뀌는 순간: 가운데 그대로 (카메라로 보던 곳이 있으면 거기)
 	bino_amount = float(bino_state["alpha"]) * bag.ui_alpha()
@@ -1152,6 +1280,7 @@ func _process(delta: float) -> void:
 	_tick_camera(delta)
 	_tick_binoculars(delta)
 	_tick_bag_tip(delta)
+	_tell_month()
 	_mark_birds()
 	_tell_unsaved()
 	bino_ui.place_ring(view_px * 0.5, bino_ring, line_light)
@@ -1183,7 +1312,7 @@ func _process(delta: float) -> void:
 ## 켜 두고 새를 기다리는 게임이라, 새가 가만히 앉아 있거나 아무도 없고 손도 안 대는 동안에는 덜 그려서 배터리를 아낀다.
 ## 무엇이 움직이거나 손을 대면 그 프레임에 바로 제 빠르기로 돌아온다. 여기에 빠뜨린 움직임이 있어도 조금 덜 매끄러울 뿐이다.
 func _tick_fps(delta: float) -> void:
-	var moving: bool = App.untouched() < CALM_AFTER or is_instance_valid(splash) or notice.busy or (bag.is_busy() and not bag.is_open()) \
+	var moving: bool = App.untouched() < CALM_AFTER or is_instance_valid(splash) or notice.busy or here_label.busy or (bag.is_busy() and not bag.is_open()) \
 			or is_instance_valid(dex_ui.unveil)
 	if tool != "":   # 겨눈 새가 있거나, 인화지나 이름표가 떠 있다
 		moving = moving or is_instance_valid(focus_bird) or is_instance_valid(bino_target) \
@@ -1200,14 +1329,35 @@ func _want_ads() -> void:
 		ads.want_banner(view_px)
 
 
-## 가방을 한 번도 안 연 사람에게 여는 법을 알려 준다. 가방을 열면 다시 나오지 않는다.
+## 손에 든 것 없이 공원을 그대로 보는 중인지.
+func plain_view() -> bool:
+	return tool == "" and splash_up and not is_instance_valid(splash) and bag.is_closed() and not dex_ui.is_open() and not settings_ui.is_open()
+
+
+## 가방을 한 번도 안 연 사람에게 여는 법을 알려 준다. 가방을 열면 다시 나오지 않는다. 가방을 벌써 아는 사람에게는
+## 가방 위에 '지금 오는 새'가 생겼다고 한 번 알린다. 둘 다 공원 이름표가 걷힌 뒤에 나온다.
 func _tick_bag_tip(delta: float) -> void:
-	if tool != "" or is_instance_valid(splash) or not bag.is_closed() or "bag" in collection.tips:
+	if not plain_view():
+		return
+	if "bag" in collection.tips:
+		if here_label.done() and bag.here.has_room():
+			notice.tip("here")
 		return
 	bag_tip_left -= delta
-	if bag_tip_left <= 0.0:
+	if bag_tip_left <= 0.0 and here_label.done():
 		bag_tip_left = BAG_TIP_AGAIN
 		notice.tip("bag", 5.0)
+
+
+## 달이 바뀐 뒤 처음 공원을 본다: 새로 오거나, 자주 보이거나, 드물어진 새를 한 줄로 알린다. 화면 캡처에는 나오지 않는다.
+func _tell_month() -> void:
+	if collection.month == month or not plain_view() or not here_label.done():
+		return
+	var s := Texts.month_change(Here.change(db.list, collection.month, month), month, collection) if collection.month > 0 and not App.args.has("capture") else ""
+	collection.month = month
+	collection.later = true
+	if s != "":
+		notice.say(s)
 
 
 ## 새 머리 위 표시: 도감에 없는 모습이면 반짝임(카메라를 들었을 때만). 처음 놀랐을 때는 안내도 띄운다.
@@ -1234,7 +1384,7 @@ func bino_ready() -> bool:
 	return tool == BINO and bino_up and bino_t >= Binoculars.RAISE_SEC
 
 
-## 쌍안경: 겨눈 곳(고리)에 새를 두면 고리가 12시부터 1초 동안 차고, 다 차면 알아본다(동정, 이름표).
+## 쌍안경: 겨눈 곳(고리)에 새를 두면 고리가 12시부터 1초 동안 차고, 다 차면 알아본다(관찰, 이름표).
 ## 다 차기 전에 새가 벗어나면 0.15초 동안 빠지고, 0.25초 안에 돌아오면 이어서 찬다(배치값 '고리').
 ## 알아본 새는 이번에 머무는 동안 다시 세지 않고, 고리 안에 있는 동안 고리를 다 찬 채로 두고 이름표를 띄운다.
 func _tick_binoculars(delta: float) -> void:
@@ -1318,6 +1468,9 @@ func _identify(b: Bird) -> void:
 		sound.play("sfx_binoculars_id")
 	_check_stickers()
 	var row := _shot_row(b.sp, res, "seen")
+	if row["small"] == "":   # 이미 아는 새: 지금 이 새가 많이 보이는 까닭
+		var now := TimeOfDay.phase(sky_hour)
+		row["small"] = Texts.here_mark(Here.mark(b.sp, month, now), month, now)
 	bino_line = row["small"]
 	bino_ui.show_tag(b.sp, row["small"], row["stamps"], row["new"])
 	bino_ui.hide_hint()

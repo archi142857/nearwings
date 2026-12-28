@@ -1,10 +1,8 @@
 {
  "단위": "UI 칸(1칸 = 1화소, 폰에서 4px). 가방 라벨만 가방 칸(폰에서 5px). x, y는 0부터, 범위는 양끝을 포함한다",
  "도장": {
-  "stamp_dongjeong, slot_dongjeong": [34, 23],
-  "stamp_photo, slot_photo": [44, 21],
-  "mini_dongjeong, mini_dongjeong_off": [22, 13],
-  "mini_photo, mini_photo_off": [32, 12]
+  "stamp_dongjeong, slot_dongjeong, stamp_photo, slot_photo": [44, 23],
+  "mini_dongjeong, mini_dongjeong_off, mini_photo, mini_photo_off": [36, 13]
  },
  "도감 표지": {"파일": "dogam_en.png", "크기": [67, 89], "바뀐 곳": "한국어 표지와 자리와 크기가 같고 글자만 다르다"},
  "가방 라벨": {

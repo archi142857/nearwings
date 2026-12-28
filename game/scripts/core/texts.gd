@@ -17,10 +17,10 @@ const T := {
 	"put_away": ["‹ 도구 넣기", "‹ Put away"],
 	"done_count": ["완성 %d", "%d complete"],
 	"unknown": ["???", "???"],
-	"seen_caption": ["동정 · %d번", "Identified × %d"],
+	"seen_caption": ["관찰 · %d번", "Seen × %d"],
 	"photo_caption": ["사진 · %d번", "Photographed × %d"],
 	"first": ["처음 %s", "First on %s"],
-	"seen_empty": ["쌍안경으로 동정하기", "Use the binoculars"],
+	"seen_empty": ["쌍안경으로 보기", "Use the binoculars"],
 	"photo_empty": ["카메라로 찍기", "Use the camera"],
 	"complete": ["한 쪽 완성", "Page complete"],
 	"plate_open": ["수채 도판", "Watercolour"],
@@ -82,6 +82,7 @@ const T := {
 	"tip_focus": ["괄호가 빨갛게 조여들 때 찍으면 또렷해요", "Tap the shutter when the frame turns red for a sharp photo"],
 	"tip_print": ["사진이 나오면 눌러 보세요. 크게 볼 수 있어요", "When a photo pops up, tap it for a closer look"],
 	"tip_moment": ["새 위가 반짝이면 아직 사진에 못 담은 모습이에요", "A sparkle marks a moment you have not photographed"],
+	"tip_here": ["가방을 열면 지금 오는 새를 볼 수 있어요", "Open the bag to see which birds are around"],
 	"bingo_cell": ["빙고: %s", "Bingo: %s"],
 	"bingo_first": ["빙고 칸을 채웠어요: %s. 빙고판은 도감의 '목표'에 있어요", "Bingo square filled: %s. Your card is under Goals in the guide"],
 	"bingo_line": ["빙고! 한 줄을 채웠어요", "Bingo! You filled a line"],
@@ -119,6 +120,8 @@ const T := {
 	"bingo_next": ["다음 판으로", "Next card"],
 	"bingo_sure": ["한 번 더 누르면 다음 판으로", "Tap again for the next card"],
 	"bingo_need": ["한 줄을 채우면 다음 판으로 갈 수 있어요", "Fill a line to unlock the next card"],
+	"bingo_past": ["지난 판은 화살표를 눌러 다시 볼 수 있어요", "Tap the arrows to see past cards"],
+	"bingo_days": ["%s부터 %s까지", "%s to %s"],
 	"save_photo": ["사진첩에 저장", "Save to gallery"],
 	"send_photo": ["보내기", "Share"],
 	"saved": ["사진첩에 저장했어요", "Saved to your gallery"],
@@ -133,13 +136,21 @@ const T := {
 	"covers_sub": ["빙고 줄을 채우면 열려요", "Fill bingo lines to unlock"],
 	"lines": ["%d줄", "%d lines"],
 	"stickers_title": ["야장 스티커 %s", "Notebook stickers %s"],
+	# 0.2.6: 가방 위의 '지금 오는 새' 목록, 공원 이름표, 달이 바뀐 뒤의 알림
+	"here_now": ["지금 오는 새", "Here now"],
+	"now": ["지금", "Now"],   # 지금 시간대의 단추에 붙는 딱지
+	"here_common": ["%s에 자주 보이는 새", "Common in %s"],
+	"month_new": ["%s이에요. 새로 오는 새: %s", "%s is here. New arrivals: %s"],
+	"month_common": ["%s이에요. 자주 보이는 새: %s", "%s is here. Now common: %s"],
+	"month_rare": ["%s이에요. 드물어진 새: %s", "%s is here. Now rare: %s"],
+	"month_unknown": ["못 찾은 새 %d종", "%d not yet found"],
 }
 ## 설정의 '하는 법': [제목, 글] 다섯 토막. 첫 안내(tip_)에 쓰는 말과 맞춘다
 const HOW_TO := [
 	[["가방", "Bag"], ["화면 아래에서 위로 밀면 가방이 열려요. 가방에서 도구를 꺼내 쓰고, 다 쓰면 왼쪽 위의 '‹ 도구 넣기'를 눌러요.",
 			"Swipe up from the bottom to open the bag. Take out a tool, and tap '‹ Put away' at the top left when you are done."]],
-	[["쌍안경", "Binoculars"], ["새를 가운데 고리에 잠깐 두면 이름이 떠요. 끌거나 눌러서 둘러봐요. 새가 하는 행동을 지켜보면 도감에 행동 이름이 적혀요.",
-			"Hold a bird in the ring to see its name. Drag or tap to look around. Watch what a bird does and your guide will name the behaviour."]],
+	[["쌍안경", "Binoculars"], ["새를 가운데 고리에 잠깐 두면 이름이 떠요. 끌거나 눌러서 둘러봐요. 두 손가락을 벌리거나 왼쪽 버튼을 누르면 더 크게 보여요. 새가 하는 행동을 지켜보면 도감에 행동 이름이 적혀요.",
+			"Hold a bird in the ring to see its name. Drag or tap to look around. To get closer, spread two fingers or tap the button on the left. Watch what a bird does and your guide will name the behaviour."]],
 	[["카메라", "Camera"], ["새를 눌러 괄호에 담고 셔터로 찍어요. 또렷하게, 크게, 가운데에 담으면 별이 하나씩 붙어요. 괄호가 빨갛게 조여들 때 찍으면 또렷하고, 왼쪽 버튼으로 렌즈를 바꾸면 크게 찍혀요. 새 위가 반짝이면 아직 사진에 못 담은 모습이에요.",
 			"Tap a bird to frame it, then tap the shutter. A photo earns one star each for being sharp, big and centred. For a sharp photo, wait until the frame turns red. To get closer, change the lens with the button on the left. A sparkle marks a moment you have not photographed."]],
 	[["새", "Birds"], ["계절과 시간에 따라 오는 새가 달라요. 새가 눈치채면 가만히 있어 보세요. 서두르면 놀라 날아가요.",
@@ -148,6 +159,9 @@ const HOW_TO := [
 			"Photograph all four moments of each bird. Your bingo card and stickers are under Goals in the guide."]],
 ]
 const PHASES := {"dawn": ["새벽", "Dawn"], "day": ["낮", "Day"], "evening": ["해 질 녘", "Dusk"], "night": ["밤", "Night"]}
+const HERE_AT := {"dawn": ["새벽에 오는 새", "At dawn"], "day": ["낮에 오는 새", "By day"], "evening": ["해 질 녘에 오는 새", "At dusk"], "night": ["밤에 오는 새", "At night"]}
+const ACTIVE_AT := {"dawn": ["새벽에 활발한 새", "Active at dawn"], "evening": ["해 질 녘에 활발한 새", "Active at dusk"], "night": ["밤에 활발한 새", "Active at night"]}
+const PLACES := {"urban_river_park": ["하천 공원", "River park"]}   # 서식지 폴더 이름 → 장소 이름
 const SEASONS := {"spring": ["봄", "Spring"], "summer": ["여름", "Summer"], "autumn": ["가을", "Autumn"], "winter": ["겨울", "Winter"]}
 const PERCHES := {
 	"branch": ["나뭇가지", "branches"], "lamp": ["가로등", "lamp posts"], "bench": ["벤치", "benches"], "ground": ["땅", "the ground"],
@@ -155,16 +169,18 @@ const PERCHES := {
 	"trunk": ["나무줄기", "tree trunks"], "post": ["물가 말뚝", "waterside posts"],
 }
 const STICKERS := {
-	"feather": ["첫 깃털", "First feather"], "camera": ["한 종 네 모습", "One full page"], "bird": ["다섯 종", "Five species"],
-	"star": ["별 백 개", "100 stars"], "binoculars": ["열 종 동정", "Ten identified"], "moon": ["밤의 새 세 종", "Three night birds"],
-	"film": ["열 종 네 모습", "Ten full pages"], "wing": ["스무 종", "Twenty species"], "snow": ["겨울 새 여섯 종", "Six winter birds"],
-	"blossom": ["봄 새 여섯 종", "Six spring birds"], "sun": ["여름 새 여섯 종", "Six summer birds"], "maple": ["가을 새 여섯 종", "Six autumn birds"],
-	"bingo": ["첫 빙고", "First bingo"],
+	"feather": ["첫 깃털", "First feather"], "bird": ["열다섯 종", "15 species"], "moon": ["밤의 새 다섯 종", "Five night birds"],
+	"camera": ["세 종 네 모습", "All moments × 3"], "film": ["열 종 네 모습", "All moments × 10"],
+	"snow": ["겨울 스무 종", "20 winter birds"], "blossom": ["봄 스무 종", "20 spring birds"],
+	"sun": ["여름 스무 종", "20 summer birds"], "maple": ["가을 스무 종", "20 autumn birds"],
+	"binoculars": ["스무 종 관찰", "20 birds seen"], "star": ["별 이백 개", "200 stars"], "bingo": ["빙고 백 줄", "100 bingo lines"],
+	"wing": ["모든 새", "Every bird"],
 }
 const COVERS := {
 	"paper": ["흰 종이", "Paper"], "moss": ["이끼", "Moss"], "sky": ["하늘", "Sky"], "rose": ["장미", "Rose"], "straw": ["겨자", "Mustard"], "night": ["밤", "Night"],
 }
 const MONTHS_EN := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+const MONTHS_FULL_EN := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 const BAG_TAGS_EN := {"dogam": "Field guide", "binoculars": "Binoculars", "camera": "Camera"}
 
 const LANGUAGES := {"": "", "ko": "한국어", "en": "English"}   # 설정에서 고를 수 있는 언어와 그 언어로 쓴 이름. ""은 기기 언어
@@ -215,14 +231,43 @@ static func date(d: String, full := false) -> String:
 	var p := d.split("-")
 	if p.size() < 3:
 		return d
+	if full and ko():
+		return "%s년 %d월 %d일" % [p[0], int(p[1]), int(p[2])]
+	return _day(p, full or not _this_year(d))
+
+
+static func _this_year(d: String) -> bool:
+	return int(d.get_slice("-", 0)) == int(Time.get_date_dict_from_system()["year"])
+
+
+## p: [해, 달, 날]
+static func _day(p: PackedStringArray, with_year: bool) -> String:
 	var m := int(p[1])
 	var day := int(p[2])
-	var with_year := full or int(p[0]) != int(Time.get_date_dict_from_system()["year"])
 	if not ko():
 		return "%d %s" % [day, MONTHS_EN[clampi(m - 1, 0, 11)]] + (" " + p[0] if with_year else "")
-	if full:
-		return "%s년 %d월 %d일" % [p[0], m, day]
 	return "%s.%d.%d" % [p[0], m, day] if with_year else "%d월 %d일" % [m, day]
+
+
+## 날짜들의 처음과 끝: '12월 24일부터 1월 27일까지'. 하루뿐이면 그날만. 끝난 날이 올해가 아닐 때만 해를 적는다.
+## 비었거나 모르는 날이 섞여 있으면 "".
+static func days(list: Array) -> String:
+	if list.is_empty() or list.any(func(d: String) -> bool: return d.split("-").size() < 3):
+		return ""
+	var first: String = list.min()
+	var last: String = list.max()
+	var with_year := not _this_year(last)
+	if first == last:
+		return _day(last.split("-"), with_year)
+	return fmt("bingo_days", [_day(first.split("-"), with_year), _day(last.split("-"), with_year)])
+
+
+## 사진 위에 작게 적는 날: '12/24' / '24 Dec'
+static func day_tag(d: String) -> String:
+	var p := d.split("-")
+	if p.size() < 3:
+		return ""
+	return "%d/%d" % [int(p[1]), int(p[2])] if ko() else _day(p, false)
 
 
 ## 종 이름: 한국어 화면은 국명, 영어 화면은 영명.
@@ -283,6 +328,46 @@ static func places(kinds: Array) -> String:
 ## 달 이름: '3월' / 'Mar'
 static func month(m: int) -> String:
 	return "%d월" % m if ko() else MONTHS_EN[clampi(m - 1, 0, 11)]
+
+
+## 줄이지 않은 달 이름: '3월' / 'March'
+static func month_name(m: int) -> String:
+	return month(m) if ko() else MONTHS_FULL_EN[clampi(m - 1, 0, 11)]
+
+
+## 공원 이름표의 큰 줄: '12월 해 질 녘' / 'December dusk'
+static func month_phase(m: int, p: String) -> String:
+	return "%s %s" % [month_name(m), phase(p) if ko() else phase(p).to_lower()]
+
+
+## '지금 오는 새' 목록의 제목 아래 줄: '하천 공원, 12월 밤 18:05~07:09' / 'River park, December, 18:05-07:09'. span: TimeOfDay.phase_span
+static func here_line(place: String, m: int, p: String, span: Vector2) -> String:
+	var times := [TimeOfDay.format(span.x), TimeOfDay.format(span.y)]
+	if ko():
+		return "%s, %s %s~%s" % ([pick(PLACES[place]), month_phase(m, p)] + times)
+	return "%s, %s, %s-%s" % ([pick(PLACES[place]), month_name(m)] + times)
+
+
+## 그 새에 붙은 표시(Here.mark)의 말: '밤에 활발한 새', '12월에 자주 보이는 새'. 표시가 없으면 "".
+static func here_mark(mark: String, m: int, p: String) -> String:
+	match mark:
+		"phase":
+			return pick(ACTIVE_AT[p])
+		"month":
+			return fmt("here_common", month_name(m))
+	return ""
+
+
+## 달이 바뀐 뒤의 알림 (Here.change): '3월이에요. 새로 오는 새: 제비'. 찾은 새의 이름을 둘까지 적고 못 찾은 새는 수만 적는다. 달라진 새가 없으면 "".
+static func month_change(change: Dictionary, m: int, c: Collection) -> String:
+	if change.is_empty():
+		return ""
+	var who: Array = change["birds"].filter(func(sp: Dictionary) -> bool: return c.is_found(sp["id"])).map(Texts.name)
+	var unknown: int = change["birds"].size() - who.size()
+	who = who.slice(0, 2)
+	if unknown > 0:
+		who.append(fmt("month_unknown", unknown))
+	return fmt("month_" + change["kind"], [month_name(m), ", ".join(who)])
 
 
 ## 하는 달이 정해진 행동의 달: '2~6월' / 'Feb to Jun'. 해를 넘겨도 한 묶음이고(앞 달에도 '월'을 붙인다: 10월~3월), 떨어진 달은 쉼표로 나눈다.

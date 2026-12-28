@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## 도감: 종 격자, 목표(탐조 빙고와 야장 스티커), 종마다 도감 쪽 (디자인 원본 1104 쌍안경·도장 '도감_쪽', 칸 그림 PixelArt·DexPages).
-## 격자: 위 띠(돌아가기 '‹ 가방', 제목, 찾은 수·받은 별), 그 아래 '새 | 목표' 탭. 칸마다 새 그림·이름·작은 도장('동정'·'사진',
+## 격자: 위 띠(돌아가기 '‹ 가방', 제목, 찾은 수·받은 별), 그 아래 '새 | 목표' 탭. 칸마다 새 그림·이름·작은 도장('관찰'·'사진',
 ##   없는 것은 옅게)과 받은 별. 못 찾은 칸은 실루엣과 '???', 언제 볼 수 있는지이고 누르면 단서 쪽이 열린다.
 ##   열 수는 화면 폭에 따라 짝수(폴더블 접는 선에서 깔끔하게 나뉘게).
 ## 도감 쪽: 그림판(새), 국명, 영명·학명, 몸길이·상태, 설명(`05_도감 글.md`), 큰 도장 두 칸과 날짜·횟수, '한 쪽 완성'.
@@ -76,6 +76,11 @@ var tabs_room: Control           # 탭을 누르는 자리: 보이는 탭보다 
 var tab_rects: Array[Rect2i] = []
 var goals_pic: TextureRect
 var goals := {}                  # DexPages.goals_page 결과
+var boards: Array[Dictionary] = []    # 지나간 빙고판들 (Collection.past_boards). 목표를 펼 때 읽는다
+var board_at := 0                # 보고 있는 판: boards의 번호, 끝을 하나 넘으면 지금 하는 판
+var board_hint := false          # 처음으로 다음 판에 왔다: 지난 판을 다시 보는 법을 판 위에 적는다
+var marks: Array[TextureRect] = []    # 빙고 칸마다 그 칸을 채운 사진.
+var mark_tex := {}               # 그 사진들: [판, 칸, 한 변(화소)] → Texture2D, 남은 사진이 없으면 null. 도감을 닫으면 비운다
 var sure_left := 0.0             # '다음 판으로'를 한 번 눌렀다: 이 안에 한 번 더 누르면 바뀐다
 var page_kind := "text"          # 쪽의 탭: text(설명), photos(사진), clue(못 찾은 새)
 var page_pick := "text"          # 마지막에 고른 탭. 새 도장을 찍은 쪽이나 못 찾은 새를 지나도 다음 쪽은 이 탭으로 펼친다
@@ -84,7 +89,7 @@ var flip_t := 1.0                # 쪽이 제자리로 미끄러지기 시작한
 var flip_x := 0.0                # 그때의 자리 (화소)와 알파
 var flip_a := 0.0
 var pulled := false              # 쪽을 옆으로 끄는 중이다
-var from_park := false           # 공원에서 인화지를 눌러 바로 펼친 쪽: 닫으면 격자 대신 공원으로 돌아간다
+var home := "dex"                # 쪽을 닫으면 돌아가는 데: dex(격자), park(공원에서 인화지를 눌러 바로 펼쳤다), bag(가방 위의 목록에서 새를 눌렀다)
 var page_band: TextureRect       # 쪽의 위 띠(쪽 그림의 윗부분). 쪽을 내려 읽거나 옆으로 넘겨도 그 자리에 있다
 var spine: TextureRect           # 두 쪽으로 펼친 화면의 가운데 접힌 자리: 격자와 목표, 쪽
 var page_spine: TextureRect
@@ -157,6 +162,10 @@ func setup(main_node: Node, species_db: SpeciesDB, coll: Collection, mat: Shader
 	goals_pic.mouse_filter = Control.MOUSE_FILTER_PASS
 	goals_pic.gui_input.connect(_on_goals_input)
 	goals_pic.visible = false
+	for i in 9:
+		marks.append(_rect(goals_pic))
+		marks[i].texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		marks[i].material = sharp_mat
 	spine = _add_spine()
 	tabs_room = Control.new()
 	tabs_room.gui_input.connect(_on_tabs_input)
@@ -308,6 +317,7 @@ func _show(t: TextureRect, img: Image) -> void:
 func _sink(pic: TextureRect, r: Rect2i, photo: TextureRect = null) -> void:
 	_lift()
 	sunk = _rect(pic)
+	pic.move_child(sunk, 0)   # 그 위에 얹은 사진은 가리지 않는다
 	_show(sunk, PixelArt.pressed(pic.get_meta("img"), r))
 	sunk.position = Vector2(r.position) * u
 	sunk_photo = photo
@@ -348,7 +358,7 @@ func view_open() -> bool:
 func open() -> void:
 	main.sound.play("sfx_dex_open")
 	visible = true
-	from_park = false
+	home = "dex"
 	_hide_page()
 	tab = "birds"
 	sure_left = 0.0
@@ -363,7 +373,7 @@ func open() -> void:
 ## shot: {"sp" 종, "slot" 모습 칸, "kept" 칸에 남았는지, "rec" 기록, "photo" 그림} (main._record)
 func open_photo(shot: Dictionary) -> void:
 	visible = true
-	from_park = true   # 이 쪽에는 광고 띠를 두지 않는다. 띠가 뜰 자리가 방금 누르던 셔터와 겹친다
+	home = "park"   # 이 쪽에는 광고 띠를 두지 않는다. 띠가 뜰 자리가 방금 누르던 셔터와 겹친다
 	page_kind = "photos"
 	page_scroll.scroll_vertical = 0
 	_clear_plate()
@@ -374,10 +384,20 @@ func open_photo(shot: Dictionary) -> void:
 	show_view(shot["slot"])
 
 
+## 가방 위의 '지금 오는 새'에서 새를 눌렀다: 그 새의 쪽(못 찾은 새는 단서 쪽)을 바로 펼친다.
+func open_bird(sp: Dictionary) -> void:
+	main.sound.play("sfx_dex_open")
+	visible = true
+	home = "bag"
+	ad_on = main.ads.has_banner(main.view_px)
+	show_detail(sp)
+
+
 func close() -> void:
 	main.sound.play("sfx_dex_close")
 	main.bag.refresh_news()
 	visible = false
+	mark_tex.clear()
 	_hide_page()
 	_clear_plate()
 	_clear_view()
@@ -392,7 +412,7 @@ func _hide_page() -> void:
 	page_spine.visible = false
 
 
-## 뒤로 가기: 크게 본 사진 → 수채 도판 → 도감 쪽 → 격자 차례로 닫는다(인화지로 연 쪽은 바로 공원으로). 닫은 것이 있으면 true.
+## 뒤로 가기: 크게 본 사진 → 수채 도판 → 도감 쪽 → 격자 차례로 닫는다(인화지나 가방 위의 목록으로 연 쪽은 바로 거기로). 닫은 것이 있으면 true.
 func back() -> bool:
 	if view_open():
 		hide_view()
@@ -431,7 +451,7 @@ func _measure() -> void:
 	low = ceili(ins.w / u)
 	floor_y = main.view_px.y
 	ad_on = ad_on and main.ads.has_banner(main.view_px)
-	ad_band.visible = ad_on and not from_park
+	ad_band.visible = ad_on and home != "park"
 	if ad_band.visible:   # 도감은 띠 위까지만 쓴다. 홈 막대 자리는 띠가 맡는다
 		var px: Vector2 = main.ads.banner_px
 		var at := Vector2((main.view_px.x - px.x) * 0.5, AdBand.ad_top(main.view_px, px.y, ins.w, App.density()))
@@ -493,8 +513,7 @@ func refresh() -> void:
 	grid.visible = tab == "birds"
 	goals_pic.visible = tab == "goals"
 	if tab == "goals":
-		goals = DexPages.goals_page(collection, W, cells.y - LIST_Y - MoreMark.ROOM, sure_left > 0.0, main.sun, ps)
-		_show(goals_pic, goals["img"])
+		_lay_goals(W, cells.y - LIST_Y - MoreMark.ROOM, ps)
 		return
 	# 칸
 	for c in grid.get_children():
@@ -564,7 +583,92 @@ func show_tab(id: String) -> void:
 	sure_left = 0.0
 	main.sound.play("sfx_dex_card")
 	scroll.scroll_vertical = 0
+	if id == "goals":
+		_open_boards()
 	refresh()
+
+
+# ---- 목표 ----
+
+## 지나간 판들을 읽고 지금 하는 판을 편다.
+func _open_boards() -> void:
+	boards = collection.past_boards()
+	board_at = boards.size()
+	board_hint = false
+
+
+func _lay_goals(W: int, min_h: int, ps: Array[Vector2i]) -> void:
+	var board := boards[board_at] if board_at < boards.size() else collection.board()
+	var pics := {}
+	for i in 9:   # 그 칸의 사진인지는 marks 가 안다 (없으면 폴더에 남은 옛 사진이다)
+		if board["done"][i] and not board["marks"][i].is_empty() and _mark_photo(board["card"], i) != null:
+			pics[i] = _mark_photo(board["card"], i)
+	goals = DexPages.goals_page(collection, W, min_h, sure_left > 0.0, main.sun, ps,
+			{"board": board, "at": board_at, "of": boards.size() + 1, "photos": pics.keys(), "hint": board_hint})
+	_show(goals_pic, goals["img"])
+	for i in 9:
+		marks[i].visible = pics.has(i)
+		if not pics.has(i):
+			continue
+		marks[i].texture = pics[i]
+		marks[i].position = Vector2(goals["marks"][i].position) * u
+		marks[i].size = Vector2(goals["marks"][i].size) * u
+
+
+## 그 판의 그 칸을 채운 사진을 보일 크기로 줄인 것. 0.2.5까지 채운 칸에는 남은 사진이 없어서 null이다.
+func _mark_photo(card: int, cell: int) -> Texture2D:
+	var side := DexPages.MARK * u
+	var key := [card, cell, side]
+	if not mark_tex.has(key):
+		var img := PhotoStore.load_photo(collection.path, PhotoStore.bingo_id(card), str(cell))
+		if img != null and img.get_width() > side:
+			img.resize(side, side, Image.INTERPOLATE_LANCZOS)
+		mark_tex[key] = PixelArt.texture(img) if img != null else null
+	return mark_tex[key]
+
+
+## 앞뒤의 빙고판을 본다 (step: -1 지난 판, 1 다음 판). 더 없으면 그대로다.
+func turn_board(step: int) -> void:
+	if board_at + step < 0 or board_at + step > boards.size():
+		return
+	board_at += step
+	board_hint = false
+	sure_left = 0.0
+	main.sound.play("sfx_dex_card")
+	refresh()
+
+
+## 목표 쪽의 p 자리(칸)에 있는 누를 수 있는 것: [next], [prev], [later](판을 넘기는 화살표), [mark, 빙고 칸], [cover, 표지 색]. 없으면 [].
+func _goals_spot(p: Vector2) -> Array:
+	var names := ["next", "prev", "later"]
+	var hit := UiStyle.touched(names.map(func(k: String) -> Rect2i: return goals[k]), p, u, App.density())
+	if hit >= 0:
+		return [names[hit]]
+	for i: int in goals["marks"]:
+		if Rect2(goals["cells"][i]).has_point(p):
+			return ["mark", i]
+	for id: String in goals["covers"]:
+		if Rect2(goals["covers"][id]).has_point(p):
+			return ["cover", id]
+	return []
+
+
+## 그것을 누르고 있는 모양.
+func _sink_goal(spot: Array) -> void:
+	match spot:
+		["next"]:
+			_sink(goals_pic, goals["next"])
+		["prev"]:
+			if board_at > 0:
+				_sink(goals_pic, goals["prev"])
+		["later"]:
+			if board_at < boards.size():
+				_sink(goals_pic, goals["later"])
+		["mark", var i]:
+			_sink(goals_pic, goals["prints"][i], marks[i])
+		["cover", var id]:
+			if goals["frames"].has(id):
+				_sink(goals_pic, goals["frames"][id])
 
 
 func _on_goals_input(ev: InputEvent) -> void:
@@ -576,37 +680,48 @@ func _on_goals_input(ev: InputEvent) -> void:
 		press_at = ev.global_position
 		if scroll.speed != 0.0:   # 미끄러지던 것을 세우는 손가락이다
 			return
-		if UiStyle.touched([goals["next"]], ev.position / u, u, App.density()) == 0:
-			_sink(goals_pic, goals["next"])
-		else:
-			for id: String in goals["frames"]:
-				if Rect2(goals["covers"][id]).has_point(ev.position / u):
-					_sink(goals_pic, goals["frames"][id])
+		_sink_goal(_goals_spot(ev.position / u))
 		return
 	_lift()
 	if ev.canceled or scroll.stopping or ev.global_position.distance_to(press_at) > UiStyle.dp(UiStyle.SLIP_DP, App.density()):
 		return   # 폰이 가져간 손짓(뒤로 가기)이거나, 미끄러지던 것을 세웠거나, 끌어서 넘긴 것
-	var p: Vector2 = ev.position / u
-	if UiStyle.touched([goals["next"]], p, u, App.density()) == 0:
-		if sure_left > 0.0 or not collection.bingo["done"].has(false):   # 아홉 칸을 다 채웠으면 잃을 것이 없다
-			next_bingo()
-		else:   # 새 판이 되면 채워 둔 칸이 사라지고 되돌릴 수 없다. 넘기다가 닿기도 쉬운 자리라 한 번 묻는다
-			sure_left = SURE_SEC
-			main.sound.play("sfx_dex_card")
-			refresh()
-		return
-	for id: String in goals["covers"]:
-		if Rect2(goals["covers"][id]).has_point(p):
+	match _goals_spot(ev.position / u):
+		["next"]:
+			if sure_left > 0.0 or not collection.bingo["done"].has(false):   # 아홉 칸을 다 채웠으면 잃을 것이 없다
+				next_bingo()
+			else:   # 지난 판은 남지만 빈칸은 더 채울 수 없다. 넘기다가 닿기도 쉬운 자리라 한 번 묻는다
+				sure_left = SURE_SEC
+				main.sound.play("sfx_dex_card")
+				refresh()
+		["prev"]:
+			turn_board(-1)
+		["later"]:
+			turn_board(1)
+		["mark", var i]:
+			_open_mark(i)
+		["cover", var id]:
 			pick_cover(id)
-			return
+
+
+## 빙고 칸에 붙은 사진을 눌렀다: 그 새의 쪽을 편다. 닫으면 보던 빙고판이다.
+func _open_mark(cell: int) -> void:
+	var board := boards[board_at] if board_at < boards.size() else collection.board()
+	var id: String = board["marks"][cell].get("id", "")
+	if db.by_id.has(id):
+		main.sound.play("sfx_dex_card")
+		main.sound.play("sfx_dex_detail")
+		show_detail(db.by_id[id])
 
 
 ## 다음 빙고판으로 넘어간다.
 func next_bingo() -> void:
 	sure_left = 0.0
-	collection.next_bingo()
-	collection.save()
-	main.sound.play("sfx_dex_detail")
+	if collection.next_bingo():
+		main.sound.play("sfx_dex_detail")
+		_open_boards()
+		board_hint = collection.take_tip("boards")
+		scroll.scroll_vertical = 0
+	collection.save()   # 저장 공간이 꽉 차서 못 넘어갔으면 이것도 안 적혀서 알림이 나온다
 	refresh()
 
 
@@ -800,7 +915,7 @@ func _render_page(sp: Dictionary, animate: bool) -> void:
 	var cells := _cells()
 	var number := db.list.find(sp) + 1
 	var e := collection.entry(sp["id"])
-	var back_to := "back_park" if from_park else "back_dex"
+	var back_to := "back_" + home
 	pending.clear()
 	if animate:
 		pending = collection.unshown(sp["id"])
@@ -883,7 +998,7 @@ func _lay_page_tabs(W: int, number: int) -> void:
 
 
 func close_page() -> void:
-	if from_park:
+	if home != "dex":
 		close()
 		return
 	main.sound.play("sfx_ui_back")
@@ -1272,7 +1387,7 @@ func _on_ad_failed() -> void:
 func _begin_unveil() -> void:
 	var cells := _cells()
 	watch_look = ""
-	page = DexPages.clue_page(page_sp, db.list.find(page_sp) + 1, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, "back_park" if from_park else "back_dex", PixelArt.pages(cells.x))
+	page = DexPages.clue_page(page_sp, db.list.find(page_sp) + 1, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, "back_" + home, PixelArt.pages(cells.x))
 	_show(page_pic, page["img"])
 	unveil = Unveil.new()
 	page_box.add_child(unveil)

@@ -262,10 +262,9 @@ func test_slots_and_stickers() -> void:
 		c.add_shot("pica_serica", s, 0, {})
 	check(c.add_shot("pica_serica", "special", 0, {"phase": "night"})["full"] and c.is_full("pica_serica"), "네 칸을 다 채웠다")
 	eq(c.total_stars(), 3, "별 합계")
-	var got := Stickers.earned(c)
-	check("feather" in got and "camera" in got and not "bird" in got, "스티커 %s" % str(got))
+	eq(Stickers.earned(c), ["feather"] as Array[String], "첫 새에는 첫 깃털 한 장만 붙는다")
 	c.stickers["feather"] = "2026-12-24"
-	check(not "feather" in Stickers.earned(c), "붙인 스티커는 다시 주지 않는다")
+	eq(Stickers.earned(c), [] as Array[String], "붙인 스티커는 다시 주지 않는다")
 	# 밤과 계절 스티커는 그때 찍은 적이 있는 종을 센다: 칸의 사진이 낮 사진으로 바뀌어도, 못 찍어서 칸에 안 남았어도 센다
 	eq(c.met_count("night"), 1, "밤에 찍은 적이 있다")
 	c.add_shot("pica_serica", "special", 3, {"phase": "day", "season": "spring"})
@@ -273,6 +272,24 @@ func test_slots_and_stickers() -> void:
 	eq([c.met_count("night"), c.met_count("winter"), c.met_count("spring"), c.met_count("autumn"), c.met_count("summer")], [1, 1, 1, 1, 0], "찍은 적이 있는 때는 줄지 않는다")
 	check(c.watch("pica_serica", "hop") and not c.watch("pica_serica", "hop") and c.has_watched("pica_serica", "hop"), "지켜본 행동은 처음 한 번")
 	check(not c.watch("passer_montanus", "peck"), "도감에 없는 새는 적지 않는다")
+
+
+func test_sticker_needs() -> void:
+	var birds: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/species.json"))["species"].map(func(s: Dictionary) -> String: return s["id"])
+	var c := Collection.new()
+	for i in birds.size():
+		for k in 2:
+			c.see(birds[i], "2026-12-24")
+			c.photo(birds[i], "2026-12-24")
+		for slot: String in Shot.SLOTS if i < 10 else ["perch"]:
+			c.add_shot(birds[i], slot, 3, {"phase": "night" if i < 5 else "day", "season": "winter"})
+		var got := Stickers.earned(c)
+		var n := i + 1
+		eq(["bird" in got, "moon" in got, "camera" in got, "film" in got, "snow" in got, "binoculars" in got, "wing" in got],
+				[n >= 15, n >= 5, n >= 3, n >= 10, n >= 20, n >= 20, n == birds.size()], "%d종" % n)
+	check(not Stickers.earned(c).any(func(id: String) -> bool: return id in ["star", "bingo", "blossom", "sun", "maple"]), "별 %d개, 줄 0" % c.total_stars())
+	c.bingo["lines"] = 100
+	check("bingo" in Stickers.earned(c), "빙고 백 줄")
 
 
 func test_extras_round_trip() -> void:
@@ -310,6 +327,58 @@ func test_extras_round_trip() -> void:
 	d.mark_shown("passer_montanus", "seen")
 	d.mark_shown("passer_montanus", "photo")
 	check(not d.has_news(), "다 보면 소식이 없다")
+	wipe(path)
+	wipe("user://test_extras_boards.json")
+
+
+## 칸마다 처음 채운 새와 날이 남고, 넘어간 판은 다시 읽을 수 있다.
+func test_past_bingo_boards() -> void:
+	var path := "user://test_past.json"
+	var boards := "user://test_past_boards.json"
+	wipe(path)
+	wipe(boards)
+	var c := Collection.new()
+	c.path = path
+	c.mark_bingo({"id": "passer_montanus", "date": "2026-12-28", "slot": "common", "length_cm": 14.0, "stars": 2, "perch": "ground", "seen": true})
+	c.mark_bingo({"id": "pica_serica", "date": "2026-12-29", "slot": "perch", "length_cm": 46.0, "stars": 3, "perch": "branch", "seen": true})
+	var sparrow := {"id": "passer_montanus", "slot": "common", "date": "2026-12-28"}
+	eq(c.bingo["marks"], [{"id": "pica_serica", "slot": "perch", "date": "2026-12-29"}, sparrow, {}, {}, sparrow, {}, sparrow, sparrow, {}], "찬 칸은 처음 채운 사진 그대로다")
+	var first: Dictionary = c.bingo
+	check(c.past_boards().is_empty(), "처음에는 지난 판이 없다")
+	check(c.next_bingo() and c.save(), "다음 판으로")
+	eq(c.bingo["marks"], Collection.new_bingo(1)["marks"], "새 판은 비어 있다")
+	var d := Collection.new()
+	d.load_file(path)
+	var want := {"card": 0, "tasks": Bingo.card(0), "done": first["done"], "marks": first["marks"]}
+	eq(d.past_boards(), [want] as Array[Dictionary], "앱을 다시 켜도 지난 판이 그대로다")
+	# 지난 판을 남기고 도감을 적기 전에 꺼졌다: 그 판은 아직 지금 판이고, 다시 넘기면 한 번만 남는다
+	check(d.next_bingo(), "넘긴 것을 도감에 적지 않았다")
+	d.load_file(path)
+	eq(d.past_boards().size(), 1, "지금 판은 지난 판에 안 나온다")
+	check(d.next_bingo() and d.past_boards().map(func(b: Dictionary) -> int: return b["card"]) == [0, 1], "다시 넘겨도 한 번씩이다")
+	# 저장 공간이 꽉 찼다: 넘어가지 않는다
+	DirAccess.make_dir_absolute(boards + SafeFile.TMP)
+	check(not d.next_bingo() and int(d.bingo["card"]) == 2, "남기지 못하면 그 판에 머문다")
+	DirAccess.remove_absolute(boards + SafeFile.TMP)
+	# 모양이 이상한 판은 건너뛰고, 모르는 칸은 비워 둔다. 옛 ID는 새 ID로 읽는다
+	SafeFile.write_json(boards, {"boards": [3, {"card": 0, "done": [true]}, {"card": 1, "done": [true, true, 1, false, false, false, false, false, false],
+			"marks": [{"id": "parus_minor", "slot": "fly", "date": "2026-12-28"}, 7, {}, {"id": "pica_serica"}, {}, {}, {}, {}, {}]}]})
+	var odd := d.past_boards()
+	eq(odd.size(), 1, "읽을 수 있는 판만")
+	eq([odd[0]["done"], odd[0]["marks"], odd[0]["tasks"]], [[true, true, false, false, false, false, false, false, false],
+			[{"id": "parus_cinereus", "slot": "fly", "date": "2026-12-28"}, {}, {}, {}, {}, {}, {}, {}, {}], Bingo.card(1)], "아는 것만 읽는다")
+	wipe(path)
+	wipe(boards)
+
+
+## 0.2.5까지의 기록에는 칸을 채운 사진이 없다: 채운 칸은 그대로 두고 사진만 모르는 것으로 읽는다.
+func test_old_bingo_without_marks() -> void:
+	var path := "user://test_old_bingo.json"
+	SafeFile.write_json(path, {"schema": 3, "species": {}, "bingo": {"card": 4, "done": [true, false, false, true, false, false, false, false, false], "lines": 9, "full": 1}})
+	var c := Collection.new()
+	c.load_file(path)
+	eq(c.bingo, Collection.new_bingo(4, 9, 1).merged({"done": [true, false, false, true, false, false, false, false, false]}, true), "채운 칸과 수는 그대로")
+	check(c.past_boards().is_empty(), "그 전에 지나간 판은 없다")
 	wipe(path)
 
 
@@ -477,6 +546,23 @@ func test_status_lines() -> void:
 	eq(says.call(12, 12.0), ["지금은 쉬고 있어요", true], "이달에 하는 대표 행동을 이 시간대에는 안 한다")
 	eq(says.call(12, 5.75), ["지금 볼 수 있어요", false], "하는 때")
 	eq(says.call(1, 12.0), ["지금 볼 수 있어요", false], "이달에는 안 하는 행동이면 쉰다고 하지 않는다")
+	Texts.lang = was
+
+
+## 지난 빙고판을 채운 날: 처음과 끝. 끝난 날이 올해면 해를 안 적고, 아니면 둘 다 적는다. 모르는 날이 섞여 있으면 적지 않는다.
+func test_days_of_a_board() -> void:
+	var now := int(Time.get_date_dict_from_system()["year"])
+	var was := Texts.lang
+	Texts.lang = "ko"
+	eq(Texts.days(["%d-01-05" % now, "%d-12-24" % (now - 1), "%d-12-31" % (now - 1)]), "12월 24일부터 1월 5일까지", "해를 넘긴 판")
+	eq(Texts.days(["2019-12-24", "2020-01-05"]), "2019.12.24부터 2020.1.5까지", "오래된 판")
+	eq(Texts.days(["%d-12-24" % now, "%d-12-24" % now]), "12월 24일", "하루에 다 채운 판")
+	eq([Texts.days([]), Texts.days(["%d-12-24" % now, ""])], ["", ""], "모르는 날")
+	eq([Texts.day_tag("2019-12-04"), Texts.day_tag("")], ["12/4", ""], "사진 위의 날")
+	Texts.lang = "en"
+	eq([Texts.days(["%d-12-24" % (now - 1), "%d-01-27" % now]), Texts.days(["%d-12-24" % now]), Texts.days(["2019-12-24", "2019-12-27"])],
+			["24 Dec to 27 Jan", "24 Dec", "24 Dec 2019 to 27 Dec 2019"], "영어")
+	eq(Texts.day_tag("2019-12-04"), "4 Dec", "사진 위의 날")
 	Texts.lang = was
 
 

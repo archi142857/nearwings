@@ -10,7 +10,13 @@ const EDGE := 4                 # 사진 둘레의 흰 테두리
 const PHOTO_MAX := 124          # 사진 한 변의 최대 (칸)
 const BAR_H := 25               # 열두 달 막대의 높이 (정도 5)
 const LINE := 14
-const CELL_H := 58              # 빙고 한 칸의 높이
+const MARK := 44                # 빙고 칸을 채운 사진 한 변
+const PRINT := Vector2i(MARK + 6, MARK + 13)   # 그 사진의 흰 테두리까지: 옆과 위는 3칸, 찍은 날을 적는 아래는 10칸
+const PRINT_WHITE := Color("fffdf6")
+const CELL_H := 86              # 빙고 한 칸의 높이: 사진과 글 두 줄
+const LINE_OUT := 4             # 채운 줄의 끝이 판 밖으로 나가는 칸
+const RING_H := 24              # 사진이 남지 않은 채운 칸에 치는 동그라미의 세로 반지름
+const ARROW := Vector2i(19, 18) # 빙고판을 넘기는 화살표 단추
 const PHASES := ["dawn", "day", "evening", "night"]
 
 
@@ -469,27 +475,45 @@ static func postcard_paper(sp: Dictionary, slot: String, rec: Dictionary) -> Ima
 
 # ---- 목표 쪽 ----
 
-## 탐조 빙고판, 표지 색, 야장 스티커. 결과: img, next(다음 판 단추 자리, 못 누르면 빈 사각형), cells([아홉 칸 자리]),
-##   covers({표지: 누를 자리}), stickers([스티커 줄 자리])
+## 탐조 빙고판, 표지 색, 야장 스티커. 결과: img, next(다음 판 단추 자리, 못 누르면 빈 사각형), prev·later(지난 판과 다음 판으로 넘기는 화살표.
+##   지난 판이 없으면 빈 사각형), cells([아홉 칸 자리]), marks({사진이 있는 칸: 사진 자리}), prints({그 칸: 흰 테두리까지의 자리}), covers({표지: 누를 자리}), stickers([스티커 줄 자리])
 ## sure: 다음 판 단추를 한 번 눌러서, 정말 바꿀지 묻는 중이다. sun: 오늘 해 뜨고 지는 때(TimeOfDay.sun_times). 주면 못 채운 시간 칸이 몇 시인지 적는다.
 ## ps: 글을 놓는 자리들(PixelArt.pages). 둘이면 왼쪽에 빙고, 오른쪽에 표지 색과 스티커를 놓는다.
-static func goals_page(c: Collection, W: int, min_h: int, sure := false, sun := Vector2.ZERO, ps: Array[Vector2i] = []) -> Dictionary:
+## look: 어느 판을 볼지. {"board": Collection.board나 past_boards의 하나, "at": 몇째 판(0부터), "of": 판 수, "photos": [그때 찍은 사진이 있는 칸들],
+##   "hint": 지난 판을 다시 보는 법을 적는다}. 안 주면 지금 하는 판만 있는 것으로 그린다.
+static func goals_page(c: Collection, W: int, min_h: int, sure := false, sun := Vector2.ZERO, ps: Array[Vector2i] = [], look := {}) -> Dictionary:
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(_c("paper"))
 	if ps.is_empty():
 		ps = [Vector2i((W - mini(W, 300)) / 2, mini(W, 300))]
 	var inner := ps[0].y
 	var x0 := ps[0].x
-	var n := int(c.bingo["card"])
-	var done: Array = c.bingo["done"]
+	var board: Dictionary = look.get("board", c.board())
+	var n := int(board["card"])
+	var done: Array = board["done"]
+	var tasks: Array = board["tasks"]
+	var at := int(look.get("at", 0))
+	var of := int(look.get("of", 1))
+	var past := at < of - 1
 	var y := 4
 	_write(img, "b11", Texts.fmt("bingo_title", n + 1), _c("ink"), x0, y)
-	var st := PixelArt.text("g9", Texts.fmt("bingo_stats", int(c.bingo["lines"])), _c("ink_soft"))
-	PixelArt.put_text(img, st, x0 + inner - int(st["w"]), y + 1)
+	var later := Rect2i()
+	var prev := Rect2i()
+	if of > 1:   # 지난 판이 있으면 몇째 판인지와 그 양옆에 넘기는 화살표
+		var ct := PixelArt.text("g9", "%d / %d" % [at + 1, of], _c("ink_soft"))
+		later = Rect2i(Vector2i(x0 + inner - ARROW.x, y - 3), ARROW)
+		prev = Rect2i(later.position - Vector2i(ARROW.x + int(ct["w"]) + 12, 0), ARROW)
+		_arrow(img, prev, -1, at > 0)
+		_arrow(img, later, 1, past)
+		PixelArt.put_text(img, ct, prev.end.x + 6, y + 1)
+		y += 2   # 단추가 아래 줄에 닿지 않게
 	y += 15
-	var tasks := Bingo.card(n)
 	var subs := PixelArt.wrap_lines("g9", String(Texts.get_text("bingo_sub")), inner)
-	if sun != Vector2.ZERO:
+	if past:   # 지난 판에는 그 판을 채운 날
+		subs = PixelArt.wrap_lines("g9", Texts.days(range(9).filter(func(i: int) -> bool: return done[i]).map(func(i: int) -> String: return board["marks"][i].get("date", ""))), inner)
+	elif look.get("hint", false):
+		subs = PixelArt.wrap_lines("g9", String(Texts.get_text("bingo_past")), inner)
+	if sun != Vector2.ZERO and not past:
 		for i in 9:
 			if tasks[i] in Bingo.TIMES and not done[i]:
 				var span := TimeOfDay.phase_span(tasks[i], sun)
@@ -505,23 +529,45 @@ static func goals_page(c: Collection, W: int, min_h: int, sure := false, sun := 
 	for i in 4:   # 누르는 단추로 보이지 않게, 칸을 띄우지 않고 종이에 줄만 긋는다
 		img.fill_rect(Rect2i(sheet.position.x + i * cw, sheet.position.y, 1, sheet.size.y), _c("crease"))
 		img.fill_rect(Rect2i(sheet.position.x, sheet.position.y + i * CELL_H, sheet.size.x, 1), _c("crease"))
+	var marks := {}   # 채운 칸 → 사진 자리
+	var prints := {}   # 채운 칸 → 그 흰 테두리까지 (누르면 내려간다)
+	var mids: Array[Vector2i] = []   # 채운 줄이 지나는 자리
 	for i in 9:
 		var r := Rect2i(x0 + (i % 3) * cw + 1, y + (i / 3) * CELL_H + 1, cw - 1, CELL_H - 1)
 		cells.append(r)
-		var lines := PixelArt.even_lines("g9", Texts.bingo(tasks[i]), cw - 18)   # 채우면 치는 동그라미 안에 들어가게
-		var ty := r.get_center().y - (lines.size() * 12 - 3) / 2
-		for l in lines:
-			_write_mid(img, "g9", l, _c("ink"), r.get_center().x, ty)
-			ty += 12
-	for i in 9:
+		if done[i] and i in look.get("photos", []):
+			prints[i] = Rect2i(Vector2i(r.get_center().x - PRINT.x / 2, r.position.y + 3), PRINT)
+			marks[i] = Rect2i(prints[i].position + Vector2i(3, 3), Vector2i(MARK, MARK))
+			mids.append(prints[i].get_center())
+			continue
+		mids.append(r.get_center())
 		if done[i]:
-			_ring(img, cells[i].get_center(), cw / 2 - 5, CELL_H / 2 - 5, i + n * 9)
-	for l: Array in Bingo.LINES:   # 채운 줄에는 줄을 긋는다
+			_ring(img, r.get_center(), cw / 2 - 5, RING_H, i + n * 9)
+	for l: Array in Bingo.LINES:   # 채운 줄에는 판 밖까지 줄을 긋는다
 		if l.all(func(i: int) -> bool: return done[i]):
-			_stroke(img, cells[l[0]].get_center(), cells[l[2]].get_center())
+			_stroke(img, mids[l[0]], mids[l[2]], sheet.grow(LINE_OUT))
+	for i in 9:   # 사진과 글은 줄을 덮는다. 사진 그림은 도감 화면이 얹는다
+		var label := ["g9", PixelArt.even_lines("g9", Texts.bingo(tasks[i]), cw - 18)]   # 사진이 없는 칸은 채우면 동그라미를 친다. 그 안에 들어가게
+		var mid := cells[i].get_center()
+		if prints.has(i):
+			var frame: Rect2i = prints[i]
+			_box(img, frame, PRINT_WHITE, _c("crease"))
+			PixelArt.lip(img, frame)
+			_write_mid(img, "g7", Texts.day_tag(board["marks"][i].get("date", "")), _c("ink_soft"), mid.x, frame.end.y - 9)   # 찍은 날. 새를 가리지 않게 사진 아래에
+			label = mark_label(Texts.bingo(tasks[i]), cw - 5)
+			mid.y = (frame.end.y + cells[i].end.y) / 2
+		var ty := mid.y - ((label[1] as PackedStringArray).size() * 12 - 3) / 2
+		for l: String in label[1]:
+			if done[i]:
+				var w := PixelArt.ink_width(label[0], l)
+				img.fill_rect(Rect2i(mid.x - w / 2 - 2, ty - 1, w + 4, 12), _c("paper"))
+			_write_mid(img, label[0], l, _c("ink"), mid.x, ty)
+			ty += 12
 	y += 3 * CELL_H + 10
 	var next := Rect2i()
-	if Bingo.line_count(done) > 0:
+	if past:   # 넘어간 판은 더 채울 수 없다
+		pass
+	elif Bingo.line_count(done) > 0:
 		var t := PixelArt.text("g9", String(Texts.get_text("bingo_sure" if sure else "bingo_next")), _c("ink"))
 		var w := int(t["w"]) + 24
 		next = Rect2i(x0 + inner / 2 - w / 2, y, w, 20)
@@ -544,7 +590,8 @@ static func goals_page(c: Collection, W: int, min_h: int, sure := false, sun := 
 		y += 11
 	# 표지 색: 열린 것은 누를 수 있는 이름표, 고른 것은 눌린 채 붉은 밑줄, 아직인 것은 틀 없이 채워야 하는 줄만
 	var head := _write(img, "b11", String(Texts.get_text("covers_title")), _c("ink"), x0, y)
-	var sub := PixelArt.text("g9", String(Texts.get_text("covers_sub")), _c("ink_soft"))
+	var filled := int(c.bingo["lines"])
+	var sub := PixelArt.text("g9", Texts.fmt("bingo_stats", filled) if filled > 0 else String(Texts.get_text("covers_sub")), _c("ink_soft"))
 	if head + 10 + int(sub["w"]) <= inner:
 		PixelArt.put_text(img, sub, x0 + inner - int(sub["w"]), y + 1)
 	else:   # 폴더블 바깥 화면의 영어: 다음 줄에
@@ -586,9 +633,10 @@ static func goals_page(c: Collection, W: int, min_h: int, sure := false, sun := 
 	y += 18
 	var labels := Stickers.LIST.map(func(s: Array) -> String:
 		var label := Texts.pick(Texts.STICKERS[s[0]])
-		return label if c.stickers.has(s[0]) else label + "  %d/%d" % [mini(Stickers.count(c, s[1]), int(s[2])), int(s[2])])
+		var have := Stickers.count(c, s[1])   # 앞의 쉬운 조건으로 붙은 것에도, 지금 조건을 채울 때까지는 얼마나 왔는지 적는다
+		return label if c.stickers.has(s[0]) and have >= Stickers.need(s) else label + "  %d/%d" % [mini(have, Stickers.need(s)), Stickers.need(s)])
 	var longest := Stickers.LIST.map(func(s: Array) -> String:   # 별이 늘 때마다 한 줄과 두 줄을 오가지 않게, 수가 가장 길 때로 잰다
-		return Texts.pick(Texts.STICKERS[s[0]]) + "  %s/%d" % ["0".repeat(str(int(s[2]) - 1).length()), int(s[2])])
+		return Texts.pick(Texts.STICKERS[s[0]]) + "  %s/%d" % ["0".repeat(str(Stickers.need(s) - 1).length()), Stickers.need(s)])
 	var half := (inner - gap) / 2
 	var cols := 2 if _all_fit("g7", longest, half - 20) else 1   # 작은 글자로도 두 줄에 안 들어가면 한 줄로
 	var key := "g9" if cols == 1 or _all_fit("g9", longest, half - 20) else "g7"   # 한 목록은 한 크기로
@@ -601,7 +649,33 @@ static func goals_page(c: Collection, W: int, min_h: int, sure := false, sun := 
 		_write(img, key, labels[i], _c("ink") if had else _c("ink_soft"), r.position.x + 20, r.position.y + (4 if key == "g9" else 5))
 		rows.append(r)
 	y = maxi(left_end, y + 20 * ((labels.size() + cols - 1) / cols))
-	return {"img": img.get_region(Rect2i(0, 0, W, maxi(min_h, y + 14))), "next": next, "cells": cells, "covers": covers, "frames": frames, "stickers": rows}
+	return {"img": img.get_region(Rect2i(0, 0, W, maxi(min_h, y + 14))), "next": next, "prev": prev, "later": later, "cells": cells, "marks": marks, "prints": prints,
+			"covers": covers, "frames": frames, "stickers": rows}
+
+
+## 빙고 칸의 사진 아래에 적는 목표: [글꼴, 줄들]. 두 줄에 안 들어가면(폴더블 바깥 화면) 작은 글자로 적는다.
+static func mark_label(s: String, width: int) -> Array:
+	var lines := PixelArt.even_lines("g9", s, width)
+	return ["g9", lines] if lines.size() <= 2 else ["g7", PixelArt.even_lines("g7", s, width)]
+
+
+## 판을 넘기는 화살표 단추 (way: -1 지난 판, 1 다음 판). on이 아니면 더 넘길 판이 없어 옅은 화살표만 있다.
+static func _arrow(img: Image, r: Rect2i, way: int, on: bool) -> void:
+	if on:
+		PixelArt.tag_frame(img, r)
+		PixelArt.lip(img, r)
+	for k in 9:
+		img.fill_rect(Rect2i(r.get_center().x - way * (absi(k - 4) - 2) - int(way < 0), r.position.y + 4 + k, 2, 1), _c("ink" if on else "slot"))
+
+
+## a에서 b로 가던 줄이 box의 끝에 닿는 자리.
+static func _to_edge(a: Vector2i, b: Vector2i, box: Rect2i) -> Vector2:
+	var d := Vector2(b - a)
+	var k := INF
+	for i in 2:
+		if d[i] != 0.0:
+			k = minf(k, (float(box.end[i] if d[i] > 0.0 else box.position[i]) - b[i]) / d[i])
+	return Vector2(b) + d * k
 
 
 static func _all_fit(key: String, labels: Array, width: int) -> bool:
@@ -620,14 +694,13 @@ static func _ring(img: Image, c: Vector2i, rx: int, ry: int, seed_n: int) -> voi
 		img.fill_rect(Rect2i(Vector2i(p.round()), Vector2i(2, 2)), col)
 
 
-static func _stroke(img: Image, a: Vector2i, b: Vector2i) -> void:
-	var d := Vector2(b - a)
-	var n := int(maxf(absf(d.x), absf(d.y)))
-	var ext := d.normalized() * 20.0
-	var from := Vector2(a) - ext
-	var to := Vector2(b) + ext
-	for i in n + 40:
-		var p := from.lerp(to, float(i) / (n + 39))
+## 빙고 칸 a에서 b를 지나 box의 끝까지 긋는 색연필 줄.
+static func _stroke(img: Image, a: Vector2i, b: Vector2i, box: Rect2i) -> void:
+	var from := _to_edge(b, a, box)
+	var to := _to_edge(a, b, box)
+	var n := int(maxf(absf(to.x - from.x), absf(to.y - from.y)))
+	for i in n + 1:
+		var p := from.lerp(to, float(i) / n)
 		var at := Vector2i(p.round())
 		if Rect2i(Vector2i.ZERO, img.get_size() - Vector2i(2, 2)).has_point(at):
 			img.fill_rect(Rect2i(at, Vector2i(2, 2)), Color(_c("seal"), 0.85))

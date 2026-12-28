@@ -4,6 +4,7 @@ extends CanvasLayer
 ## 위로 밀면 손가락을 따라 공원과 발밑 바닥이 올라가고(main이 look만큼 카메라를 내린다), 가방은 조금 늦게 따라온다.
 ## 1/4 넘게 밀고 놓으면 0.45초 동안 끝까지 열리고, 덜 밀면 되돌아간다. 열리면 도구가 차례로 떴다 앉고 이름표가 뜬다.
 ## 닫기: 아래로 밀기, 뒤로 가기, 위쪽 흐린 바닥 누르기. 닫을 때는 이름표가 먼저 사라진다.
+## 열린 가방 위의 땅에는 '지금 오는 새' 종이가 놓여 있다 (here_list.gd).
 ## 움직임 값은 디자인 세션 배치값(art/bag/design_layout.json 'motion')을 따른다. 그림은 assets/bag(tools/bag_import.py), 배치는 BagLayout.
 
 signal chosen(id: String)   # 도구를 눌렀다 (dogam, binoculars, camera)
@@ -34,6 +35,7 @@ var shadow_mat: ShaderMaterial
 var root: Node2D                  # 화면 화소 좌표
 var bag_root: Node2D              # 가방 왼쪽 위, 가방 칸 단위 (scale = 가방 한 칸 화소)
 var shade: Node2D                 # 가방 둘레 바닥 그림자
+var here: HereList                # 윗땅의 '지금 오는 새'
 var bag_sprite: Sprite2D
 var arrows: Sprite2D
 var arrows_lit: Sprite2D          # 어두운 곳(쌍안경 띠, 밤 공원) 위에서는 화살표를 tag 색 알파 0.7로 그린다 (디자인 원본 1104는 0.55인데, 계절 배경에서는 흐려서 올렸다)
@@ -69,6 +71,9 @@ func setup(main_node: Node, mat: ShaderMaterial) -> void:
 
 	root = Node2D.new()
 	add_child(root)
+	here = HereList.new()
+	root.add_child(here)
+	here.setup(main)
 	bag_root = Node2D.new()
 	root.add_child(bag_root)
 	shade = preload("res://scripts/ui/bag_shade.gd").new()
@@ -220,6 +225,7 @@ func _place() -> void:
 	arrows_lit.scale = arrows.scale
 	arrows_lit.modulate.a = ui_alpha() * dark_band * ARROW_LIT
 	arrows_lit.visible = dark_band > 0.0
+	here.place(look)
 
 
 func _process(delta: float) -> void:
@@ -237,6 +243,8 @@ func _process(delta: float) -> void:
 				phase = Phase.OPEN
 				settle_t = 0.0
 				tags_a = 1.0
+				if here.has_room():
+					main.collection.take_tip("here")
 				if not was_open:
 					main.sound.play("sfx_bag_open")
 				main.sound.play("sfx_tool_settle")
@@ -259,6 +267,7 @@ func _process(delta: float) -> void:
 				if was_open:
 					main.sound.play("sfx_bag_close")
 				was_open = false
+				here.pick = ""
 				closed.emit()
 	lift = BagLayout.bag_progress(look)
 	_place()
@@ -366,6 +375,11 @@ func tool_at(p: Vector2) -> String:
 ## 가방 윗단(화면 화소). 이보다 위는 흐린 바닥이다.
 func top_px() -> float:
 	return bag_root.position.y
+
+
+## 다 열렸을 때의 가방 윗단(화면 화소).
+func open_top_px() -> float:
+	return roundf(float(lay["open_pos"].y) * float(main.bg_px))
 
 
 ## 닫힌 가방 위 화살표의 윗변(화면 화소): 셔터를 이보다 위에 둔다.

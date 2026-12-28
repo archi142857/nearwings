@@ -23,7 +23,7 @@ SEEN = "--seen=pica_serica,hypsipetes_amaurotis,parus_cinereus,streptopelia_orie
 # 새가 앉는 자리는 --seed가 정한다. 새를 앉히는 셈(bird_spawner.gd)이나 횃대를 고치면 자리가 바뀌니 씨앗을 다시 고른다
 # 앉은 새는 1.5초 뒤부터 돌아설 수 있어서(bird.gd) 그 전에 찍는다. 그래야 두 언어의 그림이 같다
 SCENES = [
-    ("binoculars", "쌍안경으로 동정", "Binoculars ID",   # 아래쪽 나뭇가지 (도감 글이 '나무 위'라고 한다)
+    ("binoculars", "쌍안경으로 관찰", "Seen with binoculars",   # 아래쪽 나뭇가지 (도감 글이 '나무 위'라고 한다)
      ["--tool=binoculars", "--birds=hypsipetes_amaurotis", "--aim_at=0.3", "--at=1.4", "--fresh", SAVE, "--hour=10", "--seed=7"]),
     ("camera", "카메라로 찍어 한 쪽 완성", "Camera photo",   # 가로등 (위쪽 가지에서는 이름표가 카메라 괄호를 가린다)
      ["--tool=camera", "--birds=pica_serica", "--seen=pica_serica", "--shoot_at=0.4", "--at=1.4", "--fresh", SAVE, "--hour=15", "--seed=11"]),
@@ -37,8 +37,8 @@ SCENES = [
      ["--birds=ardea_cinerea", "--pass=anas_platyrhynchos", "--hour=18.4", "--at=0.8", "--seed=3"]),
     ("night", "밤 공원", "Park at night",   # 밤에만 오는 새 한 마리 (두 마리는 드물고 앞 장면에 이미 둘이다)
      ["--birds=otus_semitorques", "--hour=22", "--at=1.0", "--seed=3"]),
-    ("bag", "가방", "Bag",
-     ["--bag=1", "--hour=11", "--at=1.0"]),
+    ("here", "지금 오는 새", "Here now",   # 가방과 그 위의 목록. 찾은 새가 있어야 색이 보인다
+     ["--bag=1", FOUND, SEEN, "--fresh", SAVE, "--hour=11", "--at=1.0"]),
 ]
 
 
