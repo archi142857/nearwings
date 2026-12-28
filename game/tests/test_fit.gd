@@ -43,6 +43,21 @@ func test_pages() -> void:
 								"" if note == "" else String(Texts.get_text(note)), note in ["kept_same", "swapped"], note == "swapped"), Rect2i(6, 0, w - 12, 9999)))
 
 
+## 크게 본 사진의 마지막 줄은 렌즈로 끝난다. 폴더블 바깥 화면부터는 날짜, 계절, 시간대가 다 있고, 더 좁은 창에서는 렌즈가 잘리지 않게 앞의 것을 뺀다.
+func test_view_ends_with_lens() -> void:
+	_each_lang(func(lang: String) -> void:
+		for W: int in [160] + WIDTHS:
+			PixelArt.drawn = []
+			DexPages.photo_view(db.list[0], "perch", LONG, W, 9999)
+			var rows: Array = PixelArt.drawn.filter(func(r: Array) -> bool: return String(r[0]).ends_with(Shot.lens_name(LONG["lens"])))
+			PixelArt.drawn = null
+			var what := "%s %d칸" % [lang, W]
+			eq(rows.size(), 1, what + ": 렌즈를 적은 줄")
+			if rows.size() == 1:
+				check(rows[0][1].end.x <= mini(W - 20, 250) - 6, "%s: '%s'가 종이를 넘는다" % [what, rows[0][0]])
+				check(W < 226 or String(rows[0][0]).count(" · ") == 3, "%s: '%s'에서 빠진 것이 있다" % [what, rows[0][0]]))
+
+
 ## 크게 본 사진의 종이는 준 높이를 넘지 않는다. '이 사진으로 바꾸기' 단추는 사진 아래, 종이 안에 있고, 바꾼 뒤에도 종이 크기가 그대로다.
 func test_view_paper() -> void:
 	_each_lang(func(lang: String) -> void:

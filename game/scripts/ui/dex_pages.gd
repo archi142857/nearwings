@@ -402,7 +402,10 @@ static func photo_view(sp: Dictionary, slot: String, rec: Dictionary, W: int, ma
 			_write(img, "g9", l, _c("ink"), 8, y)
 			y += LINE
 	y += 6
-	_write(img, "g9", " · ".join(_when_taken(rec) + [Shot.LENS_LABELS[int(rec["lens"])]]), _c("ink_soft"), 8, y)
+	var about := _when_taken(rec) + [Shot.lens_name(int(rec["lens"]))]
+	while about.size() > 2 and PixelArt.ink_width("g9", " · ".join(about)) > w - 16:   # 좁은 창에서는 시간대, 계절 차례로 뺀다
+		about.remove_at(about.size() - 2)
+	_write(img, "g9", " · ".join(about), _c("ink_soft"), 8, y)
 	if note != "":
 		y += 9 + 7
 		_dots(img, 8, y, w - 16)

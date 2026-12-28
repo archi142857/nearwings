@@ -111,9 +111,19 @@ func test_every_bird_has_a_three_star_lens() -> void:
 		var i := Shot.best_lens(r)
 		var frame := Rect2(0, 0, Shot.LENSES[i], Shot.LENSES[i])
 		var g := Shot.grade(Rect2(frame.get_center() - r * 0.5, r), frame, true)
-		eq(g["stars"], 3, "%s: %s 렌즈로 별 셋 (%s칸)" % [sp["ko"], Shot.LENS_LABELS[i], str(r)])
+		eq(g["stars"], 3, "%s: %s 렌즈로 별 셋 (%s칸)" % [sp["ko"], Shot.lens_name(i), str(r)])
 		used[i] = true
 	eq(used.size(), Shot.LENSES.size(), "렌즈 셋이 다 쓸모 있다 (%s)" % str(used.keys()))
+
+
+## 렌즈에 적은 초점거리가 괄호 크기와 맞고(한 변에 반비례한다), 눌린 그림까지 단추 안에 들어가는지.
+func test_focal_lengths() -> void:
+	var last := Shot.LENSES.size() - 1
+	for i in Shot.LENSES.size():
+		var real: float = Shot.LENS_MM[last] * Shot.LENSES[last] / Shot.LENSES[i]
+		check(absf(Shot.LENS_MM[i] / real - 1.0) < 0.01, "%s 렌즈의 괄호는 %.1fmm다" % [Shot.lens_name(i), real])
+		var art := FieldArt.focal(Shot.LENS_MM[i]).get_size()
+		check(art.x + 10 <= 40 and art.y + 9 <= 32, "%s 글(%s칸)이 단추에 들어간다" % [Shot.lens_name(i), art])   # 단추는 40×34칸(capture_ui.gd의 BUTTON_W)
 
 
 ## 안 찍혔을 때 까닭을 바르게 말하는지. 몸이 거의 다 들어와 있는데 '밖에 있다'고 하면 안 된다.

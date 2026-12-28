@@ -18,7 +18,7 @@ signal zoom_pressed
 const SHUTTER_CELLS := 22.0
 const LENS_SEC := 0.14       # 렌즈를 바꿀 때 괄호가 줄고 느는 시간
 const OVER := 0.25           # 뷰파인더가 화면 옆으로 나갈 수 있는 정도 (한 변의 비율). 배경이 이어지는 데까지만
-const BUTTON_W := 40         # 그 단추들의 폭 (UI 칸). 가장 긴 렌즈 이름의 이름표까지 들어간다
+const BUTTON_W := 40         # 그 단추들의 폭 (UI 칸). 초점거리(숫자 아래에 mm)의 이름표까지 들어간다
 const BUTTON_OFF := 0.29     # 셔터 양옆 단추가 화면 가운데에서 떨어진 정도 (화면 폭 비율, 넓은 화면은 150dp까지)
 
 var main: Node
@@ -152,7 +152,7 @@ func on_button(p: Vector2) -> bool:
 
 func _draw_buttons() -> void:
 	var power := FieldArt.text_image("b11", "%d×" % roundi(zoom), PixelArt.COL["ink"])
-	var label := FieldArt.text_image("b11", Shot.LENS_LABELS[lens], PixelArt.COL["ink"])
+	var label := FieldArt.focal(Shot.LENS_MM[lens])
 	var other := FieldArt.icon("binoculars" if tool == "camera" else "camera")
 	for p: Array in [[lens_btn, label], [swap_btn, other], [zoom_btn, power]]:
 		var b: TextureButton = p[0]

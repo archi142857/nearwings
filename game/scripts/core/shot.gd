@@ -7,7 +7,8 @@ extends RefCounted
 ## 괄호 아래에 미리 보인다. 그래야 못 받은 까닭을 스스로 알 수 있다.
 
 const LENSES := [64.0, 42.0, 28.0]      # 괄호 한 변 (배경 칸). 좁을수록 크게 찍힌다
-const LENS_LABELS := ["1×", "1.5×", "2.3×"]
+const LENS_MM := [260, 400, 600]        # 그 렌즈의 초점거리 (35mm 판). 실제 렌즈처럼 배율이 아니라 이것을 적는다.
+                                        # 괄호 한 변에 반비례한다: 28칸이 600mm면 42칸은 400mm, 64칸은 262.5mm
 const SLOTS := ["perch", "fly", "common", "special"]   # 도감 사진 네 칸: 앉은 모습, 나는 모습, 흔한 행동, 대표 행동
 const STARS := ["sharp", "big", "center"]              # 또렷하게, 크게, 가운데
 const HIT_SHARE := 0.7        # 새의 이만큼이 괄호 안이면 찍힌 것
@@ -19,6 +20,11 @@ const EDGE := 0.6             # 잘리지 않았는지 볼 때 봐주는 칸
 const FOCUS_SEC := 0.45       # 괄호 안에 새를 이만큼 두면 초점이 맞는다
 const FOCUS_FLY_SEC := 0.22   # 나는 새는 빨리 (따라가는 것이 어려우니)
 const FOCUS_LOSE_SEC := 0.25  # 새가 벗어나도 이만큼은 초점을 붙잡고 있는다
+
+
+## 화면에 적는 렌즈 이름 ("400mm").
+static func lens_name(i: int) -> String:
+	return "%dmm" % LENS_MM[i]
 
 
 ## 새(bird)를 괄호(frame) 안에서 찍은 결과: {"hit", "share", "sharp", "big", "center", "stars"}.
