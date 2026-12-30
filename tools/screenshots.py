@@ -250,7 +250,8 @@ def ground_check():
     구운 바닥(ground_summer_day.png)을 5화소 칸으로 키워 가우스 3.6화소로 흐리고 칸마다 평균 → 세 채널 평균 쪽으로 채도 18% 빼기 →
     16% 어둡게 → 가방 모양을 9화소 최댓값 거르기로 넓혀 16화소로 흐린 그림자(세기 0.28)를 곱한 것과 견준다.
     톱니 이름표와 '지금 오는 새' 종이가 놓이는 자리는 뺀다. 앱에는 손실 압축으로 넣어서(bake_palettes.py) 칸마다 색이 조금씩 다르다:
-    스무 칸씩 평균 낸 차이는 2까지, 한 화소의 차이는 16까지 같다고 본다. 채도, 어둡기, 그림자, 흐림, 자리를 하나라도 틀리면 둘 가운데 하나를 넘는다."""
+    스무 칸씩 평균 낸 차이는 2.5까지, 한 화소의 차이는 16까지 같다고 본다(종이가 톱니 옆까지 올라오면 위에 남는 바닥이 여덟 줄뿐이라
+    압축 차이가 덜 지워진다: 바르게 그려도 2.0). 채도, 어둡기, 그림자, 흐림, 자리를 하나라도 틀리면 둘 가운데 하나를 넘는다(3.4부터)."""
     sys.path.insert(0, str(ROOT / "tools"))
     from bake_palettes import blur_cells
     from scipy import ndimage as ndi
@@ -271,12 +272,13 @@ def ground_check():
     look[1160:, 1055:] = True
     look[:125, 940:1040] = False                                       # 톱니 이름표
     look[128:1160, 40:1045] = False                                    # 목록과 그 그림자 (새가 많으면 톱니 바로 아래까지 올라온다)
+    look[40:1160, 40:935] = False                                      # 새가 더 많으면 종이가 좁아지며 톱니 옆까지 올라온다
     d = np.where(look[..., None], shot - want, 0.0)
     area = ndi.uniform_filter(look.astype(float), 100)
     near = look & (area > 0.2)
     mean = max(float(np.abs(ndi.uniform_filter(d[..., c], 100)[near] / area[near]).max()) for c in range(3))
     top = float(np.abs(d).max())
-    ok = mean <= 2.0 and top <= 16.0
+    ok = mean <= 2.5 and top <= 16.0
     print(f"{'ok ' if ok else '!! '} 바닥 확인: 다 연 가방 위 바닥이 배치값대로 흐리고 어둡다 (스무 칸 평균 {mean:.1f}, 한 화소 {top:.0f}까지 다름)")
     return ok
 

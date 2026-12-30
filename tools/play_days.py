@@ -6,7 +6,7 @@
       python tools/play_days.py quick      보통 사람의 두 주만 (몇 초)
       python tools/play_days.py check      이틀만 돌려 도구가 멈추지 않는지만 본다 (몇 초. tools/check.sh)
       NEARWINGS_JOBS=2 …                   한꺼번에 몇 개를 돌릴지 (기본 3)
-Godot는 환경 변수 GODOT(없으면 godot)를 쓴다.
+Godot는 tools/godot_run.py와 같은 것을 쓴다(환경 변수 GODOT, 없으면 ~/nearwings-tools).
 """
 import json
 import os
@@ -18,7 +18,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GODOT = os.environ.get("GODOT", "godot")
+sys.path.insert(0, str(ROOT / "tools"))   # -I 로 돌리면 이 폴더가 빠진다
+import godot_run
+
+GODOT = godot_run.godot_path()
 JOBS = int(os.environ.get("NEARWINGS_JOBS", "3"))
 LIMIT = 5400        # 시험 장면이 이만큼(초) 안 끝나면 멈춘 것으로 친다
 WINTER = [12, 28]
