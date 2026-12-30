@@ -11,8 +11,13 @@ on:
     branches: ["code-ios*"]
     paths:
       - "game/**"
+      - "ios/**"
+      - "art/splash/**"
+      - "VERSION"
       - "tools/ios_*"
       - "tools/setup_ios.sh"
+      - "tools/godot_run.py"
+      - "tools/rangezip.py"
       - ".github/workflows/ios-look.yml"
 
 permissions:

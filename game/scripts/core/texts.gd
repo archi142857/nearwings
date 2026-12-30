@@ -150,6 +150,10 @@ const T := {
 	"month_rare": ["%s이에요. 드물어진 새: %s", "%s is here. Now rare: %s"],
 	"month_unknown": ["못 찾은 새 %d종", "%d not yet found"],
 }
+const T_IOS := {   # 아이폰에서만 다르게 적는 글: 거기서는 사진첩 앱의 이름이 Photos다
+	"save_photo": ["사진첩에 저장", "Save to Photos"],
+	"saved": ["사진첩에 저장했어요", "Saved to Photos"],
+}
 ## 설정의 '하는 법': [제목, 글] 다섯 토막. 셋째 글이 있으면 갈 수 있는 장소가 둘 이상일 때 그것을 쓴다. 첫 안내(tip_)에 쓰는 말과 맞춘다
 const HOW_TO := [
 	[["가방", "Bag"], ["화면 아래에서 위로 밀면 가방이 열려요. 가방에서 도구를 꺼내 쓰고, 다 쓰면 왼쪽 위의 '‹ 도구 넣기'를 눌러요.",

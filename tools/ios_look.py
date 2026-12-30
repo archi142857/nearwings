@@ -4,7 +4,7 @@
 
 사용법: python3 -I tools/ios_look.py build <Xcode 프로젝트 폴더> <짓는 폴더>
         python3 -I tools/ios_look.py test|pictures <짓는 폴더> <결과 폴더> [pro|small|fold|pad ...]   (안 적으면 다)
-결과: 기기마다 그림(PNG), 기록(test.txt, pictures.txt)과 앱의 기록(*.log). 자체 시험이나 그림이 한 기기에서라도 안 되면 1로 끝난다.
+결과: 기기마다 그림(PNG), 기록(test.txt, pictures.txt)과 앱의 기록(*.log). 줄 앞의 ok는 된 것, !!는 안 된 것, ..는 알리기만 하는 것이다. !!가 하나라도 있으면 1로 끝난다.
 둘을 나눈 까닭: GitHub의 맥은 그림을 찍다가 끊길 때가 있다. 나눠 두면 그때도 자체 시험의 결과가 남는다.
 GitHub Actions에서는 결과를 실행 화면에도 짧게 남긴다(tell). 그것은 로그인하지 않아도 보인다. 그림은 로그인해야 받을 수 있다.
 
@@ -25,6 +25,7 @@ APP = "com.nearwings.app"
 EXE = "nearwings"   # 앱 묶음 안 실행 파일의 이름
 ICON = Path(__file__).resolve().parent.parent / "game/icon.png"
 SLOW = 2 if platform.machine() == "x86_64" else 1   # GitHub의 인텔 맥은 느리다. 기다리는 한도를 이만큼 늘린다
+DEAF = re.compile(r"RPC ?timeout|deadlocked", re.I)   # 시뮬레이터의 소리 장치가 10초쯤 답하지 않으면 iOS가 앱을 끝내며 적는 말 (AURemoteIO::Start의 _ReportRPCTimeout)
 SAVE = "--save=user://look.json"
 FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea"
 SEEN = "--seen=pica_serica,hypsipetes_amaurotis,parus_cinereus,streptopelia_orientalis,ardea_cinerea"
@@ -47,7 +48,7 @@ PHONES = [   # 짧은 이름, 기기 이름(앞의 것부터, 번호가 가장 �
 
 
 def tell(kind: str, words: str) -> None:
-    """GitHub Actions의 실행 화면에 한 토막을 남긴다. kind: notice, error"""
+    """GitHub Actions의 실행 화면에 한 토막을 남긴다. kind: notice, warning, error"""
     if os.environ.get("GITHUB_ACTIONS"):
         print(f"::{kind}::" + words.replace("%", "%25").replace("\r", "").replace("\n", "%0A"), flush=True)
 
@@ -170,6 +171,22 @@ class Phone:
             time.sleep(1)
         return bool(done())
 
+    def follow(self, args: list[str], log: str, done, limit: float, quiet: float, begun, notes: list[str]) -> bool:
+        """앱을 켜고 done()을 기다린다. 할 일을 시작하기 전에(begun()이 거짓) 앱이 꺼지면 까닭을 적고 한 번 더 켠다.
+        GitHub의 맥에서는 소리 장치가 답하지 않아 켜지던 앱이 꺼질 때가 있다(DEAF). 게임이 고칠 수 없는 것이라 알리기만 한다. 다른 까닭이면 다시 켜서 되더라도 안 된 것으로 친다."""
+        for left in (1, 0):
+            t = time.time()
+            self.start(args, log)
+            if self.wait(done, limit, quiet):
+                return True
+            if not left or self.alive() or begun():
+                return False
+            words = self.last_words(t)
+            deaf = any(DEAF.search(s) for s in words)
+            notes.append(f"{'..' if deaf else '!!'}  {log}: 켜지다가 꺼져서 한 번 더 켰다 ({time.time() - t:.0f}초, {'시뮬레이터의 소리 장치가 답하지 않았다' if deaf else '까닭을 모른다'})")
+            notes += [f"      {s[:200]}" for s in words]
+        return False
+
     def last_words(self, since: float, n=12) -> list[str]:
         """멈춘 까닭을 볼 줄들: 앱이 켜져 있는지, 마지막에 적은 n줄, 앱이 꺼졌으면 어디서 멈췄는지(since 뒤의 충돌 기록)나 시스템이 적은 까닭."""
         on = self.alive()
@@ -199,7 +216,7 @@ class Phone:
 
     def system_says(self, since: float) -> list[str]:
         """시스템의 기록에서 이 앱이 끝난 까닭을 적은 줄들."""
-        ends = " OR ".join(f'eventMessage CONTAINS[c] "{w}"' for w in ("terminat", "exited", "watchdog", "killed", "fatal"))
+        ends = " OR ".join(f'eventMessage CONTAINS[c] "{w}"' for w in ("terminat", "exited", "watchdog", "killed", "fatal", "abort", "timeout", "deadlock"))
         try:
             text = simctl("spawn", self.udid, "log", "show", "--last", f"{int((time.time() - since) / 60) + 2}m", "--style", "compact",
                           "--predicate", f'(eventMessage CONTAINS "{APP}" OR process == "{EXE}") AND ({ends})', wait=120, check=False)
@@ -207,7 +224,8 @@ class Phone:
             return ["시스템의 기록을 읽지 못했다"]
         rows = [s for s in text.splitlines()[1:] if s.strip()]
         (self.out / "system.log").write_text("\n".join(rows) + "\n", encoding="utf-8")
-        return [f"시스템: {s}" for s in rows[-8:]]
+        own = [s for s in rows if f" {EXE}[" in s]   # 앱이 스스로 적은 줄이 먼저다. 뒤의 것은 앱이 꺼진 것을 알리는 줄들이다
+        return [f"시스템: {s}" for s in dict.fromkeys([s for s in own if DEAF.search(s)][-3:] + own[-3:] + [s for s in rows if s not in own][-5:])]
 
     def screenshot(self, name: str) -> None:
         """폰 화면 그대로: 상단바와 홈 막대, 둥근 모서리와 노치까지."""
@@ -246,9 +264,9 @@ def whole(home: Path, name: str) -> Path | None:
 
 def selftest(phone: Phone, name: str, want: str, notes: list[str]) -> None:
     t = time.time()
-    phone.start([*SELFTEST, *([f"--expect_set={want}"] if want else [])], "selftest")
     over = lambda: any(re.search(r"자체 시험 (통과|실패 \d+건)", s) for s in phone.lines())
-    ended = phone.wait(over, 1500, quiet=200)
+    begun = lambda: any(re.match(r"[\d.]+초 \d+프레임 ", s) for s in phone.lines())
+    ended = phone.follow([*SELFTEST, *([f"--expect_set={want}"] if want else [])], "selftest", over, 1500, 200, begun, notes)
     lines = phone.lines()
     said = list(dict.fromkeys(s.strip() for s in lines if "자체 시험" in s or re.match(r"\s*(ERROR|SCRIPT ERROR)", s)))
     ok = any("자체 시험 통과" in s for s in said)
@@ -267,8 +285,7 @@ def pictures(phone: Phone, name: str, notes: list[str]) -> None:
     for scene, args in SCENES.items():
         t = time.time()
         shot = f"look_{scene}.png"
-        phone.start(["--nosplash", "--prewarm", "--fresh", SAVE, "--sound=0", "--at=1.2", f"--capture=user://{shot}", *args], scene)
-        if phone.wait(lambda: whole(phone.home, shot), 180):
+        if phone.follow(["--nosplash", "--prewarm", "--fresh", SAVE, "--sound=0", "--at=1.2", f"--capture=user://{shot}", *args], scene, lambda: whole(phone.home, shot), 180, 0.0, lambda: False, notes):
             got += 1
             shutil.copy(whole(phone.home, shot), phone.out / f"{scene}.png")
             notes.append(f"      {scene}: {time.time() - t:.0f}초")
@@ -283,11 +300,12 @@ def pictures(phone: Phone, name: str, notes: list[str]) -> None:
 
 
 def look(job: str, short: str, name: str, kind: str, want: str, runtime: str, app: Path, out: Path) -> list[str]:
-    """기기 하나에서 자체 시험을 돌리거나(test) 그림을 찍는다(pictures). 결과: 기록할 줄들. 첫 줄이 '!!'로 시작하면 안 된 것이 있다."""
+    """기기 하나에서 자체 시험을 돌리거나(test) 그림을 찍는다(pictures). 결과: 기록할 줄들. '!!'로 시작하는 줄이 있으면 안 된 것이 있다."""
     out.mkdir(parents=True, exist_ok=True)
-    phone = Phone(short, kind, runtime, out)
+    phone = None
     notes = []
     try:
+        phone = Phone(short, kind, runtime, out)
         phone.boot(app)
         if job == "test":
             selftest(phone, name, want, notes)
@@ -296,8 +314,9 @@ def look(job: str, short: str, name: str, kind: str, want: str, runtime: str, ap
     except (Failed, subprocess.TimeoutExpired) as e:
         notes.insert(0, f"!!  {name}: {e}")
     finally:
-        phone.stop()
-        for what in ("shutdown", "delete"):   # 만든 시뮬레이터는 치운다
+        if phone:
+            phone.stop()
+        for what in ("shutdown", "delete") if phone else ():   # 만든 시뮬레이터는 치운다
             try:
                 simctl(what, phone.udid, check=False)
             except subprocess.TimeoutExpired:
@@ -310,12 +329,18 @@ def run(job: str, built: Path, out: Path, only: list[str]) -> int:
     runtime, runtime_name, phones = pick(json.loads(simctl("list", "-j")))
     phones = [p for p in phones if not only or p[0] in only]
     print(f"{runtime_name}: " + ", ".join(p[1] for p in phones))
+    missing = [s for s in only or [p[0] for p in PHONES] if s not in [p[0] for p in phones]]
+    if not phones:
+        sys.exit(f"볼 수 있는 기기가 없다: {', '.join(missing)} ({runtime_name})")
+    if missing:
+        tell("warning", f"이 시뮬레이터에 없어서 건너뛴 기기: {', '.join(missing)} ({runtime_name})")
     out.mkdir(parents=True, exist_ok=True)
     text = [runtime_name]
     for short, name, kind, want in phones:
         notes = look(job, short, name, kind, want, runtime, app, out / short)
         print("\n".join(notes), flush=True)
-        tell("error" if notes[0].startswith("!!") else "notice", "\n".join(notes))
+        marks = {s[:2] for s in notes}
+        tell("error" if "!!" in marks else "warning" if ".." in marks else "notice", "\n".join(notes))
         text += notes
         (out / f"{job}.txt").write_text("\n".join(text) + "\n", encoding="utf-8")
     return 1 if any(s.startswith("!!") for s in text) else 0

@@ -152,10 +152,11 @@ def tidy(out: Path) -> None:
     project.write_text(text, encoding="utf-8")
 
 
-def godot(game: Path, *args: str) -> str:
+def godot(game: Path, *args: str) -> tuple[int, str]:
+    """끝난 번호와 기록."""
     done = subprocess.run([godot_run.godot_path(), "--headless", "--path", str(game), *args],
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
-    return done.stdout
+    return done.returncode, done.stdout
 
 
 def main() -> None:
@@ -182,15 +183,17 @@ def main() -> None:
         (game / "export_presets.cfg").write_text(PRESET.format(
             files=FILES, template=template.as_posix(), team=TEAM, app=APP, build=build,
             version=(ROOT / "VERSION").read_text(encoding="utf-8").strip(), paper=", ".join(map(str, PAPER))), encoding="utf-8")
-        godot(game, "--import")
-        log = godot(game, f"--export-{kind}", "iOS", str(out / "nearwings.xcodeproj"))
-    bad = [s for s in log.splitlines() if re.match(r"\s*(ERROR|SCRIPT ERROR)", s)]
-    if not (out / "nearwings.xcodeproj" / "project.pbxproj").is_file() or not (out / "nearwings.pck").is_file():
-        sys.exit("Xcode 프로젝트가 나오지 않았다\n" + "\n".join(bad[:10] or log.splitlines()[-10:]))
+        godot(game, "--import")   # 처음 들일 때는 아직 모르는 클래스가 있어 오류 줄이 나오고, 다 들인 뒤 편집기가 닫히다 멈추기도 한다. 결과는 내보낼 때 본다
+        code, log = godot(game, f"--export-{kind}", "iOS", str(out / "nearwings.xcodeproj"))
+    bad = list(dict.fromkeys(s.strip() for s in log.splitlines() if re.match(r"\s*(ERROR|SCRIPT ERROR)", s)))
+    broken = [s for s in bad if re.search(r"SCRIPT ERROR|Parse Error|Failed to load|Failed loading|Error importing|Cannot open file", s)]
+    if code or broken or not (out / "nearwings.xcodeproj" / "project.pbxproj").is_file() or not (out / "nearwings.pck").is_file():
+        sys.exit(f"Xcode 프로젝트를 제대로 만들지 못했다 (Godot {code})\n" + "\n".join((broken or bad)[:10] or log.splitlines()[-10:]))
     tidy(out)
     print(f"Xcode 프로젝트: {out / 'nearwings.xcodeproj'}")
-    for s in bad[:5]:
-        print("  " + s)
+    if bad:
+        print("\n".join("  " + s for s in bad[:20]))
+        ios_look.tell("warning", "Godot가 적은 오류 줄 (프로젝트는 나왔다)\n" + "\n".join(bad[:20]))
 
 
 if __name__ == "__main__":

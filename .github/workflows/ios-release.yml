@@ -33,10 +33,10 @@ jobs:
           for name in KEY_ID ISSUER_ID KEY_P8; do
             [ -n "${!name}" ] || { echo "::error::환경 app-store에 비밀값 ASC_$name 이 없다"; exit 1; }
           done
-          umask 077
           trap 'rm -f "$RUNNER_TEMP/asc-key.p8"' EXIT
-          printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/asc-key.p8"
-          echo "cert=$(bash tools/ios_lock.sh cert "$RUNNER_TEMP/asc-key.p8")" >> "$GITHUB_OUTPUT"
+          (umask 077; printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/asc-key.p8")
+          cert="$(bash tools/ios_lock.sh cert "$RUNNER_TEMP/asc-key.p8")"      # echo 안에서 부르면 못 만들어도 넘어간다
+          echo "cert=$cert" >> "$GITHUB_OUTPUT"
 
   build:
     needs: lock
@@ -96,11 +96,10 @@ jobs:
         env:
           KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          umask 077
           key="$RUNNER_TEMP/asc-key.p8"
           trap 'rm -f "$key"' EXIT
-          printf '%s\n' "$KEY_P8" > "$key"
+          (umask 077; printf '%s\n' "$KEY_P8" > "$key")      # 열쇠에만 건다. 앱을 풀 때까지 걸려 있으면 앱 파일의 권한이 바뀐다
           bash tools/ios_lock.sh open "$key" "$RUNNER_TEMP/archive.locked" "$RUNNER_TEMP/archive.tar.gz"
-          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/archive.tar.gz"
+          tar -C "$RUNNER_TEMP" -xpzf "$RUNNER_TEMP/archive.tar.gz"
           bash tools/ios_release.sh export "$RUNNER_TEMP/nearwings.xcarchive" "$key" "$TEAM"
           bash tools/ios_release.sh upload "$RUNNER_TEMP/nearwings.xcarchive" "$key" "$TEAM"

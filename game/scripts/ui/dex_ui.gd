@@ -1493,12 +1493,19 @@ func next_view(step: int) -> void:
 
 ## 저장과 보내기에 지금 할 수 있는 말을 적고, 종이 아래 가운데에 나란히 놓는다.
 func _lay_view_buttons() -> void:
+	view_save.visible = Share.can_save()
+	view_send.visible = Share.can_send()
 	_label_button(view_save, Texts.get_text(view_failed if view_failed.begins_with("save") else "saved" if view_saved else "save_photo"), not view_busy and not view_saved)
 	_label_button(view_send, Texts.get_text("send_failed" if view_failed == "send_failed" else "send_photo"), not view_busy)
 	var row := [view_save, view_send].filter(func(b: TextureButton) -> bool: return b.visible)
 	var w := -6.0 * u
 	for b: TextureButton in row:
 		w += b.size.x + 6 * u
+	if row.size() > 1 and w > main.view_px.x - 8 * u:   # 못 한 이유가 길어 좁은 화면에 둘이 안 들어가면, 그 글이 있는 동안 그 단추만 둔다
+		var other: TextureButton = view_save if view_failed == "send_failed" else view_send
+		other.visible = false
+		row.erase(other)
+		w -= other.size.x + 6 * u
 	var x: float = (main.view_px.x - w) * 0.5
 	for b: TextureButton in row:
 		b.position = Vector2(x, view_bar_y).round()
@@ -1544,7 +1551,7 @@ func save_postcard() -> void:
 	_lay_view_buttons()
 	var png := await _postcard()
 	var ok := not png.is_empty() and (await Share.save(png, file_name)) != ""
-	var why := "save_denied" if Share.denied else "save_failed"
+	var why := "save_denied" if Share.denied and not png.is_empty() else "save_failed"
 	main.sound.play("sfx_plate_on" if ok else "sfx_photo_empty")
 	if n == view_n:
 		view_saved = ok

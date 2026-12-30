@@ -19,6 +19,18 @@ func test_save_keeps_only_the_last_picture() -> void:
 	DirAccess.remove_absolute(path)
 
 
+## 아이폰의 사진첩이 아직 넣고 있는 그림은 다른 사진을 저장하거나 보내도 지우지 않는다.
+func test_picture_being_saved_stays() -> void:
+	var first := Share._keep(PackedByteArray([1]), "넣는 중")
+	Share.saving = first
+	var second := Share._keep(PackedByteArray([2]), "다음 사진")
+	check(FileAccess.file_exists(first) and FileAccess.file_exists(second), "둘 다 있다")
+	Share.saving = ""
+	var third := Share._keep(PackedByteArray([3]), "그다음 사진")
+	eq(DirAccess.get_files_at(Share.dir), PackedStringArray([third.get_file()]), "다 넣은 뒤에는 마지막 한 장만 있다")
+	DirAccess.remove_absolute(third)
+
+
 func test_iphone_calls_the_album_photos() -> void:
 	var was := [Texts.lang, Texts.ios]
 	Texts.choose("en")

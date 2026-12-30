@@ -406,8 +406,10 @@ func run(main_node: Node) -> void:
 	_check(fired and cu.finder.get_rect().get_center().y > held.y + vs.y * 0.05, "두 손가락: 셔터를 누른 채 다른 손가락으로 뷰파인더를 끈다")
 	_finger(1, Vector2(vs.x - spot.x, vs.y * 0.48), false)
 	await _frames(2)
+	var down := Time.get_ticks_msec()
 	_finger(1, spot, true)
 	await _frames(2)
+	_check(main.second_ms >= down, "두 손가락: 둘째 손가락을 댄 때를 잰다")
 	main.second_ms = Time.get_ticks_msec()
 	_finger(1, spot, false)
 	Input.flush_buffered_events()
@@ -1110,6 +1112,16 @@ func _dex_pages(vs: Vector2) -> void:
 			await _wait(dex.VIEW_FAIL_SEC + 0.2)
 			_check(dex.view_failed == "", "조금 뒤에 단추의 글이 돌아온다")
 			DirAccess.remove_absolute(stuck)
+			var full: Vector2 = main.view_px   # 좁은 화면(접은 폴더블의 바깥 화면)에서 가장 긴 글을 적어 본다
+			main.view_px.x = 226.0 * dex.u
+			dex.view_failed = "save_denied"
+			dex._lay_view_buttons()
+			_check(dex.view_save.visible and dex.view_save.position.x >= 0.0 and dex.view_save.position.x + dex.view_save.size.x <= main.view_px.x
+					and not (dex.view_send.visible and dex.view_send.position.x + dex.view_send.size.x > main.view_px.x), "좁은 화면: 저장하지 못한 이유가 화면 안에 있다")
+			main.view_px = full
+			dex.view_failed = ""
+			dex._lay_view_buttons()
+			_check(dex.view_save.visible and dex.view_send.visible == Share.can_send(), "저장과 보내기 단추가 돌아온다")
 		var have := Shot.SLOTS.filter(func(s: String) -> bool: return dex.photos[s].visible)
 		await _drag(vs * Vector2(0.4, 0.5), Vector2(vs.x * 0.3, 0.0))
 		_check(dex.view_open() and dex.view_slot == have[maxi(0, have.find(slot) - 1)], "크게 본 사진을 옆으로 밀면 옆 사진이다 (%d장, %s → %s)" % [have.size(), slot, dex.view_slot])
@@ -1694,8 +1706,10 @@ func _lift(pos: Vector2) -> void:
 
 ## 휙 밀기: sec초 동안 by만큼. 장면이 끊겨도 같은 빠르기가 되게 재는 쪽(who)의 시계를 손가락에 맞춘다.
 func _swipe(from: Vector2, by: Vector2, sec := 0.12, who: Node = main) -> void:
+	var down := Time.get_ticks_msec()
 	_press(from, true)
 	Input.flush_buffered_events()
+	_check(who.touch_ms >= down, "손가락을 댄 때를 잰다")
 	var steps := 7
 	for i in range(1, steps + 1):
 		await _frames(1)
