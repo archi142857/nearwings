@@ -8,6 +8,7 @@ extends Node
 ##   --seed=<n>       새 움직임을 매번 같게
 ##   --prewarm        새를 처음부터 앉혀 둔다
 ##   --set=<portrait|square|landscape>  배경 벌을 정해 쓴다 (기본은 화면 비율에 가장 가까운 벌)
+##   --place=<urban_river_park|mountain_forest>  그 장소에서 시작한다 (기본은 마지막에 간 곳)
 ##   --month=<1~12>   그 달로 친다 (계절, 오는 새, 해 뜨고 지는 때). --day=<1~31>, --drift=<petal|fluff|leaf|snow|none>은 흩날리는 것
 ##   --lens=<0~2>     카메라 렌즈를 정해 시작한다
 ##   --act=<행동>     --prewarm으로 앉혀 둔 새가 그 행동을 하게 한다 (화면 캡처용)

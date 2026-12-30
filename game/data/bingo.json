@@ -54,8 +54,8 @@
    "en": "A three-star photo"
   },
   "tele3": {
-   "ko": "가장 긴 렌즈로 별 셋",
-   "en": "Three stars, longest lens"
+   "ko": "600mm로 별 셋",
+   "en": "Three stars at 600mm"
   },
   "fly3": {
    "ko": "날고 있는 새로 별 셋",
@@ -104,6 +104,18 @@
   "calm": {
    "ko": "세 번 찍어도 안 놀란 새",
    "en": "One bird, three calm shots"
+  },
+  "bush": {
+   "ko": "덤불에 앉은 새",
+   "en": "A bird in a bush"
+  },
+  "rock": {
+   "ko": "바위에 앉은 새",
+   "en": "A bird on a rock"
+  },
+  "log": {
+   "ko": "통나무에 앉은 새",
+   "en": "A bird on a log"
   }
  }
 }

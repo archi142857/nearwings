@@ -1,10 +1,14 @@
 extends "res://tests/test_case.gd"
-## '지금 여기서': 올 수 있는 새의 목록과 표시, 달이 바뀐 알림 (Here).
+## '지금 여기서': 장소마다 올 수 있는 새의 목록과 표시, 달이 바뀐 알림 (Here).
+
+const PARK := "urban_river_park"
+const WOODS := "mountain_forest"
+
 
 func _list() -> Array:
 	var db := SpeciesDB.new()
 	db.load_file("res://data/species.json")
-	db.load_life("res://data/life.json")
+	db.load_life("res://data/life.json", Places.ORDER)
 	return db.list
 
 
@@ -14,14 +18,14 @@ func _ids(birds: Array, want := "*") -> Array:
 
 func test_december_list() -> void:
 	var list := _list()
-	var day := Here.birds(list, 12, "day")
-	eq(day.size(), 20, "12월 낮에 올 수 있는 새")
+	var day := Here.birds(list, 12, "day", PARK)
+	eq(day.size(), 24, "12월 낮 하천 공원에 올 수 있는 새")
 	var by_month := _ids(day, "month")
 	by_month.sort()
-	eq(by_month, ["anas_platyrhynchos", "fulica_atra", "phoenicurus_auroreus", "suthora_webbiana"], "12월에 자주 보이는 새")
+	eq(by_month, ["anas_platyrhynchos", "emberiza_elegans", "fulica_atra", "suthora_webbiana"], "12월에 자주 보이는 새")
 	eq(_ids(day, "phase"), [], "낮에는 시간대 표시가 없다")
 	eq(_ids(day).slice(0, 4).all(func(id: String) -> bool: return id in by_month), true, "표시가 붙은 새가 앞에 온다")
-	var night := Here.birds(list, 12, "night")
+	var night := Here.birds(list, 12, "night", PARK)
 	var active := _ids(night, "phase")
 	active.sort()
 	eq(night.size(), 5, "12월 밤에 올 수 있는 새")
@@ -30,39 +34,64 @@ func test_december_list() -> void:
 	eq(_ids(night).slice(0, 3).slice(-1), ["anas_platyrhynchos"], "시간대 표시, 달 표시, 나머지 차례다")
 
 
+## 장소마다 오는 새가 다르다: 물새는 숲에 없고, 어치와 올빼미는 하천 공원에 없고, 숲의 밤에는 올빼미 둘뿐이다.
+## 장소를 안 정하면 어느 한 곳에서라도 볼 수 있는 새가 다 나온다.
+func test_each_place_has_its_own_birds() -> void:
+	var list := _list()
+	var park := _ids(Here.birds(list, 12, "day", PARK))
+	var woods := _ids(Here.birds(list, 12, "day", WOODS))
+	eq(woods.size(), 15, "12월 낮 산과 숲에 올 수 있는 새")
+	check("anas_platyrhynchos" in park and not "anas_platyrhynchos" in woods, "청둥오리는 하천 공원에만 온다")
+	check("garrulus_glandarius" in woods and not "garrulus_glandarius" in park, "어치는 산과 숲에만 온다")
+	check(Here.birds(list, 12, "day").size() == list.filter(func(sp: Dictionary) -> bool: return sp["id"] in park or sp["id"] in woods).size(), "장소를 안 정하면 둘을 합친 것이다")
+	for month in range(1, 13):
+		var night := _ids(Here.birds(list, month, "night", WOODS))
+		night.sort()
+		eq(night, ["otus_semitorques", "strix_nivicolum"], "%d월 밤의 산과 숲" % month)
+	for sp: Dictionary in list:
+		eq(sp["months"], range(12).map(func(m: int) -> int: return maxi(sp["months_at"][PARK][m], sp["months_at"][WOODS][m])), "%s: 도감의 열두 달은 두 장소 가운데 큰 값이다" % sp["id"])
+		check(sp["months"].max() > 0, "%s: 어느 장소에선가 온다" % sp["id"])
+
+
 ## 목록에 있는 새는 그때 정말 오고, 없는 새는 오지 않는다 (Arrivals의 무게와 같은 말을 한다).
 func test_list_matches_arrivals() -> void:
 	var list := _list()
-	for month in range(1, 13):
-		for phase: String in Here.PHASES:
-			var ids := _ids(Here.birds(list, month, phase))
-			var can := list.filter(func(sp: Dictionary) -> bool: return Arrivals.weight(sp, month, [phase, phase, 0.0]) > 0.0).map(func(sp: Dictionary) -> String: return sp["id"])
-			var sorted := ids.duplicate()
-			sorted.sort()
-			can.sort()
-			eq(sorted, can, "%d월 %s" % [month, phase])
-			check(not ids.is_empty(), "%d월 %s에 올 새가 있다" % [month, phase])
+	for place: String in Places.ORDER:
+		for month in range(1, 13):
+			for phase: String in Here.PHASES:
+				var what := "%s %d월 %s" % [place, month, phase]
+				var ids := _ids(Here.birds(list, month, phase, place))
+				var can := list.filter(func(sp: Dictionary) -> bool: return Arrivals.weight(sp, month, [phase, phase, 0.0], place) > 0.0).map(func(sp: Dictionary) -> String: return sp["id"])
+				var sorted := ids.duplicate()
+				sorted.sort()
+				can.sort()
+				eq(sorted, can, what)
+				check(not ids.is_empty(), what + "에 올 새가 있다")
+				for i in 40:
+					var hour: float = {"dawn": 5.75, "day": 12.0, "evening": 18.5, "night": 23.0}[phase]
+					check(list[Arrivals.pick(list, month, hour, i / 40.0, place)]["id"] in ids, what + ": 뽑힌 새가 목록에 있다")
 
 
 ## 새벽이나 해 질 녘이 밤과 섞이는 시각에도 목록에 없는 새는 오지 않는다. 섞인 무게로만 고르면 밤의 처음과 마지막 30분 남짓에 낮의 새가 온다.
 func test_only_listed_birds_come() -> void:
 	var list := _list()
-	for month: int in [6, 12]:
-		for i in 56:
-			var hour := 4.45 + 0.1 * i if i < 26 else 17.0 + 0.1 * (i - 26)   # 색표의 시각에서 빛깔이 섞이는 두 때
-			var ids := _ids(Here.birds(list, month, TimeOfDay.phase(hour)))
-			for k in 30:
-				var id: String = list[Arrivals.pick(list, month, hour, (k + 0.5) / 30.0)]["id"]
-				check(id in ids, "%d월 색표의 시각 %.2f: 목록에 없는 %s" % [month, hour, id])
+	for place: String in Places.ORDER:
+		for month: int in [6, 12]:
+			for i in 56:
+				var hour := 4.45 + 0.1 * i if i < 26 else 17.0 + 0.1 * (i - 26)   # 색표의 시각에서 빛깔이 섞이는 두 때
+				var ids := _ids(Here.birds(list, month, TimeOfDay.phase(hour), place))
+				for k in 30:
+					var id: String = list[Arrivals.pick(list, month, hour, (k + 0.5) / 30.0, place)]["id"]
+					check(id in ids, "%s %d월 색표의 시각 %.2f: 목록에 없는 %s" % [place, month, hour, id])
 
 
 func test_order_is_by_weight_within_a_mark() -> void:
-	var birds := Here.birds(_list(), 5, "evening")
-	var last := {}
-	for b: Dictionary in birds:
-		var w := Arrivals.weight(b["sp"], 5, ["evening", "evening", 0.0])
-		check(w <= last.get(b["mark"], 99.0), "%s: 같은 표시 안에서는 잘 오는 새부터" % b["sp"]["id"])
-		last[b["mark"]] = w
+	for place: String in Places.ORDER:
+		var last := {}
+		for b: Dictionary in Here.birds(_list(), 5, "evening", place):
+			var w := Arrivals.weight(b["sp"], 5, ["evening", "evening", 0.0], place)
+			check(w <= last.get(b["mark"], 99.0), "%s: 같은 표시 안에서는 잘 오는 새부터" % b["sp"]["id"])
+			last[b["mark"]] = w
 
 
 func test_month_change() -> void:
@@ -148,11 +177,11 @@ func test_sheet_fits_the_screen() -> void:
 				var buttons := []
 				for p: String in Here.PHASES:
 					var what := "%s %d월 %s %d×%d (노치 %d)" % [lang, month, p, v[0], v[1], v[2]]
-					var s := HereSheet.sheet("urban_river_park", list, c, month, p, "night", TimeOfDay.sun_times(month, 15), look)
+					var s := HereSheet.sheet(PARK, list, c, month, p, "night", TimeOfDay.sun_times(month, 15), look)
 					var paper := Rect2i(HereSheet.spot(s["paper"].size, look, Vector2i(v[0], v[1]), _bottom(v)), s["paper"].size)
 					check(Rect2i(4, v[2] + 4, v[0] - 8, _bottom(v) - v[2] - 4).encloses(paper), "%s: 화면 안에 있다 %s" % [what, paper])
 					check(not paper.grow(2).intersects(_gear(v)), "%s: 톱니에 닿지 않는다 %s" % [what, paper])
-					var many: int = Here.birds(list, month, p).size()
+					var many: int = Here.birds(list, month, p, PARK).size()
 					eq(s["birds"].size(), many if many <= look["cap"] else look["cap"] - 1, what + ": 새의 수")
 					var all := []
 					all.append_array(s["birds"])
@@ -187,3 +216,75 @@ func test_portrait() -> void:
 		if src.x <= 24 and src.y <= 24:
 			eq(used.size, src, "%s: 통째로 보인다" % sp["id"])
 		eq(HereSheet.portrait(sp["tex"]["stand"], 26, true).get_used_rect(), used, "%s: 그림자도 같은 모양" % sp["id"])
+
+
+## 찾은 새만 색으로 나온다. 광고로 색만 본 새는 도감의 격자에서처럼 그림자다.
+func test_only_found_birds_have_colour() -> void:
+	var list := _list()
+	var look := _look(list, 12, VIEWS[0])
+	var sheet := func(c: Collection) -> PackedByteArray: return HereSheet.sheet(PARK, list, c, 12, "day", "day", TimeOfDay.sun_times(12, 15), look)["img"].get_data()
+	var id: String = Here.birds(list, 12, "day", PARK)[0]["sp"]["id"]
+	var none := Collection.new()
+	var peeked := Collection.new()
+	peeked.peek(id)
+	var found := Collection.new()
+	found.photo(id, "2026-12-20")
+	check(sheet.call(peeked) == sheet.call(none), "광고로 색만 본 새는 못 찾은 새와 같다")
+	check(sheet.call(found) != sheet.call(none), "찾은 새는 다르다")
+
+
+## 갈 수 있는 장소가 둘이면 어느 화면에나 장소 단추가 있고, 장소와 시간대를 바꿔 봐도 단추는 제자리다. 글은 종이와 제 단추를 넘지 않고 서로 겹치지 않는다.
+func test_place_buttons() -> void:
+	var list := _list()
+	var c := Collection.new()
+	c.photo("pica_serica", "2026-12-20")
+	for lang: String in ["ko", "en"]:
+		Texts.lang = lang
+		for v: Array in VIEWS + [[200, 320, 0]]:
+			var look := HereSheet.fit(list, 12, Vector2i(v[0], v[1]), v[2], _bottom(v), _gear(v), Places.ORDER)
+			var buttons := []
+			for place: String in Places.ORDER:
+				for p: String in Here.PHASES:
+					var what := "%s %s %s %d×%d (노치 %d)" % [lang, place, p, v[0], v[1], v[2]]
+					PixelArt.drawn = []
+					var s := HereSheet.sheet(place, list, c, 12, p, "night", TimeOfDay.sun_times(12, 15), look, PARK)
+					var texts: Array = PixelArt.drawn.filter(func(t: Array) -> bool: return t[1].size.x > 0)
+					PixelArt.drawn = null
+					var paper := Rect2i(HereSheet.spot(s["paper"].size, look, Vector2i(v[0], v[1]), _bottom(v)), s["paper"].size)
+					check(Rect2i(4, v[2] + 4, v[0] - 8, _bottom(v) - v[2] - 4).encloses(paper) and not paper.grow(2).intersects(_gear(v)), "%s: 화면 안에서 톱니를 비켜 있다 %s" % [what, paper])
+					var tabs := []
+					tabs.append_array(s["places"])
+					tabs.append_array(s["phases"])
+					eq(s["places"].size(), 2, what + ": 장소 단추")
+					for i in tabs.size():
+						check(s["paper"].grow(-1).encloses(tabs[i]), "%s: %d번 단추가 종이 안에 있다 %s" % [what, i, tabs[i]])
+						check(s["birds"].all(func(r: Rect2i) -> bool: return not r.intersects(tabs[i])), "%s: %d번 단추가 새 칸과 겹친다" % [what, i])
+					var at := tabs.map(func(r: Rect2i) -> Rect2i: return Rect2i(r.position + paper.position, r.size))
+					check(buttons.is_empty() or buttons == at, what + ": 단추가 제자리에 있다")
+					buttons = at
+					for i in texts.size():
+						var box: Rect2i = s["paper"].grow(-HereSheet.PAD)
+						for t: Rect2i in tabs:
+							if t.has_point(texts[i][1].get_center()):
+								box = t.grow_individual(-2, 0, -2, 1)
+						check(texts[i][1].position.x >= box.position.x and texts[i][1].end.x <= box.end.x, "%s: '%s' 글이 넘친다" % [what, texts[i][0]])
+						for j in i:
+							check(texts[j][2] != texts[i][2] or not texts[i][1].intersects(texts[j][1]), "%s: '%s'와 '%s'가 겹친다" % [what, texts[i][0], texts[j][0]])
+	Texts.lang = ""
+	eq(HereSheet.fit(list, 12, Vector2i(270, 110), 0, 47, Rect2i(237, 8, 21, 22), Places.ORDER), {}, "한 줄도 둘 데가 없으면 두지 않는다")
+
+
+## 보고 있는 다른 장소의 단추만 '산과 숲으로 가기'가 된다. 제목도 거기 있지 않으니 '지금 오는 새'라고 하지 않는다.
+func test_go_button() -> void:
+	var list := _list()
+	var look := HereSheet.fit(list, 12, Vector2i(270, 600), 0, _bottom([270, 600]), _gear([270, 600, 0]), Places.ORDER)
+	Texts.lang = "ko"
+	for place: String in Places.ORDER:
+		PixelArt.drawn = []
+		HereSheet.sheet(place, list, Collection.new(), 12, "day", "day", TimeOfDay.sun_times(12, 15), look, PARK)
+		var says: Array = PixelArt.drawn.map(func(t: Array) -> String: return t[0])
+		PixelArt.drawn = null
+		eq("산과 숲으로 가기" in says, place == WOODS, place + ": 가기 단추")
+		check(not "하천 공원으로 가기" in says, "지금 있는 곳으로 가는 단추는 없다")
+		eq("지금 오는 새" in says, place == PARK, place + ": 제목")
+	Texts.lang = ""

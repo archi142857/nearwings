@@ -18,8 +18,8 @@ var music: Node
 var ambience: Node
 var enabled := false
 var park_open := false     # 로딩 화면이 걷히기 시작했다 (그때부터 음악과 환경음이 커진다)
-var players := {}          # id → AudioStreamPlayer
-var waiting: Array[Dictionary] = []   # 조금 뒤에 틀 소리 {id, left}
+var players := {}          # id(와 빠르기) → AudioStreamPlayer
+var waiting: Array[Dictionary] = []   # 조금 뒤에 틀 소리 {id, left, speed}
 var others := false        # 다른 앱의 음악을 들으며 켰다: 환경음과 효과음만 내고 우리 음악은 틀지 않는다. 음악 크기를 만지면 튼다(wake_music)
 var listen := 0.0          # 설정 화면을 열어 소리를 또렷하게 들려주는 정도
 var clock := 0.0
@@ -109,12 +109,12 @@ func wake_music() -> void:
 	_refresh()
 
 
-## 소리 하나를 튼다 (after초 뒤에).
-func play(id: String, after := 0.0) -> void:
+## 소리 하나를 튼다 (after초 뒤에). speed: 몇 배 빠르기로 트는지.
+func play(id: String, after := 0.0, speed := 1.0) -> void:
 	if not enabled or not bank.sounds.has(id) or (others and id == "jingle_launch"):
 		return
 	if after > 0.0:
-		waiting.append({"id": id, "left": after})
+		waiting.append({"id": id, "left": after, "speed": speed})
 		return
 	if clock - float(last_at.get(id, -1.0)) < SAME_SEC or (id in MINOR and music.duck_left > 0.0):
 		return
@@ -122,7 +122,7 @@ func play(id: String, after := 0.0) -> void:
 		return
 	last_at[id] = clock
 	played[id] = int(played.get(id, 0)) + 1
-	_player(id).play()
+	_player(id, speed).play()
 	music.duck_for(float(bank.duck_hold.get(id, 0.0)))
 
 
@@ -130,7 +130,7 @@ func play(id: String, after := 0.0) -> void:
 ## 행동 소리는 부리로 쪼거나 물이 튀는 소리이고 울음이 아니다(결정 기록 2026-10-23). 소리 없이 나는 새(silent, 올빼미 무리)는 날개 소리를 내지 않는다.
 func play_bird(b: Bird, what: String) -> void:
 	if what == "land":
-		play("sfx_land_%s" % bank.land.get(b.kind, "branch"))
+		play(bank.land_sound(main.place, b.kind))
 	elif what == "alert":
 		play("sfx_rustle")
 	elif b.sp.get("silent", false) and not what.begins_with("act:"):
@@ -142,7 +142,7 @@ func play_bird(b: Bird, what: String) -> void:
 		var part := what.split(":")
 		play(SoundMix.act_sound(part[1], int(part[2]), b.act_first, b.act_loop))
 	else:
-		play("sfx_wing_%s_%s" % [bank.wing[b.sp["flight"]], what])
+		play("sfx_wing_%s_%s" % [bank.wing[b.sp["flight"]], what], 0.0, b.flap_speed())
 
 
 ## 울리고 있는 소리를 sec초에 걸쳐 줄여 멈춘다.
@@ -158,16 +158,18 @@ func fade_out(id: String, sec: float) -> void:
 		p.volume_db = full)
 
 
-func _player(id: String) -> AudioStreamPlayer:
-	if not players.has(id):
+func _player(id: String, speed := 1.0) -> AudioStreamPlayer:
+	var key := id if speed == 1.0 else "%s×%.2f" % [id, speed]   # 빠르기를 나눠 쓰면 앞서 울리던 것까지 바뀐다
+	if not players.has(key):
 		var p := AudioStreamPlayer.new()
 		p.stream = bank.stream(id)
 		p.bus = bank.sounds[id]["bus"]
 		p.volume_db = float(bank.sounds[id]["volume_db"])
+		p.pitch_scale = speed
 		p.max_polyphony = POLYPHONY
 		add_child(p)
-		players[id] = p
-	return players[id]
+		players[key] = p
+	return players[key]
 
 
 func _process(delta: float) -> void:
@@ -177,7 +179,7 @@ func _process(delta: float) -> void:
 		w["left"] -= delta
 		if w["left"] <= 0.0:
 			waiting.erase(w)
-			play(w["id"])
+			play(w["id"], 0.0, w["speed"])
 	# 가방을 열면 먹먹해진다. 도감은 가방 위에 펼치지만 도감 곡은 또렷해야 해서, 도감으로 넘어간 만큼 걷는다
 	listen = move_toward(listen, float(main.settings_ui.is_open()), delta / bank.dex_sec)
 	var f := SoundMix.world_filter(main.bag.focus() * (1.0 - maxf(music.book, listen)), bank.muffle)

@@ -11,6 +11,7 @@ const DIR := "res://assets/audio/"
 var sounds := {}              # id → 그 소리의 값
 var wing := {}                # 비행 유형 → 날갯짓 (small, direct, slow)
 var land := {}                # 횃대 종류 → 내려앉는 소리 (branch, reed, hard, ground, water)
+var land_at := {}             # 장소 → 그곳에서만 다른 내려앉는 소리 (숲의 땅은 낙엽)
 var muffle := Vector2.ZERO    # 가방을 다 열었을 때 World 버스 (저역 통과 Hz, 음량 dB)
 var bird_db := 0.0            # 새가 있을 때 시간대 층의 음량과 바꾸는 시간
 var bird_sec := 1.0
@@ -40,6 +41,7 @@ func _init() -> void:
 		sounds[s["id"]] = s
 	wing = d["flight_to_wing"]
 	land = d["perch_to_land"]
+	land_at = d.get("perch_to_land_at", {})
 	muffle = Vector2(d["world_muffle"]["cutoff_hz"], d["world_muffle"]["volume_db"])
 	var r: Dictionary = d["music_rules"]
 	bird_db = r["bird_present"]["colour_stems_db"]
@@ -68,6 +70,11 @@ func ids(prefix: String) -> Array[String]:
 		if id.begins_with(prefix):
 			out.append(id)
 	return out
+
+
+## 그 장소의 횃대에 내려앉는 소리.
+func land_sound(place: String, kind: String) -> String:
+	return "sfx_land_" + String(land_at.get(place, {}).get(kind, land.get(kind, "branch")))
 
 
 ## 아직 읽지 않은 소리를 모두 뒤에서 읽기 시작한다.

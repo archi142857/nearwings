@@ -22,8 +22,7 @@ func test_open_pages() -> void:
 					check(sides[1].encloses(both["slots"][slot]["card"]) and both["slots"][slot]["card"].encloses(both["slots"][slot]["photo"]), "%s %s: 사진 칸은 오른쪽 쪽에 있다" % [what, slot])
 			for n in 24:
 				var c := Collection.new()
-				c.bingo["card"] = n
-				c.bingo["lines"] = 128
+				c.bingo = Collection.new_bingo(n, 128)
 				c.bingo["done"] = [n % 2 == 1, true, true, true, true, true, true, true, true]
 				_fits("펼친 목표 쪽 %s %d판 %d칸" % [lang, n + 1, W], func() -> Variant: return DexPages.goals_page(c, W, 400, false, TimeOfDay.sun_times(12, 27), ps), whole,
 						func(res: Dictionary) -> Array: return res["cells"] + sides)
@@ -83,7 +82,7 @@ func test_goals_pages() -> void:
 	_each_lang(func(lang: String) -> void:
 		for n in 24:
 			var c := Collection.new()
-			c.bingo["card"] = n
+			c.bingo = Collection.new_bingo(n)
 			if n % 2 == 1:   # 다 채운 판, 다 받은 스티커와 표지
 				c.bingo["done"] = [true, true, true, true, true, true, true, true, true]
 				c.bingo["lines"] = 128

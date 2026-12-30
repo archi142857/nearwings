@@ -124,6 +124,9 @@ func test_focal_lengths() -> void:
 		check(absf(Shot.LENS_MM[i] / real - 1.0) < 0.01, "%s 렌즈의 괄호는 %.1fmm다" % [Shot.lens_name(i), real])
 		var art := FieldArt.focal(Shot.LENS_MM[i]).get_size()
 		check(art.x + 10 <= 40 and art.y + 9 <= 32, "%s 글(%s칸)이 단추에 들어간다" % [Shot.lens_name(i), art])   # 단추는 40×34칸(capture_ui.gd의 BUTTON_W)
+	var goal: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/bingo.json"))["tasks"]["tele3"]
+	for lang: String in goal:
+		check(Shot.lens_name(last) in String(goal[lang]), "가장 긴 렌즈를 쓰는 빙고 목표에 단추에 적힌 %s가 있다: %s" % [Shot.lens_name(last), goal[lang]])
 
 
 ## 안 찍혔을 때 까닭을 바르게 말하는지. 몸이 거의 다 들어와 있는데 '밖에 있다'고 하면 안 된다.
@@ -211,7 +214,8 @@ func test_arrivals() -> void:
 	for i in 300:
 		eq(list[Arrivals.pick(list, 1, 23.0, rng.randf())]["id"], "c", "밤에는 밤에 움직이는 새만")
 	var day_only := [list[0], list[1]]
-	eq(Arrivals.pick(day_only, 1, 23.0, 0.7), 0, "밤에 올 새가 없으면 그 달의 새 가운데서")
+	eq(Arrivals.pick(day_only, 1, 23.0, 0.7), -1, "밤에 올 새가 없으면 아무도 안 온다")
+	eq(Arrivals.pick([], 1, 12.0, 0.7), -1, "고를 새가 없다")
 	list[0]["alone"] = [1, 2]
 	var ids := func(month: int, here: Array) -> Array: return Arrivals.free_to_come(list, month, here).map(func(sp: Dictionary) -> String: return sp["id"])
 	eq(ids.call(1, ["a", "c"]), ["b", "c"], "혼자 지내는 달에는 와 있는 종을 뺀다")
@@ -220,18 +224,23 @@ func test_arrivals() -> void:
 
 
 func test_bingo_cards() -> void:
-	for n in 40:
-		var c := Bingo.card(n)
-		eq(c.size(), 9, "%d판은 아홉 칸" % n)
-		var uniq := {}
-		var timed := 0
-		for t: String in c:
-			uniq[t] = true
-			check(Bingo.TASKS.has(t), "%d판 목표 %s" % [n, t])
-			timed += int(t in Bingo.TIMES)
-		eq(uniq.size(), 9, "%d판에 겹치는 칸이 없다" % n)
-		check(timed <= 1, "%d판에 때를 맞추는 칸은 하나까지" % n)
+	for places: Array in [[Places.HOME], Places.ORDER]:
+		var elsewhere := 0
+		for n in 40:
+			var c := Bingo.card(n, places)
+			eq(c.size(), 9, "%d판은 아홉 칸" % n)
+			var uniq := {}
+			var timed := 0
+			for t: String in c:
+				uniq[t] = true
+				check(Bingo.TASKS.has(t), "%d판 목표 %s" % [n, t])
+				timed += int(t in Bingo.TIMES)
+				elsewhere += int(t in Bingo.ONLY_IN)
+			eq(uniq.size(), 9, "%d판에 겹치는 칸이 없다" % n)
+			check(timed <= 1, "%d판에 때를 맞추는 칸은 하나까지" % n)
+		eq(elsewhere > 0, places.size() > 1, "갈 수 없는 장소의 칸은 나오지 않는다 (%d번)" % elsewhere)
 	eq(Bingo.card(3), Bingo.card(3), "같은 판은 늘 같다")
+	eq(Bingo.card(4, [Places.HOME]), ["nap", "small", "night", "special3", "black", "tele3", "bench", "fly3", "fly"], "0.2.7까지 받은 판은 그때의 아홉 칸이다")
 	eq(Bingo.line_count([true, true, true, false, false, false, false, false, false]), 1, "한 줄")
 	eq(Bingo.line_count([true, true, true, true, true, true, true, true, true]), 8, "다 채우면 여덟 줄")
 
@@ -242,7 +251,7 @@ func test_bingo_tasks_can_match() -> void:
 	for id in ["corvus_macrorhynchos", "poecile_palustris", "ardea_cinerea"]:
 		var len_cm := {"corvus_macrorhynchos": 57.0, "poecile_palustris": 12.5, "ardea_cinerea": 86.0}[id] as float
 		for slot in Shot.SLOTS:
-			for perch in ["branch", "lamp", "bench", "reed", "grass", "water"]:
+			for perch in ["branch", "lamp", "bench", "reed", "grass", "water", "bush", "rock", "log"]:
 				for phase in ["day", "dawn", "evening", "night"]:
 					for act in ["", "nap", "peck"]:
 						shots.append({"id": id, "length_cm": len_cm, "slot": slot, "act": act, "stars": 3, "lens": 2, "perch": perch,
@@ -250,6 +259,20 @@ func test_bingo_tasks_can_match() -> void:
 	for t: String in Bingo.TASKS:
 		check(shots.any(func(s: Dictionary) -> bool: return Bingo.matches(t, s)), "목표 %s에 맞는 사진이 있다" % t)
 		check(not Bingo.matches(t, {}), "빈 사진은 %s에 안 맞는다" % t)
+
+
+## 새가 하는 행동은 빠짐없이 먹는 것, 쉬는 것, 그 밖의 것 가운데 하나다. 새 행동을 넣고 빙고 칸('먹고 마시는 새', '쉬는 새')에 빠뜨리지 않게 한다.
+func test_every_act_is_sorted() -> void:
+	var other := ["blink", "bob", "bow", "climb", "crest", "drum", "dry", "dust", "feather", "flap", "hop", "hover", "neck", "pellet", "preen", "quiver",
+			"skyward", "split", "stretch", "tilt", "turn", "whirr", "wipe"]
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	db.load_life("res://data/life.json")
+	for sp: Dictionary in db.list:
+		for slot: String in sp["act_info"]:
+			var act := String(sp["act_info"][slot]["id"])
+			eq(int(act in Bingo.FEEDING) + int(act in Bingo.SLEEPY) + int(act in other), 1, "%s의 %s" % [sp["ko"], act])
+	check(Bingo.matches("feed", {"act": "hang", "slot": "common"}) and Bingo.matches("feed", {"act": "acorn", "slot": "special"}), "숲의 새가 먹이를 먹거나 묻는 사진도 '먹고 마시는 새'다")
 
 
 func test_slots_and_stickers() -> void:
@@ -372,13 +395,44 @@ func test_past_bingo_boards() -> void:
 	DirAccess.remove_absolute(boards + SafeFile.TMP)
 	# 모양이 이상한 판은 건너뛰고, 모르는 칸은 비워 둔다. 옛 ID는 새 ID로 읽는다
 	SafeFile.write_json(boards, {"boards": [3, {"card": 0, "done": [true]}, {"card": 1, "done": [true, true, 1, false, false, false, false, false, false],
+			"tasks": ["branch", "moon", "fly", "water", "common", "small", "id", "star2", "new"],
 			"marks": [{"id": "parus_minor", "slot": "fly", "date": "2026-12-28"}, 7, {}, {"id": "pica_serica"}, {}, {}, {}, {}, {}]}]})
 	var odd := d.past_boards()
 	eq(odd.size(), 1, "읽을 수 있는 판만")
 	eq([odd[0]["done"], odd[0]["marks"], odd[0]["tasks"]], [[true, true, false, false, false, false, false, false, false],
-			[{"id": "parus_cinereus", "slot": "fly", "date": "2026-12-28"}, {}, {}, {}, {}, {}, {}, {}, {}], Bingo.card(1)], "아는 것만 읽는다")
+			[{"id": "parus_cinereus", "slot": "fly", "date": "2026-12-28"}, {}, {}, {}, {}, {}, {}, {}, {}], Bingo.card(1, [Places.HOME])], "아는 것만 읽는다")
 	wipe(path)
 	wipe(boards)
+
+
+## 하던 판의 목표는 기록에 적혀 있다: 앱이 새 칸을 배워 같은 번호의 판이 달라져도 하던 판은 그대로다.
+func test_running_board_keeps_its_tasks() -> void:
+	var path := "user://test_running.json"
+	wipe(path)
+	var c := Collection.new()
+	c.path = path
+	var tasks := ["ground", "bush", "fly", "water", "log", "small", "rock", "star2", "new"]
+	c.bingo = Collection.new_bingo(6)
+	c.bingo["tasks"] = tasks
+	eq(c.mark_bingo({"id": "emberiza_elegans", "date": "2026-12-28", "slot": "common", "length_cm": 15.5, "stars": 1, "perch": "log", "seen": true})["cells"], [4] as Array[int], "적힌 목표로 칸을 채운다")
+	check(c.save(), "저장")
+	var d := Collection.new()
+	d.load_file(path)
+	eq([d.bingo["tasks"], d.board()["tasks"], d.bingo["done"][4]], [tasks, tasks, true], "다시 켜도 그 목표다")
+	wipe(path)
+
+
+## 마지막에 간 장소에서 다시 시작한다. 지금 갈 수 없거나 모르는 장소면 처음 장소다.
+func test_place_is_kept() -> void:
+	var path := "user://test_place.json"
+	for row: Array in [["\"mountain_forest\"", "mountain_forest"], ["\"urban_river_park\"", Places.HOME], ["\"moon\"", Places.HOME], ["3", Places.HOME], ["null", Places.HOME]]:
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_string("{\"schema\": 3, \"species\": {}, \"place\": %s}" % row[0])
+		f.close()
+		var c := Collection.new()
+		c.load_file(path)
+		eq(c.place, row[1] if row[1] in Places.open() else Places.HOME, "적힌 장소 %s" % row[0])
+	wipe(path)
 
 
 ## 0.2.5까지의 기록에는 칸을 채운 사진이 없다: 채운 칸은 그대로 두고 사진만 모르는 것으로 읽는다.
@@ -387,7 +441,7 @@ func test_old_bingo_without_marks() -> void:
 	SafeFile.write_json(path, {"schema": 3, "species": {}, "bingo": {"card": 4, "done": [true, false, false, true, false, false, false, false, false], "lines": 9, "full": 1}})
 	var c := Collection.new()
 	c.load_file(path)
-	eq(c.bingo, Collection.new_bingo(4, 9, 1).merged({"done": [true, false, false, true, false, false, false, false, false]}, true), "채운 칸과 수는 그대로")
+	eq(c.bingo, Collection.new_bingo(4, 9, 1).merged({"tasks": Bingo.card(4, [Places.HOME]), "done": [true, false, false, true, false, false, false, false, false]}, true), "채운 칸과 수는 그대로")
 	check(c.past_boards().is_empty(), "그 전에 지나간 판은 없다")
 	wipe(path)
 
@@ -556,6 +610,31 @@ func test_status_lines() -> void:
 	eq(says.call(12, 12.0), ["지금은 쉬고 있어요", true], "이달에 하는 대표 행동을 이 시간대에는 안 한다")
 	eq(says.call(12, 5.75), ["지금 볼 수 있어요", false], "하는 때")
 	eq(says.call(1, 12.0), ["지금 볼 수 있어요", false], "이달에는 안 하는 행동이면 쉰다고 하지 않는다")
+	Texts.lang = was
+
+
+## 여기에는 드물고 다른 장소에 많은 새는 그 장소를 알려 준다. 안 오는 달과 시간대가 먼저다. 만나는 곳은 한 번이라도 오는 장소만 적는다.
+func test_other_place_lines() -> void:
+	var park := Places.ORDER[0] as String
+	var woods := Places.ORDER[1] as String
+	var sp := {"active": {"dawn": 3, "day": 3, "evening": 2, "night": 0}, "act_info": {}}
+	SpeciesDB.put_months(sp, {park: [2, 2, 2, 2, 2, 0, 0, 0, 1, 2, 2, 2], woods: [4, 4, 4, 2, 2, 0, 0, 0, 3, 4, 4, 4]}, Places.ORDER)
+	var was := Texts.lang
+	Texts.lang = "ko"
+	var says := func(m: int, hour: float, place: String) -> String: return Texts.status(sp, m, hour, place)["text"]
+	eq(says.call(12, 12.0, park), "산과 숲에서 볼 수 있어요", "여기에는 드물고 거기에 많다")
+	eq(says.call(12, 12.0, woods), "지금 볼 수 있어요", "그곳에 가 있으면 지금 볼 수 있다")
+	eq([says.call(7, 12.0, park), says.call(12, 23.0, park)], ["9월에 와요", "낮에 볼 수 있어요"], "안 오는 달과 시간대가 먼저다")
+	eq(says.call(5, 12.0, park), "곧 떠나요", "두 곳 다 드물면 장소를 권하지 않는다")
+	eq(Texts.found_in(sp), "만나는 곳: 하천 공원, 산과 숲", "두 곳")
+	Texts.lang = "en"
+	eq([says.call(12, 12.0, park), Texts.found_in(sp)], ["Try the wooded hills", "Found in: river park, wooded hills"], "영어")
+	SpeciesDB.put_months(sp, {woods: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]}, Places.ORDER)
+	eq([says.call(12, 12.0, park), Texts.found_in(sp)], ["Try the wooded hills", "Found in: wooded hills"], "여기에 아예 안 오는 새")
+	SpeciesDB.put_months(sp, {woods: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}, Places.ORDER)
+	eq([says.call(12, 12.0, park), says.call(12, 12.0, woods)], ["Try the wooded hills", "Rare right now"], "거기에도 드물지만 여기에는 아예 안 온다. 기다려도 안 오는 새를 드물다고 적지 않는다")
+	SpeciesDB.put_months(sp, {park: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]}, [park])
+	eq([says.call(12, 12.0, park), Texts.found_in(sp)], ["Around right now", ""], "갈 곳이 하나뿐이면 장소를 적지 않는다")
 	Texts.lang = was
 
 

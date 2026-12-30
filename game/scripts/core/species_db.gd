@@ -58,20 +58,22 @@ func load_text(path: String, lang := "ko") -> void:
 		sp["text"][lang] = {"length": String(t.get("length", "")), "status": status, "note": note, "desc": String(t.get("desc", ""))}
 
 
-## 들판 자료(data/life.json)를 종마다 붙인다: months(달마다 볼 만한 정도 0~5), active(시간대마다 움직이는 정도 0~3),
+## 들판 자료(data/life.json)를 종마다 붙인다: months_at(장소마다, 달마다 볼 만한 정도 0~5), active(시간대마다 움직이는 정도 0~3),
 ## wary(예민한 정도), mark(구별 포인트), hint(못 찾았을 때의 단서), pass(지나가기만 하는 비율), acts(행동).
 ## 그림이 아직 없는 행동은 뺀다. 그래도 도감 칸은 있어야 하니 sp["act_info"]에는 다 남긴다: {"common": ..., "special": ...}.
 ## 물 위 그림이 따로 있는 행동은 그림과 발끝 점만 바꾼 것을 act["wet"]에 넣는다.
 ## 행동의 when에는 그 행동을 하는 시간대 이름과 달(1~12)을 함께 적는다. 시간대가 없으면 아무 시간대나, 달이 없으면 아무 달이나 한다.
 ## 종의 night_on은 밤에 앉는 횃대 종류들(없으면 앉던 데 다), alone은 혼자 지내서 같은 종이 둘 오지 않는 달들, looks는 철마다 다른 모습이다: {모습: {months: 그 모습인 달들, 발 자리, acts: 행동마다의 발끝 점}}.
-func load_life(path: String) -> void:
+## 누가 오는지는 그 장소의 달(months_in)로 정하고, 도감의 열두 달 막대와 달이 바뀐 알림은 갈 수 있는 장소(places) 가운데 가장 큰 값 sp["months"]를 쓴다.
+func load_life(path: String, places := Places.open()) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var all: Dictionary = data["species"]
 	for sp in list:
 		var d: Dictionary = all.get(sp["id"], {})
-		for key in ["months", "active", "wary", "mark", "hint", "pass", "night_on", "looks"]:
+		for key in ["active", "wary", "mark", "hint", "pass", "night_on", "looks"]:
 			if d.has(key):
 				sp[key] = d[key]
+		put_months(sp, d.get("months", {}), places)
 		sp["alone"] = d.get("alone", []).map(func(m: float) -> int: return int(m))
 		var acts: Array[Dictionary] = []
 		var info := {}
@@ -95,6 +97,19 @@ func load_life(path: String) -> void:
 				acts.append(act)
 		sp["acts"] = acts
 		sp["act_info"] = info
+
+
+## 장소마다의 달을 붙인다. at: {장소: 열두 달}. 적지 않은 장소에는 오지 않는다.
+static func put_months(sp: Dictionary, at: Dictionary, places: Array) -> void:
+	sp["months_at"] = {}
+	for p: String in places:
+		sp["months_at"][p] = at.get(p, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).map(func(v: float) -> int: return int(v))
+	sp["months"] = range(12).map(func(m: int) -> int: return sp["months_at"].values().map(func(a: Array) -> int: return a[m]).max())
+
+
+## 그 장소에서 달마다 볼 만한 정도. 장소를 안 정하면("") 갈 수 있는 장소 가운데 가장 큰 값이다.
+static func months_in(sp: Dictionary, place: String) -> Array:
+	return sp.get("months", []) if place == "" else sp["months_at"][place]
 
 
 ## 그 달 그 시간대에 하는 행동인지. 밤에 쉬러 온 새는 사냥하지 않고, 어떤 행동은 봄에만 한다.

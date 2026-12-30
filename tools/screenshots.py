@@ -107,6 +107,15 @@ VARIANTS = [
     ("here_split", "split_1080x1150", ["--bag=1", "--month=10", FOUND, SEEN]),
     ("label_phone", "phone_1080x2400", ["--label", "--month=12", "--hour=17"]),
     ("label_en_cover", "cover_904x2316", ["--lang=en", "--label", "--month=9", "--hour=18.5"]),
+    # 산과 숲: 낮과 밤, 넓은 화면, 가을과 겨울, 그곳의 목록과 이름표
+    ("forest_phone", "phone_1080x2400", ["--place=mountain_forest"]),
+    ("forest_night_phone", "phone_1080x2400", ["--place=mountain_forest", "--hour=22"]),
+    ("forest_fold", "fold_2160x2400", ["--place=mountain_forest", "--month=4", "--drift=petal"]),
+    ("forest_tablet_land", "tablet_2560x1600", ["--place=mountain_forest", "--month=10", "--drift=leaf"]),
+    ("forest_winter_cover", "cover_904x2316", ["--place=mountain_forest", "--month=1", "--drift=snow", "--hour=9"]),
+    ("forest_here_phone", "phone_1080x2400", ["--place=mountain_forest", "--bag=1", "--month=12", FOUND, SEEN]),
+    ("forest_here_en_cover", "cover_904x2316", ["--place=mountain_forest", "--lang=en", "--bag=1", "--month=5", "--hour=22", FOUND, SEEN]),
+    ("forest_label_phone", "phone_1080x2400", ["--place=mountain_forest", "--label", "--month=12", "--hour=17"]),
     # 설정: 가방 위 톱니를 눌러 여는 쪽(소리 크기, 진동, 링크), 출처와 라이선스. 시험용 표시(fps, 설정 버튼)는 --ui=1일 때만
     ("settings_phone", "phone_1080x2400", ["--bag=1", "--settings", "--prefs=music:0.6,ambience:0"]),
     ("settings_en_cover", "cover_904x2316", ["--lang=en", "--bag=1", "--settings", "--prefs=sfx:0,haptics:false,debug:true"]),
@@ -240,7 +249,8 @@ def ground_check():
     """폰에서 다 연 가방 위 바닥이 배치값(art/bag/design_layout.json 'focus_pull', 'bag_shadow_on_ground')대로인지 본다.
     구운 바닥(ground_summer_day.png)을 5화소 칸으로 키워 가우스 3.6화소로 흐리고 칸마다 평균 → 세 채널 평균 쪽으로 채도 18% 빼기 →
     16% 어둡게 → 가방 모양을 9화소 최댓값 거르기로 넓혀 16화소로 흐린 그림자(세기 0.28)를 곱한 것과 견준다.
-    오른쪽 위 톱니 이름표를 피해 위에서 200화소부터 보고, '지금 오는 새' 목록이 놓이는 가운데 자리는 뺀다. 반올림과 오차 함수 근사 차이로 3까지는 같다고 본다."""
+    톱니 이름표와 '지금 오는 새' 종이가 놓이는 자리는 뺀다. 앱에는 손실 압축으로 넣어서(bake_palettes.py) 칸마다 색이 조금씩 다르다:
+    스무 칸씩 평균 낸 차이는 2까지, 한 화소의 차이는 16까지 같다고 본다. 채도, 어둡기, 그림자, 흐림, 자리를 하나라도 틀리면 둘 가운데 하나를 넘는다."""
     sys.path.insert(0, str(ROOT / "tools"))
     from bake_palettes import blur_cells
     from scipy import ndimage as ndi
@@ -256,14 +266,18 @@ def ground_check():
     shadow = ndi.gaussian_filter(ndi.maximum_filter(mask, size=9), 16.0, mode="constant")[100:100 + 2400, 100:100 + 1080]
     want = want * (1.0 - 0.28 * shadow[..., None])
     look = np.zeros((2400, 1080), bool)                                # 가방 위 바닥과 가방 양옆 바닥
-    look[200:1160] = True
+    look[:1160] = True
     look[1160:, :25] = True
     look[1160:, 1055:] = True
-    look[380:1155, 45:1040] = False                                    # 목록과 그 그림자
-    d = np.where(look, np.abs(shot - want).max(-1), 0.0)
-    bad = int((d > 3).sum())
-    ok = bad == 0
-    print(f"{'ok ' if ok else '!! '} 바닥 확인: 다 연 가방 위 바닥이 배치값대로 흐리고 어둡다" + ("" if ok else f" ({bad}화소 다름, 가장 큰 차이 {d.max():.0f})"))
+    look[:125, 940:1040] = False                                       # 톱니 이름표
+    look[265:1160, 40:1045] = False                                    # 목록과 그 그림자
+    d = np.where(look[..., None], shot - want, 0.0)
+    area = ndi.uniform_filter(look.astype(float), 100)
+    near = look & (area > 0.2)
+    mean = max(float(np.abs(ndi.uniform_filter(d[..., c], 100)[near] / area[near]).max()) for c in range(3))
+    top = float(np.abs(d).max())
+    ok = mean <= 2.0 and top <= 16.0
+    print(f"{'ok ' if ok else '!! '} 바닥 확인: 다 연 가방 위 바닥이 배치값대로 흐리고 어둡다 (스무 칸 평균 {mean:.1f}, 한 화소 {top:.0f}까지 다름)")
     return ok
 
 

@@ -13,7 +13,7 @@ func _init() -> void:
 	db.load_file("res://data/species.json")
 	db.load_text("res://data/dex_ko.json", "ko")
 	db.load_text("res://data/dex_en.json", "en")
-	db.load_life("res://data/life.json")
+	db.load_life("res://data/life.json", Places.ORDER)
 	check(db.list.all(func(sp: Dictionary) -> bool: return Texts.of(sp, "hint") != "" and Texts.dex(sp).get("desc", "") != ""), "자료를 다 읽었다")
 
 

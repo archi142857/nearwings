@@ -1,0 +1,20 @@
+{
+ "habitat": "mountain_forest",
+ "set": "landscape",
+ "size": [480, 300],
+ "note": "디자인 세션 원본(2026-12-28). 단위는 이 벌의 배경 칸. y는 새 발끝이 닿는 면. max_w는 앉을 수 있는 새 그림의 가장 큰 너비(새 칸). 땅은 새가 앞에 있는 나무·덤불·바위·통나무와 겹치지 않는 자리만 잡았다. trunk 는 나무줄기 왼쪽 옆면의 세로 줄이고 새는 오른쪽(face)을 보고 붙는다. bush 는 찔레 덤불의 잔가지 끝, log 는 쓰러진 통나무의 윗면이다.",
+ "perches": [
+  {"a": [123.0, 59.0], "b": [131.0, 59.0], "id": "pine_top", "kind": "branch", "max_w": 48, "shape": "segment"},
+  {"a": [222.5, 181.0], "id": "post", "kind": "post", "max_w": 40, "shape": "point"},
+  {"a": [330.5, 191.0], "id": "bush_1", "kind": "bush", "max_w": 30, "shape": "point"},
+  {"a": [341.5, 185.0], "id": "bush_2", "kind": "bush", "max_w": 30, "shape": "point"},
+  {"a": [354.5, 192.0], "id": "bush_3", "kind": "bush", "max_w": 30, "shape": "point"},
+  {"a": [112.0, 200.0], "b": [130.0, 200.0], "id": "rock", "kind": "rock", "max_w": 48, "shape": "segment"},
+  {"a": [318.0, 57.1], "b": [398.0, 71.3], "id": "branch_upper", "kind": "branch", "max_w": 48, "shape": "segment"},
+  {"a": [312.0, 106.9], "b": [400.0, 120.4], "id": "branch_lower", "kind": "branch", "max_w": 48, "shape": "segment"},
+  {"a": [417.0, 132.3], "b": [417.0, 168.0], "face": "right", "id": "trunk", "kind": "trunk", "max_w": 40, "shape": "segment"},
+  {"a": [276.0, 222.0], "b": [316.0, 222.0], "id": "log", "kind": "log", "max_w": 48, "shape": "segment"},
+  {"id": "trail", "kind": "ground", "max_w": 70, "rect": [182.0, 211.0, 240.0, 218.0], "shape": "area"},
+  {"id": "leaf_litter", "kind": "ground", "max_w": 70, "rect": [90.0, 241.0, 400.0, 256.0], "shape": "area"}
+ ]
+}

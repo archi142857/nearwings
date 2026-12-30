@@ -94,8 +94,8 @@ static func band(img: Image, number: int, total: int, back_to := "back_dex", ps:
 
 # ---- 사진 쪽 ----
 
-## 모습 네 칸. c: 도감 기록. 결과: img, back, slots({칸: {"card", "photo"(사진 자리), "has"}}).
-static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W: int, min_h: int, month: int, hour: float, back_to := "back_dex", title := "") -> Dictionary:
+## 모습 네 칸. c: 도감 기록. place: 지금 있는 장소. 결과: img, back, slots({칸: {"card", "photo"(사진 자리), "has"}}).
+static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W: int, min_h: int, month: int, hour: float, back_to := "back_dex", title := "", place := "") -> Dictionary:
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(_c("paper"))
 	var back := band(img, number, total, back_to)
@@ -129,7 +129,7 @@ static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W
 		slots[slot] = _slot_card(img, sp, c, slot, r)
 	y += (card_h + GAP) * ((Shot.SLOTS.size() + cols - 1) / cols) + 4
 	_dots(img, M, y, W - 2 * M)
-	y = _when(img, sp, month, hour, y + 9)
+	y = _when(img, sp, month, hour, place, y + 9)
 	return {"img": img.get_region(Rect2i(0, 0, W, maxi(min_h, y + 14))), "back": back, "slots": slots}
 
 
@@ -198,7 +198,7 @@ static func act_where(info: Dictionary, width := 1000) -> String:
 	elif on.is_empty():
 		says = [Texts.get_text("slot_anywhere")]
 	else:
-		var key := "slot_where_in" if on[0] == "shallow" else "slot_where"
+		var key := "slot_where_in" if on[0] in ["shallow", "bush"] else "slot_where"
 		says = [Texts.fmt(key, Texts.places(on)), Texts.fmt(key, Texts.places([on[0]]))]
 	var months: Array = info.get("months", [])
 	if not months.is_empty():
@@ -235,14 +235,14 @@ static func _shadow(img: Image, tex: Texture2D, r: Rect2i) -> void:
 
 # ---- 언제 볼 수 있나 ----
 
-## 열두 달 막대와 시간대. 다 그린 다음 줄의 y를 돌려준다.
-static func _when(img: Image, sp: Dictionary, month: int, hour: float, y: int, at := Vector2i.ZERO) -> int:
+## 열두 달 막대와 시간대, 만나는 곳. 다 그린 다음 줄의 y를 돌려준다.
+static func _when(img: Image, sp: Dictionary, month: int, hour: float, place: String, y: int, at := Vector2i.ZERO) -> int:
 	if at == Vector2i.ZERO:
 		at = PixelArt.page(img.get_width())
 	var x0 := at.x
 	var inner := at.y
 	_write(img, "g9", String(Texts.get_text("when_title")), _c("ink"), x0, y)
-	var st := Texts.status(sp, month, hour)
+	var st := Texts.status(sp, month, hour, place)
 	var s := PixelArt.text("g9", st["text"], _c("ink_soft") if st["soft"] else _c("seal"))
 	PixelArt.put_text(img, s, x0 + inner - int(s["w"]), y)
 	y += 15
@@ -272,16 +272,21 @@ static func _when(img: Image, sp: Dictionary, month: int, hour: float, y: int, a
 		PixelArt.put_text(img, label, x, y)
 		for k in 3:
 			img.fill_rect(Rect2i(x + int(label["w"]) + 4 + k * 5, y + 3, 4, 4), (_c("seal") if on else _c("ink_soft")) if k < int(active.get(p, 0)) else _c("rule"))
-	return y + 9
+	y += 9
+	var where := Texts.found_in(sp)
+	if where != "":
+		_write(img, "g9", where, _c("ink_soft"), at.x, y + 9)
+		y += 18
+	return y
 
 
 # ---- 단서 쪽 ----
 
 ## 아직 못 찾은 새: 그림자, 단서, 볼 수 있는 달과 시간대, 앉는 곳. ps: 글을 놓을 쪽들 (PixelArt.pages)
 ## watch: '???' 줄의 오른쪽 끝에 둘 것. "ready"면 광고 단추, "failed"면 광고를 못 띄운 단추, "after"면 광고를 본 뒤의 한 줄, ""이면 없음.
-## peeked: 광고를 보고 색을 미리 봤다. 그림자 대신 제 색으로 그린다.
+## peeked: 광고를 보고 색을 미리 봤다. 그림자 대신 제 색으로 그린다. place: 지금 있는 장소
 ## 결과: img, back, bird(새 그림의 왼쪽 위와 배율), watch("ready"이고 자리가 있을 때만: 단추를 누르는 자리)
-static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: int, month: int, hour: float, back_to := "back_dex", ps: Array[Vector2i] = [], watch := "", peeked := false) -> Dictionary:
+static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: int, month: int, hour: float, back_to := "back_dex", ps: Array[Vector2i] = [], watch := "", peeked := false, place := "") -> Dictionary:
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
 	img.fill(_c("paper"))
 	if ps.is_empty():
@@ -297,7 +302,7 @@ static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: in
 	var stand := PixelArt.board_stand(sp, board)
 	var k := stand.x
 	var line_y := stand.y
-	img.fill_rect(PixelArt.board_line(sp, stand, cx), _c("crease"))
+	img.fill_rect(PixelArt.board_line(sp, stand, board), _c("crease"))
 	var out := {"back": back, "bird": Vector3i(cx - tex.get_width() * k / 2, line_y - above * k, k)}
 	PixelArt.put_bird(img, tex, Vector2i(out["bird"].x, out["bird"].y), k, Color.TRANSPARENT if peeked else _c("crease"))
 	var y := 248
@@ -322,10 +327,10 @@ static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: in
 		y += LINE
 	y += 4
 	if ps.size() > 1:   # 펼치면 오른쪽 쪽에 볼 수 있는 때
-		y = maxi(y, _when(img, sp, month, hour, 47, ps[1]))
+		y = maxi(y, _when(img, sp, month, hour, place, 47, ps[1]))
 	else:
 		_dots(img, x0, y, tw)
-		y = _when(img, sp, month, hour, y + 10)
+		y = _when(img, sp, month, hour, place, y + 10)
 	out["img"] = img.get_region(Rect2i(0, 0, W, maxi(min_h, y + 14)))
 	return out
 

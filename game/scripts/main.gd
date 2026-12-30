@@ -11,7 +11,6 @@ extends Node2D
 ## 글은 기기 언어가 한국어면 한국어, 그 밖은 영어(Texts).
 ## 장면 좌표 단위는 배경 칸이고, 카메라 확대 배율이 곧 '배경 한 칸 = 몇 화소'다(쌍안경을 들면 그 2배).
 
-const HABITAT := "res://assets/habitats/urban_river_park"
 const SHUTTER_SEC := 0.28                        # 셔터를 다시 누를 수 있을 때까지
 const LOOK_DARKEN := 0.16                        # 가방을 다 열었을 때 공원·바닥·새가 어두워지는 정도 (배치값 focus_pull)
 const LOOK_DESAT := 0.18                         # 그때 채도를 빼는 정도
@@ -42,6 +41,7 @@ const CALM_AFTER := 3.0                          # 마지막 손짓에서 이만
 const STILL_AFTER := 0.5                         # 움직이던 것이 멈춘 뒤로는 이만큼 지나면 (초)
 const ADS_AFTER := 5.0                           # 공원이 열리고 이만큼 지나면 도감에 띄울 배너를 받아 둔다 (초)
 const LINE_SEC := 0.5                            # 어두워지거나 밝아질 때 공원 위 선의 색을 바꾸는 시간
+const GROUND_SEC := 0.3                          # 다른 장소로 갈 때 발밑 땅이 그곳의 땅으로 바뀌는 시간
 const SPLASH := preload("res://scripts/ui/splash.gd")
 const SKIP_JINGLE_SEC := 0.3                     # 로딩 화면을 눌러 넘기면 징글을 이만큼에 걸쳐 줄인다
 
@@ -66,6 +66,7 @@ var splash: CanvasLayer = null      # 로딩 화면 (켤 때 한 번, 끝나면 
 var splash_up := false              # 첫 프레임을 그렸다
 var behind: Array[Node] = []        # 첫 프레임에 숨겨 둔 공원과 화면들
 var sound: Node                     # 음악·환경음·효과음 (시험용 설정에서 끌 수 있다)
+var place := ""                     # 지금 있는 장소 (Places.ORDER)
 var set_sizes := {}                 # 벌 이름 → 장면 크기(칸)
 var set_perches := {}               # 벌 이름 → Perches
 var scene_set := ""                 # 지금 쓰는 벌
@@ -142,6 +143,7 @@ var leave: Callable = App.quit      # 앱을 끝낸다 (자체 시험은 바꿔 
 var ads_left := ADS_AFTER
 var told_unsaved := false           # 저장하지 못했다고 알렸다 (다시 저장되면 풀린다)
 var bag_tip_left := BAG_TIP_SEC     # 가방을 한 번도 안 열었으면 이만큼 뒤에 여는 법을 알려 준다
+var knew_list := false              # 앱을 켜거나 돌아올 때 벌써 '지금 오는 새' 목록을 알고 있었다 (_tick_bag_tip)
 var line_light := 0.0               # 공원 위 선(가방 화살표, 카메라 괄호, 쌍안경 고리)의 색: 0 = 먹색, 1 = 밝은 색 (TimeOfDay.is_dark)
 
 
@@ -165,12 +167,7 @@ func _ready() -> void:
 	bird_mat = sharp_mat.duplicate()
 	background = preload("res://scripts/background.gd").new()
 	add_child(background)
-	background.setup(HABITAT)
-	set_sizes = background.set_sizes()
-	for s in set_sizes:
-		var p := Perches.new()
-		p.load_file("%s/%s/perches.json" % [HABITAT, s])
-		set_perches[s] = p
+	background.setup()
 
 	birds_layer = Node2D.new()
 	birds_layer.y_sort_enabled = true
@@ -204,6 +201,8 @@ func _ready() -> void:
 	if App.args.has("seen"):    # 화면 캡처용: 쌍안경으로 관찰한 것으로 쳐 둘 종 (저장하지 않는다)
 		for id in String(App.args["seen"]).split(","):
 			collection.see(id, Collection.today())
+	knew_list = "here" in collection.tips
+	_use_place(App.args["place"] if App.args.get("place") in Places.open() else collection.place)   # --place: 화면 캡처·시험용
 
 	ads = FakeAds.new() if App.args.has("ads") else Ads.new()
 	add_child(ads)
@@ -315,6 +314,35 @@ func _hide_behind() -> void:
 		if (c is CanvasItem or c is CanvasLayer) and c != splash and c.visible:
 			c.visible = false
 			behind.append(c)
+
+
+## 그 장소의 그림과 횃대를 쓴다. 이어서 _on_resized가 화면에 맞는 벌을 고른다.
+func _use_place(id: String) -> void:
+	place = id
+	scene_set = ""
+	background.use_habitat(Places.dir(id))
+	set_sizes = background.set_sizes()
+	set_perches = {}
+	for s in set_sizes:
+		var p := Perches.new()
+		p.load_file("%s/%s/perches.json" % [Places.dir(id), s])
+		set_perches[s] = p
+
+
+## 다른 장소로 간다 ('지금 오는 새'의 '산과 숲으로 가기'): 가방을 내려다보는 채로 땅이 그곳의 땅으로 바뀌고, 가방이 닫히며 고개를 들면
+## 새 장소다. 도구는 가방에 넣고 간다.
+func go_to(id: String) -> void:
+	if id == place:
+		return
+	background.fade_ground(GROUND_SEC)
+	sound.play("sfx_walk_" + id)
+	spawner.leave_place()
+	_hold("")
+	_use_place(id)
+	_on_resized()
+	collection.place = id
+	collection.later = true
+	bag.close()
 
 
 ## 새 한 칸이 배경 몇 칸인지 (배경 칸이 1.25배면 0.8).
@@ -753,10 +781,9 @@ func _open_print() -> void:
 func _tell_bingo(r: Dictionary) -> void:
 	if r["cells"].is_empty():
 		return
-	var tasks := Bingo.card(int(collection.bingo["card"]))
 	var names := []
 	for i: int in r["cells"]:
-		names.append(Texts.bingo(tasks[i]))
+		names.append(Texts.bingo(collection.bingo["tasks"][i]))
 	notice.wait(TELL_AT)
 	var first := not "bingo" in collection.tips and not notice.has_tip("bingo")   # 처음에는 빙고판이 어디 있는지도 알려 준다
 	notice.say(Texts.fmt("bingo_first" if first else "bingo_cell", ", ".join(names)), null, "sfx_bingo_mark", Notice.STAY, "bingo" if first else "")
@@ -901,6 +928,7 @@ func _notification(what: int) -> void:
 		_read_calendar()
 		spawner.come_back()
 		here_label.come_back()
+		knew_list = "here" in collection.tips
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:   # 단추를 누르고 있어서 되풀이된 것은 앱 클래스가 버린다 (tools/android_source.py)
 		_go_back()
 
@@ -1335,13 +1363,16 @@ func plain_view() -> bool:
 
 
 ## 가방을 한 번도 안 연 사람에게 여는 법을 알려 준다. 가방을 열면 다시 나오지 않는다. 가방을 벌써 아는 사람에게는
-## 가방 위에 '지금 오는 새'가 생겼다고 한 번 알린다. 둘 다 공원 이름표가 걷힌 뒤에 나온다.
+## 가방 위에 '지금 오는 새'가 생겼다고 한 번 알리고, 그것도 아는 사람에게는 다음에 켰을 때 다른 장소에도 갈 수 있다고 알린다.
+## 모두 공원 이름표가 걷힌 뒤에 나온다.
 func _tick_bag_tip(delta: float) -> void:
 	if not plain_view():
 		return
 	if "bag" in collection.tips:
 		if here_label.done() and bag.here.has_room():
 			notice.tip("here")
+			if knew_list and Places.open().size() > 1:
+				notice.tip("places")
 		return
 	bag_tip_left -= delta
 	if bag_tip_left <= 0.0 and here_label.done():
@@ -1470,7 +1501,7 @@ func _identify(b: Bird) -> void:
 	var row := _shot_row(b.sp, res, "seen")
 	if row["small"] == "":   # 이미 아는 새: 지금 이 새가 많이 보이는 까닭
 		var now := TimeOfDay.phase(sky_hour)
-		row["small"] = Texts.here_mark(Here.mark(b.sp, month, now), month, now)
+		row["small"] = Texts.here_mark(Here.mark(b.sp, month, now, place), month, now)
 	bino_line = row["small"]
 	bino_ui.show_tag(b.sp, row["small"], row["stamps"], row["new"])
 	bino_ui.hide_hint()

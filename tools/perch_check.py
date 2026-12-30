@@ -2,7 +2,7 @@
 """기기마다 새 오는 확률이 같은지, 앉은 새를 별 셋으로 담을 수 있는지 보는 검사.
 
 게임은 어떤 새가 올지를 화면과 상관없이 정하고, 그 새를 지금 보이는 횃대에 앉힌다(bird_spawner.gd).
-그래서 어느 기기에서든 모든 종이 앉을 자리가 화면 안(위·아래 버튼 줄은 빼고)에 있어야 확률이 같다.
+그래서 어느 기기에서든 그 장소에 오는 모든 종이 앉을 자리가 화면 안(위·아래 버튼 줄은 빼고)에 있어야 확률이 같다.
 이 도구는 여러 기기 화면마다 게임과 같은 규칙으로 배경 벌·배율·보이는 곳을 계산하고,
 종마다 앉을 자리가 있는지 본다. 그 자리의 새를 괄호 가운데에 크게 담을 수 있는지도 본다(shot.gd의 별 셋). 벌마다 그 벌을 쓰는 기기 모두에 늘 보이는 '새 놓을 곳'(안전 영역)도 알려 준다.
 
@@ -37,6 +37,8 @@ DEVICES = [
     ("아이폰 1320x2868", 1320, 2868, 3.0, 62),
     ("아이폰 750x1334", 750, 1334, 2.0),
     ("플립 1080x2640", 1080, 2640, 2.625),
+    ("폴더블 바깥 816x2260", 816, 2260, 2.625),
+    ("폴더블 바깥 832x2268", 832, 2268, 2.625),
     ("폴더블 바깥 904x2316", 904, 2316, 2.625),
     ("폴더블 펼침 1812x2176", 1812, 2176, 2.625),
     ("폴더블 펼침 2160x2400", 2160, 2400, 2.625),
@@ -73,6 +75,7 @@ def load(habitat: Path):
     species = json.loads((GAME / "data" / "species.json").read_text(encoding="utf-8"))
     species = species["species"] if isinstance(species, dict) else species
     life = json.loads((GAME / "data" / "life.json").read_text(encoding="utf-8"))["species"]
+    species = [sp for sp in species if any(life[sp["id"]]["months"].get(habitat.name, []))]   # 이 장소에 오는 새만
     birds = GAME / "assets" / "birds"
     for sp in list(species):   # 철마다 모습이 다른 새는 모습마다 따로 본다
         sp["night_on"] = life.get(sp["id"], {}).get("night_on", [])

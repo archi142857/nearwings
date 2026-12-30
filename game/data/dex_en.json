@@ -133,6 +133,42 @@
    "status": "Resident",
    "note": "(some also arrive for the winter)",
    "desc": "A small owl with tall ear tufts, orange-red eyes and feathers right down to its toes. Its Korean name hints at a 'sojjeok' call, but that sound comes from a smaller cousin that visits in summer."
+  },
+  "sittiparus_varius": {
+   "length": "14 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "It has cream cheeks under a black cap, a chestnut belly and blue-grey wings. It builds a mossy nest in a tree hole or a gap in a building, and tucks spare seeds into cracks in bark and rock."
+  },
+  "emberiza_elegans": {
+   "length": "16 cm",
+   "status": "Resident",
+   "note": "(many also arrive for the winter)",
+   "desc": "The male has a bright yellow eyebrow and throat with black cheeks and a black bib, and the female's colours are duller. Pairs keep their own ground to breed, then gather in flocks of up to several dozen."
+  },
+  "garrulus_glandarius": {
+   "length": "c. 33 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "It has a rusty head and a patch of blue stripes on the wing, and in flight it shows a white rump above a black tail. It calls harshly when alarmed, and sometimes copies the sounds of other animals."
+  },
+  "aegithalos_caudatus": {
+   "length": "c. 14 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "A round little bird with a tail longer than its body and a thick black band along each side of its white head. Outside the breeding season, families of four or five, or about ten, travel together, sometimes with other small birds."
+  },
+  "phasianus_colchicus": {
+   "length": "male 80 cm, female 60 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "The male has a red face, a white collar and a long barred tail, and the female is a plain, speckled buff. They spend the day on the ground and roost up in trees at night, out of reach of predators."
+  },
+  "strix_nivicolum": {
+   "length": "c. 38 cm",
+   "status": "Resident",
+   "note": "(scarce)",
+   "desc": "A round-headed owl with black eyes and no ear tufts. It sits still on a branch by day and hunts by ear at night, and the soft down on its wings lets it fly without a sound."
   }
  }
 }

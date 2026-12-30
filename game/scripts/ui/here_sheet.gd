@@ -2,8 +2,10 @@ class_name HereSheet
 extends RefCounted
 ## 가방 위의 땅에 놓인 '지금 오는 새' 종이와 공원 이름표의 그림 (띄우고 누르기를 받는 것은 here_list.gd, here_label.gd).
 ## 그 장소에 그 달 그 시간대에 올 수 있는 새를 모두(Here.birds) 찾은 새는 색으로, 못 찾은 새는 그림자로 보인다. 이름은 적지 않는다.
+## 갈 수 있는 장소가 둘 이상이면 시간대 단추 위에 장소 단추가 있고, 지금 있는 곳이 아닌 장소를 고르면 그 단추가 그곳으로 가는 단추로 바뀐다.
 ## PixelArt처럼 UI 칸(1칸 = 1화소) Image로 그린다. 상태가 없는 함수만 둔다 (단위 시험 대상).
-## 그림: assets/ui/field/sky_<때>.png (128×16, 가운데를 잘라 쓴다), mark_<때나 계절>.png (디자인 원본 '1228 지금 오는 새·빙고판').
+## 그림: assets/ui/field/sky_<때>.png (128×16, 가운데를 잘라 쓴다), mark_<때나 계절>.png (디자인 원본 '1228 지금 오는 새·빙고판'),
+## place_<장소>.png (160×16, 역시 가운데를 잘라 쓴다. 디자인 원본 '1228 장소 고르기').
 
 const EDGE := 11         # 화면 옆에서 종이까지. 가방보다 조금 좁다
 const PAD := 6           # 종이 테두리에서 내용까지
@@ -12,23 +14,31 @@ const CELL_MAX := 32     # 새 한 칸. 폰에서는 28~32
 const CELL_OK := 24      # 이보다 작게 해야 하면 먼저 다른 것(하늘 그림, 제목 아래 줄)을 뺀다
 const CELL_MIN := 20
 const ROW_COST := 5      # 새 칸의 줄이 하나 느는 것을 칸이 이만큼 작아지는 것과 같게 친다
-const SKY_H := 16        # 시간대 단추의 하늘 그림
+const SKY_H := 16        # 시간대 단추의 하늘 그림, 장소 단추의 풍경 그림
 const LEFT_W := 214      # 옆으로 나눈 모양의 왼쪽 (제목, 표시 풀이, 시간대 단추)
 const SPLIT := 10        # 그 왼쪽과 새 칸 사이
 const FADE := 0.35       # 고르지 않은 시간대의 하늘을 흐리는 정도
+const STEP := 4          # 장소 단추와 시간대 단추 사이
+const DOT := 4           # 그림이 없을 때 딱지 대신 찍는 점의 자리
 const SHADOW := Vector2i(2, 3)
 
-## 화면이 좁거나 낮으면 앞에서부터, 들어가는 첫 모양을 쓴다. sky: 단추의 하늘 그림, sub: 제목 아래 줄,
+## 화면이 좁거나 낮으면 앞에서부터, 들어가는 첫 모양을 쓴다. sky: 시간대 단추의 하늘 그림, view: 장소 단추의 풍경 그림, sub: 제목 아래 줄,
 ## key: 표시 풀이의 글꼴(빈 글이면 적지 않는다), split: 새 칸을 오른쪽에 둔다(가로로 긴 화면).
 const SHAPES := [
-	{"sky": true, "sub": true, "key": "g9", "split": false},
-	{"sky": true, "sub": true, "key": "g7", "split": false},
-	{"sky": true, "sub": true, "key": "g9", "split": true},
-	{"sky": false, "sub": true, "key": "g9", "split": false},
-	{"sky": false, "sub": true, "key": "g7", "split": false},
-	{"sky": false, "sub": true, "key": "g9", "split": true},
-	{"sky": false, "sub": false, "key": "g7", "split": false},
-	{"sky": false, "sub": false, "key": "", "split": false},
+	{"sky": true, "view": true, "sub": true, "key": "g9", "split": false},
+	{"sky": true, "view": true, "sub": true, "key": "g7", "split": false},
+	{"sky": true, "view": true, "sub": true, "key": "g9", "split": true},
+	{"sky": false, "view": true, "sub": true, "key": "g9", "split": false},
+	{"sky": false, "view": true, "sub": true, "key": "g7", "split": false},
+	{"sky": false, "view": true, "sub": true, "key": "g9", "split": true},
+	{"sky": false, "view": false, "sub": true, "key": "g9", "split": false},
+	{"sky": false, "view": false, "sub": true, "key": "g7", "split": false},
+	{"sky": false, "view": false, "sub": true, "key": "g9", "split": true},
+	{"sky": false, "view": false, "sub": true, "key": "g7", "split": true},
+	{"sky": false, "view": false, "sub": false, "key": "g7", "split": true},
+	{"sky": false, "view": false, "sub": false, "key": "g7", "split": false},
+	{"sky": false, "view": false, "sub": false, "key": "", "split": true},
+	{"sky": false, "view": false, "sub": false, "key": "", "split": false},
 ]
 
 
@@ -39,42 +49,43 @@ static func _c(name: String) -> Color:
 # ---- 자리 ----
 
 ## 종이의 모양을 화면에 맞춘다 (칸): {"cols" 한 줄에 놓는 새, "side" 새 한 칸, "shape" SHAPES의 하나, "rows" 표시 풀이의 줄 수,
-## "most" 새가 가장 많은 때의 수, "cap" 보일 수 있는 칸 수, "left" 가운데가 아니라 왼쪽에 붙인다}. 한 줄도 둘 데가 없으면 {}.
-## 시간대를 바꿔 봐도 단추와 칸이 그대로이게 네 시간대가 다 들어가는 모양을 고른다.
+## "most" 새가 가장 많은 때의 수, "cap" 보일 수 있는 칸 수, "left" 가운데가 아니라 왼쪽에 붙인다, "places" 고를 장소들}. 한 줄도 둘 데가 없으면 {}.
+## 장소와 시간대를 바꿔 봐도 단추와 칸이 그대로이게 모든 장소의 네 시간대가 다 들어가는 모양을 고른다.
 ## list·month: Here.birds와 같다. view: 화면 크기, top: 노치 아래 첫 줄, bottom: 종이의 아래끝, gear: 톱니 이름표가 보이는 자리.
-static func fit(list: Array, month: int, view: Vector2i, top: int, bottom: int, gear: Rect2i) -> Dictionary:
+static func fit(list: Array, month: int, view: Vector2i, top: int, bottom: int, gear: Rect2i, places := [Places.HOME]) -> Dictionary:
 	var most := 1
 	var legends := []
-	for p: String in Here.PHASES:
-		var birds := Here.birds(list, month, p)
-		most = maxi(most, birds.size())
-		legends.append(_legend(birds, month, p))
+	for place: String in places:
+		for p: String in Here.PHASES:
+			var birds := Here.birds(list, month, p, place)
+			most = maxi(most, birds.size())
+			legends.append(_legend(birds, month, p))
 	var free := gear.position.x - 5   # 톱니의 왼쪽으로 비켜난 오른쪽 끝
 	var beside := bottom - top - 5
 	var middle := [Vector2i(view.x - 2 * EDGE, bottom - gear.end.y - 3), Vector2i(2 * free - view.x, beside)]   # 가운데: 톱니 아래, 톱니 옆
 	for least: int in [CELL_OK, CELL_MIN]:
 		for shape: Dictionary in SHAPES:
 			for area: Vector2i in middle:
-				var f := _try(shape, legends, most, area, least)
+				var f := _try(shape, legends, most, area, least, places)
 				if not f.is_empty():
 					return f
 		for shape: Dictionary in SHAPES:   # 가운데에 못 두면 톱니를 피해 왼쪽에 붙인다
-			var f := _try(shape, legends, most, Vector2i(free - EDGE, beside), least)
+			var f := _try(shape, legends, most, Vector2i(free - EDGE, beside), least, places)
 			if not f.is_empty():
 				return f.merged({"left": true}, true)
-	# 화면을 나눈 창처럼 아주 작은 곳: 들어가는 만큼 놓고 마지막 칸에 남은 수를 적는다
-	var tiny: Dictionary = SHAPES[-1]
+	# 화면을 나눈 창처럼 아주 작은 곳: 들어가는 만큼 놓고 마지막 칸에 남은 수를 적는다. 한 줄도 안 들어가면 시간대 단추를 뺀다(장소를 고르는 데는 여기뿐이다)
 	var cols := (mini(free - EDGE, MAX_W) - 2 * PAD + 1) / (CELL_OK + 1)
-	var rows := (beside - _head(tiny) - _foot(tiny, 0)) / (CELL_OK + 3)
-	if cols < 4 or rows < 1:
-		return {}
-	return {"cols": cols, "side": CELL_OK, "shape": tiny, "rows": 0, "most": most, "cap": cols * rows, "left": true}
+	for tiny: Dictionary in [SHAPES[-1]] + ([SHAPES[-1].merged({"times": false})] if places.size() > 1 else []):
+		var rows := (beside - _head(tiny) - _foot(tiny, 0) - _place_row(tiny, places)) / (CELL_OK + 3)
+		if cols >= 4 and rows >= 1:
+			return {"cols": cols, "side": CELL_OK, "shape": tiny, "rows": 0, "most": most, "cap": cols * rows, "left": true, "places": places}
+	return {}
 
 
 ## 이 모양이 area(폭, 높이)에 들어가면 fit의 결과, 아니면 {}.
-static func _try(shape: Dictionary, legends: Array, most: int, area: Vector2i, least: int) -> Dictionary:
+static func _try(shape: Dictionary, legends: Array, most: int, area: Vector2i, least: int, places: Array) -> Dictionary:
 	for rows: int in ([1, 2] if shape["key"] != "" else [0]):
-		var around := _head(shape) + _foot(shape, rows)
+		var around := _head(shape) + _foot(shape, rows) + _place_row(shape, places)
 		var cells := {}
 		var wide := LEFT_W
 		if shape["split"]:
@@ -84,7 +95,7 @@ static func _try(shape: Dictionary, legends: Array, most: int, area: Vector2i, l
 			cells = fit_cells(most, mini(area.x, MAX_W) - 2 * PAD, area.y - around, least)
 			wide = int(cells.get("cols", 0)) * (int(cells.get("side", 0)) + 1) - 1
 		if not cells.is_empty() and wide >= 4 * CELL_OK and legends.all(func(l: Array) -> bool: return _legend_rows(l, wide, shape["key"]) <= rows):
-			return cells.merged({"shape": shape, "rows": rows, "most": most, "cap": most, "left": false})
+			return cells.merged({"shape": shape, "rows": rows, "most": most, "cap": most, "left": false, "places": places})
 	return {}
 
 
@@ -113,31 +124,39 @@ static func _head(shape: Dictionary) -> int:
 
 ## 새들에서 종이 아래끝까지: 표시 풀이 rows줄과 시간대 단추.
 static func _foot(shape: Dictionary, rows: int) -> int:
-	return (14 * rows + 3 if rows > 0 else 0) + _tab_h(shape["sky"]) + 6
+	return (14 * rows + 3 if rows > 0 else 0) + (_tab_h(shape["sky"]) if shape.get("times", true) else 0) + 6
 
 
 static func _tab_h(sky: bool) -> int:
 	return 17 + (SKY_H + 1 if sky else 0)
 
 
+## 장소 단추의 줄. 갈 곳이 하나뿐이면 없다.
+static func _place_row(shape: Dictionary, places: Array) -> int:
+	return 0 if places.size() < 2 else _tab_h(shape["view"]) + (STEP if shape.get("times", true) else 0)
+
+
 # ---- 종이 ----
 
-## 종이 그림. c: 도감 기록, now: 지금 시간대, sun: TimeOfDay.sun_times, look: fit의 결과.
-## 결과: img, paper(그림자를 뺀 자리), list([새]), birds([그 새의 칸]), phases([단추 자리], Here.PHASES 차례). 새가 cap보다 많으면 birds가 list보다 짧다.
-static func sheet(place: String, list: Array, c: Collection, month: int, phase: String, now: String, sun: Vector2, look: Dictionary) -> Dictionary:
-	var birds := Here.birds(list, month, phase)
+## 종이 그림. place: 보고 있는 장소, c: 도감 기록, now: 지금 시간대, sun: TimeOfDay.sun_times, look: fit의 결과, here: 지금 있는 장소(""이면 place).
+## 결과: img, paper(그림자를 뺀 자리), list([새]), birds([그 새의 칸]), phases([단추 자리], Here.PHASES 차례. 자리가 없으면 []), places([단추 자리], look["places"] 차례).
+## 새가 cap보다 많으면 birds가 list보다 짧다.
+static func sheet(place: String, list: Array, c: Collection, month: int, phase: String, now: String, sun: Vector2, look: Dictionary, here := "") -> Dictionary:
+	var birds := Here.birds(list, month, phase, place)
+	var away := here != "" and here != place
 	var shape: Dictionary = look["shape"]
 	var cols: int = look["cols"]
 	var side: int = look["side"]
 	var grid := cols * (side + 1) - 1
 	var left: int = LEFT_W if shape["split"] else grid
 	var legend := _legend(birds, month, phase) if shape["key"] != "" else []
-	var foot := _foot(shape, _legend_rows(legend, left, shape["key"]))
+	var foot := _foot(shape, _legend_rows(legend, left, shape["key"])) + _place_row(shape, look["places"])
 	var at := Vector2i(PAD, _head(shape))
 	var size := Vector2i(grid + 2 * PAD, at.y + ceili(float(mini(birds.size(), look["cap"])) / cols) * (side + 3) + foot)
-	if shape["split"]:   # 시간대를 바꿔도 종이의 크기가 그대로다
+	if shape["split"]:   # 장소와 시간대를 바꿔도 종이의 크기가 그대로다
 		at = Vector2i(PAD + LEFT_W + SPLIT, 10)
-		size = Vector2i(at.x + grid + PAD, maxi(at.y + ceili(float(look["most"]) / cols) * (side + 3) + 4, _head(shape) + _foot(shape, look["rows"])))
+		size = Vector2i(at.x + grid + PAD, maxi(at.y + ceili(float(look["most"]) / cols) * (side + 3) + 4,
+				_head(shape) + _foot(shape, look["rows"]) + _place_row(shape, look["places"])))
 	# 위를 뜯어 쓰는 수첩 한 장
 	var img := Image.create_empty(size.x + SHADOW.x, size.y + SHADOW.y, false, Image.FORMAT_RGBA8)
 	img.fill_rect(Rect2i(SHADOW, size), Color(_c("ink"), 0.28))
@@ -149,10 +168,12 @@ static func sheet(place: String, list: Array, c: Collection, month: int, phase: 
 	if shape["split"]:
 		img.fill_rect(Rect2i(at.x - SPLIT / 2 - 1, 10, 1, size.y - 16), _c("rule"))
 	# 제목, 찾은 수, 장소와 시각
-	PixelArt.put_text(img, PixelArt.text("b11", String(Texts.get_text("here_now")) if phase == now else Texts.pick(Texts.HERE_AT[phase]), _c("ink")), PAD, 10)
+	var title := PixelArt.text("b11", String(Texts.get_text("here_now")) if phase == now and not away else Texts.pick(Texts.HERE_AT[phase]), _c("ink"))
+	PixelArt.put_text(img, title, PAD, 10)
 	var found := birds.filter(func(b: Dictionary) -> bool: return c.is_found(b["sp"]["id"])).size()
 	var count := PixelArt.text("g9", "%d / %d" % [found, birds.size()], _c("ink_soft"))
-	PixelArt.put_text(img, count, PAD + left - int(count["w"]), 11)
+	if int(title["w"]) + 4 + int(count["w"]) <= left:
+		PixelArt.put_text(img, count, PAD + left - int(count["w"]), 11)
 	if shape["sub"]:
 		var line := Texts.here_line(place, month, phase, TimeOfDay.phase_span(phase, sun))
 		PixelArt.put_text(img, PixelArt.text("g9" if PixelArt.ink_width("g9", line) <= left else "g7", line, _c("ink_soft")), PAD, 23)
@@ -160,12 +181,17 @@ static func sheet(place: String, list: Array, c: Collection, month: int, phase: 
 	var y := size.y - foot
 	if not legend.is_empty():
 		y = _write_legend(img, legend, shape["key"], y, left)
-	var counts := Here.PHASES.map(func(p: String) -> int: return Here.birds(list, month, p).size())
+	var place_rects: Array[Rect2i] = []
+	if look["places"].size() > 1:
+		var in_each: Array = look["places"].map(func(p: String) -> int: return Here.birds(list, month, phase, p).size())
+		place_rects = _places(img, Vector2i(PAD, y), left, look["places"], in_each, place, here if away else place, shape["view"])
+		y += _place_row(shape, look["places"])
+	var counts := Here.PHASES.map(func(p: String) -> int: return Here.birds(list, month, p, place).size())
 	return {"img": img, "paper": Rect2i(Vector2i.ZERO, size), "birds": rects, "list": birds.map(func(b: Dictionary) -> Dictionary: return b["sp"]),
-			"phases": _phases(img, Vector2i(PAD, y), left, counts, phase, now, shape["sky"])}
+			"places": place_rects, "phases": _phases(img, Vector2i(PAD, y), left, counts, phase, now, shape["sky"]) if shape.get("times", true) else []}
 
 
-## 새 칸들. 찾은 새와 광고로 미리 본 새는 색으로, 나머지는 그림자로. cap보다 많으면 마지막 칸에 남은 수를 적는다 (그 칸은 누를 수 없다).
+## 새 칸들. 찾은 새는 색으로, 나머지는 그림자로(광고로 색만 본 새도 아직 못 찾은 새다). cap보다 많으면 마지막 칸에 남은 수를 적는다 (그 칸은 누를 수 없다).
 static func _birds(img: Image, birds: Array, c: Collection, month: int, phase: String, at: Vector2i, look: Dictionary) -> Array[Rect2i]:
 	var cols: int = look["cols"]
 	var side: int = look["side"]
@@ -177,7 +203,7 @@ static func _birds(img: Image, birds: Array, c: Collection, month: int, phase: S
 		img.fill_rect(r, _c("crease"))
 		img.fill_rect(r.grow(-1), _c("paper_lo"))
 		PixelArt.lip(img, r)
-		PixelArt.put(img, portrait(sp["tex"]["stand"], side - 2, not (c.is_found(sp["id"]) or c.has_peeked(sp["id"]))), r.position + Vector2i.ONE)
+		PixelArt.put(img, portrait(sp["tex"]["stand"], side - 2, not c.is_found(sp["id"])), r.position + Vector2i.ONE)
 		rects.append(r)
 	for i in shown:   # 표시는 옆 칸 위로 조금 넘어가서, 새를 다 그린 뒤에 붙인다
 		if birds[i]["mark"] != "":
@@ -217,6 +243,8 @@ static func _mark(mark: String, month: int, phase: String) -> Image:
 ## 그 달의 종이와 이름표를 그리는 그림들의 이름 (FieldArt.file).
 static func files(month: int) -> Array[String]:
 	var out: Array[String] = ["mark_" + Seasons.of_month(month)]
+	for p: String in Places.open() if Places.open().size() > 1 else []:
+		out.append("place_" + p)
 	for p: String in Here.PHASES:
 		out.append("sky_" + p)
 		if p != "day":
@@ -261,67 +289,113 @@ static func _write_legend(img: Image, legend: Array, key: String, y: int, inner:
 	return y + 3
 
 
-# ---- 시간대 단추 ----
+# ---- 장소 단추, 시간대 단추 ----
 
-## 단추 넷을 at부터 폭 w칸에 놓는다: 하늘 그림, 이름, 그때 올 수 있는 종 수. 고른 것은 한 칸 눌린 채 붉은 밑줄,
-## 지금 때에는 붉은 딱지 '지금' (하늘 그림이 없으면 점).
+## 장소 단추들: 그곳의 풍경, 이름, 보고 있는 때에 그곳에 올 수 있는 종 수. 지금 있는 곳에는 붉은 딱지 '여기'.
+## 다른 장소를 고르면 그 단추가 '산과 숲으로 가기'로 바뀐다.
+static func _places(img: Image, at: Vector2i, w: int, places: Array, counts: Array, chosen: String, here: String, view: bool) -> Array[Rect2i]:
+	return _tabs(img, at, w, range(places.size()).map(func(i: int) -> Dictionary:
+		var p: String = places[i]
+		return {"pic": "place_" + p, "name": Texts.pick(Texts.PLACES[p]), "n": counts[i], "on": p == chosen,
+				"flag": String(Texts.get_text("here")) if p == here else "", "go": Texts.pick(Texts.GO_TO[p]) if p != here else ""}), view)
+
+
+## 시간대 단추 넷: 그때의 하늘, 이름, 그때 올 수 있는 종 수. 지금 때에는 붉은 딱지 '지금'.
 static func _phases(img: Image, at: Vector2i, w: int, counts: Array, chosen: String, now: String, sky: bool) -> Array[Rect2i]:
-	var h := _tab_h(sky)
-	var names := []
+	return _tabs(img, at, w, range(4).map(func(i: int) -> Dictionary:
+		var p: String = Here.PHASES[i]
+		return {"pic": "sky_" + p, "name": Texts.phase(p), "n": counts[i], "on": p == chosen, "flag": String(Texts.get_text("now")) if p == now else "", "go": ""}), sky)
+
+
+## 단추들을 at부터 폭 w칸에 나란히 놓는다. pic: 그림을 넣는다. 그림이 없으면 딱지는 점이 된다. 고른 것은 한 칸 눌린 채 붉은 밑줄이다.
+## tabs의 "go"는 그 단추를 골랐을 때 이름 대신 적는 말이다. 한 번 더 누를 수 있으니 눌려 있지 않고, 이름 줄이 붉고 꺾쇠가 붙는다.
+static func _tabs(img: Image, at: Vector2i, w: int, tabs: Array, pic: bool) -> Array[Rect2i]:
+	var h := _tab_h(pic)
 	var key := "g9"
-	for font: String in ["g9", "g7"]:   # 좁은 종이에서는 작은 글자로
-		key = font
-		names = range(4).map(func(i: int) -> int: return PixelArt.ink_width(font, Texts.phase(Here.PHASES[i])) + 4 + PixelArt.ink_width(font, str(counts[i])))
-		if names.max() <= (w - 1) / 4 - 3:
+	var cut := 0
+	var names := []   # 단추마다 글이 차지하는 폭. 고르거나 종 수가 달라져도 단추가 나뉘는 자리는 그대로이게, 가장 길 때로 잰다
+	for way: Array in [["g9", 0], ["g7", 0], ["g7", 1], ["g7", 2]]:   # 좁은 종이에서는 작은 글자로. 그래도 넘치면 종 수를 빼고(1), '산과 숲으로 가기'도 '산과 숲'으로 줄인다(2)
+		key = way[0]
+		cut = way[1]
+		names = tabs.map(func(t: Dictionary) -> int: return maxi(_name_w(way[0], t["name"], "00" if way[1] == 0 else "") + (DOT if t["flag"] != "" and not pic else 0),
+				_go_w(way[0], t["name"] if way[1] == 2 else t["go"]) if t["go"] != "" else 0))
+		if names.max() <= (w - 1) / tabs.size() - 3 or key == "g7" and names.reduce(func(a: int, b: int) -> int: return a + b) <= w - 1 - 4 * tabs.size():
 			break
 	var cuts := _cuts(names, w)
-	var flag := PixelArt.text("g7", String(Texts.get_text("now")), _c("tag"))
 	var rects: Array[Rect2i] = []
-	for i in 4:
-		var p: String = Here.PHASES[i]
-		var on := p == chosen
+	for i in tabs.size():
+		var t: Dictionary = tabs[i]
+		var on: bool = t["on"]
+		var go: bool = on and t["go"] != ""
 		var r := Rect2i(at.x + cuts[i], at.y, cuts[i + 1] - cuts[i] + 1, h)
 		rects.append(r)
-		var o := r.position + Vector2i(0, int(on))
-		img.fill_rect(Rect2i(o, r.size), _c("crease"))
-		img.fill_rect(Rect2i(o + Vector2i.ONE, r.size - Vector2i(2, 2)), _c("paper_lo") if on else _c("tag"))
-		if sky:
-			_sky(img, p, Rect2i(o + Vector2i.ONE, Vector2i(r.size.x - 2, SKY_H)), 0.0 if on else FADE, int(flag["w"]) + 4 if p == now else 0)
+		var o := _tab(img, r, on, go)
+		var flag := PixelArt.text("g7", t["flag"], _c("tag"))
+		var flag_w := int(flag["w"]) + 4 if t["flag"] != "" else 0
+		if pic:
+			_strip(img, t["pic"], Rect2i(o + Vector2i.ONE, Vector2i(r.size.x - 2, SKY_H)), 0.0 if on else FADE, flag_w)
 			img.fill_rect(Rect2i(o + Vector2i(1, 1 + SKY_H), Vector2i(r.size.x - 2, 1)), _c("crease"))
-		if on:
-			img.fill_rect(Rect2i(o.x + 1, o.y + h - 3, r.size.x - 2, 2), _c("seal"))
-		else:
-			img.fill_rect(Rect2i(o.x + 1, o.y + h - 2, r.size.x - 2, 1), _c("tag_lo"))
-			PixelArt.lip(img, r)
-		var x: int = o.x + (r.size.x - int(names[i])) / 2
-		var y := o.y + h - (13 if key == "g9" else 12)
-		PixelArt.put_text(img, PixelArt.text(key, Texts.phase(p), _c("ink")), x, y)
-		var n := PixelArt.text(key, str(counts[i]), _c("ink") if on else _c("ink_soft"))
-		PixelArt.put_text(img, n, x + int(names[i]) - int(n["w"]), y)
-		if p == now and sky:
-			img.fill_rect(Rect2i(o + Vector2i.ONE, Vector2i(int(flag["w"]) + 4, 10)), _c("seal"))
+		if flag_w > 0 and pic:
+			img.fill_rect(Rect2i(o + Vector2i.ONE, Vector2i(flag_w, 10)), _c("seal"))
 			PixelArt.put_text(img, flag, o.x + 3, o.y + 2)
-		elif p == now:
+		elif flag_w > 0:
 			img.fill_rect(Rect2i(o + Vector2i(2, 2), Vector2i(3, 3)), _c("seal"))
+		var says: String = t["name"] if not go or cut == 2 else t["go"]
+		var num := str(t["n"]) if cut == 0 and not go else ""
+		var wide := _go_w(key, says) if go else _name_w(key, says, num)
+		var x: int = o.x + (r.size.x - wide) / 2
+		var y := o.y + h - (13 if key == "g9" else 12)
+		if flag_w > 0 and not pic:
+			x = maxi(x, o.x + DOT + 2)
+		PixelArt.put_text(img, PixelArt.text(key, says, _c("paper") if go else _c("ink")), x, y)
+		if go:
+			for k in 7:
+				img.fill_rect(Rect2i(x + wide - 2 - absi(k - 3), y + int(key == "g9") + k, 2, 1), _c("paper"))
+		elif num != "":
+			var n := PixelArt.text(key, num, _c("ink") if on else _c("ink_soft"))
+			PixelArt.put_text(img, n, x + wide - int(n["w"]), y)
 	return rects
 
 
-## 단추가 나뉘는 자리 다섯. 폭이 같으면 글이 안 들어가는 좁은 종이에서는 글 길이에 맞춰 나눈다.
+## 단추에 적는 글의 폭: 이름과 종 수, 꺾쇠까지 '산과 숲으로 가기'.
+static func _name_w(key: String, name: String, num: String) -> int:
+	return PixelArt.ink_width(key, name) + (4 + PixelArt.ink_width(key, num) if num != "" else 0)
+
+
+static func _go_w(key: String, says: String) -> int:
+	return PixelArt.ink_width(key, says) + 9
+
+
+## 단추 하나의 바탕. 고른 것(on)은 한 칸 눌린 채 붉은 밑줄, 다른 장소로 가는 단추(go)는 붉은 바탕이다. 글과 그림을 놓을 왼쪽 위를 돌려준다.
+static func _tab(img: Image, r: Rect2i, on: bool, go := false) -> Vector2i:
+	var o := r.position + Vector2i(0, int(on and not go))
+	img.fill_rect(Rect2i(o, r.size), _c("crease"))
+	img.fill_rect(Rect2i(o + Vector2i.ONE, r.size - Vector2i(2, 2)), _c("seal") if go else _c("paper_lo") if on else _c("tag"))
+	if on and not go:
+		img.fill_rect(Rect2i(o.x + 1, o.y + r.size.y - 3, r.size.x - 2, 2), _c("seal"))
+	else:
+		img.fill_rect(Rect2i(o.x + 1, o.y + r.size.y - 2, r.size.x - 2, 1), _c("seal").lerp(_c("ink"), 0.35) if go else _c("tag_lo"))
+		PixelArt.lip(img, r)
+	return o
+
+
+## 단추들이 나뉘는 자리 (단추보다 하나 많다). 폭이 같으면 글이 안 들어가는 좁은 종이에서는 글 길이에 맞춰 나눈다.
 static func _cuts(names: Array, w: int) -> Array[int]:
+	var n := names.size()
 	var out: Array[int] = [0]
-	var even: bool = names.max() <= (w - 1) / 4 - 3
+	var even: bool = names.max() <= (w - 1) / n - 3
 	var total: int = names.reduce(func(a: int, b: int) -> int: return a + b)
 	var sum := 0
-	for i in 4:
+	for i in n:
 		sum += int(names[i])
-		out.append(roundi((i + 1) * (w - 1) / 4.0) if even else sum + (i + 1) * (w - 1 - total) / 4)
-	out[4] = w - 1
+		out.append(roundi((i + 1) * (w - 1) / float(n)) if even else sum + (i + 1) * (w - 1 - total) / n)
+	out[n] = w - 1
 	return out
 
 
-## 하늘 그림을 r에 그린다. fade: 이름표 색으로 흐리는 정도. keep: 왼쪽에서 이만큼은 딱지가 가리니 해나 달을 비켜 놓는다.
-static func _sky(img: Image, phase: String, r: Rect2i, fade := 0.0, keep := 0) -> void:
-	var src := FieldArt.file("sky_" + phase)
+## 하늘이나 장소의 그림을 r에 그린다. fade: 이름표 색으로 흐리는 정도. keep: 왼쪽에서 이만큼은 딱지가 가리니 가운데 것을 비켜 놓는다.
+static func _strip(img: Image, name: String, r: Rect2i, fade := 0.0, keep := 0) -> void:
+	var src := FieldArt.file(name)
 	var win := src.get_region(Rect2i((src.get_width() - r.size.x) / 2 - maxi(0, keep + 8 - r.size.x / 2), 0, r.size.x, r.size.y))
 	if fade > 0.0:
 		for y in win.get_height():
@@ -340,7 +414,7 @@ static func label(place: String, month: int, phase: String) -> Image:
 	var img := Image.create_empty(size.x, size.y + 1, false, Image.FORMAT_RGBA8)
 	img.fill_rect(Rect2i(1, size.y, size.x - 2, 1), Color(_c("ink"), 0.28))
 	PixelArt.tag_frame(img, Rect2i(Vector2i.ZERO, size))
-	_sky(img, phase, Rect2i(2, 2, size.x - 4, SKY_H))
+	_strip(img, "sky_" + phase, Rect2i(2, 2, size.x - 4, SKY_H))
 	img.fill_rect(Rect2i(2, 2 + SKY_H, size.x - 4, 1), _c("crease"))
 	PixelArt.put_text(img, small, (size.x - int(small["w"])) / 2, SKY_H + 7)
 	PixelArt.put_text(img, big, (size.x - int(big["w"])) / 2, SKY_H + 20)
