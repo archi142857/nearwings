@@ -55,6 +55,23 @@ func test_back_tags() -> void:
 				_fits("돌아가기 %s %s %d칸" % [lang, back, W], func() -> Variant: return DexPages.clue_page(db.list[0], 128, 128, W, 600, 12, 12.0, back), Rect2i(PixelArt.margin(W) - 4, 0, W - 2 * PixelArt.margin(W) + 8, 9999)))
 
 
+## 도감 목록의 위 띠: 돌아가기, 제목, 찾은 수, 별이 가장 좁은 화면(200칸)부터 겹치지 않는다. 자리가 되면 제목은 큰 글씨다.
+func test_list_band() -> void:
+	var total := db.list.size()
+	var big: int = PixelArt.text("b11", "가", Color.BLACK)["h"]
+	_each_lang(func(lang: String) -> void:
+		for W: int in range(200, 281) + [320, 439, 440, 520, 640]:
+			for n: Array in [[0, 0], [9, 27], [total, total * 12]]:   # 처음, 조금 찾은 뒤, 다 모은 뒤
+				var side: int = PixelArt.pages(W)[0].x
+				_fits("도감 위 띠 %s %d칸 %s" % [lang, W, n], func() -> Variant: return DexPages.list_band(W, n[0], total, n[1]), Rect2i(side, 0, W - 2 * side, 99))
+			PixelArt.drawn = []
+			DexPages.list_band(W, total, total, total * 12)
+			var title: Array = PixelArt.drawn.filter(func(r: Array) -> bool: return r[0] == Texts.get_text("dex"))
+			PixelArt.drawn = null
+			eq(title.size(), 1, "제목이 한 번 있다")
+			check(W < (200 if lang == "ko" else 226) or title[0][1].size.y >= big, "%s %d칸: 제목이 작은 글씨다" % [lang, W]))
+
+
 ## 크게 본 사진의 마지막 줄은 렌즈로 끝난다. 폴더블 바깥 화면부터는 날짜, 계절, 시간대가 다 있고, 더 좁은 창에서는 렌즈가 잘리지 않게 앞의 것을 뺀다.
 func test_view_ends_with_lens() -> void:
 	_each_lang(func(lang: String) -> void:
@@ -123,6 +140,16 @@ func test_notices_fit_the_screen() -> void:
 			says.append(Texts.fmt("bingo_first", Texts.bingo(task)))
 		for id: String in Texts.STICKERS:
 			says.append(Texts.fmt("sticker", Texts.pick(Texts.STICKERS[id])))
+		var all := Collection.new()   # 달이 바뀐 알림: 다 찾았을 때와 반만 찾았을 때
+		var half := Collection.new()
+		for i in db.list.size():
+			for c: Collection in ([all, half] if i % 2 == 0 else [all]):
+				c.photo(db.list[i]["id"], "2026-05-01")
+		for m in range(1, 13):
+			for c: Collection in [all, half]:
+				var t := Texts.month_change(Here.change(db.list, m, m % 12 + 1), m % 12 + 1, c)
+				if t != "":
+					says.append(t)
 		for W: int in [208, 226, 270]:
 			for t: String in says:
 				var lines := PixelArt.note_lines(t, W)

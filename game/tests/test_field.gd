@@ -295,8 +295,8 @@ func test_air_acts_count_as_flying() -> void:
 
 ## 새가 하는 행동은 빠짐없이 먹는 것, 쉬는 것, 그 밖의 것 가운데 하나다. 새 행동을 넣고 빙고 칸('먹고 마시는 새', '쉬는 새')에 빠뜨리지 않게 한다.
 func test_every_act_is_sorted() -> void:
-	var other := ["blink", "bob", "bow", "climb", "crest", "dance", "dash", "down", "drum", "dry", "dust", "ears", "feather", "flap", "flick", "hide", "hop", "hover", "look", "neck", "pause", "peer", "pellet", "preen",
-			"quiver", "red", "sail", "salute", "scan", "shake", "sing", "skyward", "soar", "split", "stretch", "swing", "tail", "throat", "throw", "tilt", "turn", "wag", "whirr", "wipe"]
+	var other := ["blink", "bob", "bow", "climb", "crest", "crown", "dance", "dash", "down", "drum", "dry", "dust", "ears", "feather", "flap", "flick", "flutter", "hide", "hop", "hover", "look", "neck", "pause", "peer", "pellet", "perk", "preen",
+			"quiver", "red", "sail", "salute", "scan", "shake", "sing", "skyward", "soar", "split", "stretch", "swing", "tail", "threat", "throat", "throw", "tilt", "turn", "wag", "whirr", "wipe"]
 	var db := SpeciesDB.new()
 	db.load_file("res://data/species.json")
 	db.load_life("res://data/life.json")
@@ -357,10 +357,10 @@ func test_sticker_needs() -> void:
 	check("bingo" in Stickers.earned(c), "빙고 백 줄")
 	for id: String in birds:
 		for slot: String in Shot.SLOTS:
-			if c.total_stars() < 380:
+			if c.total_stars() < 400:
 				check(not "star" in Stickers.earned(c), "별 %d개" % c.total_stars())
 				c.add_shot(id, slot, 3, {})
-	check(c.total_stars() == 381 and "star" in Stickers.earned(c), "별 380개 (%d)" % c.total_stars())   # 셋씩 는다
+	check(c.total_stars() == 402 and "star" in Stickers.earned(c), "별 400개 (%d)" % c.total_stars())   # 셋씩 는다
 
 
 func test_extras_round_trip() -> void:

@@ -79,6 +79,32 @@ static func _dot(img: Image, at: Vector2i) -> void:
 	img.fill_rect(Rect2i(at.x, at.y, 3, 3), _c("seal"))
 
 
+## 도감 목록의 위 띠: 돌아가기 이름표, 제목, 찾은 수, 받은 별. 결과: img(폭 W + 1칸), back(돌아가기 자리).
+## 좁은 화면의 영어판에서는 큰 제목이 새 수를 덮는다. 그때는 작은 글씨로 적는다.
+static func list_band(W: int, found: int, total: int, stars: int) -> Dictionary:
+	var ps := PixelArt.pages(W)
+	var img := Image.create_empty(W + 1, BAND + 1, false, Image.FORMAT_RGBA8)   # 한 칸 더: 폭이 칸으로 나누어떨어지지 않아도 화면 끝까지 이어진다
+	img.fill(_c("paper_lo"))
+	img.fill_rect(Rect2i(0, BAND, W + 1, 1), _c("crease"))
+	var back := PixelArt.back_tag(img, Vector2i(ps[0].x, 8), Texts.get_text("back_bag"))
+	var x := ps[-1].x + ps[-1].y
+	if stars > 0:
+		var st := PixelArt.text("g9", str(stars), _c("ink"))
+		x -= int(st["w"])
+		PixelArt.put_text(img, st, x, 13)
+		x -= 14
+		PixelArt.put(img, FieldArt.star(true), Vector2i(x, 12))
+		x -= 10
+	var num := PixelArt.text("g9", "%d / %d" % [found, total], _c("ink_soft"))
+	x -= int(num["w"])
+	PixelArt.put_text(img, num, x, 13)
+	var title := String(Texts.get_text("dex"))
+	var left := back.end.x + 8
+	var big := left + PixelArt.ink_width("b11", title) <= x - 6
+	PixelArt.put_text(img, PixelArt.text("b11" if big else "g9", title, _c("ink")), left, 12 if big else 13)
+	return {"img": img, "back": back}
+
+
 ## 쪽의 위 띠: 돌아가기 이름표와 번호. 결과: 돌아가기 자리.
 static func band(img: Image, number: int, total: int, back_to := "back_dex", ps: Array[Vector2i] = []) -> Rect2i:
 	var W := img.get_width()

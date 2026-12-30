@@ -1,6 +1,6 @@
 # 소리
 
-사운드 세션이 만든 소리 한 벌이다(2026-12-31). 120가지, 파일 278개(0.2.0 에서 카메라, 새의 행동, 놀라 날아가는 소리, 계절, 빙고를 더했고, 그 뒤에 산과 숲 22가지, 겨울 새 일곱 종의 7가지, 둘째 일곱 종의 4가지, 봄 새 일곱 종의 4가지를 더했다. `sounds.json`의 `added`와 `places`). 원본(무손실)과 들어 보는 파일은 사용자 컴퓨터 `멀티 세션용 공유 폴더\0.2.0 발전\소리\`에 있다.
+사운드 세션이 만든 소리 한 벌이다(2026-12-31). 127가지, 파일 299개(0.2.0 에서 카메라, 새의 행동, 놀라 날아가는 소리, 계절, 빙고를 더했고, 그 뒤에 산과 숲 22가지, 겨울 새 일곱 종의 7가지, 둘째 일곱 종의 4가지, 봄 새 일곱 종의 4가지, 겨울 새 셋째 일곱 종의 7가지를 더했다. `sounds.json`의 `added`와 `places`). 원본(무손실)과 들어 보는 파일은 사용자 컴퓨터 `멀티 세션용 공유 폴더\0.2.0 발전\소리\`에 있다.
 
 | 위치 | 내용 |
 |---|---|
@@ -24,7 +24,7 @@
 | [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) (커밋 4403009) | Versilian Studios | 첼로, 비올라, 하프, 플루트, 클라리넷 |
 | [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | Kenney | 가방, 책, 도구 |
 | [202 More Sound Effects](https://opengameart.org/content/202-more-sound-effects) | OwlishMedia | 가방, 카메라 |
-| [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | 셔터, 도장, 종이 |
+| [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | 셔터, 도장, 종이, 부리로 씨를 뽑거나 비늘을 벌리는 소리 |
 | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | rubberduck | 물 |
 | [42 Snow and Gravel Footsteps](https://opengameart.org/content/42-snow-and-gravel-footsteps) | Corsica_S | 발소리, 땅에 앉는 소리 |
 | [Bicycle Sounds](https://opengameart.org/content/bicycle-sounds) | AntumDeluge | 자전거 |
@@ -32,4 +32,4 @@
 | [HyalessaFuscata KR (참매미)](https://commons.wikimedia.org/wiki/File:HyalessaFuscata_KR.flac) | 金旻秀 (kim.min.su) | 여름 매미 |
 | [20 Rustles of dry leaves](https://opengameart.org/content/20-rustles-dry-leaves) | qubodup | 마른 잎, 씨앗과 도토리 |
 | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | 나무 계단, 잔가지, 솔방울, 가시 |
-| [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds | 하천 공원으로 가는 발소리 |
+| [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds | 하천 공원으로 가는 발소리, 부리가 돌 틈과 흙과 얕은 물에 닿는 소리 |

@@ -295,6 +295,48 @@
    "status": "Summer visitor",
    "note": "(many also pass through in spring and autumn)",
    "desc": "The male is blue-grey with a white belly and orange flanks, while the female has a brown back. It builds its nest in oaks and other tall trees, and its song is heard most often in early May."
+  },
+  "troglodytes_troglodytes": {
+   "length": "c. 10 cm",
+   "status": "Resident",
+   "note": "(many also arrive for the winter)",
+   "desc": "A small, plump, dark brown bird with fine black bars, which often holds its short tail upright. The male builds several nests and sings to attract a mate, and the female chooses one of them to lay in."
+  },
+  "regulus_regulus": {
+   "length": "9 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "A yellow stripe edged with black runs along its crown, and the male has orange feathers hidden in the middle of it. It is the smallest bird in Europe, and weighs only about 6 grams."
+  },
+  "periparus_ater": {
+   "length": "c. 11 cm",
+   "status": "Resident",
+   "note": "(many also arrive for the winter)",
+   "desc": "It has a black head and white cheeks like the Cinereous Tit, but no stripe down its belly, and a short crest points backwards. It prefers mountain forests, and in winter comes down to lower hills for insects and pine seeds."
+  },
+  "chloris_sinica": {
+   "length": "14 cm",
+   "status": "Resident",
+   "note": "(many also arrive for the winter)",
+   "desc": "Olive and brown, with a stout pink bill and a yellow band on each black wing. It brings food to its chicks in its crop, and in a Japanese study made only about eleven trips a day, far fewer than birds that carry insects."
+  },
+  "spinus_spinus": {
+   "length": "12.5 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "The male has a black cap and chin and a yellow face and breast, while the female is duller and more streaked. It wanders far in search of good crops of tree seeds, and winter numbers vary greatly from year to year."
+  },
+  "motacilla_grandis": {
+   "length": "21 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "Its face is black down to the cheeks, with a white forehead and brow, and the folded wing shows a broad white patch. It lives all year round on sandy and stony rivers, and breeds only in Japan and Korea."
+  },
+  "spodiopsar_cineraceus": {
+   "length": "c. 24 cm",
+   "status": "Summer visitor",
+   "note": "(some flocks also winter here)",
+   "desc": "It has a black head with white cheeks, and an orange bill and legs. It nests in gaps in roofs and stone walls as well as in tree holes, and outside the breeding season hundreds may gather to roost."
   }
  }
 }

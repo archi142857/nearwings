@@ -16,7 +16,7 @@ func _perches(place: String, set_name: String) -> Perches:
 
 func test_species_ids_and_sprites() -> void:
 	var db := _db()
-	eq(db.list.size(), 49, "49종")
+	eq(db.list.size(), 56, "56종")
 	var re := RegEx.create_from_string("^[a-z]+_[a-z]+$")
 	for sp in db.list:
 		var id: String = sp["id"]
@@ -159,6 +159,16 @@ func test_three_sets_exist_with_right_shapes() -> void:
 						var cfg := ConfigFile.new()
 						cfg.load("%s/%s%s.png.import" % [dir, file, palette])
 						eq(cfg.get_value("params", "compress/mode", -1), 1, "%s: %s%s은 손실 압축" % [what, file, palette])
+
+
+## 수채 도판은 손실 압축으로 넣는다 (tools/life_import.py). 0.3.4에서 여섯 장이 무손실로 들어가 앱이 5MB 커졌다.
+func test_plates_are_lossy() -> void:
+	var files := Array(DirAccess.get_files_at("res://assets/plates")).filter(func(f: String) -> bool: return f.ends_with(".webp.import"))
+	check(files.size() >= 45, "도판 %d장" % files.size())
+	for f: String in files:
+		var cfg := ConfigFile.new()
+		cfg.load("res://assets/plates/" + f)
+		eq(cfg.get_value("params", "compress/mode", -1), 1, f + ": 손실 압축")
 
 
 func test_every_species_has_a_perch_kind_in_each_set() -> void:

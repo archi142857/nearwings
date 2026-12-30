@@ -35,11 +35,15 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))   # -I 로 돌리면 이 폴더가 빠진다
+from bake_palettes import lossy
+
 DATA = ROOT / "game" / "data"
 BIRDS = ROOT / "game" / "assets" / "birds"
 PLATES = ROOT / "game" / "assets" / "plates"
 FIELD = ROOT / "game" / "assets" / "ui" / "field"
 HABITATS = ROOT / "game" / "assets" / "habitats"
+PLATE_QUALITY = 0.75   # 도판을 앱에 넣을 때의 손실 압축 품질. 무손실이면 앱에 한 장 0.9MB가 들고, 이러면 0.15MB다
 HOME = "urban_river_park"
 PLACES = {"공원": HOME, HOME: HOME, "mountain_forest": "mountain_forest"}   # 받는 폴더 이름 → 장소 (core/places.gd)
 
@@ -96,6 +100,13 @@ ACTS = {
     "ninox_japonica": ("look", "wing", ["branch"], {"flap_hz": 5.5, "silent": True}),
     "phylloscopus_inornatus": ("flick", "glean", ["branch"], {}),
     "turdus_hortulorum": ("pause", "bundle", ["ground"], {"flap_hz": 9}),
+    "troglodytes_troglodytes": ("perk", "nook", ["rock", "ground"], {"flap_hz": 9}),
+    "regulus_regulus": ("flutter", "crown", ["branch", "bush"], {}),
+    "periparus_ater": ("crest", "cone", ["branch"], {}),
+    "chloris_sinica": ("sing", "dandelion", ["grass"], {}),
+    "spinus_spinus": ("threat", "alder", ["branch"], {}),
+    "motacilla_grandis": ("wag", "dip", ["shallow"], {}),
+    "spodiopsar_cineraceus": ("wipe", "probe", ["ground", "grass"], {"flap_hz": 9}),
 }
 POSES = ("", "_fly1", "_fly2", "_swim")
 
@@ -240,14 +251,6 @@ def species_line(sp: dict) -> str:
     return "  " + json.dumps(sp, ensure_ascii=False)
 
 
-def lossy(imp: Path) -> None:
-    """도판은 손실 압축(WebP 0.75)으로 가져온다. 그냥 두면 무손실이라 APK에 한 장 0.9MB가 든다(손실은 0.15MB)."""
-    if imp.exists():   # 처음 넣는 도판은 Godot가 이 파일을 만든 뒤에 한 번 더 돌린다
-        s = imp.read_text(encoding="utf-8")
-        s = re.sub(r"compress/mode=\d", "compress/mode=1", s)
-        imp.write_text(re.sub(r"compress/lossy_quality=[\d.]+", "compress/lossy_quality=0.75", s), encoding="utf-8", newline="\n")
-
-
 def main() -> None:
     src = Path(sys.argv[1])
     art = src / "그림" / "birds"
@@ -306,7 +309,7 @@ def main() -> None:
         plate = src / "그림" / "plates" / f"{sp}.webp"
         if plate.exists():
             shutil.copyfile(plate, PLATES / plate.name)
-            lossy(PLATES / f"{plate.name}.import")
+            lossy(PLATES / plate.name, PLATE_QUALITY)
 
     head = json.dumps(species["note"], ensure_ascii=False)
     rows = ",\n".join(species_line(s) for s in species["species"])

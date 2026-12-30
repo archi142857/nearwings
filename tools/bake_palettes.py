@@ -73,13 +73,18 @@ def save(rgb: np.ndarray, path: Path) -> None:
     Image.fromarray(rgb).save(path, optimize=True)
 
 
-def save_blur(rgb: np.ndarray, path: Path) -> None:
-    save(rgb, path)
-    f = path.with_name(path.name + ".import")   # Godot가 가져올 때의 설정. 없으면 여기 적은 것만 따르고 나머지는 Godot가 채운다
+def lossy(path: Path, quality: float) -> None:
+    """그림을 앱에 손실 압축(WebP)으로 넣게 한다: Godot가 가져올 때의 설정(.import)에 적는다. 그 파일이 아직 없으면 여기 적은 것만 따르고 나머지는 Godot가 채운다."""
+    f = path.with_name(path.name + ".import")
     was = f.read_text(encoding="utf-8") if f.exists() else '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=0\ncompress/lossy_quality=0.7\n'
-    now = re.sub(r"compress/mode=\d", "compress/mode=1", re.sub(r"compress/lossy_quality=[\d.]+", f"compress/lossy_quality={BLUR_QUALITY}", was))
+    now = re.sub(r"compress/mode=\d", "compress/mode=1", re.sub(r"compress/lossy_quality=[\d.]+", f"compress/lossy_quality={quality}", was))
     if now != was or not f.exists():
         f.write_text(now, encoding="utf-8", newline="\n")
+
+
+def save_blur(rgb: np.ndarray, path: Path) -> None:
+    save(rgb, path)
+    lossy(path, BLUR_QUALITY)
 
 
 def bake(habitat: Path) -> None:

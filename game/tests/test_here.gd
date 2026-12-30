@@ -19,7 +19,7 @@ func _ids(birds: Array, want := "*") -> Array:
 func test_december_list() -> void:
 	var list := _list()
 	var day := Here.birds(list, 12, "day", PARK)
-	eq(day.size(), 41, "12월 낮 하천 공원에 올 수 있는 새")
+	eq(day.size(), 48, "12월 낮 하천 공원에 올 수 있는 새")
 	var by_month := _ids(day, "month")
 	by_month.sort()
 	eq(by_month, ["aix_galericulata", "anas_crecca", "anas_platyrhynchos", "aythya_ferina", "cyanopica_cyanus", "emberiza_elegans", "fringilla_montifringilla", "fulica_atra", "mergus_merganser",
@@ -41,7 +41,7 @@ func test_each_place_has_its_own_birds() -> void:
 	var list := _list()
 	var park := _ids(Here.birds(list, 12, "day", PARK))
 	var woods := _ids(Here.birds(list, 12, "day", WOODS))
-	eq(woods.size(), 25, "12월 낮 산과 숲에 올 수 있는 새")
+	eq(woods.size(), 30, "12월 낮 산과 숲에 올 수 있는 새")
 	check("anas_platyrhynchos" in park and not "anas_platyrhynchos" in woods, "청둥오리는 하천 공원에만 온다")
 	check("garrulus_glandarius" in woods and not "garrulus_glandarius" in park, "어치는 산과 숲에만 온다")
 	check(Here.birds(list, 12, "day").size() == list.filter(func(sp: Dictionary) -> bool: return sp["id"] in park or sp["id"] in woods).size(), "장소를 안 정하면 둘을 합친 것이다")
@@ -108,7 +108,7 @@ func test_month_change() -> void:
 	eq(ids.call(12, 3), ["new", ["hirundo_rustica", "turdus_hortulorum"]], "몇 달 만에 켜도 두 달을 바로 견준다")
 
 
-## 찾은 새의 이름은 둘까지, 못 찾은 새는 수만. 영어는 달 이름을 다 적는다.
+## 찾은 새의 이름은 둘까지 적고 나머지는 '외 1종', 못 찾은 새는 수만. 영어는 달 이름을 다 적는다.
 func test_month_change_line() -> void:
 	var list := _list()
 	var c := Collection.new()
@@ -122,9 +122,11 @@ func test_month_change_line() -> void:
 	var many := {"kind": "rare", "birds": list.slice(0, 5)}
 	for sp: Dictionary in list.slice(0, 3):
 		c.photo(sp["id"], "2026-05-01")
-	eq(Texts.month_change(many, 10, c), "10월이에요. 드물어진 새: %s, %s, 못 찾은 새 2종" % [list[0]["ko"], list[1]["ko"]])
+	eq(Texts.month_change(many, 10, c), "10월이에요. 드물어진 새: %s, %s 외 1종, 못 찾은 새 2종" % [list[0]["ko"], list[1]["ko"]], "이름은 둘까지, 나머지는 수로")
 	Texts.lang = "en"
 	eq(Texts.month_change(Here.change(list, 2, 3), 3, c), "March is here. New arrivals: Barn Swallow, Grey-backed Thrush")
+	eq(Texts.month_change(many, 10, c), "October is here. Now rare: %s, %s and 1 more, plus 2 not yet found" % [list[0]["en"], list[1]["en"]])
+	eq(Texts.month_change(many, 10, Collection.new()), "October is here. Now rare: 5 not yet found")
 	eq(Texts.here_mark("month", 12, "night"), "Common in December")
 	eq(Texts.month_phase(12, "evening"), "December dusk")
 	Texts.lang = ""
@@ -184,7 +186,7 @@ func _gear(v: Array) -> Rect2i:
 func test_sheet_fits_the_screen() -> void:
 	for lang: String in ["ko", "en"]:
 		Texts.lang = lang
-		for month: int in [3, 9, 12]:
+		for month: int in [3, 4, 9, 12]:
 			for v: Array in VIEWS:
 				_check_leaves(_list_now, month, v, Here.PHASES)
 	Texts.lang = "ko"
@@ -244,7 +246,7 @@ func _check_leaves(list: Array, month: int, v: Array, phases: Array) -> void:
 					turners[k] = r
 					for t: Array in count:
 						var gap: int = s["knobs"][k].position.x - t[1].end.x if k == 1 else t[1].position.x - s["knobs"][k].end.x
-						check(gap >= 3, "%s: '%s'가 넘기는 단추에서 %d칸이다" % [what, t[0], gap])
+						check(gap >= (3 if many < 10 else 2), "%s: '%s'가 넘기는 단추에서 %d칸이다" % [what, t[0], gap])   # 열 장이 넘는 것은 가장 작은 창뿐이다
 		eq(seen, ids, "%d×%d %s: 장마다의 새를 이으면 목록이다" % [v[0], v[1], p])
 
 

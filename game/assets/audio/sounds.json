@@ -1,5 +1,5 @@
 {
- "version": "2026-12-31 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱)",
+ "version": "2026-12-31 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -2817,6 +2817,221 @@
    "added": "봄 새 일곱"
   },
   {
+   "id": "act_nook",
+   "files": [
+    "sfx/act_nook_01.wav",
+    "sfx/act_nook_02.wav",
+    "sfx/act_nook_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.004,
+    0.003,
+    0.004
+   ],
+   "when": "틈새 뒤지기(굴뚝새)",
+   "sync": "머리를 돌 틈에 넣은 그림마다. 0초부터 0.5초까지 부리가 돌에 서너 번 닿는다",
+   "source": [
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.61,
+    0.615,
+    0.592
+   ],
+   "added": "겨울 새 셋째 일곱"
+  },
+  {
+   "id": "act_flutter",
+   "files": [
+    "sfx/act_flutter_01.wav",
+    "sfx/act_flutter_02.wav",
+    "sfx/act_flutter_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.642,
+    0.358,
+    0.5
+   ],
+   "when": "제자리 날기(상모솔새)",
+   "sync": "날개를 든 첫 그림이 나올 때 한 바퀴에 한 번. 그림 두 장이 0.07초마다 바뀌는 0.91초에 맞췄고, 날개는 1초에 21번 친다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.939,
+    0.938,
+    0.939
+   ],
+   "added": "겨울 새 셋째 일곱"
+  },
+  {
+   "id": "act_cone",
+   "files": [
+    "sfx/act_cone_01.wav",
+    "sfx/act_cone_02.wav",
+    "sfx/act_cone_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.014,
+    0.009,
+    0.006
+   ],
+   "when": "솔방울 씨 빼먹기(진박새)",
+   "sync": "부리를 솔방울에 넣은 그림마다. 0.19~0.21초에 벌어졌던 비늘이 되돌아온다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.297,
+    0.303,
+    0.299
+   ],
+   "added": "겨울 새 셋째 일곱"
+  },
+  {
+   "id": "act_pluck",
+   "files": [
+    "sfx/act_pluck_01.wav",
+    "sfx/act_pluck_02.wav",
+    "sfx/act_pluck_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.178,
+    0.143,
+    0.184
+   ],
+   "when": "민들레 씨 먹기(방울새): 씨 뽑기",
+   "sync": "부리를 송이에 넣은 그림마다. 두 번 당기고 0.21~0.23초에 뽑힌다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.307,
+    0.312,
+    0.328
+   ],
+   "added": "겨울 새 셋째 일곱"
+  },
+  {
+   "id": "act_alder",
+   "files": [
+    "sfx/act_alder_01.wav",
+    "sfx/act_alder_02.wav",
+    "sfx/act_alder_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.004,
+    0.003,
+    0.004
+   ],
+   "when": "거꾸로 매달려 먹기(검은머리방울새): 오리나무 열매의 비늘 벌리기",
+   "sync": "부리를 열매에 댄 그림마다. 0.08~0.24초에는 흔들린 열매들이 서로 부딪힌다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.276,
+    0.264,
+    0.285
+   ],
+   "added": "겨울 새 셋째 일곱"
+  },
+  {
+   "id": "act_dab",
+   "files": [
+    "sfx/act_dab_01.wav",
+    "sfx/act_dab_02.wav",
+    "sfx/act_dab_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.004,
+    0.005,
+    0.004
+   ],
+   "when": "물속 벌레 집기(검은등할미새)",
+   "sync": "부리를 얕은 물에 넣은 그림마다. 0.38~0.41초, 곧 고개를 든 뒤에 물방울이 하나 떨어진다",
+   "source": [
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.435,
+    0.45,
+    0.465
+   ],
+   "added": "겨울 새 셋째 일곱"
+  },
+  {
+   "id": "act_probe",
+   "files": [
+    "sfx/act_probe_01.wav",
+    "sfx/act_probe_02.wav",
+    "sfx/act_probe_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.009,
+    0.01,
+    0.008
+   ],
+   "when": "흙 속 뒤지기(찌르레기)",
+   "sync": "부리를 흙에 꽂은 그림마다. 0초에 꽂고 0.16초와 0.3초쯤에 더 헤집는다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.455,
+    0.457,
+    0.454
+   ],
+   "added": "겨울 새 셋째 일곱"
+  },
+  {
    "id": "sfx_star_1",
    "files": [
     "sfx/sfx_star_1.wav"
@@ -3763,6 +3978,55 @@
     "act_rummage",
     1,
     "each"
+   ],
+   "nook": [
+    "act_nook",
+    2,
+    "each"
+   ],
+   "flutter": [
+    "act_flutter",
+    1,
+    "loop"
+   ],
+   "cone": [
+    "act_cone",
+    1,
+    "each"
+   ],
+   "dip": [
+    "act_dab",
+    1,
+    "each"
+   ],
+   "probe": [
+    "act_probe",
+    1,
+    "each"
+   ],
+   "dandelion": [
+    [
+     "act_pluck",
+     1,
+     "each"
+    ],
+    [
+     "act_seed",
+     2,
+     "each"
+    ]
+   ],
+   "alder": [
+    [
+     "act_alder",
+     1,
+     "each"
+    ],
+    [
+     "act_seed",
+     2,
+     "each"
+    ]
    ]
   },
   "flush": {

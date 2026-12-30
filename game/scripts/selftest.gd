@@ -1599,7 +1599,7 @@ func _ads(vs: Vector2) -> void:
 	await _open_bag(vs)
 	await open_dex.call()
 	_check(dex.is_open() and not ads.has_banner(vs), "광고: 도감을 펼칠 때 배너가 아직 안 왔다 %s" % str(ads.calls))
-	_check(ads.started and ads.calls.is_empty(), "광고: 손을 대고 있던 바로 뒤에는 켜지 않고 기다린다 %s" % str(ads.calls))
+	_check(ads.started and (ads.calls.is_empty() or ads.quiet >= Ads.QUIET_SEC), "광고: 손을 대고 있던 바로 뒤에는 켜지 않고 기다린다 %s" % str(ads.calls))   # 컴퓨터가 바쁘면 가방을 펼치는 사이에 이미 켜져 있다
 	await _until(func() -> bool: return ads.has_banner(vs) and ads.has_reward(), 8.0)
 	_check(ads.calls.has("rules") and ads.calls.find("rules") < mini(ads.calls.find("banner"), ads.calls.find("reward")), "광고: 등급은 첫 광고를 부르기 전에 넣는다 %s" % str(ads.calls))
 	await _frames(3)
@@ -1636,14 +1636,17 @@ func _ads(vs: Vector2) -> void:
 	var id: String = dex.page_sp["id"]
 	var found := c.found_count()
 	ads.skip = true
+	ads.hold = true
 	await _click(_on_page("watch"))
 	_check(ads.full.visible and AudioServer.is_bus_mute(0), "광고: 단추를 누르면 광고가 뜨고, 그동안 게임 소리가 없다")
+	ads.hold = false
 	await _until(func() -> bool: return dex.watching == "", 5.0)
 	_check(not AudioServer.is_bus_mute(0) and not c.has_peeked(id) and dex.page.has("watch"), "광고: 중간에 닫으면 색을 주지 않고 단추는 그대로다")
 	ads.skip = false
 	dex.page_box.custom_minimum_size.y += dex.page_scroll.size.y   # 낮은 창에서처럼 쪽을 조금 내린 채로 누른다
 	await _frames(2)
 	dex.page_scroll.scroll_vertical = 6 * dex.u
+	ads.hold = true
 	await _click(_on_page("watch"))   # 다음 것을 아직 받는 중이면 조금 기다렸다가 띄운다
 	await _until(func() -> bool: return ads.full.visible, 3.0)
 	var lowered: bool = dex.page_scroll.scroll_vertical > 0
@@ -1652,6 +1655,7 @@ func _ads(vs: Vector2) -> void:
 		main.propagate_notification(what)
 	OS.set_environment(main.sound.OTHERS, "")
 	_check(ads.full.visible and not main.sound.others, "광고: 닫고 돌아올 때 나는 소리를 다른 앱의 음악으로 알지 않는다")
+	ads.hold = false
 	await _until(func() -> bool: return is_instance_valid(dex.unveil), 5.0)
 	_check(c.has_peeked(id) and is_instance_valid(dex.unveil) and not dex.page.has("watch"), "광고: 끝까지 보면 단추가 없어지고 색이 퍼진다")
 	_check(lowered and dex.page_scroll.scroll_vertical == 0, "광고: 내려 둔 쪽은 맨 위로 올라와 색이 퍼지는 그림이 보인다")

@@ -479,32 +479,16 @@ func refresh() -> void:
 	_measure()
 	var vs: Vector2 = main.view_px
 	var cells := _cells()
-	# 위 띠: 돌아가기, 제목, 찾은 수 · 완성 수
+	# 위 띠
 	var W := cells.x
 	var ps := PixelArt.pages(W)
 	var M := ps[0].x
-	var img := Image.create_empty(W + 1, 35, false, Image.FORMAT_RGBA8)   # 한 칸 더: 폭이 칸으로 나누어떨어지지 않아도 화면 끝까지 이어진다
-	img.fill(PixelArt.COL["paper_lo"])
-	img.fill_rect(Rect2i(0, 34, W + 1, 1), PixelArt.COL["crease"])
-	var back := PixelArt.back_tag(img, Vector2i(M, 8), Texts.get_text("back_bag"))
-	var title := PixelArt.text("b11", String(Texts.get_text("dex")), PixelArt.COL["ink"])
-	PixelArt.put_text(img, title, back.end.x + 8, 12)
-	var x_end := ps[-1].x + ps[-1].y
-	var x := x_end
-	var stars := collection.total_stars()
-	if stars > 0:   # 받은 별
-		var st := PixelArt.text("g9", str(stars), PixelArt.COL["ink"])
-		x -= int(st["w"])
-		PixelArt.put_text(img, st, x, 13)
-		x -= 14
-		PixelArt.put(img, FieldArt.star(true), Vector2i(x, 12))
-		x -= 10
-	var ct := PixelArt.text("g9", "%d / %d" % [collection.found_count(), db.list.size()], PixelArt.COL["ink_soft"])
-	PixelArt.put_text(img, ct, x - int(ct["w"]), 13)
-	_show(band, img)
+	var head := DexPages.list_band(W, collection.found_count(), db.list.size(), collection.total_stars())
+	var back: Rect2i = head["back"]
+	_show(band, head["img"])
 	band.position = Vector2(0, top) * u
 	band_back = Rect2(Vector2(back.position + Vector2i(0, top)) * u, Vector2(back.size) * u)
-	var inner := x_end - M
+	var inner := ps[-1].x + ps[-1].y - M
 	if tab == "goals" and collection.goals_new:
 		collection.goals_new = false
 		collection.save()

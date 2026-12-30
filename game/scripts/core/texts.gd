@@ -150,6 +150,7 @@ const T := {
 	"month_new": ["%s이에요. 새로 오는 새: %s", "%s is here. New arrivals: %s"],
 	"month_common": ["%s이에요. 자주 보이는 새: %s", "%s is here. Now common: %s"],
 	"month_rare": ["%s이에요. 드물어진 새: %s", "%s is here. Now rare: %s"],
+	"month_more": ["%s 외 %d종", "%s and %d more"],
 	"month_unknown": ["못 찾은 새 %d종", "%d not yet found"],
 }
 const T_IOS := {   # 아이폰에서만 다르게 적는 글: 거기서는 사진첩 앱의 이름이 Photos다
@@ -190,7 +191,7 @@ const STICKERS := {
 	"camera": ["세 종 네 모습", "All moments × 3"], "film": ["열 종 네 모습", "All moments × 10"],
 	"snow": ["겨울 서른 종", "30 winter birds"], "blossom": ["봄 서른 종", "30 spring birds"],
 	"sun": ["여름 서른 종", "30 summer birds"], "maple": ["가을 서른 종", "30 autumn birds"],
-	"binoculars": ["30종 관찰", "30 birds seen"], "star": ["별 380개", "380 stars"], "bingo": ["빙고 백 줄", "100 bingo lines"],
+	"binoculars": ["30종 관찰", "30 birds seen"], "star": ["별 400개", "400 stars"], "bingo": ["빙고 백 줄", "100 bingo lines"],
 	"wing": ["모든 새", "Every bird"],
 }
 const COVERS := {
@@ -386,15 +387,16 @@ static func here_mark(mark: String, m: int, p: String) -> String:
 	return ""
 
 
-## 달이 바뀐 뒤의 알림 (Here.change): '3월이에요. 새로 오는 새: 제비'. 찾은 새의 이름을 둘까지 적고 못 찾은 새는 수만 적는다. 달라진 새가 없으면 "".
+## 달이 바뀐 뒤의 알림 (Here.change): '3월이에요. 새로 오는 새: 제비'. 찾은 새는 이름을 둘까지 적고 나머지를 '외 3종'으로 붙인다(둘만 적고 끝내면 둘만 온 것처럼 읽힌다). 못 찾은 새는 수만 적는다. 달라진 새가 없으면 "".
 static func month_change(change: Dictionary, m: int, c: Collection) -> String:
 	if change.is_empty():
 		return ""
 	var who: Array = change["birds"].filter(func(sp: Dictionary) -> bool: return c.is_found(sp["id"])).map(Texts.name)
 	var unknown: int = change["birds"].size() - who.size()
-	who = who.slice(0, 2)
-	if unknown > 0:
-		who.append(fmt("month_unknown", unknown))
+	if who.size() > 2:
+		who = [fmt("month_more", [", ".join(who.slice(0, 2)), who.size() - 2])]
+	if unknown > 0:   # 영어는 'plus'가 없으면 앞의 새 가운데 몇을 못 찾았다는 말로도 읽힌다
+		who.append(("" if ko() or who.is_empty() else "plus ") + fmt("month_unknown", unknown))
 	return fmt("month_" + change["kind"], [month_name(m), ", ".join(who)])
 
 

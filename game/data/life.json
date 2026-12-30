@@ -2964,6 +2964,401 @@
     }
    ],
    "alone": [4, 5, 6, 7]
+  },
+  "troglodytes_troglodytes": {
+   "months": {
+    "urban_river_park": [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+    "mountain_forest": [3, 3, 3, 2, 2, 1, 1, 1, 1, 2, 3, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.35,
+   "mark": {
+    "ko": "치켜든 짧은 꼬리, 통통한 몸",
+    "en": "Short raised tail, plump body"
+   },
+   "hint": {
+    "ko": "바위와 덤불 사이를 생쥐처럼 드나드는 아주 작은 갈색 새다. 짧은 꼬리를 위로 세우고, 겨울에 더 자주 보인다.",
+    "en": "A tiny brown bird that slips in and out among rocks and bushes like a mouse. It holds its short tail upright, and is seen most in winter."
+   },
+   "acts": [
+    {
+     "id": "perk",
+     "slot": "common",
+     "on": [],
+     "feet": [9, 17],
+     "seq": [[1, 260], [2, 140], [1, 200], [2, 140], [1, 700], [0, 600]],
+     "name": {
+      "ko": "꼬리 세우기",
+      "en": "Perking up its tail"
+     },
+     "desc": {
+      "ko": "조금 흥분하면 꼬리를 세우고, 더 흥분하면 절하듯 몸을 굽힌다. 달리기에서 멧돼지를 타고 독수리를 이겨 새들의 왕이 됐다는 옛이야기가 있다.",
+      "en": "It lifts its tail when mildly excited, and bows too when more excited. In a Korean tale it beat the eagle in a race by riding a boar, and became king of the birds."
+     }
+    },
+    {
+     "id": "nook",
+     "slot": "special",
+     "on": [
+      "rock",
+      "ground"
+     ],
+     "feet": [27, 15],
+     "seq": [[1, 500], [2, 900], [1, 350], [2, 700], [1, 900]],
+     "name": {
+      "ko": "틈새 뒤지기",
+      "en": "Searching crevices"
+     },
+     "desc": {
+      "ko": "바위나 돌담의 틈, 쓰러진 통나무 사이를 파고들어 벌레와 거미를 찾는다. 유럽에서는 몹시 추운 밤에 스무 마리까지 옛 둥지에 모여 자기도 한다.",
+      "en": "It squeezes into gaps in rocks, old walls and fallen logs to find insects and spiders. In Europe, up to twenty may crowd into one old nest on a freezing night."
+     }
+    }
+   ],
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  },
+  "regulus_regulus": {
+   "months": {
+    "urban_river_park": [1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    "mountain_forest": [3, 3, 3, 1, 0, 0, 0, 0, 0, 2, 3, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.15,
+   "mark": {
+    "ko": "정수리의 노란 줄",
+    "en": "Yellow stripe on the crown"
+   },
+   "hint": {
+    "ko": "겨울에 소나무 가지 끝에 잠깐씩 떠서 벌레를 잡는 아주 작은 새다. 정수리에 노란 줄이 있고 사람을 잘 피하지 않는다.",
+    "en": "A tiny winter bird that hovers at the tips of pine twigs to pick off insects. It has a yellow crown stripe, and lets people come close."
+   },
+   "acts": [
+    {
+     "id": "flutter",
+     "slot": "common",
+     "on": [],
+     "feet": [16, 26],
+     "seq": [[1, 70, 2], [2, 70, 4], [1, 70, 5], [2, 70, 5], [1, 70, 5], [2, 70, 5], [1, 70, 5], [2, 70, 5], [1, 70, 5], [2, 70, 5], [1, 70, 5], [2, 70, 5], [1, 70, 2], [0, 1100]],
+     "name": {
+      "ko": "제자리 날기",
+      "en": "Hovering at a twig"
+     },
+     "desc": {
+      "ko": "가지 끝에 잠깐 떠서 벌레와 거미를 집어 먹는다. 유럽에서 살펴보니 낮에 하는 일의 90%가 먹이 찾기였고, 하루에 제 몸무게만큼은 먹었다.",
+      "en": "It hovers briefly at a twig tip to pick off insects and spiders. In Europe it was found to spend 90 per cent of the day feeding, and to eat at least its own weight."
+     }
+    },
+    {
+     "id": "crown",
+     "slot": "special",
+     "on": [
+      "branch",
+      "bush"
+     ],
+     "feet": [10, 11],
+     "seq": [[1, 500], [2, 1300], [1, 200], [2, 900], [1, 300], [0, 800]],
+     "name": {
+      "ko": "정수리깃 펼치기",
+      "en": "Showing its crown"
+     },
+     "desc": {
+      "ko": "흥분하면 정수리깃을 벌려 세우는데, 수컷은 속에 있던 주황색이 드러난다. 학명은 '작은 왕'이라는 뜻으로, 이 깃이 왕관 같아서 붙었다고 한다.",
+      "en": "When excited it spreads the feathers on its crown, and the male's hidden orange shows. Its scientific name means 'little king', after this golden crown."
+     }
+    }
+   ]
+  },
+  "periparus_ater": {
+   "months": {
+    "urban_river_park": [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+    "mountain_forest": [4, 4, 4, 4, 3, 2, 2, 3, 3, 3, 3, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.2,
+   "mark": {
+    "ko": "뒤로 뾰족한 머리깃, 흰 뺨",
+    "en": "Pointed crest, white cheeks"
+   },
+   "hint": {
+    "ko": "소나무 숲에서 솔방울에 부리를 넣어 씨를 빼먹는 아주 작은 새다. 머리가 검고 뺨이 희며, 짧은 머리깃이 뾰족하다.",
+    "en": "A tiny bird of pine woods that pulls seeds out of cones. Its head is black with white cheeks, and a short crest sticks up at the back."
+   },
+   "acts": [
+    {
+     "id": "crest",
+     "slot": "common",
+     "on": [],
+     "feet": [10, 13],
+     "seq": [[1, 160], [2, 900], [1, 160], [0, 320], [1, 140], [2, 600], [1, 160]],
+     "name": {
+      "ko": "머리깃 세우기",
+      "en": "Raising its crest"
+     },
+     "desc": {
+      "ko": "정수리의 깃을 짧은 뿔처럼 뾰족하게 세울 때가 있다. 암컷은 이 깃이 수컷보다 조금 짧고, 턱 밑의 검은 무늬도 좁다.",
+      "en": "Now and then it raises the feathers on its crown into a short point. The female's are slightly shorter than the male's, and her black bib is narrower too."
+     }
+    },
+    {
+     "id": "cone",
+     "slot": "special",
+     "on": [
+      "branch"
+     ],
+     "feet": [28, 18],
+     "seq": [[1, 300], [2, 200], [1, 260], [2, 900], [1, 300], [2, 1200]],
+     "name": {
+      "ko": "솔방울 씨 빼먹기",
+      "en": "Eating pine seeds"
+     },
+     "desc": {
+      "ko": "벌어진 솔방울의 비늘 사이에 부리를 넣어 씨를 빼먹는다. 솔방울은 마르면 벌어지고, 비에 젖으면 다시 오므라든다.",
+      "en": "It pushes its bill between the scales of an open pine cone and pulls out the seeds. Cones open as they dry, and close again when they get wet in the rain."
+     },
+     "when": [10, 11, 12, 1, 2, 3]
+    }
+   ]
+  },
+  "chloris_sinica": {
+   "months": {
+    "urban_river_park": [2, 2, 3, 3, 3, 2, 2, 1, 1, 2, 2, 2],
+    "mountain_forest": [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.4,
+   "mark": {
+    "ko": "날개의 노란 띠, 분홍 부리",
+    "en": "Yellow wing band, pink bill"
+   },
+   "hint": {
+    "ko": "봄 풀밭에서 민들레 씨를 뽑아 먹는 참새만 한 새다. 부리가 굵고 분홍색이며, 날개를 펴면 노란 띠가 넓게 보인다.",
+    "en": "A sparrow-sized bird that pulls seeds from dandelions in spring. It has a stout pink bill, and its open wing shows a broad yellow band."
+   },
+   "acts": [
+    {
+     "id": "sing",
+     "slot": "common",
+     "on": [],
+     "feet": [12, 16],
+     "seq": [[1, 90], [2, 70], [1, 90], [2, 70], [1, 90], [2, 70], [1, 90], [2, 70], [1, 420], [2, 1200]],
+     "name": {
+      "ko": "방울 소리로 울기",
+      "en": "Ringing like a bell"
+     },
+     "desc": {
+      "ko": "작은 방울이 구르는 듯한 소리로 울어서 이런 이름이 붙었다. 1934년에 이 새를 부르는 동요가 나왔고, 지금도 아이들이 배운다.",
+      "en": "Its Korean name, which means 'bell bird', comes from its ringing call. A children's song about it came out in 1934, and is still taught in schools."
+     }
+    },
+    {
+     "id": "dandelion",
+     "slot": "special",
+     "on": [
+      "grass"
+     ],
+     "feet": [33, 16],
+     "seq": [[1, 320], [2, 260], [1, 300], [2, 700], [1, 300], [2, 1200]],
+     "name": {
+      "ko": "민들레 씨 먹기",
+      "en": "Picking seed heads"
+     },
+     "desc": {
+      "ko": "반쯤 벌어진 민들레 송이에서 갓털 달린 씨를 뽑아 먹는다. 먹이의 57%가 풀씨이고, 곡식이 27%로 그다음이다.",
+      "en": "It pulls seeds with their white tufts from half-open dandelion heads. Weed seeds make up 57 per cent of its food, and grain comes next with 27 per cent."
+     },
+     "when": [4, 5]
+    }
+   ],
+   "alone": [4, 5, 6, 7]
+  },
+  "spinus_spinus": {
+   "months": {
+    "urban_river_park": [2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2],
+    "mountain_forest": [4, 4, 3, 2, 0, 0, 0, 0, 0, 2, 3, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.25,
+   "mark": {
+    "ko": "검은 이마, 노란 가슴(수컷)",
+    "en": "Black cap, yellow breast (male)"
+   },
+   "hint": {
+    "ko": "겨울에 오리나무 가지 끝에 거꾸로 매달려 열매의 씨를 빼먹는 작은 새다. 가슴이 노랗고, 날개에 넓은 노란 띠가 있다.",
+    "en": "A small winter bird that hangs head down from alder twigs to eat seeds. It has a yellow breast, and a broad yellow bar on each wing."
+   },
+   "acts": [
+    {
+     "id": "threat",
+     "slot": "common",
+     "on": [],
+     "feet": [15, 12],
+     "seq": [[1, 420], [2, 520], [1, 240], [2, 420], [0, 1100]],
+     "name": {
+      "ko": "부리 벌려 겁주기",
+      "en": "Open-billed threat"
+     },
+     "desc": {
+      "ko": "먹이 앞에 다른 새가 다가오면 목을 길게 빼고 부리를 벌린다. 스페인의 연구에서는 턱의 검은 무늬가 큰 수컷일수록 서열이 높았다.",
+      "en": "It stretches out its neck and opens its bill at birds that come near its food. In a Spanish study, males with a larger black bib ranked higher in the flock."
+     }
+    },
+    {
+     "id": "alder",
+     "slot": "special",
+     "on": [
+      "branch"
+     ],
+     "feet": [21, 0],
+     "seq": [[1, 300], [2, 300], [1, 260], [2, 700], [1, 300], [2, 1000]],
+     "name": {
+      "ko": "거꾸로 매달려 먹기",
+      "en": "Hanging on alders"
+     },
+     "desc": {
+      "ko": "오리나무 열매에 거꾸로 매달려 비늘 사이의 씨를 빼먹는다. 부리가 가늘면서도 단단해서 좁은 비늘 틈에 잘 들어간다.",
+      "en": "It hangs upside down from alder cones and picks the seeds from between the scales. Its bill is slender but strong, so it reaches into the narrow gaps."
+     },
+     "when": [11, 12, 1, 2, 3, 4]
+    }
+   ]
+  },
+  "motacilla_grandis": {
+   "months": {
+    "urban_river_park": [2, 3, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.4,
+   "mark": {
+    "ko": "검은 얼굴에 흰 눈썹선",
+    "en": "Black face with a white brow"
+   },
+   "hint": {
+    "ko": "돌이 많은 물가를 걸으며 물속 벌레를 집어 먹는 날씬한 새다. 얼굴이 까만데 눈썹선은 희고, 긴 꼬리를 자주 까딱인다.",
+    "en": "A slim bird that walks stony shores, picking insects out of the shallows. It has a black face with a white brow, and bobs its long tail."
+   },
+   "acts": [
+    {
+     "id": "wag",
+     "slot": "common",
+     "on": [],
+     "feet": [12, 20],
+     "seq": [[1, 110], [2, 130], [1, 110], [2, 130], [1, 110], [2, 130], [1, 110], [2, 130], [0, 700]],
+     "name": {
+      "ko": "꼬리 까딱이기",
+      "en": "Wagging its tail"
+     },
+     "desc": {
+      "ko": "서 있을 때도 걸을 때도 긴 꼬리를 위아래로 까딱인다. 일본에서는 그 모습이 돌을 두드리는 것 같다고 할미새를 '돌 두드리기'라고도 부른다.",
+      "en": "It bobs its long tail up and down, whether standing or walking. It looks as if it is tapping stones, so one Japanese nickname for wagtails is 'stone tapper'."
+     }
+    },
+    {
+     "id": "dip",
+     "slot": "special",
+     "on": [
+      "shallow"
+     ],
+     "feet": [19, 20],
+     "seq": [[1, 360], [2, 700], [1, 300], [2, 1400]],
+     "name": {
+      "ko": "물속 벌레 집기",
+      "en": "Dipping for insects"
+     },
+     "desc": {
+      "ko": "얕은 물에 부리를 넣어 물속 벌레를 집어낸다. 물에 사는 벌레가 많아지는 이른 봄에 번식을 시작해, 3월 중순이면 알을 낳는다.",
+      "en": "It dips its bill into the shallows to pick out insects. It nests early, as water insects become plentiful, and may lay its first eggs in the middle of March."
+     }
+    }
+   ]
+  },
+  "spodiopsar_cineraceus": {
+   "months": {
+    "urban_river_park": [1, 1, 2, 3, 3, 3, 3, 2, 2, 2, 1, 1],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 0
+   },
+   "wary": 0.45,
+   "mark": {
+    "ko": "흰 뺨, 주황색 부리와 다리",
+    "en": "White cheeks, orange bill, legs"
+   },
+   "hint": {
+    "ko": "풀밭을 뚜벅뚜벅 걸으며 부리로 땅을 쑤시는 새다. 뺨이 희고 부리와 다리가 주황색이며, 봄과 초여름에 자주 보인다.",
+    "en": "A bird that walks on grass and probes the soil. It has pale cheeks, an orange bill and legs, and is commonest in spring and early summer."
+   },
+   "acts": [
+    {
+     "id": "wipe",
+     "slot": "common",
+     "on": [],
+     "feet": [21, 11],
+     "seq": [[1, 170], [2, 150], [1, 150], [2, 150], [1, 280], [0, 380]],
+     "name": {
+      "ko": "부리 닦기",
+      "en": "Wiping its bill"
+     },
+     "desc": {
+      "ko": "먹고 나면 부리 양옆을 번갈아 문지른다. 영국에서 친척인 흰점찌르레기로 실험해 보니, 끈적한 먹이를 먹은 뒤에 더 자주 닦았다.",
+      "en": "After feeding it rubs one side of its bill and then the other. In a British experiment, its relative the Common Starling did so more often after sticky food."
+     }
+    },
+    {
+     "id": "probe",
+     "slot": "special",
+     "on": [
+      "ground",
+      "grass"
+     ],
+     "feet": [18, 22],
+     "seq": [[2, 150], [0, 110], [2, 150], [0, 110], [1, 700], [0, 200], [1, 500], [0, 900]],
+     "step": 9,
+     "name": {
+      "ko": "흙 속 뒤지기",
+      "en": "Probing the soil"
+     },
+     "desc": {
+      "ko": "두 발을 번갈아 디디며 걷다가 부리를 흙에 꽂아 벌레를 찾는다. 감이나 포도도 먹지만, 설탕 성분을 좋아하지 않아 감귤은 거의 먹지 않는다.",
+      "en": "It walks along, pushing its bill into the soil for insects and worms. It likes grapes and persimmons too, but dislikes sucrose and hardly ever eats citrus fruit."
+     }
+    }
+   ],
+   "alone": [4, 5, 6, 7]
   }
  }
 }

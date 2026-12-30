@@ -15,6 +15,8 @@ var full: ColorRect
 var fails: PackedStringArray
 var calls: Array[String] = []   # 부른 차례 (시험용)
 var skip := false            # 다음 광고는 끝까지 안 보고 닫는다
+var quiet := 0.0             # 켤 때 손을 뗀 지 지난 시간 (시험용)
+var hold := false            # 시험이 보는 동안 광고를 닫지 않는다 (컴퓨터가 바쁘면 장면 몇 개 사이에 광고가 끝나 버린다)
 
 
 func _ready() -> void:
@@ -55,6 +57,7 @@ func _later(sec: float, then: Callable) -> void:
 
 
 func _sdk_start() -> void:
+	quiet = App.untouched()
 	calls.append("start")
 	_later(load_sec, _on_live)
 
@@ -99,6 +102,8 @@ func _sdk_show_reward() -> void:
 		return
 	full.visible = true
 	await get_tree().create_timer(WATCH_SEC).timeout
+	while hold:
+		await get_tree().process_frame
 	if not skip:
 		_on_earned(true)
 	await get_tree().create_timer(LOAD_SEC).timeout
