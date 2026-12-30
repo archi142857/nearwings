@@ -817,10 +817,17 @@ func _dive(id: String) -> void:
 	main._mark_birds()
 	_check("dive" in main.collection.tips or main.notice.has_tip("dive"), "처음 잠수하면 날아갔다고 하지 않고 잠수했다고 알린다")
 	var pics: Array = []
+	var big: Array = []
+	var one: Array[Bird] = [b]
 	for sec: float in [0.02, Bird.DIVE_SEC[0]]:
 		b._process(sec)
 		pics.append(b.sp["dive"]["tex"].find(b.sprite.texture))
+		var r := b.shot_rect()
+		var side := maxf(r.size.x, r.size.y) + 4.0
+		var g: Dictionary = main._grade_all(one, Rect2(r.get_center() - Vector2(side, side) * 0.5, Vector2(side, side)))["grades"][0]
+		big.append([g["hit"], g["center"], g["big"]])
 	_check(pics == [0, 1] and b.slot() == "perch", "%s: 잠수하는 그림 두 장이 차례로 보인다 %s" % [who, str(pics)])
+	_check(big == [[true, true, false], [true, true, false]], "%s: 잠수하는 순간은 찍히지만 '크게'는 받지 못한다 %s" % [who, str(big)])
 	var at := b.position
 	b._process(Bird.DIVE_SEC[1])
 	await _frames(2)

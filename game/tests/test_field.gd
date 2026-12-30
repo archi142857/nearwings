@@ -91,6 +91,8 @@ func test_grade_stars() -> void:
 	var sharp3 := Shot.grade(Rect2(108, 112, 26, 18), frame, true)
 	check(sharp3["hit"] and sharp3["stars"] == 3, "가운데에 크게, 초점까지: 별 셋 (%s)" % str(sharp3))
 	eq(Shot.grade(Rect2(108, 112, 26, 18), frame, false)["stars"], 2, "초점이 안 맞으면 별 둘")
+	var tail := Shot.grade(Rect2(108, 112, 26, 18), frame, true, false)
+	eq([tail["stars"], tail["big"], tail["hit"], tail["whole"]], [2, false, true, false], "물속으로 들어가느라 다 안 보이면 찍히기는 해도 '크게'는 아니다")
 	var small := Shot.grade(Rect2(115, 115, 12, 10), frame, true)
 	check(small["hit"] and not small["big"] and small["center"], "작게 찍히면 '크게'가 없다")
 	var side := Shot.grade(Rect2(115, 112, 27, 18), frame, true)

@@ -198,6 +198,7 @@ func test_sheet_fits_the_screen() -> void:
 
 ## 폰과 폴더블과 태블릿에서는 아무것도 빠지지 않는다: 하늘 그림, 제목 아래 줄, 표시 풀이, 모든 새. 좁은 화면에서도 글과 새는 다 보인다.
 ## 갈 곳이 둘이면 단추가 한 줄 늘어, 노치가 있는 폰과 태블릿에서는 시간대의 하늘 그림이 빠진다. 장소의 풍경과 글은 그대로다.
+## 폭이 1080화소인 폰은 높이(2340~2520)와 카메라 구멍의 자리가 기계마다 달라서 여럿을 다 본다.
 func test_common_screens_show_everything() -> void:
 	var list := _list()
 	for v: Array in [VIEWS[2], VIEWS[3], VIEWS[6]]:
@@ -208,12 +209,19 @@ func test_common_screens_show_everything() -> void:
 		for v: Array in [VIEWS[0], VIEWS[1], VIEWS[8], VIEWS[9], VIEWS[10]]:
 			var both := HereSheet.fit(list, month, Vector2i(v[0], v[1]), v[2], _bottom(v), _gear(v), Places.ORDER)
 			check(both["shape"]["view"] and both["shape"]["sub"] and both["shape"]["key"] != "" and both["cap"] >= both["most"] and both["side"] >= HereSheet.CELL_OK, "%d×%d, %d월, 장소 둘: %s" % [v[0], v[1], month, both])
+		for high: int in [585, 600, 606, 630]:
+			for top: int in [0, 15, 22, 29, 33, 40]:
+				var v := [270, high, top]
+				var phone := HereSheet.fit(list, month, Vector2i(270, high), top, _bottom(v), _gear(v), Places.ORDER)
+				check(phone["shape"]["view"] and phone["shape"]["sub"] and phone["shape"]["key"] != "" and phone["cap"] >= phone["most"] and phone["side"] >= HereSheet.CELL_TIGHT, "폰 270×%d (노치 %d), %d월: %s" % [high, top, month, phone])
 	for v: Array in [VIEWS[0], VIEWS[1], VIEWS[8], VIEWS[9], VIEWS[10], VIEWS[11]]:
 		var look := _look(list, 3, v)
 		check(look["shape"]["sky"] and look["shape"]["sub"] and look["shape"]["key"] == "g9" and look["cap"] >= look["most"] and look["side"] >= HereSheet.CELL_OK, "%d×%d: %s" % [v[0], v[1], look])
 	eq(HereSheet.fit(list, 12, Vector2i(270, 110), 0, 47, Rect2i(237, 8, 21, 22)), {}, "한 줄도 둘 데가 없으면 두지 않는다")
 	eq(HereSheet.fit_cells(22, 236, 130, 24), {"cols": 8, "side": 28}, "폰: 한 줄에 여덟")
 	eq(HereSheet.fit_cells(5, 236, 130, 24)["side"], HereSheet.CELL_MAX, "적으면 가장 큰 칸")
+	eq([HereSheet.fit_cells(32, 236, 118, 24), HereSheet.fit_cells(32, 236, 118, 24, 220)], [{"cols": 8, "side": 26}, {"cols": 9, "side": 25}], "글이 더 넓은 종이를 바라면 한 줄에 더 놓는다")
+	eq([HereSheet.fit_cells(30, 152, 134, 22, 144), HereSheet.fit_cells(30, 152, 134, 22, 143 + HereSheet.SLACK + 1)], [{"cols": 6, "side": 23}, {}], "글이 몇 칸만 더 넓으면 봐준다")
 
 
 ## 큰 새는 부리와 머리 쪽이 남고, 작은 새는 통째로 보인다.

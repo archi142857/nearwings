@@ -573,7 +573,7 @@ func _grade_all(birds: Array[Bird], frame: Rect2) -> Dictionary:
 	var grades := []
 	for b in birds:
 		rects.append(b.shot_rect())
-		grades.append(Shot.grade(rects[-1], frame, focused and b == focus_bird))
+		grades.append(Shot.grade(rects[-1], frame, focused and b == focus_bird, b.state != Bird.State.DIVING))
 	return {"rects": rects, "grades": grades, "main": Shot.main_subject(grades, rects, frame)}
 
 
@@ -821,9 +821,9 @@ func _check_stickers() -> void:
 		bag.refresh_cover(collection)
 
 
-## 찍은 결과에 맞는 안내를 한 번에 하나씩, 처음 한 번만.
+## 찍은 결과에 맞는 안내를 한 번에 하나씩, 처음 한 번만. 물속으로 들어가던 새는 줌을 당겨도 '크게'가 아니라서 줌 안내를 하지 않는다.
 func _tip_after_shot(grade: Dictionary) -> void:
-	for tip: Array in [["focus", not grade["sharp"]], ["lens", not grade["big"]], ["print", true], ["moment", collection.found_count() >= 2]]:
+	for tip: Array in [["focus", not grade["sharp"]], ["lens", grade["whole"] and not grade["big"]], ["print", true], ["moment", collection.found_count() >= 2]]:
 		if tip[1] and not tip[0] in collection.tips and not notice.has_tip(tip[0]):
 			notice.wait(TELL_AT)
 			notice.tip(tip[0], TIP_STAY)

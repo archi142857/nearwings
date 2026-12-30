@@ -27,9 +27,10 @@ static func lens_name(i: int) -> String:
 	return "%dmm" % LENS_MM[i]
 
 
-## 새(bird)를 괄호(frame) 안에서 찍은 결과: {"hit", "share", "sharp", "big", "center", "stars"}.
-static func grade(bird: Rect2, frame: Rect2, focused: bool) -> Dictionary:
-	var out := {"hit": false, "share": 0.0, "sharp": false, "big": false, "center": false, "stars": 0}
+## 새(bird)를 괄호(frame) 안에서 찍은 결과: {"hit", "share", "sharp", "big", "center", "stars", "whole"}.
+## whole: 새가 다 보이는지. 물속으로 들어가는 새는 꼬리만 크게 찍혀도 '크게'가 아니다. 별 셋이면 그 꼬리 사진이 도감에 남아 버린다.
+static func grade(bird: Rect2, frame: Rect2, focused: bool, whole := true) -> Dictionary:
+	var out := {"hit": false, "share": 0.0, "sharp": false, "big": false, "center": false, "stars": 0, "whole": whole}
 	if bird.get_area() <= 0.0 or frame.get_area() <= 0.0:
 		return out
 	out["share"] = bird.intersection(frame).get_area() / bird.get_area()
@@ -37,7 +38,7 @@ static func grade(bird: Rect2, frame: Rect2, focused: bool) -> Dictionary:
 	if not out["hit"]:
 		return out
 	out["sharp"] = focused
-	out["big"] = maxf(bird.size.x, bird.size.y) >= frame.size.x * BIG_SHARE
+	out["big"] = whole and maxf(bird.size.x, bird.size.y) >= frame.size.x * BIG_SHARE
 	var off := (bird.get_center() - frame.get_center()).abs()
 	out["center"] = maxf(off.x, off.y) <= frame.size.x * CENTER_SHARE and frame.grow(EDGE).encloses(bird)
 	for k in STARS:

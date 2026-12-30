@@ -11,13 +11,14 @@ const EDGE := 11         # 화면 옆에서 종이까지. 가방보다 조금 �
 const PAD := 6           # 종이 테두리에서 내용까지
 const MAX_W := 300       # 종이의 폭은 도감 쪽보다 넓지 않다 (옆으로 나눈 모양은 빼고)
 const CELL_MAX := 32     # 새 한 칸. 폰에서는 28~32
-const CELL_OK := 24      # 이보다 작게 해야 하면 먼저 그림(시간대의 하늘, 장소의 풍경)을 뺀다
-const CELL_TIGHT := 22   # 그래도 안 들어가면 여기까지는 줄여서 글(제목 아래 줄, 표시 풀이)을 지킨다. 새가 많은 달의 좁은 화면이 그렇다
+const CELL_OK := 24      # 이보다 작게 해야 하면 먼저 시간대의 하늘 그림을 뺀다
+const CELL_TIGHT := 22   # 그래도 안 들어가면 여기까지는 줄여서 장소의 풍경 그림을, 그다음에는 글(제목 아래 줄, 표시 풀이)을 지킨다. 새가 많은 달의 좁은 화면이 그렇다
 const CELL_MIN := 20
 const ROW_COST := 5      # 새 칸의 줄이 하나 느는 것을 칸이 이만큼 작아지는 것과 같게 친다
 const SKY_H := 16        # 시간대 단추의 하늘 그림, 장소 단추의 풍경 그림
 const LEFT_W := 214      # 옆으로 나눈 모양의 왼쪽 (제목, 표시 풀이, 시간대 단추)
 const SPLIT := 10        # 그 왼쪽과 새 칸 사이
+const SLACK := 4         # 글이 새들보다 이만큼까지 넓으면 종이를 글에 맞추고 새들을 가운데에 둔다
 const FADE := 0.35       # 고르지 않은 시간대의 하늘을 흐리는 정도
 const STEP := 4          # 장소 단추와 시간대 단추 사이
 const DOT := 4           # 그림이 없을 때 딱지 대신 찍는 점의 자리
@@ -56,8 +57,10 @@ static func _c(name: String) -> Color:
 static func fit(list: Array, month: int, view: Vector2i, top: int, bottom: int, gear: Rect2i, places := [Places.HOME]) -> Dictionary:
 	var most := 1
 	var legends := []
+	var line := 0   # 제목 아래 줄이 가장 길 때 (20:00에는 가장 좁은 글자인 1이 없다)
 	for place: String in places:
 		for p: String in Here.PHASES:
+			line = maxi(line, PixelArt.ink_width("g7", Texts.here_line(place, month, p, Vector2(20.0, 20.0))))
 			var birds := Here.birds(list, month, p, place)
 			most = maxi(most, birds.size())
 			legends.append(_legend(birds, month, p))
@@ -65,15 +68,16 @@ static func fit(list: Array, month: int, view: Vector2i, top: int, bottom: int, 
 	var beside := bottom - top - 5
 	var middle := [Vector2i(view.x - 2 * EDGE, bottom - gear.end.y - 3), Vector2i(2 * free - view.x, beside)]   # 가운데: 톱니 아래, 톱니 옆
 	var worded := SHAPES.filter(func(s: Dictionary) -> bool: return s["sub"] and s["key"] != "")
-	for step: Array in [[CELL_OK, worded], [CELL_TIGHT, worded], [CELL_OK, SHAPES], [CELL_MIN, SHAPES]]:
+	var viewed := worded.filter(func(s: Dictionary) -> bool: return s["view"] or places.size() < 2)
+	for step: Array in [[CELL_OK, viewed], [CELL_TIGHT, viewed], [CELL_OK, worded], [CELL_TIGHT, worded], [CELL_OK, SHAPES], [CELL_MIN, SHAPES]]:
 		var least: int = step[0]
 		for shape: Dictionary in step[1]:
 			for area: Vector2i in middle:
-				var f := _try(shape, legends, most, area, least, places)
+				var f := _try(shape, legends, line, most, area, least, places)
 				if not f.is_empty():
 					return f
 		for shape: Dictionary in step[1]:   # 가운데에 못 두면 톱니를 피해 왼쪽에 붙인다
-			var f := _try(shape, legends, most, Vector2i(free - EDGE, beside), least, places)
+			var f := _try(shape, legends, line, most, Vector2i(free - EDGE, beside), least, places)
 			if not f.is_empty():
 				return f.merged({"left": true}, true)
 	# 화면을 나눈 창처럼 아주 작은 곳: 들어가는 만큼 놓고 마지막 칸에 남은 수를 적는다. 한 줄도 안 들어가면 시간대 단추를 뺀다(장소를 고르는 데는 여기뿐이다)
@@ -86,31 +90,35 @@ static func fit(list: Array, month: int, view: Vector2i, top: int, bottom: int, 
 
 
 ## 이 모양이 area(폭, 높이)에 들어가면 fit의 결과, 아니면 {}.
-static func _try(shape: Dictionary, legends: Array, most: int, area: Vector2i, least: int, places: Array) -> Dictionary:
+## line: 제목 아래 줄의 폭.
+static func _try(shape: Dictionary, legends: Array, line: int, most: int, area: Vector2i, least: int, places: Array) -> Dictionary:
 	for rows: int in ([1, 2] if shape["key"] != "" else [0]):
 		var around := _head(shape) + _foot(shape, rows) + _place_row(shape, places)
+		var words := maxi(4 * CELL_OK, line if shape["sub"] else 0)   # 글이 다 들어가는 폭
+		for l: Array in legends if rows > 0 else []:
+			words = maxi(words, _legend_need(l, shape["key"], rows))
 		var cells := {}
-		var wide := LEFT_W
-		if shape["split"]:
-			if area.y >= around:
-				cells = fit_cells(most, mini(area.x - 2 * PAD - LEFT_W - SPLIT, MAX_W), area.y - 14, least)
-		else:
-			cells = fit_cells(most, mini(area.x, MAX_W) - 2 * PAD, area.y - around, least)
-			wide = int(cells.get("cols", 0)) * (int(cells.get("side", 0)) + 1) - 1
-		if not cells.is_empty() and wide >= 4 * CELL_OK and legends.all(func(l: Array) -> bool: return _legend_rows(l, wide, shape["key"]) <= rows):
-			return cells.merged({"shape": shape, "rows": rows, "most": most, "cap": most, "left": false, "places": places})
+		if not shape["split"]:
+			cells = fit_cells(most, mini(area.x, MAX_W) - 2 * PAD, area.y - around, least, words)
+		elif area.y >= around and words <= LEFT_W:
+			cells = fit_cells(most, mini(area.x - 2 * PAD - LEFT_W - SPLIT, MAX_W), area.y - 14, least)
+		if not cells.is_empty():
+			return cells.merged({"shape": shape, "rows": rows, "most": most, "cap": most, "left": false, "places": places, "words": words})
 	return {}
 
 
 ## w×h칸에 새 n마리를 놓는 법: {"cols", "side"}. 칸이 클수록 좋지만, 한 줄이 늘 때마다 ROW_COST칸만큼 손해로 친다. least보다 작아지면 {}.
-static func fit_cells(n: int, w: int, h: int, least: int) -> Dictionary:
+## words: 글이 들어가는 폭. 새를 놓은 폭이 이보다 좁으면 한 줄에 더 놓아 넓히고, 그러지 못해도 SLACK칸까지는 봐준다.
+static func fit_cells(n: int, w: int, h: int, least: int, words := 0) -> Dictionary:
 	var best := {}
 	var top_score := -999
 	for cols in range(1, n + 1):
 		var rows := ceili(float(n) / cols)
 		var side := mini(mini(CELL_MAX, (w + 1) / cols - 1), h / rows - 3)   # 칸마다 아래에 그림자 한 줄과 사이 두 줄
-		if side >= least and side - ROW_COST * rows >= top_score:
-			top_score = side - ROW_COST * rows
+		var short := maxi(words - (cols * (side + 1) - 1), 0)
+		var score := side - ROW_COST * rows - short
+		if side >= least and short <= SLACK and words <= w and score >= top_score:
+			top_score = score
 			best = {"cols": cols, "side": side}
 	return best
 
@@ -151,11 +159,11 @@ static func sheet(place: String, list: Array, c: Collection, month: int, phase: 
 	var cols: int = look["cols"]
 	var side: int = look["side"]
 	var grid := cols * (side + 1) - 1
-	var left: int = LEFT_W if shape["split"] else grid
+	var left: int = LEFT_W if shape["split"] else maxi(grid, look.get("words", 0))
 	var legend := _legend(birds, month, phase) if shape["key"] != "" else []
 	var foot := _foot(shape, _legend_rows(legend, left, shape["key"])) + _place_row(shape, look["places"])
-	var at := Vector2i(PAD, _head(shape))
-	var size := Vector2i(grid + 2 * PAD, at.y + ceili(float(mini(birds.size(), look["cap"])) / cols) * (side + 3) + foot)
+	var at := Vector2i(PAD + (left - grid) / 2, _head(shape))
+	var size := Vector2i(left + 2 * PAD, at.y + ceili(float(mini(birds.size(), look["cap"])) / cols) * (side + 3) + foot)
 	if shape["split"]:   # 장소와 시간대를 바꿔도 종이의 크기가 그대로다
 		at = Vector2i(PAD + LEFT_W + SPLIT, 10)
 		size = Vector2i(at.x + grid + PAD, maxi(at.y + ceili(float(look["most"]) / cols) * (side + 3) + 4,
@@ -276,6 +284,14 @@ static func _legend_w(item: Array, key: String) -> int:
 ## 풀이 둘이 한 줄에 나란히 들어가는지.
 static func _in_a_row(legend: Array, inner: int, key: String) -> bool:
 	return legend.size() == 2 and _legend_w(legend[0], key) + 5 + _legend_w(legend[1], key) <= inner
+
+
+## 풀이가 rows줄 안에 들어가는 폭.
+static func _legend_need(legend: Array, key: String, rows: int) -> int:
+	var each := legend.map(func(item: Array) -> int: return _legend_w(item, key))
+	if each.is_empty():
+		return 0
+	return each.max() if each.size() <= rows else int(each[0]) + 5 + int(each[1])
 
 
 static func _legend_rows(legend: Array, inner: int, key: String) -> int:
