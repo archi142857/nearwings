@@ -1,0 +1,97 @@
+# 아이폰 판을 맥의 시뮬레이터에서 지어 자체 시험을 돌리고 화면을 찍는다 (tools/ios_look.py, docs/development.md '아이폰 판').
+# 앱스토어에 올릴 판도 열쇠 없이 묶어 본다(archive). 배포 서명과 올리기만 빼면 ios-release.yml과 같다.
+# 서명도 열쇠도 쓰지 않고 애플에 보내는 것도 없다. 그림과 기록만 Artifacts에 남긴다: 공개 레포의 산출물은 GitHub에 로그인한 누구나 받으므로 앱은 올리지 않는다.
+# 맥은 인텔 맥을 쓴다. 애플 칩 맥은 모자라서 오래 기다리다 취소될 때가 있다.
+
+name: ios-look
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ["code-ios*"]
+    paths:
+      - "game/**"
+      - "ios/**"
+      - "art/splash/**"
+      - "VERSION"
+      - "tools/ios_*"
+      - "tools/setup_ios.sh"
+      - "tools/godot_run.py"
+      - "tools/rangezip.py"
+      - ".github/workflows/ios-look.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-look-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  look:
+    name: look (${{ matrix.phones }})
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false      # 한 기기가 안 되어도 다른 기기는 끝까지 본다
+      matrix:
+        phones: [pro, small fold, pad]      # tools/ios_look.py의 PHONES. 한 기기에 삼십 분 넘게 걸려서 나눠 돌린다
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Python packages
+        run: python3 -m pip install -q requests pillow numpy
+      - name: Newest Xcode
+        run: bash tools/ios_xcode.sh
+      - uses: actions/cache@v4
+        with:
+          path: ~/nearwings-tools/ios
+          key: ios-tools-${{ hashFiles('tools/setup_ios.sh') }}
+      - name: Godot and the iPhone template
+        run: bash tools/setup_ios.sh
+      - name: Xcode project
+        run: python3 -I tools/ios_project.py "$RUNNER_TEMP/project"
+      - name: Build for the simulator
+        id: built
+        run: python3 -I tools/ios_look.py build "$RUNNER_TEMP/project" "$RUNNER_TEMP/built"
+      - name: Self test
+        run: python3 -I tools/ios_look.py test "$RUNNER_TEMP/built" "$RUNNER_TEMP/look" ${{ matrix.phones }}
+      - name: Pictures      # 자체 시험이 안 되어도 찍는다. 찍다가 맥이 끊겨도 앞 단계의 결과는 남는다
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        run: python3 -I tools/ios_look.py pictures "$RUNNER_TEMP/built" "$RUNNER_TEMP/look" ${{ matrix.phones }}
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: nearwings-ios-look ${{ matrix.phones }}
+          path: |
+            ${{ runner.temp }}/look
+            ${{ runner.temp }}/built/xcodebuild.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+  archive:
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Python packages
+        run: python3 -m pip install -q requests pillow numpy
+      - name: Newest Xcode
+        run: bash tools/ios_xcode.sh
+      - uses: actions/cache@v4
+        with:
+          path: ~/nearwings-tools/ios
+          key: ios-tools-${{ hashFiles('tools/setup_ios.sh') }}
+      - name: Godot and the iPhone template
+        run: bash tools/setup_ios.sh
+      - name: Xcode project
+        run: python3 -I tools/ios_project.py "$RUNNER_TEMP/project" 100 --release
+      - name: Archive
+        run: bash tools/ios_release.sh archive "$RUNNER_TEMP/project" "$RUNNER_TEMP/nearwings.xcarchive" 0000000000
+      - name: Lock and open
+        run: bash tools/ios_lock.sh try

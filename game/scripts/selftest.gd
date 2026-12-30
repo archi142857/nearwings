@@ -5,6 +5,7 @@ extends Node
 ## --expect_set=<벌 이름>을 주면 그 화면에서 그 벌을 골랐는지도 본다. --rotate면 화면을 돌려 본다.
 ## --splash_live면 로딩 화면을 띄운 채 시작해서 눌러 넘기기부터 해 본다. 소리가 켜져 있으면(기본) 음악과 가방 먹먹함도
 ## 보고, --sound=0이면 아무 소리도 나지 않는지 본다. 끝으로 게임 시각이 기기 시계를 따르는지 본다.
+## --nodraw면 화면을 그리지 않는다: 맥의 시뮬레이터는 CPU로 그려서 한 장에 몇 초씩 걸린다. --say면 본 것마다 한 줄씩 적는다.
 
 var main: Node
 var failures: Array[String] = []
@@ -12,6 +13,7 @@ var failures: Array[String] = []
 
 func run(main_node: Node) -> void:
 	main = main_node
+	RenderingServer.render_loop_enabled = not App.args.has("nodraw")
 	Share.dir = main.collection.path.get_basename() + "_share"
 	var vs: Vector2 = main.view_px
 	var cu: CanvasLayer = main.capture_ui
@@ -404,8 +406,10 @@ func run(main_node: Node) -> void:
 	_check(fired and cu.finder.get_rect().get_center().y > held.y + vs.y * 0.05, "두 손가락: 셔터를 누른 채 다른 손가락으로 뷰파인더를 끈다")
 	_finger(1, Vector2(vs.x - spot.x, vs.y * 0.48), false)
 	await _frames(2)
+	var down := Time.get_ticks_msec()
 	_finger(1, spot, true)
 	await _frames(2)
+	_check(main.second_ms >= down, "두 손가락: 둘째 손가락을 댄 때를 잰다")
 	main.second_ms = Time.get_ticks_msec()
 	_finger(1, spot, false)
 	Input.flush_buffered_events()
@@ -537,8 +541,7 @@ func run(main_node: Node) -> void:
 		await _frames(2)
 		var ring_at: Vector2 = main.bino_ui.ring.get_rect().get_center()
 		_check(ring_at.distance_to(vs * 0.5) <= main.ui_cell(), "쌍안경: 가장자리에서도 고리는 가운데다 %s" % str(ring_at))
-		await RenderingServer.frame_post_draw
-		var seen: Image = main.get_viewport().get_texture().get_image()
+		var seen := await _screen()
 		var end_x: float = main.to_screen(Vector2(0.0 if corner.x < 0.0 else main.scene_cells.x, 0.0)).x   # 배경 그림의 끝
 		if end_x < 0.0 or end_x > vs.x:   # 좁은 창에서는 끝까지 밀어도 그림이 더 넓다
 			continue
@@ -1097,20 +1100,32 @@ func _dex_pages(vs: Vector2) -> void:
 		var blank: Rect2 = dex.view_paper.get_global_rect()
 		_check(blank == Rect2(0.0, dex.page_band.get_global_rect().end.y, vs.x, dex.floor_y - blank.position.y), "크게 본 사진 뒤로 쪽의 글이 비치지 않는다 %s" % str(blank))
 		var save: Rect2 = dex.view_save.get_global_rect()
-		_check(dex.view_save.visible and Rect2(Vector2.ZERO, vs).encloses(save) and not save.intersects(paper), "'저장' 단추가 사진 아래 화면 안에 있다 %s" % str(save))
-		await _click(save.get_center())
-		_check(dex.view_busy or dex.view_saved, "'저장'을 누르면 바로 만들기 시작한다")
-		await _until(func() -> bool: return not dex.view_busy, 10.0)
-		_check(dex.view_open() and dex.view_saved and dex.view_save.disabled, "'저장'을 누르면 엽서 한 장이 남고 사진은 그대로 떠 있다")
-		dex.show_view(slot)   # 저장할 자리가 없으면 못 했다고 잠깐 적는다. 바로 다시 누를 수 있다
-		var stuck: String = Share.dir.path_join(Share.png_name(dex._postcard_name())) + SafeFile.TMP
-		DirAccess.make_dir_recursive_absolute(stuck)
-		await _click(dex.view_save.get_global_rect().get_center())
-		await _until(func() -> bool: return not dex.view_busy, 10.0)
-		_check(dex.view_failed == "save_failed" and not dex.view_save.disabled and not dex.view_saved, "저장하지 못하면 그렇게 적고, 다시 누를 수 있다")
-		await _wait(dex.VIEW_FAIL_SEC + 0.2)
-		_check(dex.view_failed == "", "조금 뒤에 단추의 글이 돌아온다")
-		DirAccess.remove_absolute(stuck)
+		_check(dex.view_save.visible == Share.can_save() and Rect2(Vector2.ZERO, vs).encloses(save) and not save.intersects(paper), "'저장' 단추가 사진 아래 화면 안에 있다 %s" % str(save))
+		if Share.can_save():   # 부품을 빼고 지은 아이폰 판에는 단추가 없다
+			var asked := Time.get_ticks_msec()
+			await _click(save.get_center())
+			_check(dex.view_busy or dex.view_saved, "'저장'을 누르면 바로 만들기 시작한다")
+			await _until(func() -> bool: return not dex.view_busy, 60.0)   # 막 켠 시뮬레이터의 사진첩은 처음 쓸 때 오래 걸린다
+			_check(dex.view_open() and dex.view_saved and dex.view_save.disabled, "'저장'을 누르면 엽서 한 장이 남고 사진은 그대로 떠 있다 (%.1f초, %s %s)" % [(Time.get_ticks_msec() - asked) / 1000.0, "아직 만드는 중" if dex.view_busy else dex.view_failed, Share.answer])
+			dex.show_view(slot)   # 저장할 자리가 없으면 못 했다고 잠깐 적는다. 바로 다시 누를 수 있다
+			var stuck: String = Share.dir.path_join(Share.png_name(dex._postcard_name())) + SafeFile.TMP
+			DirAccess.make_dir_recursive_absolute(stuck)
+			await _click(dex.view_save.get_global_rect().get_center())
+			await _until(func() -> bool: return not dex.view_busy, 10.0)
+			_check(dex.view_failed == "save_failed" and not dex.view_save.disabled and not dex.view_saved, "저장하지 못하면 그렇게 적고, 다시 누를 수 있다")
+			await _wait(dex.VIEW_FAIL_SEC + 0.2)
+			_check(dex.view_failed == "", "조금 뒤에 단추의 글이 돌아온다")
+			DirAccess.remove_absolute(stuck)
+			var full: Vector2 = main.view_px   # 좁은 화면(접은 폴더블의 바깥 화면)에서 가장 긴 글을 적어 본다
+			main.view_px.x = 226.0 * dex.u
+			dex.view_failed = "save_denied"
+			dex._lay_view_buttons()
+			_check(dex.view_save.visible and dex.view_save.position.x >= 0.0 and dex.view_save.position.x + dex.view_save.size.x <= main.view_px.x
+					and not (dex.view_send.visible and dex.view_send.position.x + dex.view_send.size.x > main.view_px.x), "좁은 화면: 저장하지 못한 이유가 화면 안에 있다")
+			main.view_px = full
+			dex.view_failed = ""
+			dex._lay_view_buttons()
+			_check(dex.view_save.visible and dex.view_send.visible == Share.can_send(), "저장과 보내기 단추가 돌아온다")
 		var have := Shot.SLOTS.filter(func(s: String) -> bool: return dex.photos[s].visible)
 		await _drag(vs * Vector2(0.4, 0.5), Vector2(vs.x * 0.3, 0.0))
 		_check(dex.view_open() and dex.view_slot == have[maxi(0, have.find(slot) - 1)], "크게 본 사진을 옆으로 밀면 옆 사진이다 (%d장, %s → %s)" % [have.size(), slot, dex.view_slot])
@@ -1605,6 +1620,8 @@ func _long_pic() -> Image:
 
 
 func _check(cond: bool, what: String) -> void:
+	if App.args.has("say"):
+		print("%.1f초 %d프레임 %s: %s" % [Time.get_ticks_msec() / 1000.0, Engine.get_process_frames(), "맞음" if cond else "틀림", what])
 	if not cond:
 		_fail(what)
 
@@ -1613,6 +1630,15 @@ func _check(cond: bool, what: String) -> void:
 func _fail(what: String) -> void:
 	failures.append(what)
 	printerr("자체 시험 실패: " + what)
+
+
+## 지금 화면의 그림. --nodraw로 그리지 않는 중이면 한 장만 그린다.
+func _screen() -> Image:
+	if RenderingServer.render_loop_enabled:
+		await RenderingServer.frame_post_draw
+	else:
+		RenderingServer.force_draw()
+	return main.get_viewport().get_texture().get_image()
 
 
 func _frames(n: int) -> void:
@@ -1685,8 +1711,10 @@ func _lift(pos: Vector2) -> void:
 
 ## 휙 밀기: sec초 동안 by만큼. 장면이 끊겨도 같은 빠르기가 되게 재는 쪽(who)의 시계를 손가락에 맞춘다.
 func _swipe(from: Vector2, by: Vector2, sec := 0.12, who: Node = main) -> void:
+	var down := Time.get_ticks_msec()
 	_press(from, true)
 	Input.flush_buffered_events()
+	_check(who.touch_ms >= down, "손가락을 댄 때를 잰다")
 	var steps := 7
 	for i in range(1, steps + 1):
 		await _frames(1)

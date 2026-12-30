@@ -1,0 +1,105 @@
+# 아이폰 판을 TestFlight에 올린다. Actions 화면에서 손으로만 돌린다(Run workflow, main에서). 맥이 없어도 된다: GitHub의 맥이 짓고, 배포 인증서는 애플 서버에만 있다.
+# 열쇠는 GitHub 환경 app-store의 비밀값 셋으로만 받고(ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8. 키의 권한은 Admin), 파일로는 실행기의 임시 폴더에만 둔다.
+# 짓는 작업(build)에는 열쇠가 없다. 다 지은 묶음은 잠가서 넘기고(tools/ios_lock.sh), 열쇠를 쓰는 작업(testflight)은 그것을 서명해 올리기만 한다.
+# 빌드 번호는 이 워크플로의 실행 번호 + 100이다. 보여 주는 판은 VERSION 그대로다.
+
+name: ios-release
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+env:
+  TEAM: 77K5Y9QD33   # Apple 개발자 팀 (공개해도 되는 값)
+
+jobs:
+  lock:
+    runs-on: ubuntu-24.04
+    environment: app-store
+    timeout-minutes: 10
+    outputs:
+      cert: ${{ steps.cert.outputs.cert }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Make the lock
+        id: cert
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for name in KEY_ID ISSUER_ID KEY_P8; do
+            [ -n "${!name}" ] || { echo "::error::환경 app-store에 비밀값 ASC_$name 이 없다"; exit 1; }
+          done
+          trap 'rm -f "$RUNNER_TEMP/asc-key.p8"' EXIT
+          (umask 077; printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/asc-key.p8")
+          cert="$(bash tools/ios_lock.sh cert "$RUNNER_TEMP/asc-key.p8")"      # echo 안에서 부르면 못 만들어도 넘어간다
+          echo "cert=$cert" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: lock
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Python packages
+        run: python3 -m pip install -q requests pillow numpy
+      - name: Newest Xcode
+        run: bash tools/ios_xcode.sh
+      - uses: actions/cache@v4
+        with:
+          path: ~/nearwings-tools/ios
+          key: ios-tools-${{ hashFiles('tools/setup_ios.sh') }}
+      - name: Godot and the iPhone template
+        run: bash tools/setup_ios.sh
+      - name: Xcode project
+        run: python3 -I tools/ios_project.py "$RUNNER_TEMP/project" "$((GITHUB_RUN_NUMBER + 100))" --release
+      - name: Archive
+        run: bash tools/ios_release.sh archive "$RUNNER_TEMP/project" "$RUNNER_TEMP/nearwings.xcarchive" "$TEAM"
+      - name: Pack and lock
+        # tar로 묶는다: 그대로 올리면 실행 권한과 심볼릭 링크가 빠져서 서명이 깨진다
+        env:
+          CERT: ${{ needs.lock.outputs.cert }}
+        run: |
+          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/archive.tar.gz" nearwings.xcarchive
+          bash tools/ios_lock.sh lock "$CERT" "$RUNNER_TEMP/archive.tar.gz" "$RUNNER_TEMP/archive.locked"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: nearwings-ios-archive
+          path: ${{ runner.temp }}/archive.locked
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  testflight:
+    needs: build
+    runs-on: macos-26-intel
+    environment: app-store
+    timeout-minutes: 60
+    env:
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Newest Xcode
+        run: bash tools/ios_xcode.sh
+      - uses: actions/download-artifact@v7
+        with:
+          name: nearwings-ios-archive
+          path: ${{ runner.temp }}
+      - name: Sign and upload
+        env:
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          key="$RUNNER_TEMP/asc-key.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$KEY_P8" > "$key")      # 열쇠에만 건다. 앱을 풀 때까지 걸려 있으면 앱 파일의 권한이 바뀐다
+          bash tools/ios_lock.sh open "$key" "$RUNNER_TEMP/archive.locked" "$RUNNER_TEMP/archive.tar.gz"
+          tar -C "$RUNNER_TEMP" -xpzf "$RUNNER_TEMP/archive.tar.gz"
+          bash tools/ios_release.sh export "$RUNNER_TEMP/nearwings.xcarchive" "$key" "$TEAM"
+          bash tools/ios_release.sh upload "$RUNNER_TEMP/nearwings.xcarchive" "$key" "$TEAM"

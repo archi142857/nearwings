@@ -133,6 +133,7 @@ const T := {
 	"swap_photo": ["이 사진으로 바꾸기", "Use this photo"],
 	"swapped": ["이 사진으로 바꿨어요", "This photo is now in your guide"],
 	"save_failed": ["저장하지 못했어요", "Could not save it"],
+	"save_denied": ["기기 설정에서 사진을 허용해 주세요", "Allow Photos in iOS Settings"],   # 아이폰에서 사진첩에 더하는 것을 허락하지 않았다. iOS는 다시 묻지 않는다
 	"not_saved": ["도감을 저장하지 못했어요. 저장 공간을 확인해 주세요", "Could not save your guide. Check your storage space"],
 	"send_failed": ["보내지 못했어요", "Could not share it"],
 	"covers_title": ["표지 색", "Cover colour"],
@@ -148,6 +149,10 @@ const T := {
 	"month_common": ["%s이에요. 자주 보이는 새: %s", "%s is here. Now common: %s"],
 	"month_rare": ["%s이에요. 드물어진 새: %s", "%s is here. Now rare: %s"],
 	"month_unknown": ["못 찾은 새 %d종", "%d not yet found"],
+}
+const T_IOS := {   # 아이폰에서만 다르게 적는 글: 거기서는 사진첩 앱의 이름이 Photos다
+	"save_photo": ["사진첩에 저장", "Save to Photos"],
+	"saved": ["사진첩에 저장했어요", "Saved to Photos"],
 }
 ## 설정의 '하는 법': [제목, 글] 다섯 토막. 셋째 글이 있으면 갈 수 있는 장소가 둘 이상일 때 그것을 쓴다. 첫 안내(tip_)에 쓰는 말과 맞춘다
 const HOW_TO := [
@@ -198,6 +203,7 @@ const RARE := 2   # 볼 만한 정도가 이 아래면 '지금은 드물어요'
 const LANGUAGES := {"": "", "ko": "한국어", "en": "English"}   # 설정에서 고를 수 있는 언어와 그 언어로 쓴 이름. ""은 기기 언어
 
 static var lang := ""   # 지금 쓰는 언어 (아직 정하지 않았으면 "")
+static var ios := OS.get_name() == "iOS"
 
 
 ## 설정에서 고른 언어로 바꾼다. ""이면 기기 언어를 따른다.
@@ -220,7 +226,7 @@ static func ko() -> bool:
 
 
 static func get_text(key: String) -> Variant:
-	return T[key][0 if ko() else 1]
+	return (T_IOS if ios and T_IOS.has(key) else T)[key][0 if ko() else 1]
 
 
 static func fmt(key: String, v: Variant) -> String:

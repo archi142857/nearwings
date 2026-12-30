@@ -40,6 +40,9 @@ Godot 4.7.2 프로젝트다. 계획과 결정은 `..\멀티 세션용 공유 폴
 | `docs/images/` | 맨 위 `README.md`에 넣은 화면 네 장(`tools/check.sh`가 찍은 `binoculars_phone`, `shoot_done_phone`, `photos_phone`, `dusk_phone`) |
 | `web/` | GitHub Pages로 올리는 웹 페이지(https://archi142857.github.io/nearwings/). 첫 화면 `index.html`(손으로 씀), `privacy/`·`terms/`·`support/`와 영어 `en/`, 이전 판 `privacy/<시행일>/`·`terms/<시행일>/`(`tools/legal_pages.py`가 만든 파일이라 고치지 않는다), `icons/`(아이콘 B, 이름 글자, 까치) |
 | `.github/workflows/pages.yml` | main에 푸시하면 페이지가 원문과 같은지 보고 `web/`을 GitHub Pages로 올린다. 처음 한 번은 레포 Settings → Pages → Source를 GitHub Actions로 바꾼다 |
+| `.github/workflows/ios-look.yml` | `code-ios`로 시작하는 브랜치에 푸시하면 GitHub의 맥이 아이폰 판을 시뮬레이터용으로 짓고, 자체 시험을 돌리고, 화면을 찍는다. 기기마다 나눠 한꺼번에 돌린다. 결과는 실행 화면에 짧게 남고(로그인하지 않아도 보인다), 그림과 기록은 Actions의 산출물 `nearwings-ios-look …`에 두 주 남는다(로그인해야 받는다). 앱스토어에 올릴 판도 묶어 본다(archive). 서명과 열쇠는 쓰지 않는다 |
+| `.github/workflows/ios-release.yml` | 아이폰 판을 묶고 서명해 TestFlight에 올린다. Actions 화면에서 손으로만 돌린다(main에서 Run workflow). 열쇠는 GitHub 환경 `app-store`의 비밀값 셋이다: App Store Connect API 키의 `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`(파일의 글 전부). 키의 권한은 Admin이어야 한다. 빌드 번호는 실행 번호 + 100이다 |
+| `ios/` | 아이폰에서만 쓰는 부품 `nearwings_ios.m`(사진첩에 저장, 공유 창, 다른 앱이 소리를 내는지)과 Godot의 C 인터페이스 헤더(`godot --dump-gdextension-interface`가 적은 그대로). 게임에서는 `NearWingsIos` 클래스의 정적 함수로 부른다 |
 | `build/` | 만든 APK와 화면 캡처 (보관하지 않는다. 남길 것은 `..\시험판\`, `..\멀티 세션용 공유 폴더\화면 캡처\`에 둔다) |
 
 ## 명령 (윈도우 Git Bash, 리눅스)
@@ -65,6 +68,18 @@ Godot 4.7.2 프로젝트다. 계획과 결정은 `..\멀티 세션용 공유 폴
 - `python3 tools/splash_import.py`: `art/splash/`의 디자인 원본과 배치값으로 로딩 화면 그림(`game/assets/splash/`)과 앱 아이콘(`game/assets/icon/`, `game/icon.png`)을 만든다. 만들기 전에 아이콘 B가 앞 층의 창과 같은지, 원본으로 그린 폰 마지막 화면이 디자인 시안 화면과 화소까지 같은지 본다.
 - `python3 tools/ground_import.py`: `art/ground/`의 바닥 그림을 벌마다 색 번호(`ground_index.png`)로 바꾼다. 색표에 없는 색이 있으면 멈춘다(색표는 디자인 세션 원본이다). 이어서 `bake_palettes.py`(흐린 그림도 굽는다).
 - `python3 tools/legal_pages.py`: `docs/legal/`의 원문으로 `web/privacy/`·`web/terms/`·`web/support/`와 영어 쪽(`web/en/`), 이전 판 페이지를 다시 만든다. 내용이 바뀌는 판은 `REVISED`·`TERMS_REVISED`를 올리는 날 + 7일로 맞춘다. `--check`는 만들지 않고 원문과 같은지만 본다(푸시할 때 Actions가 돌린다). 위치가 앱에 들어가는 판(1단계)에서는 안의 `LOCATION_IN_APP`을 켜고 처리방침을 시행일 7일 전에 알린다.
+
+### 아이폰 판
+
+Godot가 Xcode 프로젝트를 내보내고, 맥의 `xcodebuild`가 앱으로 짓는다. 이 PC에는 맥이 없어서 짓는 것은 GitHub의 맥이 한다(`.github/workflows/ios-look.yml`).
+
+- `tools/setup_ios.sh`(맥): Godot 편집기와 아이폰 템플릿 `ios.zip`을 받아 공식 릴리스의 것인지 맞춰 본다.
+- `tools/ios_project.py <결과 폴더> [빌드 번호] [--plain] [--release]`: 게임 폴더의 사본에 아이폰 내보내기 설정을 적고 Xcode 프로젝트를 만든다. 윈도우에서도 된다(환경 변수 `GODOT`, `IOS_TEMPLATE`). 다만 `ios/`의 부품은 맥에서만 지을 수 있어 윈도우에서 만든 것에는 빠진다. `game/export_presets.cfg`에는 아이폰 설정을 두지 않는다.
+- `tools/ios_look.py build|test|pictures`(맥): 프로젝트를 시뮬레이터용으로 짓고, 기기 넷(최신 Pro, 가장 작은 폰, 접는 폰, 아이패드)에서 자체 시험을 돌리고, 화면을 찍는다. 시뮬레이터에 없는 기기는 건너뛴다. GitHub의 맥은 화면을 CPU로 그려 한 장에 몇 초씩 걸려서, 자체 시험은 그리지 않고 돌린다(`--nodraw --say`). 아이폰의 Godot은 `print`를 애플의 기록 장치(os_log)로만 보내고 `quit()`으로 끝나지 않는다. 그래서 기록은 엔진이 앱 폴더의 파일에 적게 해서 읽고(`--log-file`), 앱이 끝났는지는 프로세스로 본다. 켜지던 앱이 할 일을 시작하기 전에 꺼지면 이유를 적고 한 번 더 켠다. 시뮬레이터의 소리 장치가 답하지 않아 iOS가 끈 것이면(가끔 있다) 알리기만 하고, 이유를 모르면 다시 켜서 되더라도 안 된 것으로 친다.
+- `tools/ios_release.sh archive|export|upload`(맥): 앱스토어에 올릴 판을 서명 없이 묶고, 배포 서명을 애플 서버에서 받아 TestFlight에 올린다. 공개 저장소의 산출물은 로그인한 누구나 받을 수 있어서, 작업 사이에 넘기는 묶음은 `tools/ios_lock.sh`로 잠근다.
+- `tools/ios_xcode.sh`(맥): 깔려 있는 가장 새 Xcode를 고른다. 앱스토어는 Xcode 26 이상으로 지은 것만 받는다.
+
+앱이 켜지는 동안 iOS가 보여 주는 화면은 종이색 바탕에 게임의 첫 장면과 같은 원(192pt)이다. 앱 아이콘과 이 그림은 `art/splash/icon_b_paper_1x.png`로 그때그때 만든다. 앱 이름은 한국어 폰에서 '새바라기', 다른 말에서는 'NearWings'다.
 
 ### 스토어용 AAB
 
@@ -113,7 +128,7 @@ cd /d "D:\프로젝트 폴더\코딩\NearWings\nearwings"
 "<Godot 폴더>\Godot_v4.7.2-stable_win64_console.exe" --headless --path game -s res://tests/run_tests.gd
 ```
 
-실행 인자(`--` 뒤): `--nosplash`(로딩 화면 끔) `--splash=0.3`(로딩 화면을 그 시각에 멈춤) `--splash_record=<폴더>`(로딩 화면을 초당 30장 저장) `--lang=ko|en`(기기 언어를 이것으로 침) `--sound=0`(소리 끔) `--density=2.625` `--safe=59,34`(노치와 홈 막대 자리, dp. 아이폰 16) `--seed=7` `--prewarm` `--set=portrait|square|landscape` `--hour=18.5`(색표의 그 시각에 멈춤. 5.75가 해 뜰 때, 18.5가 해 질 때다) `--month=4 --day=10`(그 날로 침: 계절, 오는 새, 해 뜨고 지는 때) `--place=mountain_forest`(그 장소에서 시작) `--drift=petal|fluff|leaf|snow|none`(흩날리는 것) `--tool=camera|binoculars`(도구를 들고 시작) `--lens=0~2`(렌즈) `--act=<행동>`(앉혀 둔 새가 그 행동을 함) `--aim`(쌍안경으로 앉은 새를 겨눠 바로 알아봄) `--look=0,0.5`(쌍안경으로 볼 곳, 겨눌 수 있는 자리의 비율) `--birds=<종ID,...>`(`--prewarm`에서 그 종을 앉혀 둠) `--pass=<종ID,...>`(그 종이 지나감) `--at=<초>`(게임 시간으로 캡처, `--shoot_at`·`--aim_at`도) `--plate`(`--detail`과 함께 수채 도판을 붙임) `--ui=1`(fps와 시험용 설정 버튼을 보임) `--settings`(설정 화면, `--settings=credits`면 출처와 라이선스, `howto`면 하는 법) `--prefs=music:0.5,haptics:false,language:en`(사용자 설정을 이 값으로 시작) `--bag=1`(가방을 연 채로 멈춤, 0.5면 반쯤) `--here=dawn|day|evening|night`(가방 위 목록에서 그 시간대를 고름) `--here_place=mountain_forest`(가방 위 목록에서 그 장소를 고름) `--label`(캡처할 때도 공원 이름표를 띄움) `--vf=0.5,0.45` `--bg_ratio=1.0` `--smooth=0` `--snap=1` `--panel` `--dex`(`--dex=goals`면 목표 쪽) `--past=<n>`(목표 쪽에서 n판 앞의 빙고판) `--detail=<종ID>` `--photos`(그 종의 사진 쪽, `--photos=<칸>`이면 그 사진을 크게) `--found=<종ID,...>`('사진'으로 쳐 둠) `--seen=<종ID,...>`('관찰'으로 쳐 둠) `--peeked=<종ID,...>`(광고를 보고 색을 본 것으로 쳐 둠) `--ads`(가짜 광고를 띄운다. `--ads=90`이면 배너가 90dp, `--ads_fail=banner,reward,show`면 그것을 못 받거나 못 띄움) `--save=user://파일.json` `--fresh` `--shoot` `--selftest` `--capture=파일.png`
+실행 인자(`--` 뒤): `--nosplash`(로딩 화면 끔) `--splash=0.3`(로딩 화면을 그 시각에 멈춤) `--splash_record=<폴더>`(로딩 화면을 초당 30장 저장) `--lang=ko|en`(기기 언어를 이것으로 침) `--sound=0`(소리 끔) `--density=2.625` `--safe=59,34`(노치와 홈 막대 자리, dp. 아이폰 16) `--seed=7` `--prewarm` `--set=portrait|square|landscape` `--hour=18.5`(색표의 그 시각에 멈춤. 5.75가 해 뜰 때, 18.5가 해 질 때다) `--month=4 --day=10`(그 날로 침: 계절, 오는 새, 해 뜨고 지는 때) `--place=mountain_forest`(그 장소에서 시작) `--drift=petal|fluff|leaf|snow|none`(흩날리는 것) `--tool=camera|binoculars`(도구를 들고 시작) `--lens=0~2`(렌즈) `--act=<행동>`(앉혀 둔 새가 그 행동을 함) `--aim`(쌍안경으로 앉은 새를 겨눠 바로 알아봄) `--look=0,0.5`(쌍안경으로 볼 곳, 겨눌 수 있는 자리의 비율) `--birds=<종ID,...>`(`--prewarm`에서 그 종을 앉혀 둠) `--pass=<종ID,...>`(그 종이 지나감) `--at=<초>`(게임 시간으로 캡처, `--shoot_at`·`--aim_at`도) `--plate`(`--detail`과 함께 수채 도판을 붙임) `--ui=1`(fps와 시험용 설정 버튼을 보임) `--settings`(설정 화면, `--settings=credits`면 출처와 라이선스, `howto`면 하는 법) `--prefs=music:0.5,haptics:false,language:en`(사용자 설정을 이 값으로 시작) `--bag=1`(가방을 연 채로 멈춤, 0.5면 반쯤) `--here=dawn|day|evening|night`(가방 위 목록에서 그 시간대를 고름) `--here_place=mountain_forest`(가방 위 목록에서 그 장소를 고름) `--label`(캡처할 때도 공원 이름표를 띄움) `--vf=0.5,0.45` `--bg_ratio=1.0` `--smooth=0` `--snap=1` `--panel` `--dex`(`--dex=goals`면 목표 쪽) `--past=<n>`(목표 쪽에서 n판 앞의 빙고판) `--detail=<종ID>` `--photos`(그 종의 사진 쪽, `--photos=<칸>`이면 그 사진을 크게) `--found=<종ID,...>`('사진'으로 쳐 둠) `--seen=<종ID,...>`('관찰'으로 쳐 둠) `--peeked=<종ID,...>`(광고를 보고 색을 본 것으로 쳐 둠) `--ads`(가짜 광고를 띄운다. `--ads=90`이면 배너가 90dp, `--ads_fail=banner,reward,show`면 그것을 못 받거나 못 띄움) `--save=user://파일.json` `--fresh` `--shoot` `--selftest`(`--nodraw`면 화면을 그리지 않고, `--say`면 본 것마다 한 줄씩 적는다) `--capture=파일.png`
 
 ## 하는 법
 

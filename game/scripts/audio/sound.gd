@@ -207,11 +207,15 @@ func _notification(what: int) -> void:
 
 
 ## 안드로이드는 앱 클래스가 자바 속성에 적어 둔다(tools/android_source.py). 환경 변수로는 넘기지 못할 때가 있다
-## (폰용 앱을 번역해 돌리는 에뮬레이터와 PC는 자바와 엔진의 환경 변수가 따로다). 시험은 환경 변수에 적는다.
+## (폰용 앱을 번역해 돌리는 에뮬레이터와 PC는 자바와 엔진의 환경 변수가 따로다). 환경 변수에 적힌 것이 있으면 그것이 먼저다: 자체 시험이 어느 기기에서나 이것으로 흉내 낸다.
 func _others_playing() -> bool:
+	if OS.has_environment(OTHERS):
+		return OS.get_environment(OTHERS) == "1"
 	if OS.get_name() == "Android":
 		return JavaClassWrapper.wrap("java.lang.System").getProperty(OTHERS) == "1"
-	return OS.get_environment(OTHERS) == "1"
+	if ClassDB.class_exists(Share.IOS):
+		return ClassDB.class_call_static(Share.IOS, "others_playing")
+	return false
 
 
 ## 바로 멈춘다 (앱을 끝낼 때).
