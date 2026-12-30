@@ -1,6 +1,6 @@
 # 새바라기 (NearWings)
 
-공원에 날아온 새를 쌍안경으로 알아보고 카메라로 찍어 도감을 채우는 안드로이드 탐조 게임이다. 실제로 볼 수 있는 새만 나온다. 한 번에 오는 새는 두 마리까지고, 아무도 없을 때도 있다.
+공원과 숲에 날아온 새를 쌍안경으로 알아보고 카메라로 찍어 도감을 채우는 안드로이드 탐조 게임이다. 실제로 볼 수 있는 새만 나온다. 한 번에 오는 새는 두 마리까지고, 아무도 없을 때도 있다.
 
 혼자 만들고 있고 아직 출시 전이다.
 
@@ -10,10 +10,10 @@
 
 ## 어떤 게임인가
 
-- 배경은 도시의 강가 공원이고, 새는 까치와 참새부터 물총새와 황조롱이까지 22종이다.
+- 장소는 도시의 강가 공원과 산속 숲 두 곳이다. 새는 까치와 참새부터 물총새와 올빼미까지 모두 28종이다.
 - 쌍안경 가운데에 새를 1초쯤 두면 이름이 뜨고 '관찰' 도장이 찍힌다. 카메라로 찍으면 '사진' 도장이 찍힌다. 둘 다 모으면 도감 한 쪽이 완성된다.
 - 새마다 앉은 모습, 나는 모습과 두 가지 행동을 사진으로 모은다. 카메라를 급하게 움직이거나 셔터를 연달아 누르면 새가 놀라 날아간다.
-- 공원의 시간과 계절은 기기의 시계와 달력을 따른다. 달과 시간대에 따라 오는 새도 달라진다.
+- 게임 속 시간과 계절은 기기의 시계와 달력을 따른다. 장소와 달, 시간대에 따라 오는 새도 달라진다.
 - 화면은 한국어와 영어로 나온다. 로그인이 없고, 게임이 도감 기록과 사진을 서버로 보내지 않는다.
 
 ## 실행 방법
@@ -24,7 +24,7 @@
 2. [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) 표준판에서 `game/project.godot`를 연다.
 3. F5를 누른다. 창을 세로로 길게 하면 폰 화면처럼 보인다.
 
-공원 화면을 위로 밀면 가방이 열린다. 거기서 쌍안경이나 카메라를 고르면 그 도구를 들고 공원으로 돌아온다.
+화면을 위로 밀면 가방이 열린다. 거기서 쌍안경이나 카메라를 고르면 가방이 닫히고 그 도구를 쓸 수 있다.
 
 폴더 설명, 테스트와 빌드 명령, 자세한 규칙은 [개발 문서](docs/development.md)에 있다.
 
@@ -38,6 +38,6 @@
 
 ## In English
 
-NearWings is a birdwatching game for Android. The birds are all species found in Korea, and they visit a riverside park no more than two at a time. Identify them with binoculars, photograph them and fill in your field guide. The game has 22 species so far and can be played in Korean or English.
+NearWings is a birdwatching game for Android. The birds are all species found in Korea, and they visit a riverside park and wooded hills, no more than two at a time. Identify them with binoculars, photograph them and fill in your field guide. The game has 28 species so far and can be played in Korean or English.
 
 It is not on Google Play yet. To try it on a computer, open `game/project.godot` in Godot 4.7.2 and press F5. The code is under the MIT License. The art, text, sounds, field guide data and names are not.
