@@ -26,6 +26,7 @@ EXE = "nearwings"   # 앱 묶음 안 실행 파일의 이름
 ICON = Path(__file__).resolve().parent.parent / "game/icon.png"
 SLOW = 2 if platform.machine() == "x86_64" else 1   # GitHub의 인텔 맥은 느리다. 기다리는 한도를 이만큼 늘린다
 DEAF = re.compile(r"RPC ?timeout|deadlocked", re.I)   # 시뮬레이터의 소리 장치가 10초쯤 답하지 않으면 iOS가 앱을 끝내며 적는 말 (AURemoteIO::Start의 _ReportRPCTimeout)
+PAPER = (239, 230, 210)   # 실행 화면과 로딩 화면의 바탕색 (ios_project.py의 PAPER)
 SAVE = "--save=user://look.json"
 FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea"
 SEEN = "--seen=pica_serica,hypsipetes_amaurotis,parus_cinereus,streptopelia_orientalis,ardea_cinerea"
@@ -280,6 +281,36 @@ def selftest(phone: Phone, name: str, want: str, notes: list[str]) -> None:
         notes += [f"      {s[:200]}" for s in phone.last_words(t)]
 
 
+def looks(png: Path) -> str:
+    """화면 그림이 무엇인지: 검정, 종이(실행 화면이나 로딩 화면), 그 밖(폰의 홈 화면이나 공원)."""
+    import numpy as np
+    from PIL import Image
+    with Image.open(png) as im:
+        a = np.asarray(im.convert("RGB").resize((90, 180))).astype(int)
+    if (a.max(axis=2) < 16).mean() > 0.6:
+        return "검정"
+    return "종이" if (abs(a - np.array(PAPER)).max(axis=2) < 14).mean() > 0.6 else "그 밖"
+
+
+def opening(phone: Phone, notes: list[str]) -> None:
+    """켜지는 동안 화면을 잇따라 찍어, 실행 화면이 뜬 뒤에 검은 화면이 끼는지 본다. 알리기만 한다. 그 앞의 검은 화면은 앱이 뜨기 전 iOS의 것이다.
+    Godot는 실행 화면을 걷는 그 차례에 첫 프레임까지 그려 내보내서 둘이 같이 바뀐다(2026-12-31에 세 기기에서 재 보니 끼지 않았다)."""
+    phone.start(["--prewarm", "--fresh", SAVE, "--sound=0", *SCENES["park"]], "opening")
+    began, seen, steps = time.time(), [], []
+    while time.time() - began < 100 * SLOW and not ("종이" in seen and seen[-1] == "그 밖"):
+        at, shot = time.time() - began, f"opening_{len(seen):02}"
+        phone.screenshot(shot)
+        if not (phone.out / f"{shot}.png").exists():
+            break
+        seen.append(looks(phone.out / f"{shot}.png"))
+        if len(seen) < 2 or seen[-1] != seen[-2]:
+            steps.append(f"{at:.0f}초 {seen[-1]}")
+        else:
+            (phone.out / f"{shot}.png").unlink()   # 바뀐 때의 그림만 남긴다
+    black = "종이" in seen and "검정" in seen[seen.index("종이"):]
+    notes.append(f"      켜지는 장면: {', '.join(steps)} (그림 {len(seen)}장, {time.time() - began:.0f}초){' ← 실행 화면 뒤에 검은 화면이 끼었다' if black else ''}")
+
+
 def pictures(phone: Phone, name: str, notes: list[str]) -> None:
     began, got = time.time(), 0
     for scene, args in SCENES.items():
@@ -293,9 +324,7 @@ def pictures(phone: Phone, name: str, notes: list[str]) -> None:
         else:
             notes.append(f"      {scene}: 그림이 나오지 않았다 ({time.time() - t:.0f}초)")
             notes += [f"        {s[:200]}" for s in phone.last_words(t, 4)]
-    phone.start(["--prewarm", "--fresh", SAVE, *SCENES["park"]], "real_start")   # 켜지는 장면
-    time.sleep(0.7 * SLOW)
-    phone.screenshot("real_start")
+    opening(phone, notes)
     notes.insert(0, f"{'ok' if got == len(SCENES) else '!!'}  {name}: 그림 {got}/{len(SCENES)}장 ({time.time() - began:.0f}초)")
 
 
