@@ -5,7 +5,7 @@ extends RefCounted
 ## 갈 수 있는 장소가 둘 이상이면 시간대 단추 위에 장소 단추가 있고, 지금 있는 곳이 아닌 장소를 고르면 그 단추가 그곳으로 가는 단추로 바뀐다.
 ## PixelArt처럼 UI 칸(1칸 = 1화소) Image로 그린다. 상태가 없는 함수만 둔다 (단위 시험 대상).
 ## 그림: assets/ui/field/sky_<때>.png (128×16, 가운데를 잘라 쓴다), mark_<때나 계절>.png (디자인 원본 '1228 지금 오는 새·빙고판'),
-## place_<장소>.png (160×16, 역시 가운데를 잘라 쓴다. 디자인 원본 '1228 장소 고르기').
+## place_<장소>_<계절>.png (160×16, 역시 가운데를 잘라 쓴다. 디자인 원본 '1230 장소 단추 계절·통나무').
 
 const EDGE := 11         # 화면 옆에서 종이까지. 가방보다 조금 좁다
 const PAD := 6           # 종이 테두리에서 내용까지
@@ -184,7 +184,7 @@ static func sheet(place: String, list: Array, c: Collection, month: int, phase: 
 	var place_rects: Array[Rect2i] = []
 	if look["places"].size() > 1:
 		var in_each: Array = look["places"].map(func(p: String) -> int: return Here.birds(list, month, phase, p).size())
-		place_rects = _places(img, Vector2i(PAD, y), left, look["places"], in_each, place, here if away else place, shape["view"])
+		place_rects = _places(img, Vector2i(PAD, y), left, look["places"], in_each, place, here if away else place, shape["view"], month)
 		y += _place_row(shape, look["places"])
 	var counts := Here.PHASES.map(func(p: String) -> int: return Here.birds(list, month, p, place).size())
 	return {"img": img, "paper": Rect2i(Vector2i.ZERO, size), "birds": rects, "list": birds.map(func(b: Dictionary) -> Dictionary: return b["sp"]),
@@ -244,12 +244,17 @@ static func _mark(mark: String, month: int, phase: String) -> Image:
 static func files(month: int) -> Array[String]:
 	var out: Array[String] = ["mark_" + Seasons.of_month(month)]
 	for p: String in Places.open() if Places.open().size() > 1 else []:
-		out.append("place_" + p)
+		out.append(_view(p, month))
 	for p: String in Here.PHASES:
 		out.append("sky_" + p)
 		if p != "day":
 			out.append("mark_" + p)
 	return out
+
+
+## 장소 단추에 넣는 그곳의 그 달 풍경.
+static func _view(place: String, month: int) -> String:
+	return "place_%s_%s" % [place, Seasons.of_month(month)]
 
 
 ## 표시 풀이: [[그림, 글]]. 종이에 붙은 표시만 적는다.
@@ -293,10 +298,10 @@ static func _write_legend(img: Image, legend: Array, key: String, y: int, inner:
 
 ## 장소 단추들: 그곳의 풍경, 이름, 보고 있는 때에 그곳에 올 수 있는 종 수. 지금 있는 곳에는 붉은 딱지 '여기'.
 ## 다른 장소를 고르면 그 단추가 '산과 숲으로 가기'로 바뀐다.
-static func _places(img: Image, at: Vector2i, w: int, places: Array, counts: Array, chosen: String, here: String, view: bool) -> Array[Rect2i]:
+static func _places(img: Image, at: Vector2i, w: int, places: Array, counts: Array, chosen: String, here: String, view: bool, month: int) -> Array[Rect2i]:
 	return _tabs(img, at, w, range(places.size()).map(func(i: int) -> Dictionary:
 		var p: String = places[i]
-		return {"pic": "place_" + p, "name": Texts.pick(Texts.PLACES[p]), "n": counts[i], "on": p == chosen,
+		return {"pic": _view(p, month), "name": Texts.pick(Texts.PLACES[p]), "n": counts[i], "on": p == chosen,
 				"flag": String(Texts.get_text("here")) if p == here else "", "go": Texts.pick(Texts.GO_TO[p]) if p != here else ""}), view)
 
 

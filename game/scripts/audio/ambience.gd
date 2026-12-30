@@ -58,8 +58,9 @@ func _process(delta: float) -> void:
 		return
 	if at != main.place:
 		at = main.place
-		if last_shot != "" and not at in sound.bank.sounds[last_shot].get("places", [at]):   # 자전거 소리를 숲까지 끌고 가지 않는다
-			sound.fade_out(last_shot, MOVE_SEC)
+		for id: String in sound.players:   # 자전거 소리를 숲까지 끌고 가지 않는다
+			if id.begins_with(SHOTS) and sound.players[id].playing and not at in sound.bank.sounds[id].get("places", [at]):
+				sound.fade_out(id, MOVE_SEC)
 	level = move_toward(level, 1.0 if on else 0.0, delta / (FADE_IN if on else FADE_OUT))
 	for place: String in near:
 		near[place] = move_toward(near[place], float(place == main.place), delta / MOVE_SEC)

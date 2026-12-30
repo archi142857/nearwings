@@ -471,12 +471,17 @@ static func board_line(sp: Dictionary, stand: Vector2i, board: Rect2i) -> Rect2i
 	return Rect2i(cx - half, stand.y, half * 2, 1)
 
 
-## 그림판 오른쪽 위의 '수채 도판' 이름표: 누르면 도판이 붙는다는 표시. at: 이름표의 오른쪽 위.
-static func _plate_tag(img: Image, at: Vector2i) -> void:
+## 그림판 오른쪽 위의 '수채 도판' 이름표가 놓이는 자리. 아래 그림자 한 줄까지다.
+static func plate_tag_rect(board: Rect2i) -> Rect2i:
+	var w := 5 + image("plate_mark").get_width() + 4 + int(text("g9", String(Texts.get_text("plate_open")), COL["ink"])["w"]) + 5
+	return Rect2i(board.end.x - 5 - w, board.position.y + 5, w, 19)
+
+
+## 그림판 오른쪽 위의 '수채 도판' 이름표: 누르면 도판이 붙는다는 표시.
+static func _plate_tag(img: Image, board: Rect2i) -> void:
 	var mark := image("plate_mark")
 	var t := text("g9", String(Texts.get_text("plate_open")), COL["ink"])
-	var w := 5 + mark.get_width() + 4 + int(t["w"]) + 5
-	var r := Rect2i(at.x - w, at.y, w, 18)
+	var r := plate_tag_rect(board).grow_side(SIDE_BOTTOM, -1)
 	tag_frame(img, r)
 	lip(img, r)
 	put(img, mark, r.position + Vector2i(5, (18 - mark.get_height()) / 2))
@@ -514,7 +519,7 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	img.fill_rect(board_line(sp, stand, board), COL["crease"])
 	put_bird(img, tex, Vector2i(cx - bw * k / 2, line_y - above * k), k)
 	if tap:
-		_plate_tag(img, Vector2i(board.end.x - 5, board.position.y + 5))
+		_plate_tag(img, board)
 	# 글: 국명(굵게 2배, 두 줄이면 28칸 간격), 7칸 아래부터 14칸 간격으로 '영명 · 학명', '몸길이 · 상태', 상태의 괄호 설명
 	var tx := M
 	var tw := W - 2 * M

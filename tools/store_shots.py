@@ -1,8 +1,11 @@
-"""Play 스토어 휴대전화 스크린샷 (`07_Play 스토어.md` '남은 일'): 9:16, 1800×3200(짧은 변 1080 이상), 알파 없는 24비트 PNG,
-디버그 표시 없이(--ui=0), 한국어판(ko-KR)과 영어판(en-GB)을 따로 찍는다. 화면은 게임을 그대로 찍은 것이다(글씨 덧붙임·기기 틀 없음).
+"""스토어 스크린샷. 한국어판과 영어판을 따로, 디버그 표시 없이(--ui=0), 알파 없는 24비트 PNG로 찍는다.
+화면은 게임을 그대로 찍은 것이다(글씨 덧붙임·기기 틀 없음).
 
-사용법: python3 -I tools/store_shots.py [장면 키 …]   → build/store/<ko|en>/<번호> <이름>.png
-1800×3200은 배경 한 칸 7.5화소, 새·UI 한 칸 6화소(정수)라 이름표·도장·도감 쪽이 깨끗하다. 1dp = 4.375화소(폭 411dp, 흔한 폰과 같다).
+사용법: python3 -I tools/store_shots.py [play|iphone|ipad] [장면 키 …]   → build/store[_iphone|_ipad]/<ko|en>/<번호> <이름>.png
+  play    Play 스토어 휴대전화(`07_Play 스토어.md`): 9:16, 1800×3200(짧은 변 1080 이상). 배경 한 칸 7.5화소, 새·UI 한 칸 6화소(정수)라
+          이름표·도장·도감 쪽이 깨끗하다. 1dp = 4.375화소(폭 411dp, 흔한 폰과 같다). 안 적으면 이것이다
+  iphone  앱스토어의 큰 아이폰(`09_앱스토어.md` '스크린샷'): 1320×2868, 440×956pt. 카메라 자리와 홈 막대 자리를 비운다
+  ipad    앱스토어의 13인치 아이패드: 2064×2752, 1032×1376pt
 움직임이 다 끝난 뒤를 찍으려고 프레임 대신 게임 시간(--at)으로 찍는다.
 """
 import sys
@@ -14,8 +17,14 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))   # -I 로 돌리면 이 폴더가 빠진다
 import godot_run
-OUT = ROOT / "build" / "store"
-W, H, DENSITY = 1800, 3200, 4.375
+STORES = {   # 이름: (폭, 높이, 1dp의 화소 수, 위아래로 비울 자리 dp, 결과 폴더)
+    "play": (1800, 3200, 4.375, "", "store"),
+    "iphone": (1320, 2868, 3.0, "62,34", "store_iphone"),
+    "ipad": (2064, 2752, 2.0, "24,20", "store_ipad"),
+}
+STORE = sys.argv.pop(1) if len(sys.argv) > 1 and sys.argv[1] in STORES else "play"
+W, H, DENSITY, SAFE = STORES[STORE][:4]
+OUT = ROOT / "build" / STORES[STORE][4]
 SAVE = "--save=user://store_save.json"
 FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea,suthora_webbiana,sittiparus_varius,garrulus_glandarius,aegithalos_caudatus"
 SEEN = "--seen=pica_serica,hypsipetes_amaurotis,parus_cinereus,streptopelia_orientalis,ardea_cinerea,suthora_webbiana,poecile_palustris,sittiparus_varius,garrulus_glandarius"
@@ -46,9 +55,11 @@ SCENES = [
 def shoot(out: Path, lang: str, args: list[str]) -> list[str]:
     if out.exists():
         out.unlink()
-    args = [a.replace("store_save", f"store_{lang}_{out.stem[:2]}") for a in args]   # 여럿을 같이 찍어도 기록이 섞이지 않게
+    args = [a.replace("store_save", f"store_{STORE}_{lang}_{out.stem[:2]}") for a in args]   # 여럿을 같이 찍어도 기록이 섞이지 않게
     cmd = ["--rendering-driver", "opengl3", "--audio-driver", "Dummy", "--resolution", f"{W}x{H}", "--position", "0,0", "--",
            f"--capture={out}", f"--density={DENSITY}", "--seed=7", "--sound=0", "--ui=0", "--prewarm", f"--lang={lang}", *args]
+    if SAFE:
+        cmd.append(f"--safe={SAFE}")
     if not any(a.startswith("--hour=") for a in args):
         cmd.insert(cmd.index("--prewarm"), "--hour=12")
     r = godot_run.run(cmd, timeout=400)
@@ -58,7 +69,7 @@ def shoot(out: Path, lang: str, args: list[str]) -> list[str]:
     return errors
 
 
-## Play 스토어 스크린샷은 'JPEG 또는 24비트 PNG(알파 없음)'다. 게임 화면은 다 불투명하므로 알파만 떼어 낸다.
+## 두 스토어 모두 알파가 없는 그림만 받는다. 게임 화면은 다 불투명하므로 알파만 떼어 낸다.
 def flatten(path: Path) -> bool:
     im = Image.open(path)
     if im.mode == "RGB":

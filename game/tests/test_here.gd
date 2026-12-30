@@ -233,6 +233,19 @@ func test_only_found_birds_have_colour() -> void:
 	check(sheet.call(found) != sheet.call(none), "찾은 새는 다르다")
 
 
+## 장소 단추의 풍경은 장소마다 계절마다 다르다.
+func test_place_pictures() -> void:
+	var seen := []
+	for place: String in Places.open():
+		for month: int in [4, 7, 10, 1]:
+			var name := "place_%s_%s" % [place, Seasons.of_month(month)]
+			check(name in HereSheet.files(month), name + ": 미리 읽는 그림에 있다")
+			var img := FieldArt.file(name)
+			eq(img.get_size(), Vector2i(160, HereSheet.SKY_H), name + ": 크기")
+			check(not img.get_data() in seen, name + ": 다른 장소나 계절과 다른 그림이다")
+			seen.append(img.get_data())
+
+
 ## 갈 수 있는 장소가 둘이면 어느 화면에나 장소 단추가 있고, 장소와 시간대를 바꿔 봐도 단추는 제자리다. 글은 종이와 제 단추를 넘지 않고 서로 겹치지 않는다.
 func test_place_buttons() -> void:
 	var list := _list()

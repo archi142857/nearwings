@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kw3l8cqbnfta"
-path="res://.godot/imported/place_mountain_forest.png-99cc07dce04223626ac2990ae05634d5.ctex"
+uid="uid://d6uu1b1ydb1c"
+path="res://.godot/imported/place_urban_river_park_winter.png-90c21b6b3111f611f631721ada63ca69.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/field/place_mountain_forest.png"
-dest_files=["res://.godot/imported/place_mountain_forest.png-99cc07dce04223626ac2990ae05634d5.ctex"]
+source_file="res://assets/ui/field/place_urban_river_park_winter.png"
+dest_files=["res://.godot/imported/place_urban_river_park_winter.png-90c21b6b3111f611f631721ada63ca69.ctex"]
 
 [params]
 

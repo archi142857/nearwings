@@ -66,6 +66,7 @@ var fly := {}                    # 도장 종류 → TextureRect
 var plate: Control               # 수채 도판. 쪽 그림 위에 있어서 쪽을 넘기면 같이 움직인다
 var plate_pic: TextureRect
 var plate_card: TextureRect      # 도판 자리만 뚫린 종이 (도판 위, PixelArt.plate_card)
+var plate_side: ColorRect        # 종이보다 넓은 그림판(태블릿)에서 종이 옆으로 남는 '수채 도판' 이름표의 끝을 덮는다
 var plate_on := false            # 붙어 있다 (떼면 바로 false이고, 그림은 잠깐 남아 사라진다)
 var plate_t := 0.0               # 붙이고 지난 시간
 var plate_at := Vector2.ZERO     # 붙은 자리 (쪽 안, 화소)
@@ -210,6 +211,10 @@ func setup(main_node: Node, species_db: SpeciesDB, coll: Collection, mat: Shader
 	plate = Control.new()
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE   # 누르기와 넘기기는 아래의 쪽 그림이 받는다
 	page_box.add_child(plate)
+	plate_side = ColorRect.new()
+	plate_side.color = PixelArt.COL["paper_lo"]
+	plate_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(plate_side)
 	plate_pic = _rect(plate)
 	plate_pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	plate_card = _rect(plate)
@@ -478,9 +483,9 @@ func refresh() -> void:
 	var W := cells.x
 	var ps := PixelArt.pages(W)
 	var M := ps[0].x
-	var img := Image.create_empty(W, 35, false, Image.FORMAT_RGBA8)
+	var img := Image.create_empty(W + 1, 35, false, Image.FORMAT_RGBA8)   # 한 칸 더: 폭이 칸으로 나누어떨어지지 않아도 화면 끝까지 이어진다
 	img.fill(PixelArt.COL["paper_lo"])
-	img.fill_rect(Rect2i(0, 34, W, 1), PixelArt.COL["crease"])
+	img.fill_rect(Rect2i(0, 34, W + 1, 1), PixelArt.COL["crease"])
 	var back := PixelArt.back_tag(img, Vector2i(M, 8), Texts.get_text("back_bag"))
 	var title := PixelArt.text("b11", String(Texts.get_text("dex")), PixelArt.COL["ink"])
 	PixelArt.put_text(img, title, back.end.x + 8, 12)
@@ -941,7 +946,10 @@ func _render_page(sp: Dictionary, animate: bool) -> void:
 			page = PixelArt.dex_page(sp, e, number, db.list.size(), cells.x, cells.y, pending, back_to)
 			_read_plate_ahead(sp["plate"])
 	_show(page_pic, page["img"])
-	_show(page_band, (page["img"] as Image).get_region(Rect2i(0, 0, cells.x, DexPages.BAND + 1)))
+	var head := Image.create_empty(cells.x + 1, DexPages.BAND + 1, false, Image.FORMAT_RGBA8)   # 격자의 띠처럼 한 칸 더
+	head.blit_rect(page["img"], Rect2i(cells.x - 1, 0, 1, DexPages.BAND + 1), Vector2i(cells.x, 0))
+	head.blit_rect(page["img"], Rect2i(0, 0, cells.x, DexPages.BAND + 1), Vector2i.ZERO)
+	_show(page_band, head)
 	page_band.position = Vector2(0, top) * u
 	page_band.visible = true
 	page_more.lay(u, Vector2(main.view_px.x, floor_y), low)
@@ -1309,6 +1317,9 @@ func _lay_plate() -> void:
 	plate_pic.size = Vector2(pic.size) * u
 	plate_at = Vector2(card["pos"] + Vector2i(W / 2 - p if p > 0 else 0, 0)) * u
 	plate.position = plate_at
+	var tag := PixelArt.plate_tag_rect(page.get("board", Rect2i()))
+	plate_side.position = Vector2(tag.position) * u - plate_at
+	plate_side.size = Vector2(tag.size) * u
 
 
 func _move_plate(delta: float) -> void:

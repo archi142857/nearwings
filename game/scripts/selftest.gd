@@ -621,6 +621,8 @@ func run(main_node: Node) -> void:
 	var paper: Rect2 = dex.plate_card.get_global_rect()
 	_check(dex.plate_open() and dex.plate.modulate.a == 1.0, "도판: 그림판을 누르면 붙는다")
 	_check(paper.has_point(board) and paper.position.x >= 0.0 and paper.end.x <= vs.x, "도판: 그림판 자리에, 화면 폭 안에 붙는다 %s" % str(paper))
+	var tag := Rect2(dex.page_pic.global_position + Vector2(PixelArt.plate_tag_rect(dex.page["board"]).position) * dex.u, Vector2(PixelArt.plate_tag_rect(dex.page["board"]).size) * dex.u)
+	_check(paper.encloses(tag) or dex.plate_side.get_global_rect().encloses(tag), "도판: 붙어 있는 동안 '수채 도판' 이름표가 옆으로 삐져나오지 않는다 %s" % str(tag))
 	_heard("도판 붙이기", ["sfx_plate_on"])
 	await _click(board)
 	await _wait(0.4)
@@ -1069,6 +1071,8 @@ func _dex_pages(vs: Vector2) -> void:
 	await _open_page()
 	await _wait(0.9)   # 도장을 다 찍을 때까지
 	await _inside_safe_area("도감 쪽", dex.page_pic, dex.page_scroll, dex.page_pic)
+	for t: TextureRect in [dex.band, dex.page_band]:   # 폭이 칸으로 나누어떨어지지 않는 화면(아이폰 1179화소)에서도 끝까지 이어지게
+		_check(t.position.x == 0.0 and t.texture.get_width() > int(vs.x) / dex.u, "도감: 위 띠가 화면 오른쪽 끝까지 이어진다 (%d칸)" % t.texture.get_width())
 	var open := PixelArt.half(dex._cells().x) > 0   # 두 쪽으로 펼친 화면은 탭이 없고 사진이 오른쪽에 같이 있다
 	_check(dex.page_tabs.visible != open, "도감: 한 쪽이면 탭이 있고 펼치면 없다")
 	if not open:
@@ -1286,6 +1290,7 @@ func _go(vs: Vector2) -> void:
 		var far: String = {"urban_river_park": "amb_shot_steps", "mountain_forest": "amb_shot_hiker"}[main.place]   # 5초쯤 나는 먼 소리를 틀어 놓고 간다
 		if bool(App.settings["sound"]) and list.has_room():
 			main.sound.ambience.last_shot = far
+			main.sound.ambience.next_shot = 0.0   # 다른 먼 소리도 하나 겹쳐 난다
 			main.sound.play(far)
 		if list.has_room():
 			var was: String = main.place
@@ -1309,7 +1314,7 @@ func _go(vs: Vector2) -> void:
 			_check(int(main.sound.played.get("sfx_walk_" + to, 0)) == 1, "%s: 걸어가는 소리가 한 번 난다" % what)
 			await _wait(main.sound.ambience.MOVE_SEC + 0.2)
 			_check(main.sound.ambience.loops.keys().all(func(id: String) -> bool: return id.begins_with("amb_%s_" % to) or not main.sound.ambience.loops[id].playing), "%s: 다른 장소의 환경음은 멈춘다" % what)
-			_check(not main.sound.players.has(far) or not main.sound.players[far].playing, "%s: 앞 장소의 먼 소리도 멈춘다" % what)
+			_check(main.sound.players.keys().all(func(id: String) -> bool: return not id.begins_with("amb_shot_") or to in main.sound.bank.sounds[id].get("places", [to]) or not main.sound.players[id].playing), "%s: 앞 장소의 먼 소리도 멈춘다" % what)
 		main.propagate_notification(NOTIFICATION_APPLICATION_PAUSED)
 		var reread := Collection.new()
 		reread.load_file(main.collection.path)
