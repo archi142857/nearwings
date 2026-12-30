@@ -270,7 +270,7 @@ def ground_check():
     look[1160:, :25] = True
     look[1160:, 1055:] = True
     look[:125, 940:1040] = False                                       # 톱니 이름표
-    look[265:1160, 40:1045] = False                                    # 목록과 그 그림자
+    look[128:1160, 40:1045] = False                                    # 목록과 그 그림자 (새가 많으면 톱니 바로 아래까지 올라온다)
     d = np.where(look[..., None], shot - want, 0.0)
     area = ndi.uniform_filter(look.astype(float), 100)
     near = look & (area > 0.2)
