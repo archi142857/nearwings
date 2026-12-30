@@ -50,6 +50,8 @@ SCENES = [
     ("night", "눈 온 밤 숲", "Woods on a snowy night",   # 밤에만 오는 새 한 마리 (두 마리는 드물고 앞 장면에 이미 둘이다)
      ["--place=mountain_forest", "--birds=strix_nivicolum", "--month=1", "--drift=snow", "--hour=22", "--at=1.0", "--seed=1"]),
 ]
+# 화면의 모양이 다르면 같은 씨앗이라도 새가 다른 데 앉는다: 그 기기에서만 바꾸는 인자 (장면 키마다)
+ONLY = {"iphone": {"camera": ["--seed=12"]}, "ipad": {"camera": ["--seed=11"]}}
 
 
 def shoot(out: Path, lang: str, args: list[str]) -> list[str]:
@@ -111,7 +113,7 @@ def main() -> int:
         for old in d.glob("*.png"):   # 순서나 이름이 바뀌기 전에 찍은 것이 한눈에 그림에 섞이지 않게 치운다
             if old.name not in names:
                 old.unlink()
-        jobs += [(d / name, lang, scene[3]) for name, scene in zip(names, SCENES) if not want or scene[0] in want]
+        jobs += [(d / name, lang, scene[3] + ONLY.get(STORE, {}).get(scene[0], [])) for name, scene in zip(names, SCENES) if not want or scene[0] in want]
     with ThreadPoolExecutor(godot_run.JOBS) as pool:
         for (out, lang, _), errors in zip(jobs, pool.map(lambda j: shoot(*j), jobs)):
             ok = out.exists() and Image.open(out).size == (W, H) and Image.open(out).mode == "RGB" and out.stat().st_size < 8_000_000

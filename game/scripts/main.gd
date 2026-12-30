@@ -144,8 +144,6 @@ var ads_left := ADS_AFTER
 var told_unsaved := false           # 저장하지 못했다고 알렸다 (다시 저장되면 풀린다)
 var bag_tip_left := BAG_TIP_SEC     # 가방을 한 번도 안 열었으면 이만큼 뒤에 여는 법을 알려 준다
 var knew_list := false              # 앱을 켜거나 돌아올 때 벌써 '지금 오는 새' 목록을 알고 있었다 (_tick_bag_tip)
-var cover_left := 2                 # 아이폰의 실행 화면을 걷을 때까지 그릴 프레임. 하나만 그리고 걷으면 그 그림이 아직 화면에 오르지 않았을 수 있다
-var covered := false                # 아이폰의 실행 화면을 덮어 두었다가 걷었다 (자체 시험이 본다)
 var line_light := 0.0               # 공원 위 선(가방 화살표, 카메라 괄호, 쌍안경 고리)의 색: 0 = 먹색, 1 = 밝은 색 (TimeOfDay.is_dark)
 
 
@@ -1272,10 +1270,6 @@ func _process(delta: float) -> void:
 			c.visible = true
 		behind.clear()
 	splash_up = true
-	if cover_left >= 0:
-		cover_left -= 1
-		if cover_left < 0 and ClassDB.class_exists(Share.IOS):
-			covered = ClassDB.class_call_static(Share.IOS, "uncover")
 	_catch_up()
 	_claim_edges()
 	_tick_clock()

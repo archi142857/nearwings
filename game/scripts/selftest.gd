@@ -45,8 +45,6 @@ func run(main_node: Node) -> void:
 		if bool(App.settings["sound"]):
 			_check(not main.sound.players["jingle_launch"].playing, "소리: 넘기면 로딩 징글이 줄어 멈춘다")
 	await _frames(15)
-	if ClassDB.class_exists(Share.IOS):
-		_check(main.covered and not ClassDB.class_call_static(Share.IOS, "uncover"), "아이폰: 켜지는 동안 덮어 둔 실행 화면을 걷었다")
 	for key: String in PixelArt.FONTS:   # 내보낸 앱에는 .ttf가 없다. 글꼴을 원본에서 읽으면 이름표와 도감 글이 비어 나온다 (0.1.8~0.1.10)
 		_check(int(PixelArt.text(key, "새 Bird", Color.BLACK)["w"]) > 0, "글꼴 %s로 글이 그려진다" % key)
 

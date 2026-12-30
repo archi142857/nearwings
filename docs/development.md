@@ -42,7 +42,7 @@ Godot 4.7.2 프로젝트다. 계획과 결정은 `..\멀티 세션용 공유 폴
 | `.github/workflows/pages.yml` | main에 푸시하면 페이지가 원문과 같은지 보고 `web/`을 GitHub Pages로 올린다. 처음 한 번은 레포 Settings → Pages → Source를 GitHub Actions로 바꾼다 |
 | `.github/workflows/ios-look.yml` | `code-ios`로 시작하는 브랜치에 푸시하면 GitHub의 맥이 아이폰 판을 시뮬레이터용으로 짓고, 자체 시험을 돌리고, 화면을 찍는다. 기기마다 나눠 한꺼번에 돌린다. 결과는 실행 화면에 짧게 남고(로그인하지 않아도 보인다), 그림과 기록은 Actions의 산출물 `nearwings-ios-look …`에 두 주 남는다(로그인해야 받는다). 앱스토어에 올릴 판도 묶어 본다(archive). 서명과 열쇠는 쓰지 않는다 |
 | `.github/workflows/ios-release.yml` | 아이폰 판을 묶고 서명해 TestFlight에 올린다. Actions 화면에서 손으로만 돌린다(main에서 Run workflow). 열쇠는 GitHub 환경 `app-store`의 비밀값 셋이다: App Store Connect API 키의 `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`(파일의 글 전부). 키의 권한은 Admin이어야 한다. 빌드 번호는 실행 번호 + 100이다 |
-| `ios/` | 아이폰에서만 쓰는 부품 `nearwings_ios.m`(사진첩에 저장, 공유 창, 다른 앱이 소리를 내는지, 켜지는 동안 검은 화면이 끼지 않게 실행 화면을 한 겹 더 덮기)과 Godot의 C 인터페이스 헤더(`godot --dump-gdextension-interface`가 적은 그대로). 게임에서는 `NearWingsIos` 클래스의 정적 함수로 부른다 |
+| `ios/` | 아이폰에서만 쓰는 부품 `nearwings_ios.m`(사진첩에 저장, 공유 창, 다른 앱이 소리를 내는지)과 Godot의 C 인터페이스 헤더(`godot --dump-gdextension-interface`가 적은 그대로). 게임에서는 `NearWingsIos` 클래스의 정적 함수로 부른다 |
 | `build/` | 만든 APK와 화면 캡처 (보관하지 않는다. 남길 것은 `..\시험판\`, `..\멀티 세션용 공유 폴더\화면 캡처\`에 둔다) |
 
 ## 명령 (윈도우 Git Bash, 리눅스)
@@ -75,7 +75,7 @@ Godot가 Xcode 프로젝트를 내보내고, 맥의 `xcodebuild`가 앱으로 �
 
 - `tools/setup_ios.sh`(맥): Godot 편집기와 아이폰 템플릿 `ios.zip`을 받아 공식 릴리스의 것인지 맞춰 본다.
 - `tools/ios_project.py <결과 폴더> [빌드 번호] [--plain] [--release]`: 게임 폴더의 사본에 아이폰 내보내기 설정을 적고 Xcode 프로젝트를 만든다. 윈도우에서도 된다(환경 변수 `GODOT`, `IOS_TEMPLATE`). 다만 `ios/`의 부품은 맥에서만 지을 수 있어 윈도우에서 만든 것에는 빠진다. `game/export_presets.cfg`에는 아이폰 설정을 두지 않는다.
-- `tools/ios_look.py build|test|pictures`(맥): 프로젝트를 시뮬레이터용으로 짓고, 기기 넷(최신 Pro, 가장 작은 폰, 접는 폰, 아이패드)에서 자체 시험을 돌리고, 화면을 찍는다. 켜지는 동안에는 화면을 잇따라 찍어 검은 화면이 끼는지 적는다(실행 화면을 한 겹 더 덮은 것과, `--nocover`로 덮지 않은 것). 시뮬레이터에 없는 기기는 건너뛴다. GitHub의 맥은 화면을 CPU로 그려 한 장에 몇 초씩 걸려서, 자체 시험은 그리지 않고 돌린다(`--nodraw --say`). 아이폰의 Godot은 `print`를 애플의 기록 장치(os_log)로만 보내고 `quit()`으로 끝나지 않는다. 그래서 기록은 엔진이 앱 폴더의 파일에 적게 해서 읽고(`--log-file`), 앱이 끝났는지는 프로세스로 본다. 켜지던 앱이 할 일을 시작하기 전에 꺼지면 이유를 적고 한 번 더 켠다. 시뮬레이터의 소리 장치가 답하지 않아 iOS가 끈 것이면(가끔 있다) 알리기만 하고, 이유를 모르면 다시 켜서 되더라도 안 된 것으로 친다.
+- `tools/ios_look.py build|test|pictures`(맥): 프로젝트를 시뮬레이터용으로 짓고, 기기 넷(최신 Pro, 가장 작은 폰, 접는 폰, 아이패드)에서 자체 시험을 돌리고, 화면을 찍는다. 켜지는 동안에는 화면을 잇따라 찍어, 실행 화면이 뜬 뒤에 검은 화면이 끼는지 적는다. 시뮬레이터에 없는 기기는 건너뛴다. GitHub의 맥은 화면을 CPU로 그려 한 장에 몇 초씩 걸려서, 자체 시험은 그리지 않고 돌린다(`--nodraw --say`). 아이폰의 Godot은 `print`를 애플의 기록 장치(os_log)로만 보내고 `quit()`으로 끝나지 않는다. 그래서 기록은 엔진이 앱 폴더의 파일에 적게 해서 읽고(`--log-file`), 앱이 끝났는지는 프로세스로 본다. 켜지던 앱이 할 일을 시작하기 전에 꺼지면 이유를 적고 한 번 더 켠다. 시뮬레이터의 소리 장치가 답하지 않아 iOS가 끈 것이면(가끔 있다) 알리기만 하고, 이유를 모르면 다시 켜서 되더라도 안 된 것으로 친다.
 - `tools/ios_release.sh archive|export|upload`(맥): 앱스토어에 올릴 판을 서명 없이 묶고, 배포 서명을 애플 서버에서 받아 TestFlight에 올린다. 공개 저장소의 산출물은 로그인한 누구나 받을 수 있어서, 작업 사이에 넘기는 묶음은 `tools/ios_lock.sh`로 잠근다.
 - `tools/ios_xcode.sh`(맥): 깔려 있는 가장 새 Xcode를 고른다. 앱스토어는 Xcode 26 이상으로 지은 것만 받는다.
 
