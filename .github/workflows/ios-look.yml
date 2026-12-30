@@ -49,9 +49,13 @@ jobs:
       - name: Xcode project
         run: python3 -I tools/ios_project.py "$RUNNER_TEMP/project"
       - name: Build for the simulator
+        id: built
         run: python3 -I tools/ios_look.py build "$RUNNER_TEMP/project" "$RUNNER_TEMP/built"
-      - name: Self test and pictures
-        run: python3 -I tools/ios_look.py run "$RUNNER_TEMP/built" "$RUNNER_TEMP/look" ${{ matrix.phones }}
+      - name: Self test
+        run: python3 -I tools/ios_look.py test "$RUNNER_TEMP/built" "$RUNNER_TEMP/look" ${{ matrix.phones }}
+      - name: Pictures      # 자체 시험이 안 되어도 찍는다. 찍다가 맥이 끊겨도 앞 단계의 결과는 남는다
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        run: python3 -I tools/ios_look.py pictures "$RUNNER_TEMP/built" "$RUNNER_TEMP/look" ${{ matrix.phones }}
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
