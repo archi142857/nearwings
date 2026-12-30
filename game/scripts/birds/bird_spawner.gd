@@ -81,7 +81,7 @@ func find_spot(sp: Dictionary, inner: Rect2, only: Array = [], tries := 40) -> D
 	if not inner.has_area():   # 창이 아주 작을 때
 		return {}
 	var cands: Array[Dictionary] = []
-	for p in perches.for_species(sp, SpeciesDB.sprite_size(sp, "stand").x):
+	for p in perches.for_species(sp, SpeciesDB.sprite_size(sp, "stand").x, main.season):
 		if (p["kind"] == "water" and sp["tex"]["swim"] == null) or not (only.is_empty() or p["kind"] in only):
 			continue
 		if _room(p, inner).intersects(Perches.bounds(p).grow(1.0)):
@@ -181,10 +181,10 @@ func reseat(new_set: bool) -> void:
 			b.stay = stay
 
 
-## 앱으로 돌아왔다: 그사이 달이나 시간대가 바뀌어 지금은 올 수 없는 새를 치운다. 아무도 안 남으면 앱을 켰을 때처럼 새로 맞는다.
+## 앱으로 돌아왔다: 그사이 달이나 시간대가 바뀌어 지금은 올 수 없는 새와, 앉은 자리가 없어진 새(논에 물을 댔다)를 치운다. 아무도 안 남으면 앱을 켰을 때처럼 새로 맞는다.
 func come_back() -> void:
 	var now := TimeOfDay.phase(main.sky_hour)
-	var gone := active_birds().filter(func(b: Bird) -> bool: return not Arrivals.can_come(b.sp, main.month, now, main.place))
+	var gone := active_birds().filter(func(b: Bird) -> bool: return not Arrivals.can_come(b.sp, main.month, now, main.place) or not Perches.in_season(b.perch, main.season))
 	for b: Bird in gone:
 		b.queue_free()
 	if not waiting.is_empty() and not Arrivals.can_come(waiting, main.month, now, main.place):
@@ -286,16 +286,17 @@ func _spawn_passer(view: Rect2, sp: Dictionary) -> Bird:
 	for act: Dictionary in sp.get("acts", []):
 		if act["air"] and SpeciesDB.does_at(act, TimeOfDay.phase(main.sky_hour), main.month):
 			var wheel := _wheel(act)
+			var drop := view.size.y * float(act.get("drop", 0.0))
 			var at := _air_point(sp, act, view, wheel)
 			if at != Vector2.INF:
-				a.y = maxf(high, at.y - App.rng.randf_range(10.0, 60.0))
-				b.y = maxf(high, at.y - App.rng.randf_range(20.0, 90.0))
+				a.y = at.y if drop > 0.0 else maxf(high, at.y - App.rng.randf_range(10.0, 60.0))
+				b.y = at.y if drop > 0.0 else maxf(high, at.y - App.rng.randf_range(20.0, 90.0))
 				var hold := 0.0
 				if wheel != Vector2.ZERO:
 					hold = App.rng.randf_range(WHEEL_SEC[0], WHEEL_SEC[1]) * Bird.WHEEL_TURNS
 				elif act.get("hover", false):
 					hold = App.rng.randf_range(HOVER_SEC[0], HOVER_SEC[1])
-				bird.pass_with_act(a, at, b, act, hold, wheel)
+				bird.pass_with_act(a, at, b, act, hold, wheel, drop)
 				return bird
 	bird.pass_through(a, b)
 	return bird
@@ -310,7 +311,8 @@ func _wheel(act: Dictionary) -> Vector2:
 	return Vector2(x, x / 3.0)
 
 
-## 공중 행동을 할 곳: 정지비행은 하늘 가운데쯤, 맴돌기도 거기(타원의 맨 아래), 물 스치기는 물 위(그림의 발끝 점이 물에 닿게). 없으면 INF.
+## 공중 행동을 할 곳: 정지비행은 하늘 가운데쯤, 맴돌기도 거기(타원의 맨 아래), 떨어지기는 내려간 뒤에도 지나가는 새가 나는 높이인 데(떨어지기 전),
+## 물 스치기는 물 위(그림의 발끝 점이 물에 닿게). 없으면 INF.
 func _air_point(sp: Dictionary, act: Dictionary, view: Rect2, wheel: Vector2) -> Vector2:
 	var inner: Rect2 = main.play_rect().grow(-MARGIN)
 	if not inner.has_area():
@@ -322,8 +324,10 @@ func _air_point(sp: Dictionary, act: Dictionary, view: Rect2, wheel: Vector2) ->
 		var x := App.rng.randf_range(inner.position.x + w, inner.end.x - w)
 		var rise: float = (float(act["feet"][1]) - SpeciesDB.used_rect(act["tex"][0]).get_center().y) * main.bird_cell()   # 그림의 가운데가 발끝 점보다 이만큼 위다
 		return Vector2(x, maxf(view.position.y + view.size.y * App.rng.randf_range(0.24, 0.42), _high() + rise + wheel.y * 2.0))
+	if act.has("drop"):
+		return Vector2(view.get_center().x, App.rng.randf_range(_high(), maxf(_high(), view.position.y + view.size.y * (0.6 - float(act["drop"])))))
 	for p in perches.items:
-		if p["kind"] == "water" and inner.intersects(Perches.bounds(p)):
+		if p["kind"] == "water" and Perches.in_season(p, main.season) and inner.intersects(Perches.bounds(p)):
 			return Perches.point_on(p, App.rng, 0.0)
 	return Vector2.INF
 

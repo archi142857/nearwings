@@ -69,7 +69,7 @@ func run(main_node: Node) -> void:
 	_check(main.spawner.active_birds().size() <= BirdRules.MAX_BIRDS + 1, "새는 많아야 %d마리 (떠나는 새 하나 더)" % BirdRules.MAX_BIRDS)
 	var dice: int = App.rng.state
 	var here: Array = main.spawner.active_birds().map(func(b: Bird) -> String: return b.sp["id"])
-	var alone: Array = main.db.list.filter(func(sp: Dictionary) -> bool: return main.month in sp["alone"] and not sp["id"] in here and Arrivals.weight(sp, main.month, TimeOfDay.blend(main.sky_hour)) > 0.0)
+	var alone: Array = main.db.list.filter(func(sp: Dictionary) -> bool: return main.month in sp["alone"] and not sp["id"] in here and Arrivals.weight(sp, main.month, TimeOfDay.blend(main.sky_hour), main.place) > 0.0)
 	var loner: Bird = main.spawner._make(alone[0])
 	var picks := func() -> int: return range(600).filter(func(_i: int) -> bool: return main.spawner.next_species()["id"] == alone[0]["id"]).size()
 	var with_loner: int = picks.call()
@@ -362,13 +362,15 @@ func run(main_node: Node) -> void:
 		comer.queue_free()
 
 	# 8-3. 물에 떠 있다 놀라면 날지 않고 잠수하는 새
-	if main.place == Places.HOME:   # 숲에는 물이 없다
+	if main.place == Places.HOME:   # 떠 있을 만한 물은 하천에만 있다
 		for id: String in ["aythya_ferina", "tachybaptus_ruficollis"]:
 			await _dive(id)
 
 	# 8-4. 하늘을 맴도는 새와 머리를 아래로 두고 줄기를 내려가는 새
 	await _circle()
-	await _head_down()
+	await _tumble()
+	if main.spawner.perches.items.any(func(p: Dictionary) -> bool: return p["kind"] == "trunk"):
+		await _head_down()
 
 	# 9. 빈 곳을 누른 채 끌면 뷰파인더가 손가락이 움직인 만큼만 움직인다(손가락이 새를 가리지 않는다). 위로 끌어도 가방이 열리지 않는다
 	for up: bool in [false, true]:
@@ -720,6 +722,12 @@ func run(main_node: Node) -> void:
 		var again: Rect2 = dex.plate_card.get_global_rect()
 		_check(dex.plate_open() and again.has_point(_on_page("board")) and again.end.x <= size.x, "도판을 붙인 채 돌려도 그림판 자리에 있다: %s" % str(again))
 		_check_true_size("도감을 편 채 돌리기", [dex.band, dex.tabs, dex.page_pic, dex.page_band, dex.plate_card] + ([dex.page_tabs] if dex.page_tabs.visible else []))
+		if not main.collection.has_photo(dex.page_sp["id"]):   # 찍은 새에 도판이 없었다: 찍은 새의 쪽으로 간다
+			for i in 3:
+				if dex.page_open():
+					main._go_back()
+					await _frames(2)
+			await _open_page()
 		if main.collection.has_photo(dex.page_sp["id"]):   # 크게 본 사진도 그대로 떠 있다
 			dex.show_page("photos")
 			await _frames(2)
@@ -734,12 +742,22 @@ func run(main_node: Node) -> void:
 		else:
 			_fail("돌리기: 사진이 있는 새가 없어 크게 본 사진을 시험하지 못했다")
 
-	# 15-1. 밤에 앱으로 돌아오면, 밤에는 안 오는 새가 앉아 있지 않다
-	var day_bird: Bird = null
-	for sp in main.db.list:
-		if day_bird == null and int(sp["active"]["night"]) == 0 and Here.many(sp, main.month, main.place) > 0:
-			main.spawner.waiting = sp
-			day_bird = main.spawner._spawn(main.view_rect(), true)
+	# 15-1. 앱으로 돌아오면, 그 계절에 없는 자리(물을 댄 논의 논바닥)에 앉은 새와 밤에는 안 오는 새가 앉아 있지 않다
+	var seat_day := func() -> Bird:
+		for sp in main.db.list:
+			if int(sp["active"]["night"]) == 0 and Here.many(sp, main.month, main.place) > 0:
+				main.spawner.waiting = sp
+				var b: Bird = main.spawner._spawn(main.view_rect(), true)
+				if b != null:
+					return b
+		return null
+	var day_bird: Bird = seat_day.call()
+	if day_bird != null:
+		day_bird.perch["seasons"] = []
+		main.spawner.come_back()
+		_check(day_bird.is_queued_for_deletion(), "앉은 자리가 없어진 계절에 돌아오면 그 새는 없다")
+		day_bird.perch.erase("seasons")
+		day_bird = seat_day.call()
 	_check(day_bird != null, "낮에 오는 새를 앉힌다")
 	main.clock_frozen = true
 	main.sky_hour = 23.0
@@ -901,6 +919,42 @@ func _circle() -> void:
 	_check(out <= 0.0 and backward == 0 and step < 4.0, "%s: 맴도는 동안 화면 안에서 가는 쪽을 보고 튀지 않는다 (밖으로 %.1f칸, 뒤로 %d장, 한 장에 %.1f칸)" % [who, out, backward, step])
 	_check((was.x < view.get_center().x) == from_left, "%s: 온 쪽으로 돌아간다" % who)
 	_check(["fly", "fly3", "special3"].all(func(t: String) -> bool: return Bingo.matches(t, shot)), "%s: 맴도는 것을 찍으면 빙고의 '날고 있는 새'도 채워진다 (%s)" % [who, str(shot)])
+	b.queue_free()
+	await _frames(2)
+	main.sound.played.clear()
+
+
+## 떨어지면서 하는 행동(drop): 높게 곧게 날다가 한 바퀴 하는 동안만 화면 높이의 그만큼 내려가고, 낮게 곧게 난다. 앞으로 가는 빠르기는 그대로다.
+## 제비의 행동에 값을 넣어 본다.
+func _tumble() -> void:
+	var sp: Dictionary = main.db.by_id["hirundo_rustica"].duplicate()
+	var fall: Dictionary = sp["acts"].filter(func(a: Dictionary) -> bool: return a["air"])[0].duplicate()
+	fall.merge({"phases": [], "months": [], "drop": 0.25, "seq": [[1, 200], [2, 700], [1, 200], [2, 540]]}, true)
+	sp["acts"] = [fall]
+	var view: Rect2 = main.view_rect()
+	var b: Bird = main.spawner._spawn_passer(view, sp)
+	b.set_process(false)
+	var from := b.feet
+	var was := b.feet
+	var paces := []
+	var moved := [0.0, 0.0]   # 행동하지 않는 동안, 행동하는 동안 내려간 높이
+	var frames := 0
+	var loops := 0
+	for i in 60 * 40:
+		if not b._flying(1.0 / 60.0):
+			break
+		var acting := not b.act.is_empty()
+		moved[int(acting)] += b.feet.y - was.y
+		frames += int(acting)
+		loops = maxi(loops, b.act_loop if acting else 0)
+		paces.append(absf(b.feet.x - was.x))
+		was = b.feet
+	paces.pop_back()   # 마지막 한 장은 길 끝에서 잘린다
+	var h := view.size.y * 0.25
+	_check(absf(moved[0] + moved[1] - h) < 0.5 and moved[1] > h * 0.98, "떨어지는 행동: 하는 동안만 화면 높이의 4분의 1을 내려간다 (%.1f칸, 나머지에서 %.1f칸, 바라는 것 %.1f칸)" % [moved[1], moved[0], h])
+	_check(absf(frames / 60.0 - SpeciesDB.loop_sec(fall)) < 0.07 and loops == 0, "떨어지는 행동: 한 바퀴만 한다 (%.2f초, %d바퀴 더)" % [frames / 60.0, loops])
+	_check(paces.max() - paces.min() < 0.01, "떨어지는 행동: 앞으로 가는 빠르기는 그대로다 (한 장에 %.2f~%.2f칸)" % [paces.min(), paces.max()])
+	_check(from.y >= main.spawner._high() - 0.01 and was.y <= view.position.y + view.size.y * 0.6 + 0.01, "떨어지는 행동: 떨어지기 전과 뒤 모두 찍을 수 있는 높이다 (%.0f~%.0f)" % [from.y, was.y])
 	b.queue_free()
 	await _frames(2)
 	main.sound.played.clear()
@@ -1488,6 +1542,15 @@ func _turn_leaves(vs: Vector2) -> void:
 	_check(list.page == 0 and list.top < 0, "미는 도중에 뒤로 가면 가방만 닫히고 장은 넘어가지 않는다")
 
 
+## 그 장소에서만 나는 먼 소리 가운데 가장 오래 나는 것.
+func _far_sound(place: String) -> String:
+	var all: Dictionary = main.sound.bank.sounds
+	var sec := func(id: String) -> float: return all[id]["sec"].min()
+	var here: Array = main.sound.bank.ids("amb_shot_").filter(func(id: String) -> bool: return all[id].get("places", []) == [place])
+	here.sort_custom(func(a: String, b: String) -> bool: return sec.call(a) > sec.call(b))
+	return here[0]
+
+
 ## 갈 수 있는 장소를 모두 다녀온다: 목록의 장소 단추를 누르면 그곳의 목록을 보고, 한 번 더 누르면 가방이 닫히며 고개를 들면 그 장소다. 있던 새는 두고 간다.
 ## 열린 가방에서 시작해 처음 장소에서 그대로 끝난다.
 func _go(vs: Vector2) -> void:
@@ -1502,8 +1565,8 @@ func _go(vs: Vector2) -> void:
 		main.spawner.waiting = due
 		main.spawner.waited = 0.0
 		main.spawner.retry = 60.0
-		var far: String = {"urban_river_park": "amb_shot_steps", "mountain_forest": "amb_shot_hiker"}[main.place]   # 5초쯤 나는 먼 소리를 틀어 놓고 간다
 		if bool(App.settings["sound"]) and list.has_room():
+			var far := _far_sound(main.place)   # 6초쯤 나는 먼 소리를 틀어 놓고 간다
 			main.sound.ambience.last_shot = far
 			main.sound.ambience.next_shot = 0.0   # 다른 먼 소리도 하나 겹쳐 난다
 			main.sound.play(far)

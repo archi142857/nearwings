@@ -143,7 +143,7 @@ var leave: Callable = App.quit      # 앱을 끝낸다 (자체 시험은 바꿔 
 var ads_left := ADS_AFTER
 var told_unsaved := false           # 저장하지 못했다고 알렸다 (다시 저장되면 풀린다)
 var bag_tip_left := BAG_TIP_SEC     # 가방을 한 번도 안 열었으면 이만큼 뒤에 여는 법을 알려 준다
-var knew_list := false              # 앱을 켜거나 돌아올 때 벌써 '지금 오는 새' 목록을 알고 있었다 (_tick_bag_tip)
+var knew := []                      # 앱을 켜거나 돌아올 때 벌써 본 안내들 (_tick_bag_tip)
 var line_light := 0.0               # 공원 위 선(가방 화살표, 카메라 괄호, 쌍안경 고리)의 색: 0 = 먹색, 1 = 밝은 색 (TimeOfDay.is_dark)
 
 
@@ -201,7 +201,7 @@ func _ready() -> void:
 	if App.args.has("seen"):    # 화면 캡처용: 쌍안경으로 관찰한 것으로 쳐 둘 종 (저장하지 않는다)
 		for id in String(App.args["seen"]).split(","):
 			collection.see(id, Collection.today())
-	knew_list = "here" in collection.tips
+	knew = collection.tips.duplicate()
 	_use_place(App.args["place"] if App.args.get("place") in Places.open() else collection.place)   # --place: 화면 캡처·시험용
 
 	ads = FakeAds.new() if App.args.has("ads") else Ads.new()
@@ -339,6 +339,7 @@ func go_to(id: String) -> void:
 	spawner.leave_place()
 	_hold("")
 	_use_place(id)
+	_read_calendar()   # 흩날리는 것이 장소마다 다르다
 	_on_resized()
 	collection.place = id
 	collection.later = true
@@ -459,7 +460,7 @@ func _read_calendar() -> void:
 	if now != season:
 		season = now
 		background.set_season(season)
-	var k := String(App.args.get("drift", Seasons.drift(int(d["year"]), month, day, sky_hour)))
+	var k := String(App.args.get("drift", Seasons.drift(int(d["year"]), month, day, sky_hour, place)))
 	drift.set_kind("" if k == "none" else k, sky_rect())
 	day_left = 30.0
 
@@ -932,7 +933,7 @@ func _notification(what: int) -> void:
 		_read_calendar()
 		spawner.come_back()
 		here_label.come_back()
-		knew_list = "here" in collection.tips
+		knew = collection.tips.duplicate()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:   # 단추를 누르고 있어서 되풀이된 것은 앱 클래스가 버린다 (tools/android_source.py)
 		_go_back()
 
@@ -1374,7 +1375,7 @@ func plain_view() -> bool:
 
 
 ## 가방을 한 번도 안 연 사람에게 여는 법을 알려 준다. 가방을 열면 다시 나오지 않는다. 가방을 벌써 아는 사람에게는
-## 가방 위에 '지금 오는 새'가 생겼다고 한 번 알리고, 그것도 아는 사람에게는 다음에 켰을 때 다른 장소에도 갈 수 있다고 알린다.
+## 가방 위에 '지금 오는 새'가 생겼다고 한 번 알리고, 그것도 아는 사람에게는 다음에 켤 때부터 한 번에 하나씩 다른 장소에도 갈 수 있다고 알린다(Places.TIPS).
 ## 모두 공원 이름표가 걷힌 뒤에 나온다.
 func _tick_bag_tip(delta: float) -> void:
 	if not plain_view():
@@ -1382,8 +1383,11 @@ func _tick_bag_tip(delta: float) -> void:
 	if "bag" in collection.tips:
 		if here_label.done() and bag.here.has_room():
 			notice.tip("here")
-			if knew_list and Places.open().size() > 1:
-				notice.tip("places")
+			var before := "here"
+			for p: String in Places.TIPS:
+				if before in knew and p in Places.open():
+					notice.tip(Places.TIPS[p])
+				before = Places.TIPS[p]
 		return
 	bag_tip_left -= delta
 	if bag_tip_left <= 0.0 and here_label.done():

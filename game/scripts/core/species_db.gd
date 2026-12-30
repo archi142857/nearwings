@@ -36,6 +36,11 @@ static func _poses(base: String) -> Dictionary:
 			"fly": [load(base + "_fly1.png"), load(base + "_fly2.png")]}
 
 
+## 행동 한 바퀴의 길이 (초).
+static func loop_sec(act: Dictionary) -> float:
+	return act["seq"].reduce(func(ms: float, s: Array) -> float: return ms + float(s[1]), 0.0) / 1000.0
+
+
 static func _pair(base: String) -> Array:
 	return [load(base + "1.png"), load(base + "2.png")]
 
@@ -67,6 +72,7 @@ func load_text(path: String, lang := "ko") -> void:
 ## 종의 night_on은 밤에 앉는 횃대 종류들(없으면 앉던 데 다), alone은 혼자 지내서 같은 종이 둘 오지 않는 달들, looks는 철마다 다른 모습이다: {모습: {months: 그 모습인 달들, 발 자리, acts: 행동마다의 발끝 점}}.
 ## 물에서 놀라면 날지 않고 잠수하는 새는 dive에 그 그림의 발끝 점(행동의 feet와 같은 뜻)이 있다. 두 장의 맨 아랫줄은 물결이다.
 ## 누가 오는지는 그 장소의 달(months_in)로 정하고, 도감의 열두 달 막대와 달이 바뀐 알림은 갈 수 있는 장소(places) 가운데 가장 큰 값 sp["months"]를 쓴다.
+## 아직 갈 수 없는 장소의 횃대는 앉는 곳(perches)에서 뺀다.
 func load_life(path: String, places := Places.open()) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var all: Dictionary = data["species"]
@@ -76,6 +82,7 @@ func load_life(path: String, places := Places.open()) -> void:
 			if d.has(key):
 				sp[key] = d[key]
 		put_months(sp, d.get("months", {}), places)
+		sp["perches"] = sp["perches"].filter(func(k: String) -> bool: return Perches.open_in(k, places))
 		sp["alone"] = d.get("alone", []).map(func(m: float) -> int: return int(m))
 		var acts: Array[Dictionary] = []
 		var info := {}

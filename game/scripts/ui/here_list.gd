@@ -319,7 +319,9 @@ func choose(spot: Array) -> void:
 		"leaf":
 			flip(spot[1])
 		"place":
-			main.collection.take_tip("places")
+			for p: String in Places.open():   # 장소 단추는 나란히 있으니 하나를 누르면 다 본 것이다
+				if Places.TIPS.has(p):
+					main.collection.take_tip(Places.TIPS[p])
 			if spot[1] != shown_place():
 				pick_place = "" if spot[1] == main.place else spot[1]
 				picked_at = Time.get_ticks_msec()

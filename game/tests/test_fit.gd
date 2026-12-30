@@ -131,6 +131,26 @@ func test_when_lines() -> void:
 							_fits("만날 때 %s %s %s %d월 %d시 %d칸" % [lang, sp["ko"], place, m, int(hour), W], func() -> Variant: return DexPages._when(img, sp, m, hour, place, 4), Rect2i(8, 0, W - 16, 999)))
 
 
+## 세 장소에 다 오는 새의 '만나는 곳'은 좁은 화면에서 두 줄이고, 장소 이름의 가운데에서 나뉘지 않는다.
+func test_three_places_line() -> void:
+	var year := [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+	var sp: Dictionary = db.list[0].duplicate()
+	SpeciesDB.put_months(sp, {"urban_river_park": year, "mountain_forest": year, "farmland": year}, Places.ORDER)
+	_each_lang(func(lang: String) -> void:
+		for W: int in [200, 204, 226, 270]:
+			var what := "%s %d칸" % [lang, W]
+			PixelArt.drawn = []
+			var img := Image.create_empty(W, 130, false, Image.FORMAT_RGBA8)
+			var end := DexPages._when(img, sp, 12, 12.0, Places.HOME, 4)
+			var rows: Array = PixelArt.drawn.filter(func(r: Array) -> bool: return Texts.PLACES.values().any(func(n: Array) -> bool: return Texts.pick(n).to_lower() in String(r[0]).to_lower()))
+			PixelArt.drawn = null
+			eq(" ".join(rows.map(func(r: Array) -> String: return r[0])), Texts.found_in(sp), what + ": 빠진 글이 없다")
+			eq(rows.size(), 2 if lang == "en" and W < 270 else 1, what + ": 줄 수")
+			for r: Array in rows:
+				check(r[1].position.x >= PixelArt.margin(W) and r[1].end.x <= W - PixelArt.margin(W), "%s: '%s'가 쪽을 넘는다" % [what, r[0]])
+				check(r[1].end.y <= end, "%s: '%s'가 다음 글과 겹친다" % [what, r[0]]))
+
+
 ## 화면 아래 한 줄 알림(첫 안내, 빙고, 스티커)은 화면 폭에 맞춰 줄을 나눈다: 가장 좁은 화면(옛 폴더블 바깥 208칸)에서도 종이가 화면 안에 있다.
 func test_notices_fit_the_screen() -> void:
 	_each_lang(func(lang: String) -> void:

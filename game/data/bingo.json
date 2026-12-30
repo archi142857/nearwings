@@ -113,6 +113,10 @@
    "ko": "바위에 앉은 새",
    "en": "A bird on a rock"
   },
+  "wire": {
+   "ko": "전깃줄에 앉은 새",
+   "en": "A bird on a wire"
+  },
   "log": {
    "ko": "통나무에 앉은 새",
    "en": "A bird on a log"

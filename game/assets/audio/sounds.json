@@ -1,5 +1,5 @@
 {
- "version": "2026-12-31 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱)",
+ "version": "2026-12-31 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -84,7 +84,9 @@
   "rock": "hard",
   "log": "wood",
   "trunk": "wood",
-  "post": "wood"
+  "post": "wood",
+  "pole": "hard",
+  "paddy": "paddy"
  },
  "silent": [
   "뷰파인더 옮기기",
@@ -1364,7 +1366,7 @@
     0.004,
     0.004
    ],
-   "when": "가로등, 벤치, 지붕, 전깃줄, 바위에 앉음",
+   "when": "가로등, 벤치, 지붕, 전깃줄, 전봇대, 콘크리트 농로, 바위에 앉음",
    "sync": "앉는 순간",
    "source": [
     "합성 (직접 만듦)"
@@ -3032,6 +3034,96 @@
    "added": "겨울 새 셋째 일곱"
   },
   {
+   "id": "sfx_land_paddy",
+   "files": [
+    "sfx/sfx_land_paddy_01.wav",
+    "sfx/sfx_land_paddy_02.wav",
+    "sfx/sfx_land_paddy_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 1.0,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.011,
+    0.025,
+    0.024
+   ],
+   "when": "마른 논바닥(paddy)에 앉음",
+   "sync": "앉는 순간",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.152,
+    0.162,
+    0.175
+   ],
+   "added": "논밭"
+  },
+  {
+   "id": "sfx_land_mud",
+   "files": [
+    "sfx/sfx_land_mud_01.wav",
+    "sfx/sfx_land_mud_02.wav",
+    "sfx/sfx_land_mud_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 1.0,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.012,
+    0.007,
+    0.014
+   ],
+   "when": "논밭의 얕은 물(shallow. 물 댄 논과 배수로)에 앉음",
+   "sync": "앉는 순간",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.281,
+    0.287,
+    0.292
+   ],
+   "added": "논밭"
+  },
+  {
+   "id": "sfx_walk_farmland",
+   "files": [
+    "sfx/sfx_walk_farmland_01.wav",
+    "sfx/sfx_walk_farmland_02.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 0.5,
+   "hit_sec": [
+    0.255,
+    0.256
+   ],
+   "when": "'논밭으로 가기'를 누름",
+   "sync": "누른 순간(0초). 콘크리트 농로를 세 걸음(0, 0.25, 0.49초) 걷고, 마지막 걸음에 길섶의 풀이 스친다",
+   "source": [
+    "녹음 '42 Snow and Gravel Footsteps' Corsica_S (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "녹음 '50 RPG sound effects' Kenney (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.741,
+    0.753
+   ],
+   "added": "논밭"
+  },
+  {
    "id": "sfx_star_1",
    "files": [
     "sfx/sfx_star_1.wav"
@@ -3764,11 +3856,500 @@
    "places": [
     "mountain_forest"
    ]
+  },
+  {
+   "id": "amb_farmland_bed",
+   "files": [
+    "ambience/amb_farmland_bed.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -3,
+    "day": 0,
+    "evening": -1,
+    "night": -3
+   },
+   "when": "들판을 건너는 바람과 아주 먼 마을. 늘 켠다",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    49.0
+   ],
+   "added": "논밭",
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_farmland_water",
+   "files": [
+    "ambience/amb_farmland_water.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": 0,
+    "day": 0,
+    "evening": 0,
+    "night": 0
+   },
+   "when": "물꼬로 드나드는 논물. 4~9월",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)"
+   ],
+   "sec": [
+    33.0
+   ],
+   "added": "논밭",
+   "month_db": [
+    null,
+    null,
+    null,
+    -4,
+    0,
+    0,
+    0,
+    0,
+    -4,
+    null,
+    null,
+    null
+   ],
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_farmland_rice",
+   "files": [
+    "ambience/amb_farmland_rice.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -6,
+    "day": 0,
+    "evening": -2,
+    "night": -5
+   },
+   "when": "벼 잎을 쓸고 가는 바람. 6~10월",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    40.0
+   ],
+   "added": "논밭",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    -8,
+    -2,
+    0,
+    0,
+    -4,
+    null,
+    null
+   ],
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_farmland_winter",
+   "files": [
+    "ambience/amb_farmland_winter.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -2,
+    "day": 0,
+    "evening": -1,
+    "night": -2
+   },
+   "when": "그루터기와 마른 갈대의 바람, 전깃줄이 낮게 우는 소리. 11~3월",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    44.0
+   ],
+   "added": "논밭",
+   "month_db": [
+    0,
+    -1,
+    -5,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    -5,
+    0
+   ],
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_farmland_frogs",
+   "files": [
+    "ambience/amb_farmland_frogs.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -12,
+    "day": null,
+    "evening": -6,
+    "night": 0
+   },
+   "when": "청개구리 떼와 그 사이의 참개구리. 5~7월 밤",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    57.0
+   ],
+   "added": "논밭",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    -3,
+    0,
+    -3,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_farmland_crickets",
+   "files": [
+    "ambience/amb_farmland_crickets.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -6,
+    "day": null,
+    "evening": -8,
+    "night": 0
+   },
+   "when": "논둑과 밭의 왕귀뚜라미. 8~10월 밤",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    46.0
+   ],
+   "added": "논밭",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    -3,
+    0,
+    -4,
+    null,
+    null
+   ],
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_farmland_cicada",
+   "files": [
+    "ambience/amb_urban_river_park_cicada.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -5,
+    "day": 0,
+    "evening": -7,
+    "night": null
+   },
+   "when": "멀리서 우는 참매미. 8~9월 낮. 하천 공원과 같은 파일이다",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "녹음 'HyalessaFuscata KR (참매미)' 金旻秀 (kim.min.su) (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    53.0
+   ],
+   "added": "논밭",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    -7,
+    -10,
+    null,
+    null,
+    null
+   ],
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_shot_wires",
+   "files": [
+    "ambience/amb_shot_wires_01.ogg",
+    "ambience/amb_shot_wires_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "바람이 세게 지나가며 전깃줄이 낮게 욺",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    6.334,
+    7.174
+   ],
+   "added": "논밭",
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_shot_ditch",
+   "files": [
+    "ambience/amb_shot_ditch_01.ogg",
+    "ambience/amb_shot_ditch_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "배수로의 갈대와 억새가 한 번 쓸림",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    3.898,
+    4.659
+   ],
+   "added": "논밭",
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_shot_wave",
+   "files": [
+    "ambience/amb_shot_wave_01.ogg",
+    "ambience/amb_shot_wave_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "바람 한 줄기가 벼를 눕히며 지나감. 7~10월",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    4.623,
+    5.328
+   ],
+   "added": "논밭",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0,
+    0,
+    0,
+    0,
+    null,
+    null
+   ],
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_shot_straw",
+   "files": [
+    "ambience/amb_shot_straw_01.ogg",
+    "ambience/amb_shot_straw_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "볏짚 부스러기가 바람에 구름. 10~3월",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    3.713,
+    4.142
+   ],
+   "added": "논밭",
+   "month_db": [
+    0,
+    0,
+    0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0,
+    0,
+    0
+   ],
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_shot_dive",
+   "files": [
+    "ambience/amb_shot_dive_01.ogg",
+    "ambience/amb_shot_dive_02.ogg",
+    "ambience/amb_shot_dive_03.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "개구리가 논둑에서 물로 뛰어듦. 5~9월",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)"
+   ],
+   "sec": [
+    0.616,
+    0.605,
+    0.625
+   ],
+   "added": "논밭",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    0,
+    0,
+    0,
+    0,
+    0,
+    null,
+    null,
+    null
+   ],
+   "places": [
+    "farmland"
+   ]
+  },
+  {
+   "id": "amb_shot_tiller",
+   "files": [
+    "ambience/amb_shot_tiller_01.ogg",
+    "ambience/amb_shot_tiller_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": false,
+   "when": "경운기가 먼 농로를 지나감. 4~5월, 9~10월 낮",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    9.74,
+    10.769
+   ],
+   "added": "논밭",
+   "month_db": [
+    null,
+    null,
+    null,
+    0,
+    0,
+    null,
+    null,
+    null,
+    0,
+    0,
+    null,
+    null
+   ],
+   "places": [
+    "farmland"
+   ]
   }
  ],
  "perch_to_land_at": {
   "mountain_forest": {
    "ground": "leaves"
+  },
+  "farmland": {
+   "ground": "hard",
+   "shallow": "mud"
   }
  },
  "bird": {

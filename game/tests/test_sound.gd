@@ -65,9 +65,9 @@ func test_every_bird_and_perch_has_a_sound() -> void:
 		for what in ["in", "out", "pass"]:
 			var id := "sfx_wing_%s_%s" % [bank.wing.get(sp["flight"], "?"), what]
 			check(bank.sounds.has(id), "%s 날갯짓 %s" % [sp["ko"], id])
-	for place: String in Places.ORDER:
+	for place: String in Places.open():
 		check(bank.sounds.has("sfx_walk_" + place), "%s로 걸어가는 소리" % place)
-		for kind: String in Perches.KINDS:
+		for kind: String in Perches.KINDS.filter(func(k: String) -> bool: return Perches.open_in(k, Places.open())):
 			check(bank.land.has(kind) and bank.sounds.has(bank.land_sound(place, kind)), "%s의 %s에 앉는 소리" % [place, kind])
 	eq(bank.land_sound("mountain_forest", "ground"), "sfx_land_leaves", "숲의 땅에는 낙엽이 있다")
 	eq(bank.land_sound("urban_river_park", "ground"), "sfx_land_ground", "공원의 땅은 그대로")
@@ -171,10 +171,12 @@ func test_far_sounds_by_month_and_night() -> void:
 	for month in range(1, 13):
 		for night in [false, true]:
 			var at := {}
-			for place: String in Places.ORDER:
+			for place: String in Places.open():
 				at[place] = AMBIENCE.shot_choices(bank, night, month, "", place)
 				check(at[place].size() >= 2, "%d월 %s %s에도 고를 소리가 둘은 있다" % [month, "밤" if night else "낮", place])
-			check(not at[Places.ORDER[0]].any(func(id: String) -> bool: return id in at[Places.ORDER[1]]), "%d월에 공원과 숲의 먼 소리가 섞이지 않는다" % month)
+			for place: String in at:
+				for other: String in at:
+					check(place == other or not at[place].any(func(id: String) -> bool: return id in at[other]), "%d월에 %s와 %s의 먼 소리가 섞이지 않는다" % [month, place, other])
 
 
 func test_world_filter() -> void:

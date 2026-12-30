@@ -12,6 +12,15 @@ func _list() -> Array:
 	return db.list
 
 
+## 그림이 아직 없는 장소의 단추에는 산과 숲의 그림을 넣고 본다.
+func _init() -> void:
+	for place: String in Places.ORDER:
+		for season in Seasons.ORDER:
+			var name := "place_%s_%s" % [place, season]
+			if not ResourceLoader.exists(FieldArt.DIR + name + ".png"):
+				FieldArt._cache[name] = FieldArt.file("place_mountain_forest_" + season)
+
+
 func _ids(birds: Array, want := "*") -> Array:
 	return birds.filter(func(b: Dictionary) -> bool: return want == "*" or b["mark"] == want).map(func(b: Dictionary) -> String: return b["sp"]["id"])
 
@@ -50,7 +59,7 @@ func test_each_place_has_its_own_birds() -> void:
 		night.sort()
 		eq(night, ["bubo_bubo", "ninox_japonica", "otus_semitorques", "strix_nivicolum"] if month in range(4, 11) else ["bubo_bubo", "otus_semitorques", "strix_nivicolum"], "%d월 밤의 산과 숲" % month)
 	for sp: Dictionary in list:
-		eq(sp["months"], range(12).map(func(m: int) -> int: return maxi(sp["months_at"][PARK][m], sp["months_at"][WOODS][m])), "%s: 도감의 열두 달은 두 장소 가운데 큰 값이다" % sp["id"])
+		eq(sp["months"], range(12).map(func(m: int) -> int: return Places.ORDER.map(func(p: String) -> int: return sp["months_at"][p][m]).max()), "%s: 도감의 열두 달은 장소들 가운데 큰 값이다" % sp["id"])
 		check(sp["months"].max() > 0, "%s: 어느 장소에선가 온다" % sp["id"])
 
 
@@ -103,7 +112,7 @@ func test_month_change() -> void:
 	eq(ids.call(12, 1), ["", []], "달라지는 새가 없는 달")
 	eq(ids.call(2, 3), ["new", ["hirundo_rustica", "turdus_hortulorum"]], "3월에는 제비와 되지빠귀가 온다")
 	eq(ids.call(3, 4), ["new", ["oriolus_chinensis", "ninox_japonica", "phylloscopus_inornatus"]], "4월에는 꾀꼬리와 솔부엉이와 노랑눈썹솔새가 온다")
-	eq(ids.call(4, 5), ["common", ["oriolus_chinensis", "ninox_japonica", "phylloscopus_inornatus"]], "새로 오는 새가 없으면 자주 보이게 된 새")
+	eq(ids.call(4, 5), ["common", ["egretta_garzetta", "oriolus_chinensis", "ninox_japonica", "phylloscopus_inornatus"]], "새로 오는 새가 없으면 자주 보이게 된 새")
 	eq(ids.call(6, 7), ["rare", ["phoenicurus_auroreus", "aegithalos_caudatus", "eophona_migratoria"]], "그것도 없으면 드물어진 새")
 	eq(ids.call(12, 3), ["new", ["hirundo_rustica", "turdus_hortulorum"]], "몇 달 만에 켜도 두 달을 바로 견준다")
 
@@ -325,7 +334,7 @@ func test_place_pictures() -> void:
 			seen.append(img.get_data())
 
 
-## 갈 수 있는 장소가 둘이면 어느 화면에나 장소 단추가 있고, 장소와 시간대를 바꿔 봐도 단추는 제자리다. 글은 종이와 제 단추를 넘지 않고 서로 겹치지 않는다.
+## 갈 수 있는 장소가 둘 이상이면 어느 화면에나 장소 단추가 있고, 장소와 시간대를 바꿔 봐도 단추는 제자리다. 글은 종이와 제 단추를 넘지 않고 서로 겹치지 않는다.
 func test_place_buttons() -> void:
 	var list := _list()
 	var c := Collection.new()
@@ -347,7 +356,7 @@ func test_place_buttons() -> void:
 					var tabs := []
 					tabs.append_array(s["places"])
 					tabs.append_array(s["phases"])
-					eq(s["places"].size(), 2, what + ": 장소 단추")
+					eq(s["places"].size(), Places.ORDER.size(), what + ": 장소 단추")
 					for i in tabs.size():
 						check(s["paper"].grow(-1).encloses(tabs[i]), "%s: %d번 단추가 종이 안에 있다 %s" % [what, i, tabs[i]])
 						check(s["birds"].all(func(r: Rect2i) -> bool: return not r.intersects(tabs[i])), "%s: %d번 단추가 새 칸과 겹친다" % [what, i])

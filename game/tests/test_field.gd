@@ -194,8 +194,9 @@ func test_seasons() -> void:
 	var kinds := {}
 	for m in range(1, 13):
 		for d in range(1, 29):
-			var a := Seasons.drift(2026, m, d, 9.0)
-			eq(a, Seasons.drift(2026, m, d, 9.5), "같은 때에는 같은 하늘")
+			var a := Seasons.drift(2026, m, d, 9.0, Places.HOME)
+			eq(a, Seasons.drift(2026, m, d, 9.5, Places.HOME), "같은 때에는 같은 하늘")
+			eq(Seasons.drift(2026, m, d, 9.0, "farmland"), a if a == "snow" else "", "논에는 눈만 흩날린다 (%d월)" % m)
 			if a != "":
 				kinds[a] = kinds.get(a, 0) + 1
 				check(not (a == "snow" and m in [4, 5, 6, 7, 8, 9, 10, 11]), "눈은 겨울에만 (%d월)" % m)
@@ -257,10 +258,13 @@ func test_bingo_cards() -> void:
 				uniq[t] = true
 				check(Bingo.TASKS.has(t), "%d판 목표 %s" % [n, t])
 				timed += int(t in Bingo.TIMES)
-				elsewhere += int(t in Bingo.ONLY_IN)
+				elsewhere += int(Perches.FIRST_IN.has(t))
+				check(Perches.open_in(t, places), "%d판: 갈 수 없는 장소의 칸 %s" % [n, t])
 			eq(uniq.size(), 9, "%d판에 겹치는 칸이 없다" % n)
 			check(timed <= 1, "%d판에 때를 맞추는 칸은 하나까지" % n)
-		eq(elsewhere > 0, places.size() > 1, "갈 수 없는 장소의 칸은 나오지 않는다 (%d번)" % elsewhere)
+		eq(elsewhere > 0, places.size() > 1, "다른 장소의 칸은 그곳에 갈 수 있을 때만 나온다 (%d번)" % elsewhere)
+	check(range(40).any(func(n: int) -> bool: return "wire" in Bingo.card(n, Places.ORDER)), "논밭에 갈 수 있으면 전깃줄 칸이 나온다")
+	eq(Bingo.card(4, Places.ORDER.slice(0, 2)), Bingo.card(4, ["urban_river_park", "mountain_forest"]), "논밭이 없으면 그대로다")
 	eq(Bingo.card(3), Bingo.card(3), "같은 판은 늘 같다")
 	eq(Bingo.card(4, [Places.HOME]), ["nap", "small", "night", "special3", "black", "tele3", "bench", "fly3", "fly"], "0.2.7까지 받은 판은 그때의 아홉 칸이다")
 	eq(Bingo.line_count([true, true, true, false, false, false, false, false, false]), 1, "한 줄")
@@ -273,7 +277,7 @@ func test_bingo_tasks_can_match() -> void:
 	for id in ["corvus_macrorhynchos", "poecile_palustris", "ardea_cinerea"]:
 		var len_cm := {"corvus_macrorhynchos": 57.0, "poecile_palustris": 12.5, "ardea_cinerea": 86.0}[id] as float
 		for slot in Shot.SLOTS:
-			for perch in ["branch", "lamp", "bench", "reed", "grass", "water", "bush", "rock", "log"]:
+			for perch in ["branch", "lamp", "bench", "reed", "grass", "water", "bush", "rock", "log", "wire"]:
 				for phase in ["day", "dawn", "evening", "night"]:
 					for act in ["", "nap", "peck"]:
 						shots.append({"id": id, "length_cm": len_cm, "slot": slot, "flying": slot == "fly", "act": act, "stars": 3, "lens": 2, "perch": perch,
@@ -704,6 +708,8 @@ func test_other_place_lines() -> void:
 	eq([says.call(12, 12.0, park), Texts.found_in(sp)], ["Try the wooded hills", "Found in: wooded hills"], "여기에 아예 안 오는 새")
 	SpeciesDB.put_months(sp, {woods: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}, Places.ORDER)
 	eq([says.call(12, 12.0, park), says.call(12, 12.0, woods)], ["Try the wooded hills", "Rare right now"], "거기에도 드물지만 여기에는 아예 안 온다. 기다려도 안 오는 새를 드물다고 적지 않는다")
+	SpeciesDB.put_months(sp, {park: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], woods: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "farmland": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]}, Places.ORDER)
+	eq([says.call(12, 12.0, park), Texts.found_in(sp)], ["Try the rice fields", "Found in: river park, wooded hills, rice fields"], "세 곳")
 	SpeciesDB.put_months(sp, {park: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]}, [park])
 	eq([says.call(12, 12.0, park), Texts.found_in(sp)], ["Around right now", ""], "갈 곳이 하나뿐이면 장소를 적지 않는다")
 	Texts.lang = was

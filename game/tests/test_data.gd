@@ -176,8 +176,34 @@ func test_every_species_has_a_perch_kind_in_each_set() -> void:
 		for set_name in Layout.SET_NAMES:
 			var perches := _perches(place, set_name)
 			_each_look(func(sp: Dictionary, id: String) -> void:
-				if sp["months_at"][place].max() > 0:
-					check(not perches.for_species(sp, SpeciesDB.sprite_size(sp, "stand").x).is_empty(), "%s/%s/%s: 이 벌에 앉을 곳이 있다" % [place, set_name, id]))
+				for season in _seasons_of(sp, place):
+					check(not perches.for_species(sp, SpeciesDB.sprite_size(sp, "stand").x, season).is_empty(), "%s/%s/%s: %s에 이 벌에 앉을 곳이 있다" % [place, set_name, id, season]))
+
+
+## 그 새가 그 장소에 오는 계절들.
+func _seasons_of(sp: Dictionary, place: String) -> Array:
+	return Seasons.ORDER.filter(func(s: String) -> bool: return range(1, 13).any(func(m: int) -> bool: return Seasons.of_month(m) == s and sp["months_at"][place][m - 1] > 0))
+
+
+## 계절을 적은 횃대에는 그 계절에만 앉는다. 적지 않은 횃대는 늘 있다.
+func test_seasonal_perches() -> void:
+	var p := Perches.new()
+	p.items.assign([{"id": "stubble", "kind": "paddy", "max_w": 80, "seasons": ["autumn", "winter"]}, {"id": "flooded", "kind": "shallow", "max_w": 80, "seasons": ["spring"]}, {"id": "bank", "kind": "grass", "max_w": 70}])
+	var sits := func(width: float) -> Array: return Seasons.ORDER.map(func(s: String) -> Array:
+		return p.for_species({"perches": ["paddy", "shallow", "grass"]}, width, s).map(func(o: Dictionary) -> String: return o["id"]))
+	eq(sits.call(60.0), [["flooded", "bank"], ["bank"], ["stubble", "bank"], ["stubble", "bank"]], "봄, 여름, 가을, 겨울에 앉을 곳")
+	eq(sits.call(75.0), [["flooded"], [], ["stubble"], ["stubble"]], "큰 새는 넓은 자리에만")
+	check(Perches.in_season({}, "summer"), "아직 앉지 않은 새의 횃대(빈 사전)는 계절을 타지 않는다")
+
+
+## 아직 갈 수 없는 장소에 처음 나오는 횃대는 도감의 '앉는 곳'에 적지 않는다.
+func test_perches_of_closed_places_are_left_out() -> void:
+	for places: Array in [[Places.HOME], Places.ORDER.slice(0, 2), Places.ORDER]:
+		var db := _db()
+		db.list[0]["perches"] = Perches.KINDS.duplicate()
+		db.load_life("res://data/life.json", places)
+		eq(db.list[0]["perches"], Perches.KINDS.filter(func(k: String) -> bool: return Perches.FIRST_IN.get(k, Places.HOME) in places), "갈 곳이 %d곳일 때" % places.size())
+		check(db.list.all(func(sp: Dictionary) -> bool: return not sp["perches"].is_empty() or sp["months"].max() == 0), "오는 새는 앉는 곳이 있다")
 
 
 func test_perches_inside_scene() -> void:
@@ -189,6 +215,7 @@ func test_perches_inside_scene() -> void:
 			for p in _perches(place, set_name).items:
 				var what := "%s/%s/%s" % [place, set_name, p["id"]]
 				check(p["kind"] in Perches.KINDS, what + ": 횃대 종류")
+				check(not p.has("seasons") or (p["seasons"].size() in [1, 2, 3] and p["seasons"].all(func(s: String) -> bool: return s in Seasons.ORDER)), what + ": 계절 이름")
 				check(scene.encloses(Perches.bounds(p)), what + ": 장면 안")
 				for i in 20:
 					check(Perches.bounds(p).grow(0.001).has_point(Perches.point_on(p, rng)), what + ": 고른 점이 횃대 위")
@@ -264,8 +291,8 @@ func test_acts_in_their_time() -> void:
 			var width := SpeciesDB.sprite_size(sp, "stand").x
 			var can := []
 			for place: String in perches:
-				if sp["months_at"][place].max() > 0:
-					can.append_array(perches[place].for_species(sp, width).map(func(p: Dictionary) -> String: return p["kind"]))
+				for season in _seasons_of(sp, place):
+					can.append_array(perches[place].for_species(sp, width, season).map(func(p: Dictionary) -> String: return p["kind"]))
 			for k in sp["perches"]:
 				check(k in can, "%s: %s(%d칸)가 %s에 앉을 수 있다" % [set_name, name, int(width), k]))
 

@@ -10,9 +10,8 @@ const TASKS := {
 	"lamp": 1, "bench": 1, "reed": 1, "special": 1, "star3": 1, "big": 1, "black": 1, "feed": 1, "nap": 1,
 	"evening": 1, "night": 1, "calm": 1,
 	"tele3": 2, "fly3": 2, "dawn": 2, "two": 2, "special3": 2,
-	"bush": 1, "rock": 1, "log": 1,
+	"bush": 1, "rock": 1, "log": 1, "wire": 1,   # 그 횃대가 있는 장소에 갈 수 있을 때만 나온다 (Perches.FIRST_IN)
 }
-const ONLY_IN := {"bush": "mountain_forest", "rock": "mountain_forest", "log": "mountain_forest"}   # 그 장소에 갈 수 있을 때만 나오는 칸
 const TIMES := ["dawn", "evening", "night"]   # 한 판에 하나만: 하루 중 정해진 때에만 채울 수 있다
 const FIRST := ["branch", "common", "small", "fly", "star2", "water", "ground", "id", "lamp"]   # 첫 판은 정해 둔다
 const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
@@ -33,7 +32,7 @@ static func card(n: int, places := Places.open()) -> Array:
 	r.seed = 7919 * (n + 1)
 	var pools := [[], [], []]
 	for t: String in TASKS:
-		if ONLY_IN.get(t, Places.HOME) in places:
+		if Perches.open_in(t, places):
 			pools[int(TASKS[t])].append(t)
 	for p: Array in pools:
 		_shuffle(p, r)
@@ -73,10 +72,10 @@ static func matches(task: String, shot: Dictionary) -> bool:
 	var stars := int(shot.get("stars", 0))
 	var act := String(shot.get("act", ""))
 	match task:
-		"branch", "lamp", "bench", "reed", "bush", "rock", "log":
+		"branch", "lamp", "bench", "reed", "bush", "rock", "log", "wire":
 			return not flying and shot.get("perch", "") == task
 		"ground":
-			return not flying and shot.get("perch", "") in ["ground", "grass"]
+			return not flying and shot.get("perch", "") in ["ground", "grass", "paddy"]
 		"water":
 			return not flying and shot.get("perch", "") in ["water", "shallow"]
 		"fly":

@@ -214,7 +214,7 @@ func _new(sp: Dictionary) -> Visitor:
 
 func _land(sp: Dictionary, now: bool) -> void:
 	var only: Array = sp.get("night_on", []) if phase == "night" else []
-	var can := (perches[place] as Perches).for_species(sp, SpeciesDB.sprite_size(sp, "stand").x).filter(func(p: Dictionary) -> bool:
+	var can := (perches[place] as Perches).for_species(sp, SpeciesDB.sprite_size(sp, "stand").x, season).filter(func(p: Dictionary) -> bool:
 		return PLAY.intersects(Perches.bounds(p).grow(1.0)) and not (p["kind"] == "water" and sp["tex"]["swim"] == null) and (only.is_empty() or p["kind"] in only))
 	if can.is_empty():
 		return
@@ -234,7 +234,8 @@ func _pass_by(sp: Dictionary) -> void:
 		if a["air"] and SpeciesDB.does_at(a, phase, month):   # Bird.pass_with_act: 가운데에서 멈춰 있거나 스쳐 지나간다
 			var hold := _between(WHEEL_SEC if a.get("circle", false) else HOVER_SEC) if a.get("hover", false) else 0.0
 			b.fly_left = t + hold
-			b.air = {"act": a, "from": t * (0.5 if hold > 0.0 else 0.59) + hold, "to": t * (0.5 if hold > 0.0 else 0.41)}
+			var half := 0.0 if hold > 0.0 else SpeciesDB.loop_sec(a) * 0.5 if a.has("drop") else t * 0.09
+			b.air = {"act": a, "from": t * 0.5 + half + hold, "to": t * 0.5 - half}
 
 
 func _speed(sp: Dictionary) -> float:

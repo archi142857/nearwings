@@ -5,14 +5,17 @@
 그래서 어느 기기에서든 그 장소에 오는 모든 종이 앉을 자리가 화면 안(위·아래 버튼 줄은 빼고)에 있어야 확률이 같다.
 이 도구는 여러 기기 화면마다 게임과 같은 규칙으로 배경 벌·배율·보이는 곳을 계산하고,
 종마다 앉을 자리가 있는지 본다. 그 자리의 새를 괄호 가운데에 크게 담을 수 있는지도 본다(shot.gd의 별 셋). 벌마다 그 벌을 쓰는 기기 모두에 늘 보이는 '새 놓을 곳'(안전 영역)도 알려 준다.
+계절에만 있는 횃대(perches.json의 seasons)가 있는 장소는 계절마다 그때 오는 새로 따로 본다. 횃대가 같은 계절은 한꺼번에 본다.
 
 사용법: python3 tools/perch_check.py [서식지 ...] [--draw 그림.png]   (하나라도 빠지면 종료 코드 1)
-  --draw: 벌마다 늘 보이는 새 놓을 곳(빨간 테두리)과 횃대(파랑)를 배경 위에 그린 그림을 만든다 (디자인 세션용)
+  --draw: 벌마다 늘 보이는 새 놓을 곳(빨간 테두리)과 횃대(파랑)를 배경 위에 그린 그림을 만든다. 횃대가 계절마다 다르면 계절마다 한 줄씩 (디자인 세션용)
 """
 import json
 import math
+import os
 import random
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -27,6 +30,9 @@ LENSES = (64.0, 42.0, 28.0)                     # shot.gd LENSES
 BIG, CENTER, EDGE = 0.48, 0.16, 0.6             # shot.gd BIG_SHARE, CENTER_SHARE, EDGE
 OVER = 0.25                                     # capture_ui.gd OVER
 STARS_MIN = 0.5   # 앉을 자리 가운데 적어도 이만큼에서는 별 셋을 받을 수 있어야 한다
+JOBS = int(os.environ.get("NEARWINGS_JOBS", "3"))   # 한꺼번에 보는 장소와 계절
+SEASONS = {"spring": (3, 4, 5), "summer": (6, 7, 8), "autumn": (9, 10, 11), "winter": (12, 1, 2)}   # seasons.gd of_month
+SEASON_KO = {"spring": "봄", "summer": "여름", "autumn": "가을", "winter": "겨울"}
 
 # 이름, 너비, 높이, 1dp 화소 수, 노치 높이(dp, 없으면 0) (스크린샷 기기 9종 + 그 밖에 흔한 비율)
 DEVICES = [
@@ -79,6 +85,7 @@ def load(habitat: Path):
     birds = GAME / "assets" / "birds"
     for sp in list(species):   # 철마다 모습이 다른 새는 모습마다 따로 본다
         sp["night_on"] = life.get(sp["id"], {}).get("night_on", [])
+        sp["months"] = life[sp["id"]]["months"][habitat.name]
         for look, at in life.get(sp["id"], {}).get("looks", {}).items():
             if "acts" in at:
                 species.append({**sp, "id": f"{sp['id']}-{look}", "ko": f"{sp['ko']}({look})", "feet_x": at["feet_x"], "feet_row": at["feet_row"]})
@@ -89,6 +96,19 @@ def load(habitat: Path):
         sp["swim"] = png_size(swim) if swim.exists() else None
         sp["seen"] = {False: visible(birds / f"{sp['id']}.png"), True: visible(swim) if swim.exists() else None}   # 헤엄치는지 → 눈에 보이는 곳
     return sets, species
+
+
+def by_season(sets, species):
+    """횃대가 같은 계절끼리 묶는다: [(계절들, 벌마다 그때의 횃대, 그때 오는 종)]"""
+    groups = []
+    for season in SEASONS:
+        now = {s: {**d, "perches": [p for p in d["perches"] if season in p.get("seasons", [season])]} for s, d in sets.items()}
+        same = next((g for g in groups if g[1] == now), None)
+        if same:
+            same[0].append(season)
+        else:
+            groups.append(([season], now))
+    return [(seasons, now, [sp for sp in species if any(sp["months"][m - 1] for s in seasons for m in SEASONS[s])]) for seasons, now in groups]
 
 
 def choose(w, h, sets):
@@ -205,12 +225,12 @@ def star_share(sp, perches, view, inner, px, dens, seed):
     return sum(three_stars(b, view, inner, px, dens) for b in birds) / max(1, len(birds))
 
 
-def check(habitat: Path) -> int:
-    sets, species = load(habitat)
+def check(title: str, sets, species):
+    """이 횃대들로 기기마다 본다: (알릴 글, 빠진 종이 있는 기기 수, 벌마다 늘 보이는 새 놓을 곳)"""
     rng = random.Random(1)
     bad = 0
     safe = {}
-    print(f"[{habitat.name}] 기기마다 고른 벌과 앉을 자리가 없는 종")
+    says = [f"[{title}] 기기마다 고른 벌과 앉을 자리가 없는 종"]
     for name, w, h, dens, *notch in DEVICES:
         s = choose(w, h, sets)
         px, view, inner = landing_rect(w, h, dens, sets[s]["size"], *notch)
@@ -224,71 +244,84 @@ def check(habitat: Path) -> int:
         prev = safe.get(s)
         safe[s] = inner if prev is None else (max(prev[0], inner[0]), max(prev[1], inner[1]), min(prev[2], inner[2]), min(prev[3], inner[3]))
         vis = f"{view[2] - view[0]:.0f}×{view[3] - view[1]:.0f}"
-        print(f"  {'ok' if not missing and not dim else '!!'} {name:<26} {LABEL[s]:<5} 한 칸 {px:4.2f}화소, 보이는 칸 {vis:<8}"
-              + (f" 빠진 종: {', '.join(missing)}" if missing else "") + (f" 별 셋을 받기 어려운 종: {', '.join(dim)}" if dim else ""))
-    print(f"[{habitat.name}] 벌마다 늘 보이는 새 놓을 곳 (위 기기 모두에서, 위·아래 버튼 줄과 가장자리 {MARGIN:.0f}칸 뺌)")
+        says.append(f"  {'ok' if not missing and not dim else '!!'} {name:<26} {LABEL[s]:<5} 한 칸 {px:4.2f}화소, 보이는 칸 {vis:<8}"
+                    + (f" 빠진 종: {', '.join(missing)}" if missing else "") + (f" 별 셋을 받기 어려운 종: {', '.join(dim)}" if dim else ""))
+    says.append(f"[{title}] 벌마다 늘 보이는 새 놓을 곳 (위 기기 모두에서, 위·아래 버튼 줄과 가장자리 {MARGIN:.0f}칸 뺌)")
     for s in SETS:
         if s not in safe:
             continue
         r = safe[s]
         size = sets[s]["size"]
         everywhere = [sp["ko"] for sp in species if not spots(sp, sets[s]["perches"], r, rng)]
-        print(f"  {LABEL[s]} {size[0]}×{size[1]}: x {r[0]:.0f}~{r[2]:.0f}, y {r[1]:.0f}~{r[3]:.0f}"
-              f" ({(r[2] - r[0]) / size[0] * 100:.0f}%×{(r[3] - r[1]) / size[1] * 100:.0f}%)"
-              + (f", 이 안에 자리가 없는 종: {', '.join(everywhere)}" if everywhere else f", {len(species)}가지 모두 자리 있음"))
-    if DRAW:
-        draw(habitat, sets, safe, DRAW)
-    return bad
+        says.append(f"  {LABEL[s]} {size[0]}×{size[1]}: x {r[0]:.0f}~{r[2]:.0f}, y {r[1]:.0f}~{r[3]:.0f}"
+                    f" ({(r[2] - r[0]) / size[0] * 100:.0f}%×{(r[3] - r[1]) / size[1] * 100:.0f}%)"
+                    + (f", 이 안에 자리가 없는 종: {', '.join(everywhere)}" if everywhere else f", {len(species)}가지 모두 자리 있음"))
+    return "\n".join(says), bad, safe
 
 
-def draw(habitat: Path, sets, safe, out: Path, k: int = 2) -> None:
-    """벌마다 배경(2배) 위에 늘 보이는 새 놓을 곳과 횃대를 그린다."""
+def draw(habitat: Path, rows, out: Path, k: int = 2) -> None:
+    """벌마다 배경(2배) 위에 늘 보이는 새 놓을 곳과 횃대를 그린다. rows: [(이름, 바탕에 깔 계절, 벌마다의 횃대, 새 놓을 곳)]"""
     font = ImageFont.truetype(str(GAME / "assets/fonts/Galmuri11-ksx1001.ttf"), 22)
-    tiles = []
-    for s in SETS:
-        if s not in sets:
-            continue
-        im = Image.open(habitat / s / "baked_summer_day.png").convert("RGB")
-        im = im.resize((im.width * k, im.height * k), Image.NEAREST)
-        d = ImageDraw.Draw(im)
-        for p in sets[s]["perches"]:
-            b = [v * k for v in bounds(p)]
-            if p["shape"] == "area":
-                d.rectangle(b, outline=(40, 90, 200), width=2)
-            elif p["shape"] == "segment":
-                d.line([p["a"][0] * k, p["a"][1] * k, p["b"][0] * k, p["b"][1] * k], fill=(40, 90, 200), width=4)
-            else:
-                d.ellipse([b[0] - 5, b[1] - 5, b[0] + 5, b[1] + 5], fill=(40, 90, 200))
-        r = [v * k for v in safe[s]]
-        for i in range(3):
-            d.rectangle([r[0] - i, r[1] - i, r[2] + i, r[3] + i], outline=(220, 40, 40))
-        tiles.append((f"{LABEL[s]} {sets[s]['size'][0]}×{sets[s]['size'][1]}", im))
     gap, head = 24, 40
-    W = sum(t.width for _, t in tiles) + gap * (len(tiles) + 1)
-    H = max(t.height for _, t in tiles) + head + gap
-    sheet = Image.new("RGB", (W, H), (46, 41, 34))
-    d = ImageDraw.Draw(sheet)
-    x = gap
-    for label, t in tiles:
-        d.text((x, 8), label, fill=(246, 241, 230), font=font)
-        sheet.paste(t, (x, head))
-        x += t.width + gap
+    sheets = []
+    for name, season, sets, safe in rows:
+        tiles = []
+        for s in SETS:
+            if s not in sets:
+                continue
+            im = Image.open(habitat / s / f"baked_{season}_day.png").convert("RGB")
+            im = im.resize((im.width * k, im.height * k), Image.NEAREST)
+            d = ImageDraw.Draw(im)
+            for p in sets[s]["perches"]:
+                b = [v * k for v in bounds(p)]
+                if p["shape"] == "area":
+                    d.rectangle(b, outline=(40, 90, 200), width=2)
+                elif p["shape"] == "segment":
+                    d.line([p["a"][0] * k, p["a"][1] * k, p["b"][0] * k, p["b"][1] * k], fill=(40, 90, 200), width=4)
+                else:
+                    d.ellipse([b[0] - 5, b[1] - 5, b[0] + 5, b[1] + 5], fill=(40, 90, 200))
+            r = [v * k for v in safe[s]]
+            for i in range(3):
+                d.rectangle([r[0] - i, r[1] - i, r[2] + i, r[3] + i], outline=(220, 40, 40))
+            tiles.append((f"{LABEL[s]} {sets[s]['size'][0]}×{sets[s]['size'][1]} {name}", im))
+        row = Image.new("RGB", (sum(t.width for _, t in tiles) + gap * (len(tiles) + 1), max(t.height for _, t in tiles) + head + gap), (46, 41, 34))
+        d = ImageDraw.Draw(row)
+        x = gap
+        for label, t in tiles:
+            d.text((x, 8), label, fill=(246, 241, 230), font=font)
+            row.paste(t, (x, head))
+            x += t.width + gap
+        sheets.append(row)
+    sheet = Image.new("RGB", (sheets[0].width, sum(r.height for r in sheets)))
+    y = 0
+    for r in sheets:
+        sheet.paste(r, (0, y))
+        y += r.height
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out)
     print(f"그림: {out}")
 
 
-DRAW = None
-
-
 def main() -> None:
-    global DRAW
+    picture = None
     if "--draw" in sys.argv:
         i = sys.argv.index("--draw")
-        DRAW = Path(sys.argv[i + 1])
+        picture = Path(sys.argv[i + 1])
         del sys.argv[i:i + 2]
     habitats = [Path(a) for a in sys.argv[1:]] or sorted((GAME / "assets" / "habitats").iterdir())
-    bad = sum(check(h) for h in habitats if (h / "palettes.json").exists())
+    jobs = []   # 장소와, 횃대가 다른 계절마다 하나
+    for h in habitats:
+        if (h / "palettes.json").exists():
+            rows = by_season(*load(h))
+            jobs += [(h, seasons, "" if len(rows) == 1 else " " + "·".join(SEASON_KO[s] for s in seasons), sets, species) for seasons, sets, species in rows]
+    with ProcessPoolExecutor(JOBS) as pool:
+        done = list(pool.map(check, [h.name + when for h, _, when, _, _ in jobs], [j[3] for j in jobs], [j[4] for j in jobs]))
+    for says, _, _ in done:
+        print(says)
+    bad = sum(n for _, n, _ in done)
+    if picture:   # 장소를 여럿 적으면 마지막 것만 그린다
+        h = jobs[-1][0]
+        draw(h, [(when, "summer" if "summer" in seasons else seasons[0], sets, safe) for (place, seasons, when, sets, _), (_, _, safe) in zip(jobs, done) if place == h], picture)
     print("앉을 자리 검사:", "통과" if not bad else f"기기 {bad}곳에서 빠지거나 별 셋을 못 받는 종이 있다")
     sys.exit(1 if bad else 0)
 

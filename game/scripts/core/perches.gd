@@ -1,8 +1,11 @@
 class_name Perches
 extends RefCounted
 ## 배경 한 벌의 횃대(새가 앉는 자리). 형식은 assets/habitats/<서식지>/<벌>/perches.json 참고.
+## seasons를 적은 횃대는 그 계절(Seasons.ORDER)에만 있다: 봄에 물을 댄 논은 얕은 물이고, 거둔 뒤에는 논바닥이다. 적지 않으면 늘 있다.
 
-const KINDS := ["branch", "lamp", "bench", "reed", "wire", "roof", "water", "shallow", "ground", "grass", "trunk", "post", "bush", "rock", "log"]
+const KINDS := ["branch", "lamp", "bench", "reed", "wire", "pole", "roof", "water", "shallow", "ground", "grass", "paddy", "trunk", "post", "bush", "rock", "log"]
+const FIRST_IN := {"bush": "mountain_forest", "rock": "mountain_forest", "log": "mountain_forest",   # 이 장소가 생기면서 들어온 횃대. 그곳에 갈 수 있어야 도감의 '앉는 곳'과 빙고 칸에 나온다
+		"wire": "farmland", "pole": "farmland", "paddy": "farmland"}
 
 var items: Array[Dictionary] = []
 
@@ -13,13 +16,23 @@ func load_file(path: String) -> void:
 		items.append(p)
 
 
-## 이 새가 앉을 수 있는 횃대들.
-func for_species(sp: Dictionary, width_cells: float) -> Array[Dictionary]:
+## 이 새가 그 계절에 앉을 수 있는 횃대들.
+func for_species(sp: Dictionary, width_cells: float, season: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for p in items:
-		if p["kind"] in sp["perches"] and width_cells <= float(p["max_w"]):
+		if p["kind"] in sp["perches"] and width_cells <= float(p["max_w"]) and in_season(p, season):
 			out.append(p)
 	return out
+
+
+## 이 횃대가 그 계절에 있는지.
+static func in_season(p: Dictionary, season: String) -> bool:
+	return season in p.get("seasons", [season])
+
+
+## 그 종류의 횃대가 갈 수 있는 장소들(places)에 있는지.
+static func open_in(kind: String, places: Array) -> bool:
+	return FIRST_IN.get(kind, Places.HOME) in places
 
 
 ## 횃대 위의 한 점(발끝 자리)을 고른다. inset: 넓은 자리(땅과 물)는 왼쪽과 오른쪽 끝을 이만큼 줄이고 고른다.

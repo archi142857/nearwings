@@ -12,6 +12,7 @@ const DRIFTS := [
 	["snow", 1206, 1231, 0.45],   # 눈
 	["snow", 101, 228, 0.40],
 ]
+const DRIFTS_IN := {"farmland": ["snow"]}   # 흩날리는 것이 정해진 장소. 논에는 벚나무, 버드나무, 잎을 많이 떨구는 나무가 없다. 적지 않은 장소에는 다 흩날린다
 
 
 static func of_month(month: int) -> String:
@@ -24,11 +25,11 @@ static func of_month(month: int) -> String:
 	return "winter"
 
 
-## 지금 흩날리는 것: petal, fluff, leaf, snow, 없으면 "". 같은 날 같은 때에는 늘 같다.
-static func drift(year: int, month: int, day: int, hour: float) -> String:
+## 지금 그곳에 흩날리는 것: petal, fluff, leaf, snow, 없으면 "". 같은 날 같은 때에는 늘 같다.
+static func drift(year: int, month: int, day: int, hour: float, place: String) -> String:
 	var md := month * 100 + day
 	for d: Array in DRIFTS:
-		if md >= int(d[1]) and md <= int(d[2]):
+		if md >= int(d[1]) and md <= int(d[2]) and d[0] in DRIFTS_IN.get(place, [d[0]]):
 			var slot := int(fposmod(hour, 24.0) / 6.0)
 			var r := RandomNumberGenerator.new()
 			r.seed = hash("%d-%d-%d-%d" % [year, month, day, slot])

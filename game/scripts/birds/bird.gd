@@ -74,7 +74,7 @@ var climb := 1.0                # 줄기를 오르는지(1), 뒷걸음으로 내
 var go_t := -1.0                # 떠나기 전 몸을 낮춘 시간 (-1이면 아직)
 var go_to := Vector2.ZERO
 var fled := false               # 놀라서 날아갔거나 잠수했다
-var air := {}                   # 지나가면서 할 행동: {"act", "from", "to"(경로 0~1), "hold"(거기서 멈춰 있을 남은 초), "sec"(처음의 hold), "wheel"(맴도는 타원의 반지름)}
+var air := {}                   # 지나가면서 할 행동: {"act", "from", "to"(경로 0~1), "hold"(거기서 멈춰 있을 남은 초), "sec"(처음의 hold), "wheel"(맴도는 타원의 반지름), "drop"(행동하는 동안 내려가는 높이)}
 var visit_shots := 0            # 이번에 와서 놀라지 않은 채 찍힌 장수 (빙고 calm)
 var glint := false              # 도감에 없는 모습을 보이는 중이라는 표시 (main이 정한다)
 var mark_color := Color("6f6250")   # 표시 색 (main.line_light)
@@ -160,10 +160,15 @@ func pass_through(from: Vector2, to: Vector2) -> void:
 
 
 ## 지나가면서 공중에서 행동을 보인다. at: 행동이 나오는 곳(경로 가운데). hold초 동안 거기 멈춰 있고, 0이면 스쳐 지나간다.
-## wheel이 있으면 멈춰 있는 대신 at을 맨 아래로 하는 납작한 타원을 돈다(반지름, 월드 칸).
-func pass_with_act(from: Vector2, at: Vector2, to: Vector2, a: Dictionary, hold: float, wheel := Vector2.ZERO) -> void:
-	air = {"act": a, "from": 0.5 if hold > 0.0 else 0.41, "to": 0.5 if hold > 0.0 else 0.59, "hold": hold, "sec": hold, "wheel": wheel}
+## wheel이 있으면 멈춰 있는 대신 at을 맨 아래로 하는 납작한 타원을 돈다(반지름, 월드 칸). drop이 있으면 행동을 한 바퀴 하는 동안
+## 가던 빠르기 그대로 그만큼 내려간다(월드 칸).
+func pass_with_act(from: Vector2, at: Vector2, to: Vector2, a: Dictionary, hold: float, wheel := Vector2.ZERO, drop := 0.0) -> void:
+	air = {"act": a, "from": 0.5 if hold > 0.0 else 0.41, "to": 0.5 if hold > 0.0 else 0.59, "hold": hold, "sec": hold, "wheel": wheel, "drop": drop}
 	_fly(State.PASSING, from, at * 2.0 - (from + to) * 0.5, to)
+	if drop > 0.0:
+		var half := (SpeciesDB.loop_sec(a) - 0.04) * 0.5 / dur   # 조금 짧게 잡아 두 바퀴째의 첫 그림이 비치지 않게 한다
+		air["from"] = 0.5 - half
+		air["to"] = 0.5 + half
 
 
 ## 지금 그려진 그림이 차지하는 사각형 (월드 칸, 그림의 빈 둘레까지).
@@ -425,9 +430,7 @@ func _stop() -> void:
 
 func _play_act(delta: float) -> void:
 	var seq: Array = act["seq"]
-	var total := 0.0
-	for s: Array in seq:
-		total += float(s[1])
+	var total := SpeciesDB.loop_sec(act) * 1000.0
 	act_ms += delta * 1000.0
 	_advance(delta)
 	var turned := act_ms >= total
@@ -528,7 +531,7 @@ func _wander(delta: float) -> void:
 		if float(sp.get("length_cm", 0.0)) < SMALL_CM:
 			hops = App.rng.randi_range(1, 3)
 			_hop()
-		elif kind in ["ground", "grass", "shallow"]:
+		elif kind in ["ground", "grass", "shallow", "paddy"]:
 			walk_to = feet.x + App.rng.randf_range(6.0, 18.0) * (-1.0 if facing_left else 1.0)
 
 
@@ -606,6 +609,8 @@ func _flying(delta: float) -> bool:
 	elif state == State.LEAVING:
 		u = 1.0 - cos(x * PI * 0.5)    # 날아오르며 빨라진다
 	var pos := _bezier(u)
+	if air.get("drop", 0.0) > 0.0:
+		pos.y += air["drop"] * smoothstep(air["from"], air["to"], x)
 	if sp["flight"] == "undulating" and air.is_empty():   # 파도형: 날갯짓으로 오르고 날개를 접으며 내려온다
 		var fade := 1.0 - x if state == State.ARRIVING else 1.0
 		pos.y -= absf(sin(t * PI * 2.2)) * 2.5 * fade

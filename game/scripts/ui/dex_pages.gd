@@ -227,7 +227,7 @@ static func act_where(info: Dictionary, width := 1000) -> String:
 	elif on.is_empty():
 		says = [Texts.get_text("slot_anywhere")]
 	else:
-		var key := "slot_where_in" if on[0] in ["shallow", "bush"] else "slot_where"
+		var key := "slot_where_in" if on[0] in ["shallow", "bush", "paddy"] else "slot_where"
 		says = [Texts.fmt(key, Texts.places(on)), Texts.fmt(key, Texts.places([on[0]]))]
 	var months: Array = info.get("months", [])
 	if not months.is_empty():
@@ -302,11 +302,23 @@ static func _when(img: Image, sp: Dictionary, month: int, hour: float, place: St
 		for k in 3:
 			img.fill_rect(Rect2i(x + int(label["w"]) + 4 + k * 5, y + 3, 4, 4), (_c("seal") if on else _c("ink_soft")) if k < int(active.get(p, 0)) else _c("rule"))
 	y += 9
-	var where := Texts.found_in(sp)
-	if where != "":
-		_write(img, "g9", where, _c("ink_soft"), at.x, y + 9)
-		y += 18
-	return y
+	var where := name_lines("g9", Texts.found_in(sp), inner)
+	for i in where.size():
+		_write(img, "g9", where[i], _c("ink_soft"), at.x, y + 9 + i * LINE)
+	return y + (18 + (where.size() - 1) * LINE if not where.is_empty() else 0)
+
+
+## 쉼표로 이은 이름들을 width칸에 맞춰 나눈다. 이름의 가운데에서는 나누지 않는다. 빈 글이면 [].
+static func name_lines(key: String, s: String, width: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	for part in s.split(", ", false):
+		if not out.is_empty() and PixelArt.ink_width(key, out[-1] + ", " + part + ",") <= width:
+			out[-1] += ", " + part
+		else:
+			if not out.is_empty():
+				out[-1] += ","
+			out.append(part)
+	return out
 
 
 # ---- 단서 쪽 ----
