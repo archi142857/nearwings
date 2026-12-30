@@ -45,7 +45,7 @@ const GROUND_SEC := 0.3                          # 다른 장소로 갈 때 발�
 const SPLASH := preload("res://scripts/ui/splash.gd")
 const SKIP_JINGLE_SEC := 0.3                     # 로딩 화면을 눌러 넘기면 징글을 이만큼에 걸쳐 줄인다
 
-enum Touch { NONE, PENDING, FINDER, OPEN_DRAG, CLOSE_DRAG, TOOL, HERE, PAN, PINCH, PRINT, WAIT }
+enum Touch { NONE, PENDING, FINDER, OPEN_DRAG, CLOSE_DRAG, TOOL, HERE, LEAF, PAN, PINCH, PRINT, WAIT }
 
 var background: Sprite2D
 var birds_layer: Node2D
@@ -958,7 +958,7 @@ func _go_back() -> void:
 ##   쌍안경을 들었을 때: 어디서든 끌면 풍경이 손가락을 따라오고, 새를 누르면 시야가 그쪽으로 돌아간다. 가방은 닫힌 가방 윗단·화살표
 ##   자리에서 위로 밀어야 열린다(시야를 위아래로 옮기는 것과 헷갈리지 않게).
 ##   도구를 들었을 때: 왼쪽 위 '‹ 도구 넣기'를 누르거나 뒤로 가면 도구를 넣는다. 새가 있는 띠에서는 화면 옆 끝을 밀어도 뒤로 가지 않는다.
-##   열린 가방: 도구를 누르면 고른다. 그 위의 '지금 오는 새'에서 새를 누르면 그 새의 쪽이, 시간대 단추를 누르면 그때의 목록이 나온다.
+##   열린 가방: 도구를 누르면 고른다. 그 위의 '지금 오는 새'에서 새를 누르면 그 새의 쪽이, 시간대 단추를 누르면 그때의 목록이 나온다. 여러 장이면 옆으로 밀어 넘긴다.
 ##   아래로 밀거나 위쪽 흐린 바닥을 누르면 닫힌다. 목록 위에서 밀어도 닫히고, 목록의 빈 자리는 눌러도 그대로다.
 ##   가방이 움직이는 동안(0.5초쯤) 닿은 손가락은 다 움직인 뒤에 닿은 것으로 친다.
 ## 두 손가락: 한 손가락으로 새를 쫓으면서 다른 손가락으로 셔터나 렌즈를 누른다. 셔터에 손가락을 댄 채 뷰파인더를 끌어도 된다.
@@ -1172,6 +1172,8 @@ func _touch_move(p: Vector2, rel: Vector2) -> void:
 				bag.release(false)
 				touch = Touch.PENDING
 				_touch_move(p, rel)
+		Touch.LEAF:
+			bag.here.pull(d.x)
 		Touch.HERE:
 			if far:
 				bag.here.release()
@@ -1203,6 +1205,9 @@ func _touch_move(p: Vector2, rel: Vector2) -> void:
 					touch = Touch.CLOSE_DRAG
 					bag.begin_drag()
 					bag.drag_to(1.0 - d.y / view_px.y)
+				elif not vertical and not touch_here.is_empty() and bag.here.has_leaves() and not UiStyle.at_side(touch_start.x, view_px.x, App.density()):
+					touch = Touch.LEAF   # 여러 장인 '지금 오는 새'를 옆으로 넘긴다
+					bag.here.pull(d.x)
 				else:
 					touch = Touch.NONE
 
@@ -1223,6 +1228,8 @@ func _touch_up(p: Vector2, canceled := false) -> void:
 			bag.here.release()
 			if not canceled and bag.is_open():
 				bag.here.choose(touch_here)
+		Touch.LEAF:
+			bag.here.let_go(p.x - touch_start.x, _flick().x, canceled or not bag.is_open())   # 끄는 중에 뒤로 가기로 가방이 닫혔으면 넘기지 않는다
 		Touch.OPEN_DRAG:
 			bag.end_drag(true, -INF if canceled else -_flick().y)
 		Touch.CLOSE_DRAG:

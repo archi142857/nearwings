@@ -15,6 +15,7 @@ const VIEW_W := 216.0                        # 1080×2400 폰에 보이는 장�
 const PLAY := Rect2(15.0, 53.0, 210.0, 340.0) # 그 폰에서 새가 앉는 범위: 위 이름표 줄과 셔터 줄 사이
 const SPEED := {"undulating": 58.0, "direct": 72.0, "slow": 40.0}   # Bird.SPEED
 const HOVER_SEC := [4.5, 7.5]                # BirdSpawner.HOVER_SEC
+const WHEEL_SEC := [7.5, 9.0]                # BirdSpawner.WHEEL_SEC × Bird.WHEEL_TURNS
 const DAYS_IN := [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 ## 사람마다의 버릇. 확률은 0~1, 시간은 초, 어긋남은 배경 칸.
 ##   look: 앉은 새를 따라가 보는 확률 (다 모은 새는 그 0.6배)   react: 새를 알아채고 괄호를 갖다 대기까지
@@ -54,8 +55,8 @@ class Visitor:
 	func flies() -> bool:
 		return passing or leaving or coming > 0.0
 
-	func hovers() -> bool:
-		return not act.is_empty() and act.get("hover", false)
+	func hovers() -> bool:   # 한자리에 떠 있는지. 맴도는 새는 나는 새처럼 따라가며 겨눈다
+		return not act.is_empty() and act.get("hover", false) and not act.get("circle", false)
 
 	func slot() -> String:
 		return act["slot"] if not act.is_empty() else "fly" if flies() else "perch"
@@ -231,7 +232,7 @@ func _pass_by(sp: Dictionary) -> void:
 	b.fly_left = t
 	for a: Dictionary in sp["acts"]:
 		if a["air"] and SpeciesDB.does_at(a, phase, month):   # Bird.pass_with_act: 가운데에서 멈춰 있거나 스쳐 지나간다
-			var hold := _between(HOVER_SEC) if a.get("hover", false) else 0.0
+			var hold := _between(WHEEL_SEC if a.get("circle", false) else HOVER_SEC) if a.get("hover", false) else 0.0
 			b.fly_left = t + hold
 			b.air = {"act": a, "from": t * (0.5 if hold > 0.0 else 0.59) + hold, "to": t * (0.5 if hold > 0.0 else 0.41)}
 

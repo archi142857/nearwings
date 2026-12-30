@@ -265,8 +265,8 @@ func test_bingo_tasks_can_match() -> void:
 
 ## 새가 하는 행동은 빠짐없이 먹는 것, 쉬는 것, 그 밖의 것 가운데 하나다. 새 행동을 넣고 빙고 칸('먹고 마시는 새', '쉬는 새')에 빠뜨리지 않게 한다.
 func test_every_act_is_sorted() -> void:
-	var other := ["blink", "bob", "bow", "climb", "crest", "dance", "drum", "dry", "dust", "feather", "flap", "hide", "hop", "hover", "neck", "pause", "peer", "pellet", "preen", "quiver",
-			"red", "skyward", "split", "stretch", "tail", "throw", "tilt", "turn", "whirr", "wipe"]
+	var other := ["blink", "bob", "bow", "climb", "crest", "dance", "down", "drum", "dry", "dust", "ears", "feather", "flap", "hide", "hop", "hover", "neck", "pause", "peer", "pellet", "preen",
+			"quiver", "red", "sail", "salute", "scan", "shake", "skyward", "soar", "split", "stretch", "swing", "tail", "throat", "throw", "tilt", "turn", "whirr", "wipe"]
 	var db := SpeciesDB.new()
 	db.load_file("res://data/species.json")
 	db.load_life("res://data/life.json")

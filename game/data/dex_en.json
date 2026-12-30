@@ -211,6 +211,48 @@
    "status": "Winter visitor",
    "note": "",
    "desc": "It has an orange brow, and rusty spots cover its breast and flanks. It breeds in Siberia and spends October to April in Korea, feeding on insects and berries in woods, farmland and towns."
+  },
+  "aix_galericulata": {
+   "length": "c. 45 cm",
+   "status": "Resident",
+   "note": "(some also arrive for the winter)",
+   "desc": "The male has a broad white band over the eye and a pair of orange sails on his back, but in summer he turns grey-brown like the female and keeps only his red bill. In autumn and winter they eat mainly acorns and grain."
+  },
+  "mergus_merganser": {
+   "length": "c. 65 cm",
+   "status": "Winter visitor",
+   "note": "(a few stay to breed)",
+   "desc": "The male has a black head glossed with green, a white body and a long, thin red bill. Flocks spend the winter on lakes and rivers, diving for fish and gripping them with the fine teeth along the bill."
+  },
+  "buteo_japonicus": {
+   "length": "47-59 cm",
+   "status": "Winter visitor",
+   "note": "(some also pass through in spring and autumn)",
+   "desc": "A stocky bird of prey with broad wings, a short tail and a large dark patch on each flank. In winter it keeps to open places such as farmland, riverbanks and city parks, and feeds mainly on mice and moles."
+  },
+  "lanius_bucephalus": {
+   "length": "c. 20 cm",
+   "status": "Resident",
+   "note": "(some move south for the winter)",
+   "desc": "It has a big head and a hooked bill, and the male shows a black mask, a grey back and a white spot on the wing. It catches lizards, frogs and mice as well as insects, and male and female spend the winter apart."
+  },
+  "sitta_europaea": {
+   "length": "c. 14 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "It is blue-grey above, and a thick black line runs from the bill past the eye and down the neck. It nests in old woodpecker holes, narrowing a wide entrance with mud, and sometimes joins flocks of tits in winter."
+  },
+  "fringilla_montifringilla": {
+   "length": "14-16 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "It has an orange throat, breast and shoulders, and shows a white rump as it flies off. In winter its head is mottled grey-brown, but by spring the male's feather tips have worn away to reveal the black beneath."
+  },
+  "bubo_bubo": {
+   "length": "c. 70 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "The largest owl in Korea, it has long ear tufts and orange eyes. It sets out as darkness falls and stays active until sunrise, catching anything from mice to hares and pheasants."
   }
  }
 }
