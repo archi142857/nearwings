@@ -32,7 +32,7 @@ func test_long_name_tags_match_design() -> void:
 			if (tag["frame"] as Rect2i).size.y > 31:
 				two[W].append(sp["id"])
 	eq(two[270], ["suthora_webbiana", "dendrocopos_major", "nycticorax_nycticorax"], "폰에서 두 줄인 종")
-	eq(two[226], ["hypsipetes_amaurotis", "passer_montanus", "streptopelia_orientalis", "suthora_webbiana", "anas_zonorhyncha", "dendrocopos_major", "alcedo_atthis", "nycticorax_nycticorax", "otus_semitorques"], "좁은 화면에서 두 줄인 종")
+	eq(two[226], ["hypsipetes_amaurotis", "passer_montanus", "streptopelia_orientalis", "suthora_webbiana", "anas_zonorhyncha", "dendrocopos_major", "alcedo_atthis", "nycticorax_nycticorax", "otus_semitorques", "emberiza_elegans", "phasianus_colchicus"], "좁은 화면에서 두 줄인 종")
 	eq(Array(PixelArt.name_lines("Vinous-throated Parrotbill", 40)), ["Vinous-throated", "Parrotbill"], "더 나눌 띄어쓰기가 없으면 그대로 둔다")
 	eq(PixelArt.name_lines("Eurasian Tree Sparrow", 60).size(), 3, "두 줄로도 넘치면 한 줄 더")
 	Texts.lang = ""
@@ -147,8 +147,9 @@ func test_dex_birds_stay_on_board() -> void:
 			var at := PixelArt.board_stand(sp, board)
 			check(at.y + SpeciesDB.below_feet(sp) * at.x < board.end.y - at.x, "%s: 꼬리 끝이 아래 테두리에서 새 한 칸만큼 떨어져 있다" % sp["ko"])
 			check(at.y - (SpeciesDB.feet_row(sp) + 1) * at.x >= board.position.y + 8, "%s: 머리가 판 안에 있다" % sp["ko"])
-			var line := PixelArt.board_line(sp, at, board.get_center().x)
-			check(board.grow(-1).encloses(line) and (line.size.x == 1) == PixelArt.on_trunk(sp), "%s: 앉은 줄이 판 안에 있다 %s" % [sp["ko"], line])
+			var line := PixelArt.board_line(sp, at, board)
+			check(board.grow_individual(-8, -1, -8, -1).encloses(line) and (line.size.x == 1) == PixelArt.on_trunk(sp), "%s: 앉은 줄이 판 안에 있다 %s" % [sp["ko"], line])
+			check(PixelArt.on_trunk(sp) or line.size.x >= sp["tex"]["stand"].get_width() * at.x + 8, "%s: 앉은 줄이 그림보다 길다 %s" % [sp["ko"], line])
 
 
 ## 1080×2400 폰(270×600칸)에서는 두 언어 모두 열 종의 도감 쪽이 한 화면에 들어간다(영어 이름이 두 줄이어도).

@@ -10,24 +10,28 @@ const TASKS := {
 	"lamp": 1, "bench": 1, "reed": 1, "special": 1, "star3": 1, "big": 1, "black": 1, "feed": 1, "nap": 1,
 	"evening": 1, "night": 1, "calm": 1,
 	"tele3": 2, "fly3": 2, "dawn": 2, "two": 2, "special3": 2,
+	"bush": 1, "rock": 1, "log": 1,
 }
+const ONLY_IN := {"bush": "mountain_forest", "rock": "mountain_forest", "log": "mountain_forest"}   # 그 장소에 갈 수 있을 때만 나오는 칸
 const TIMES := ["dawn", "evening", "night"]   # 한 판에 하나만: 하루 중 정해진 때에만 채울 수 있다
 const FIRST := ["branch", "common", "small", "fly", "star2", "water", "ground", "id", "lamp"]   # 첫 판은 정해 둔다
 const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
 const BLACK := ["corvus_macrorhynchos", "phalacrocorax_carbo", "fulica_atra"]
-const FEEDING := ["peck", "berry", "crack", "cache", "upend", "strike", "gulp", "catch", "weed", "skim"]
+const FEEDING := ["peck", "berry", "crack", "cache", "upend", "strike", "gulp", "catch", "weed", "skim", "hang", "rake", "seed", "husk", "acorn"]   # 새 행동이 생기면 여기나 SLEEPY에 넣을지 정한다 (test_field.gd test_every_act_is_sorted)
 const SLEEPY := ["nap", "hunch", "fluff"]
 
 
 ## n번째 판(0부터)의 아홉 목표. 누구에게나 같다. 뒤로 갈수록 어려운 칸이 늘어난다.
-static func card(n: int) -> Array:
+## places: 갈 수 있는 장소들. 장소가 늘면 칸도 늘어 그때부터 새로 받는 판이 달라진다. 받아 둔 판은 목표를 적어 두어 그대로다(Collection).
+static func card(n: int, places := Places.open()) -> Array:
 	if n <= 0:
 		return FIRST.duplicate()
 	var r := RandomNumberGenerator.new()
 	r.seed = 7919 * (n + 1)
 	var pools := [[], [], []]
 	for t: String in TASKS:
-		pools[int(TASKS[t])].append(t)
+		if ONLY_IN.get(t, Places.HOME) in places:
+			pools[int(TASKS[t])].append(t)
 	for p: Array in pools:
 		_shuffle(p, r)
 	var hard := mini(1 + n / 2, 3)
@@ -64,7 +68,7 @@ static func matches(task: String, shot: Dictionary) -> bool:
 	var stars := int(shot.get("stars", 0))
 	var act := String(shot.get("act", ""))
 	match task:
-		"branch", "lamp", "bench", "reed":
+		"branch", "lamp", "bench", "reed", "bush", "rock", "log":
 			return slot != "fly" and shot.get("perch", "") == task
 		"ground":
 			return slot != "fly" and shot.get("perch", "") in ["ground", "grass"]

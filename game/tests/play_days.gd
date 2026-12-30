@@ -5,7 +5,8 @@ extends SceneTree
 ## 실행: godot --headless --path game -s res://tests/play_days.gd -- <seed> <plan.json> <out.json>
 ##   plan: [{"person": PEOPLE의 이름, "players": 몇 명, "days": 며칠, "minutes": 하루에 하는 분, "start": [시작하는 달, 날],
 ##           "hours": [하루 중 켜는 때의 처음, 끝] (이 사이 아무 때나 한 번 켠다),
-##           "whole": true면 빙고판의 아홉 칸을 다 채워야 다음 판으로 넘긴다 (없으면 한 줄만 채워도 그날 끝에 넘긴다)}, ...]
+##           "whole": true면 빙고판의 아홉 칸을 다 채워야 다음 판으로 넘긴다 (없으면 한 줄만 채워도 그날 끝에 넘긴다),
+##           "places": 하루에 하나씩 차례로 가는 장소들 (없으면 하천 공원만)}, ...]
 
 const STEP := 0.5                            # 한 번에 넘기는 시간 (초). 행동 하나는 2.6초부터, 새는 16초부터 머문다
 const PARK := 0.8                            # 앱을 켠 시간 가운데 공원을 보는 몫. 나머지는 도감과 가방을 본다
@@ -72,7 +73,8 @@ class Visitor:
 
 var rng := RandomNumberGenerator.new()
 var db := SpeciesDB.new()
-var perches := Perches.new()
+var place := Places.HOME
+var perches := {}              # 장소 → 그 폰에서 보이는 세로형의 횃대
 var plan := {}
 var who := {}
 var c: Collection
@@ -101,7 +103,9 @@ func _init() -> void:
 	rng.seed = int(args[0])
 	db.load_file("res://data/species.json")
 	db.load_life("res://data/life.json")
-	perches.load_file("res://assets/habitats/urban_river_park/portrait/perches.json")
+	for p: String in Places.open():
+		perches[p] = Perches.new()
+		perches[p].load_file(Places.dir(p) + "/portrait/perches.json")
 	var out := []
 	for p: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(args[1])):
 		plan = p
@@ -126,6 +130,8 @@ func _one_player() -> Dictionary:
 	var log := []
 	for i in int(plan["days"]):
 		day = i + 1
+		var places: Array = plan.get("places", [Places.HOME])
+		place = places[i % places.size()]
 		db.dress(month)
 		season = Seasons.of_month(month)
 		date = "%02d-%02d" % [month, d]
@@ -148,7 +154,7 @@ func _one_day(clock: float, sun: Vector2, seconds: float) -> void:
 	played = 0.0
 	_set_sky(clock, sun)
 	var first_in := -1.0
-	if rng.randf() < BirdRules.OPEN_PERCHED:   # 앱을 켜니 새가 벌써 와 있다 (BirdSpawner.open_scene)
+	if rng.randf() < BirdRules.OPEN_PERCHED:   # 앱을 켜니 새가 벌써 와 있다 (BirdSpawner.open_scene). 아무도 없을 때이니 늘 고를 새가 있다
 		_land(_next(), true)
 	else:
 		first_in = rng.randf_range(1.0, BirdRules.OPEN_WAIT)
@@ -168,7 +174,9 @@ func _one_day(clock: float, sun: Vector2, seconds: float) -> void:
 				_land(_next(), false)
 		elif rng.randf() < BirdRules.arrival_rate(_present()) * STEP:
 			var sp := _next()
-			if rng.randf() < float(sp.get("pass", BirdRules.PASS_CHANCE)):
+			if sp.is_empty():   # 올 수 있는 새가 다 와 있다
+				pass
+			elif rng.randf() < float(sp.get("pass", BirdRules.PASS_CHANCE)):
 				_pass_by(sp)
 			else:
 				_land(sp, false)
@@ -191,7 +199,8 @@ func _present() -> int:
 
 func _next() -> Dictionary:
 	var can := Arrivals.free_to_come(db.list, month, here.map(func(b: Visitor) -> String: return b.sp["id"]))
-	return can[Arrivals.pick(can, month, sky, rng.randf())]
+	var i := Arrivals.pick(can, month, sky, rng.randf(), place)
+	return can[i] if i >= 0 else {}
 
 
 func _new(sp: Dictionary) -> Visitor:
@@ -204,7 +213,7 @@ func _new(sp: Dictionary) -> Visitor:
 
 func _land(sp: Dictionary, now: bool) -> void:
 	var only: Array = sp.get("night_on", []) if phase == "night" else []
-	var can := perches.for_species(sp, SpeciesDB.sprite_size(sp, "stand").x).filter(func(p: Dictionary) -> bool:
+	var can := (perches[place] as Perches).for_species(sp, SpeciesDB.sprite_size(sp, "stand").x).filter(func(p: Dictionary) -> bool:
 		return PLAY.intersects(Perches.bounds(p).grow(1.0)) and not (p["kind"] == "water" and sp["tex"]["swim"] == null) and (only.is_empty() or p["kind"] in only))
 	if can.is_empty():
 		return

@@ -21,6 +21,8 @@ const ACT_SOUND := {
 	"drum": ["act_drum", 1, "loop"], "climb": ["act_claw", 1, "each"], "wipe": ["act_wipe", 2, "each"], "hop": ["act_hop", 1, "each"],
 	"dust": ["act_dust", 2, "loop"], "flap": ["act_flap", 2, "each"], "fluff": ["act_shake", 1, "once"], "split": ["sfx_land_reed", 1, "once"],
 	"upend": ["act_dip", 1, "once"], "strike": ["act_splash_big", 1, "loop"], "weed": ["act_splash_small", 1, "once"], "skim": ["act_splash_small", 1, "once"],
+	"husk": ["act_husk", 2, "each"], "seed": ["act_seed", 2, "each"], "rake": ["act_rake", 2, "each"], "whirr": ["act_whirr", 1, "loop"],
+	"pellet": ["act_pellet", 2, "loop"], "acorn": [["act_bury", 1, "loop"], ["act_leaf", 2, "each"]],   # acorn은 그림마다 소리가 다르다
 }
 const FLOOR := 0.0001          # linear_to_db(0)은 -inf라 모든 소리가 꺼진다(Godot 이슈 #88133). −80dB에서 막는다
 const OPEN_HZ := 20000.0       # 가방을 닫았을 때 저역 통과(사실상 끔)
@@ -104,6 +106,9 @@ static func shot_sound(results: Array) -> String:
 ## 행동의 그림이 바뀔 때 낼 소리. first: 이 바퀴에서 처음 나온 그림인지, loop: 몇 바퀴째인지. 없으면 빈 글.
 static func act_sound(act: String, picture: int, first: bool, loop: int) -> String:
 	var e: Array = ACT_SOUND.get(act, [])
+	if not e.is_empty() and e[0] is Array:   # 그림마다 소리가 다른 행동
+		var own := e.filter(func(x: Array) -> bool: return x[1] == picture)
+		e = own[0] if not own.is_empty() else []
 	if e.is_empty() or picture != e[1]:
 		return ""
 	match e[2]:

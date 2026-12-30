@@ -778,7 +778,7 @@ func _card_key(sp: Dictionary, card_w: int, card_h: int) -> Array:
 	var id: String = sp["id"]
 	if collection.is_found(id):
 		return [card_w, card_h, Texts.current(), collection.has_seen(id), collection.has_photo(id), collection.stars_of(id), _has_news(id)]
-	return [card_w, card_h, Texts.status(sp, main.month, main.sky_hour)["text"], main.month]
+	return [card_w, card_h, Texts.status(sp, main.month, main.sky_hour, main.place)["text"], main.month]
 
 
 func _card_texture(sp: Dictionary, card_w: int, card_h: int) -> Texture2D:
@@ -816,9 +816,8 @@ func _card_image(sp: Dictionary, card_w: int, card_h: int) -> Image:
 		if _has_news(id):   # 왼쪽 위
 			img.fill_rect(Rect2i(5, 5, 4, 4), PixelArt.COL["seal"])
 	else:
-		var months: Array = sp.get("months", [])
-		var here: bool = months.size() < 12 or int(months[main.month - 1]) > 0
-		var st := Texts.status(sp, main.month, main.sky_hour)
+		var here := Here.many(sp, main.month) > 0
+		var st := Texts.status(sp, main.month, main.sky_hour, main.place)
 		var s: String = st["text"]
 		var t := PixelArt.text("g9" if PixelArt.ink_width("g9", s) <= card_w - 6 else "g7", s, PixelArt.COL["seal"] if here and not st["soft"] else PixelArt.COL["ink_soft"])
 		PixelArt.put_text(img, t, (card_w - int(t["w"])) / 2, y + 5)
@@ -904,6 +903,11 @@ func show_page(kind: String) -> void:
 	_render_page(page_sp, false)
 
 
+## 쪽 왼쪽 위 이름표의 글: '‹ 도감', '‹ 가방', 인화지에서 바로 왔으면 지금 있는 장소.
+func _back_to() -> String:
+	return "back_" + (String(main.place) if home == "park" else home)
+
+
 ## 도감 쪽 그림을 (다시) 그린다. 수채 도판·넘긴 자리는 그대로 둔다.
 func _render_page(sp: Dictionary, animate: bool) -> void:
 	_lift()
@@ -915,7 +919,7 @@ func _render_page(sp: Dictionary, animate: bool) -> void:
 	var cells := _cells()
 	var number := db.list.find(sp) + 1
 	var e := collection.entry(sp["id"])
-	var back_to := "back_" + home
+	var back_to := _back_to()
 	pending.clear()
 	if animate:
 		pending = collection.unshown(sp["id"])
@@ -924,15 +928,15 @@ func _render_page(sp: Dictionary, animate: bool) -> void:
 	match open_kind:
 		"both":   # 두 쪽으로 펼친 화면: 왼쪽에 설명, 오른쪽에 사진
 			page = DexPages.spread(PixelArt.dex_page(sp, e, number, db.list.size(), p, cells.y, pending, back_to),
-					DexPages.photo_page(sp, collection, number, db.list.size(), p, cells.y, main.month, main.sky_hour, back_to, Texts.get_text("tab_photos")),
+					DexPages.photo_page(sp, collection, number, db.list.size(), p, cells.y, main.month, main.sky_hour, back_to, Texts.get_text("tab_photos"), main.place),
 					cells.x, p, number, db.list.size(), back_to)
 			_read_plate_ahead(sp["plate"])
 		"clue":
 			_want_watch()
 			watch_look = _watch_state(sp["id"])
-			page = DexPages.clue_page(sp, number, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, back_to, PixelArt.pages(cells.x), watch_look, collection.has_peeked(sp["id"]))
+			page = DexPages.clue_page(sp, number, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, back_to, PixelArt.pages(cells.x), watch_look, collection.has_peeked(sp["id"]), main.place)
 		"photos":
-			page = DexPages.photo_page(sp, collection, number, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, back_to)
+			page = DexPages.photo_page(sp, collection, number, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, back_to, "", main.place)
 		_:
 			page = PixelArt.dex_page(sp, e, number, db.list.size(), cells.x, cells.y, pending, back_to)
 			_read_plate_ahead(sp["plate"])
@@ -1387,7 +1391,7 @@ func _on_ad_failed() -> void:
 func _begin_unveil() -> void:
 	var cells := _cells()
 	watch_look = ""
-	page = DexPages.clue_page(page_sp, db.list.find(page_sp) + 1, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, "back_" + home, PixelArt.pages(cells.x))
+	page = DexPages.clue_page(page_sp, db.list.find(page_sp) + 1, db.list.size(), cells.x, cells.y, main.month, main.sky_hour, _back_to(), PixelArt.pages(cells.x), "", false, main.place)
 	_show(page_pic, page["img"])
 	unveil = Unveil.new()
 	page_box.add_child(unveil)

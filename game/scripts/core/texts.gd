@@ -13,7 +13,8 @@ const T := {
 	"dex": ["도감", "Field guide"],
 	"back_bag": ["‹ 가방", "‹ Bag"],
 	"back_dex": ["‹ 도감", "‹ Guide"],
-	"back_park": ["‹ 공원", "‹ Park"],
+	"back_urban_river_park": ["‹ 하천 공원", "‹ River park"],
+	"back_mountain_forest": ["‹ 산과 숲", "‹ Wooded hills"],
 	"put_away": ["‹ 도구 넣기", "‹ Put away"],
 	"done_count": ["완성 %d", "%d complete"],
 	"unknown": ["???", "???"],
@@ -72,17 +73,18 @@ const T := {
 	"four_slots": ["넷 다 모았다!", "All 4 moments!"],
 	"no_bird_near": ["새가 괄호 밖에 있어요", "The bird is outside the frame"],
 	"bird_part": ["새가 괄호에 다 안 들어왔어요", "Part of the bird is outside the frame"],
-	"bird_big": ["새가 괄호보다 커요. 렌즈를 바꿔 보세요", "Too big for this lens. Try a wider one"],
+	"bird_big": ["새가 괄호보다 커요. 줌을 줄여 보세요", "Too big for the frame. Zoom out"],
 	"new_act": ["새로운 행동: %s", "New behaviour: %s"],
 	"back_again": ["한 번 더 뒤로 가면 앱이 닫혀요", "Go back again to close the app"],
 	"tip_bag": ["위로 밀면 가방이 열려요", "Swipe up to open the bag"],
 	"tip_alert": ["새가 눈치챘어요. 가만히 있으면 경계를 풀어요", "It has noticed you. Keep still and it will relax"],
 	"tip_flush": ["새가 놀라 날아갔어요. 천천히 다가가 보세요", "You startled it. Try moving more slowly"],
-	"tip_lens": ["왼쪽 버튼으로 렌즈를 바꾸면 새가 크게 찍혀요", "Tap the button on the left to change the lens and get closer"],
+	"tip_lens": ["왼쪽 버튼으로 줌을 당기면 새가 크게 찍혀요", "Tap the button on the left to zoom in on the bird"],
 	"tip_focus": ["괄호가 빨갛게 조여들 때 찍으면 또렷해요", "Tap the shutter when the frame turns red for a sharp photo"],
 	"tip_print": ["사진이 나오면 눌러 보세요. 크게 볼 수 있어요", "When a photo pops up, tap it for a closer look"],
 	"tip_moment": ["새 위가 반짝이면 아직 사진에 못 담은 모습이에요", "A sparkle marks a moment you have not photographed"],
 	"tip_here": ["가방을 열면 지금 오는 새를 볼 수 있어요", "Open the bag to see which birds are around"],
+	"tip_places": ["산과 숲에도 갈 수 있어요. 가방을 열고 골라 보세요", "Open the bag to visit the wooded hills"],
 	"bingo_cell": ["빙고: %s", "Bingo: %s"],
 	"bingo_first": ["빙고 칸을 채웠어요: %s. 빙고판은 도감의 '목표'에 있어요", "Bingo square filled: %s. Your card is under Goals in the guide"],
 	"bingo_line": ["빙고! 한 줄을 채웠어요", "Bingo! You filled a line"],
@@ -99,7 +101,7 @@ const T := {
 	"slot_watch": ["쌍안경으로 지켜보기", "Use the binoculars"],
 	"slot_shoot": ["카메라로 찍기", "Use the camera"],
 	"slot_where": ["%s에서", "On %s"],
-	"slot_where_in": ["%s에서", "In %s"],   # 얕은 물
+	"slot_where_in": ["%s에서", "In %s"],   # 얕은 물, 덤불
 	"slot_anywhere": ["마음이 편할 때", "When it is calm"],
 	"slot_air": ["날면서", "In the air"],
 	"when_title": ["만날 수 있는 때", "When to look"],
@@ -110,6 +112,7 @@ const T := {
 	"status_phase": ["%s에 볼 수 있어요", "Best time: %s"],
 	"status_month": ["%s에 와요", "Arrives in %s"],
 	"perches": ["앉는 곳: %s", "Where to look: %s"],
+	"places": ["만나는 곳: %s", "Found in: %s"],
 	"flight_undulating": ["날갯짓과 날개 접기를 반복하며 물결치듯 난다.", "Flaps, folds its wings and dips, again and again, in a bouncing line."],
 	"flight_direct": ["쉬지 않고 날갯짓하며 곧게 난다.", "Flies straight and level with steady wingbeats."],
 	"flight_slow": ["크고 느린 날갯짓으로 천천히 난다.", "Flies with big, slow wingbeats."],
@@ -140,38 +143,41 @@ const T := {
 	# 0.2.6: 가방 위의 '지금 오는 새' 목록, 공원 이름표, 달이 바뀐 뒤의 알림
 	"here_now": ["지금 오는 새", "Here now"],
 	"now": ["지금", "Now"],   # 지금 시간대의 단추에 붙는 딱지
+	"here": ["여기", "Here"],   # 지금 있는 장소의 단추에 붙는 딱지
 	"here_common": ["%s에 자주 보이는 새", "Common in %s"],
 	"month_new": ["%s이에요. 새로 오는 새: %s", "%s is here. New arrivals: %s"],
 	"month_common": ["%s이에요. 자주 보이는 새: %s", "%s is here. Now common: %s"],
 	"month_rare": ["%s이에요. 드물어진 새: %s", "%s is here. Now rare: %s"],
 	"month_unknown": ["못 찾은 새 %d종", "%d not yet found"],
 }
-const T_IOS := {   # 아이폰에서만 다르게 적는 글: 거기서는 사진첩 앱의 이름이 Photos다
-	"save_photo": ["사진첩에 저장", "Save to Photos"],
-	"saved": ["사진첩에 저장했어요", "Saved to Photos"],
-}
-## 설정의 '하는 법': [제목, 글] 다섯 토막. 첫 안내(tip_)에 쓰는 말과 맞춘다
+## 설정의 '하는 법': [제목, 글] 다섯 토막. 셋째 글이 있으면 갈 수 있는 장소가 둘 이상일 때 그것을 쓴다. 첫 안내(tip_)에 쓰는 말과 맞춘다
 const HOW_TO := [
 	[["가방", "Bag"], ["화면 아래에서 위로 밀면 가방이 열려요. 가방에서 도구를 꺼내 쓰고, 다 쓰면 왼쪽 위의 '‹ 도구 넣기'를 눌러요.",
 			"Swipe up from the bottom to open the bag. Take out a tool, and tap '‹ Put away' at the top left when you are done."]],
 	[["쌍안경", "Binoculars"], ["새를 가운데 고리에 잠깐 두면 이름이 떠요. 끌거나 눌러서 둘러봐요. 두 손가락을 벌리거나 왼쪽 버튼을 누르면 더 크게 보여요. 새가 하는 행동을 지켜보면 도감에 행동 이름이 적혀요.",
 			"Hold a bird in the ring to see its name. Drag or tap to look around. To get closer, spread two fingers or tap the button on the left. Watch what a bird does and your guide will name the behaviour."]],
-	[["카메라", "Camera"], ["새를 눌러 괄호에 담고 셔터로 찍어요. 또렷하게, 크게, 가운데에 담으면 별이 하나씩 붙어요. 괄호가 빨갛게 조여들 때 찍으면 또렷하고, 왼쪽 버튼으로 렌즈를 바꾸면 크게 찍혀요. 새 위가 반짝이면 아직 사진에 못 담은 모습이에요.",
-			"Tap a bird to frame it, then tap the shutter. A photo earns one star each for being sharp, big and centred. For a sharp photo, wait until the frame turns red. To get closer, change the lens with the button on the left. A sparkle marks a moment you have not photographed."]],
+	[["카메라", "Camera"], ["새를 눌러 괄호에 담고 셔터로 찍어요. 또렷하게, 크게, 가운데에 담으면 별이 하나씩 붙어요. 괄호가 빨갛게 조여들 때 찍으면 또렷하고, 왼쪽 버튼으로 줌을 당기면 크게 찍혀요. 새 위가 반짝이면 아직 사진에 못 담은 모습이에요.",
+			"Tap a bird to frame it, then tap the shutter. A photo earns one star each for being sharp, big and centred. For a sharp photo, wait until the frame turns red. To get closer, zoom in with the button on the left. A sparkle marks a moment you have not photographed."]],
 	[["새", "Birds"], ["계절과 시간에 따라 오는 새가 달라요. 새가 눈치채면 가만히 있어 보세요. 서두르면 놀라 날아가요.",
-			"Different birds come at different times of day and year. If a bird notices you, keep still. If you rush, it will fly off."]],
+			"Different birds come at different times of day and year. If a bird notices you, keep still. If you rush, it will fly off."],
+			["장소, 계절, 시간에 따라 오는 새가 달라요. 장소는 가방을 열고 골라요. 새가 눈치채면 가만히 있어 보세요. 서두르면 놀라 날아가요.",
+			"Different birds come to each place, and they change with the season and the time of day. Open the bag to choose a place. If a bird notices you, keep still. If you rush, it will fly off."]],
 	[["도감", "Field guide"], ["새마다 네 가지 모습을 사진으로 모아요. 빙고판과 스티커는 도감의 '목표'에 있어요.",
 			"Photograph all four moments of each bird. Your bingo card and stickers are under Goals in the guide."]],
 ]
 const PHASES := {"dawn": ["새벽", "Dawn"], "day": ["낮", "Day"], "evening": ["해 질 녘", "Dusk"], "night": ["밤", "Night"]}
 const HERE_AT := {"dawn": ["새벽에 오는 새", "At dawn"], "day": ["낮에 오는 새", "By day"], "evening": ["해 질 녘에 오는 새", "At dusk"], "night": ["밤에 오는 새", "At night"]}
 const ACTIVE_AT := {"dawn": ["새벽에 활발한 새", "Active at dawn"], "evening": ["해 질 녘에 활발한 새", "Active at dusk"], "night": ["밤에 활발한 새", "Active at night"]}
-const PLACES := {"urban_river_park": ["하천 공원", "River park"]}   # 서식지 폴더 이름 → 장소 이름
+## 장소(Places)의 이름, '지금 오는 새'에서 그곳으로 가는 단추, 여기에는 드물고 그곳에 많은 새에 적는 말.
+const PLACES := {"urban_river_park": ["하천 공원", "River park"], "mountain_forest": ["산과 숲", "Wooded hills"]}
+const GO_TO := {"urban_river_park": ["하천 공원으로 가기", "Go to the river park"], "mountain_forest": ["산과 숲으로 가기", "Go to the wooded hills"]}
+const TRY := {"urban_river_park": ["하천 공원에서 볼 수 있어요", "Try the river park"], "mountain_forest": ["산과 숲에서 볼 수 있어요", "Try the wooded hills"]}
 const SEASONS := {"spring": ["봄", "Spring"], "summer": ["여름", "Summer"], "autumn": ["가을", "Autumn"], "winter": ["겨울", "Winter"]}
 const PERCHES := {
 	"branch": ["나뭇가지", "branches"], "lamp": ["가로등", "lamp posts"], "bench": ["벤치", "benches"], "ground": ["땅", "the ground"],
 	"grass": ["풀밭", "grass"], "reed": ["갈대", "reeds"], "water": ["물 위", "open water"], "shallow": ["얕은 물", "the shallows"],
 	"trunk": ["나무줄기", "tree trunks"], "post": ["물가 말뚝", "waterside posts"],
+	"bush": ["덤불", "bushes"], "rock": ["바위", "rocks"], "log": ["통나무", "logs"],
 }
 const STICKERS := {
 	"feather": ["첫 깃털", "First feather"], "bird": ["열다섯 종", "15 species"], "moon": ["밤의 새 다섯 종", "Five night birds"],
@@ -187,6 +193,8 @@ const COVERS := {
 const MONTHS_EN := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const MONTHS_FULL_EN := ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 const BAG_TAGS_EN := {"dogam": "Field guide", "binoculars": "Binoculars", "camera": "Camera"}
+
+const RARE := 2   # 볼 만한 정도가 이 아래면 '지금은 드물어요'
 
 const LANGUAGES := {"": "", "ko": "한국어", "en": "English"}   # 설정에서 고를 수 있는 언어와 그 언어로 쓴 이름. ""은 기기 언어
 
@@ -296,7 +304,7 @@ static func how_to() -> Array:
 	var out := []
 	for part: Array in HOW_TO:
 		out.append(["head", pick(part[0])])
-		out.append(["body", pick(part[1])])
+		out.append(["body", pick(part[-1] if Places.open().size() > 1 else part[1])])
 	return out
 
 
@@ -318,6 +326,14 @@ static func phase(p: String) -> String:
 
 static func season(s: String) -> String:
 	return pick(SEASONS[s]) if SEASONS.has(s) else ""
+
+
+## 이 새를 만나는 장소들: '만나는 곳: 하천 공원, 산과 숲'. 장소가 하나뿐이면 "".
+static func found_in(sp: Dictionary) -> String:
+	if sp.get("months_at", {}).size() < 2:
+		return ""
+	var at: Array = sp["months_at"].keys().filter(func(p: String) -> bool: return sp["months_at"][p].max() > 0)
+	return fmt("places", ", ".join(at.map(func(p: String) -> String: return pick(PLACES[p]) if ko() else pick(PLACES[p]).to_lower())))
 
 
 ## 횃대 이름들을 잇는다: '땅, 풀밭' / 'the ground or grass'
@@ -400,10 +416,11 @@ static func in_months(list: Array, where := "") -> String:
 
 
 ## 지금 만날 수 있는지 한마디와, 그것을 옅은 색으로 적을지: {"text", "soft"}. 위에서부터 먼저 맞는 것이다:
-## 3월에 와요 / 낮에 볼 수 있어요 / 곧 떠나요 / 지금은 드물어요 / 지금은 쉬고 있어요(이달에 하는 대표 행동을 이 시간대에는 안 한다) / 지금 볼 수 있어요
-static func status(sp: Dictionary, m: int, hour: float) -> Dictionary:
+## 3월에 와요 / 낮에 볼 수 있어요 / 산과 숲에서 볼 수 있어요(지금 있는 place에는 이달에 안 오거나, 드물고 그곳에 많다) / 곧 떠나요 / 지금은 드물어요 /
+## 지금은 쉬고 있어요(이달에 하는 대표 행동을 이 시간대에는 안 한다) / 지금 볼 수 있어요
+static func status(sp: Dictionary, m: int, hour: float, place := "") -> Dictionary:
 	var months: Array = sp.get("months", [])
-	var much := int(months[m - 1]) if months.size() == 12 else 5
+	var much := Here.many(sp, m)
 	var active: Dictionary = sp.get("active", {})
 	var now := TimeOfDay.phase(hour)
 	var moves := int(active.get(now, 3))
@@ -416,9 +433,12 @@ static func status(sp: Dictionary, m: int, hour: float) -> Dictionary:
 			if int(active.get(p, 0)) > int(active.get(best, 0)):
 				best = p
 		return {"text": fmt("status_phase", phase(best) if ko() else phase(best).to_lower()), "soft": false}
+	var near := Here.many(sp, m, place)
+	if near == 0 or (much > RARE and near <= RARE):
+		return {"text": pick(TRY[sp["months_at"].keys().filter(func(p: String) -> bool: return Here.many(sp, m, p) == much)[0]]), "soft": false}
 	if Seasons.leaving_soon(months, m):
 		return {"text": get_text("status_last"), "soft": false}
-	if much <= 2 or moves <= 1:
+	if much <= RARE or moves <= 1:
 		return {"text": get_text("status_rare"), "soft": true}
 	var act: Dictionary = sp.get("act_info", {}).get("special", {})
 	if not act.is_empty() and SpeciesDB.does_at(act.merged({"phases": []}, true), now, m) and not SpeciesDB.does_at(act, now, m):

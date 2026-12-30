@@ -1,7 +1,5 @@
 extends "res://tests/test_case.gd"
-## 종 목록·그림·배경 세 벌·횃대 데이터가 서로 맞는지.
-
-const HABITAT := "res://assets/habitats/urban_river_park"
+## 종 목록·그림·장소마다의 배경 세 벌·횃대 데이터가 서로 맞는지.
 
 
 func _db() -> SpeciesDB:
@@ -10,15 +8,15 @@ func _db() -> SpeciesDB:
 	return db
 
 
-func _perches(set_name: String) -> Perches:
+func _perches(place: String, set_name: String) -> Perches:
 	var p := Perches.new()
-	p.load_file("%s/%s/perches.json" % [HABITAT, set_name])
+	p.load_file("%s/%s/perches.json" % [Places.dir(place), set_name])
 	return p
 
 
 func test_species_ids_and_sprites() -> void:
 	var db := _db()
-	eq(db.list.size(), 22, "22종")
+	eq(db.list.size(), 28, "28종")
 	var re := RegEx.create_from_string("^[a-z]+_[a-z]+$")
 	for sp in db.list:
 		var id: String = sp["id"]
@@ -126,70 +124,78 @@ func _worn(sp: Dictionary) -> Array:
 
 
 func test_three_sets_exist_with_right_shapes() -> void:
-	for set_name in Layout.SET_NAMES:
-		var img: Image = (load("%s/%s/index.png" % [HABITAT, set_name]) as Texture2D).get_image()
-		var s := img.get_size()
-		match set_name:
-			"portrait":
-				check(s.y > s.x, "세로형은 세로가 길다 (%s)" % str(s))
-			"square":
-				eq(s.x, s.y, "정사각형")
-			"landscape":
-				check(s.x > s.y, "가로형은 가로가 길다 (%s)" % str(s))
-		for palette: String in _palettes():
-			var baked: Texture2D = load("%s/%s/baked_%s.png" % [HABITAT, set_name, palette])
-			eq(Vector2i(baked.get_size()), s, "%s: 구운 %s 그림 크기 = index 크기" % [set_name, palette])
-			var blur: Texture2D = load("%s/%s/baked_blur_%s.png" % [HABITAT, set_name, palette])   # 가방 메뉴에서 흐린 공원
-			eq(Vector2i(blur.get_size()), s, "%s: 흐린 %s 그림 크기 = index 크기" % [set_name, palette])
-			for g in ["ground", "ground_blur"]:   # 가방 메뉴의 발밑 바닥: 장면과 같은 폭, 화면 높이만큼은 내려갈 수 있게
-				var tex: Texture2D = load("%s/%s/%s_%s.png" % [HABITAT, set_name, g, palette])
-				eq(Vector2i(tex.get_size()), s, "%s: %s_%s 크기 = 장면 크기" % [set_name, g, palette])
+	for place: String in Places.open():
+		for set_name in Layout.SET_NAMES:
+			var dir := "%s/%s" % [Places.dir(place), set_name]
+			var what := "%s/%s" % [place, set_name]
+			var s: Vector2i = (load(dir + "/index.png") as Texture2D).get_size()
+			match set_name:
+				"portrait":
+					check(s.y > s.x, "%s: 세로형은 세로가 길다 (%s)" % [what, s])
+				"square":
+					eq(s.x, s.y, what + ": 정사각형")
+				"landscape":
+					check(s.x > s.y, "%s: 가로형은 가로가 길다 (%s)" % [what, s])
+			for palette: String in _palettes():
+				# 흐린 그림은 가방 메뉴에서, 발밑 바닥은 장면과 같은 폭으로 화면 높이만큼은 내려갈 수 있게
+				for file in ["baked_", "baked_blur_", "ground_", "ground_blur_"]:
+					eq(Vector2i((load("%s/%s%s.png" % [dir, file, palette]) as Texture2D).get_size()), s, "%s: %s%s 크기 = index 크기" % [what, file, palette])
+					if file.contains("blur"):   # 앱에는 손실 압축으로 넣는다 (tools/bake_palettes.py). 빠뜨리면 앱이 11MB 커진다
+						var cfg := ConfigFile.new()
+						cfg.load("%s/%s%s.png.import" % [dir, file, palette])
+						eq(cfg.get_value("params", "compress/mode", -1), 1, "%s: %s%s은 손실 압축" % [what, file, palette])
 
 
 func test_every_species_has_a_perch_kind_in_each_set() -> void:
-	for set_name in Layout.SET_NAMES:
-		var perches := _perches(set_name)
-		_each_look(func(sp: Dictionary, id: String) -> void:
-			var w := SpeciesDB.sprite_size(sp, "stand").x
-			check(not perches.for_species(sp, w).is_empty(), "%s/%s: 이 벌에 앉을 곳이 있다" % [set_name, id]))
+	for place: String in Places.open():
+		for set_name in Layout.SET_NAMES:
+			var perches := _perches(place, set_name)
+			_each_look(func(sp: Dictionary, id: String) -> void:
+				if sp["months_at"][place].max() > 0:
+					check(not perches.for_species(sp, SpeciesDB.sprite_size(sp, "stand").x).is_empty(), "%s/%s/%s: 이 벌에 앉을 곳이 있다" % [place, set_name, id]))
 
 
 func test_perches_inside_scene() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
-	for set_name in Layout.SET_NAMES:
-		var size: Vector2 = Vector2((load("%s/%s/index.png" % [HABITAT, set_name]) as Texture2D).get_size())
-		var scene := Rect2(Vector2.ZERO, size)
-		for p in _perches(set_name).items:
-			check(p["kind"] in Perches.KINDS, "%s/%s: 횃대 종류" % [set_name, p["id"]])
-			check(scene.encloses(Perches.bounds(p)), "%s/%s: 장면 안" % [set_name, p["id"]])
-			for i in 20:
-				check(Perches.bounds(p).grow(0.001).has_point(Perches.point_on(p, rng)), "%s/%s: 고른 점이 횃대 위" % [set_name, p["id"]])
-			if p["shape"] == "area":   # 넓은 자리는 양 끝을 줄여서 고를 수 있다
+	for place: String in Places.open():
+		for set_name in Layout.SET_NAMES:
+			var scene := Rect2(Vector2.ZERO, (load("%s/%s/index.png" % [Places.dir(place), set_name]) as Texture2D).get_size())
+			for p in _perches(place, set_name).items:
+				var what := "%s/%s/%s" % [place, set_name, p["id"]]
+				check(p["kind"] in Perches.KINDS, what + ": 횃대 종류")
+				check(scene.encloses(Perches.bounds(p)), what + ": 장면 안")
 				for i in 20:
-					var at := Perches.point_on(p, rng, 4.0)
-					check(at.x >= p["rect"][0] + 4.0 and at.x <= p["rect"][2] - 4.0, "%s/%s: 양 끝을 줄이고 고른다" % [set_name, p["id"]])
+					check(Perches.bounds(p).grow(0.001).has_point(Perches.point_on(p, rng)), what + ": 고른 점이 횃대 위")
+				if p["shape"] == "area":   # 넓은 자리는 양 끝을 줄여서 고를 수 있다
+					for i in 20:
+						var at := Perches.point_on(p, rng, 4.0)
+						check(at.x >= p["rect"][0] + 4.0 and at.x <= p["rect"][2] - 4.0, what + ": 양 끝을 줄이고 고른다")
 
 
 func test_palettes_cover_every_set() -> void:
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HABITAT + "/palettes.json"))
-	eq(data["seasons"], Seasons.ORDER, "계절 넷이 차례대로 있다")
-	var day: Array = data["palettes"]["summer"]["day"]
-	for season in Seasons.ORDER:
-		for name in ["day", "dawn", "evening", "night"]:
-			check(data["palettes"][season].has(name), "%s %s 색표가 있다" % [season, name])
-			eq((data["palettes"][season][name] as Array).size(), day.size(), "%s %s 색 수가 여름 낮과 같다" % [season, name])
-	for key in TimeOfDay.KEYS:
-		check((data["order"] as Array).has(key[1]), "시간대 %s 색표가 order에 있다" % key[1])
-	for set_name in Layout.SET_NAMES:
-		for file in ["index", "index_spring", "index_autumn", "index_winter"]:
-			var img: Image = (load("%s/%s/%s.png" % [HABITAT, set_name, file]) as Texture2D).get_image()
-			img.convert(Image.FORMAT_R8)
-			var top := 0
-			for y in range(0, img.get_height(), 3):
-				for x in range(0, img.get_width(), 3):
-					top = maxi(top, int(round(img.get_pixel(x, y).r * 255.0)))
-			check(top < day.size(), "%s %s: 색 번호가 색표 안에 있다 (최대 %d, 색 %d개)" % [set_name, file, top, day.size()])
+	for place: String in Places.open():
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Places.dir(place) + "/palettes.json"))
+		eq(data["seasons"], Seasons.ORDER, place + ": 계절 넷이 차례대로 있다")
+		var day: Array = data["palettes"]["summer"]["day"]
+		for season in Seasons.ORDER:
+			for name in ["day", "dawn", "evening", "night"]:
+				check(data["palettes"][season].has(name), "%s: %s %s 색표가 있다" % [place, season, name])
+				eq((data["palettes"][season][name] as Array).size(), day.size(), "%s: %s %s 색 수가 여름 낮과 같다" % [place, season, name])
+		for key in TimeOfDay.KEYS:
+			check((data["order"] as Array).has(key[1]), "%s: 시간대 %s 색표가 order에 있다" % [place, key[1]])
+		for set_name in Layout.SET_NAMES:
+			for file in ["index", "index_spring", "index_autumn", "index_winter"]:   # 계절 그림이 없으면 늘 index를 쓴다
+				var path := "%s/%s/%s.png" % [Places.dir(place), set_name, file]
+				if not ResourceLoader.exists(path):
+					continue
+				var img: Image = (load(path) as Texture2D).get_image()
+				img.convert(Image.FORMAT_R8)
+				var top := 0
+				for y in range(0, img.get_height(), 3):
+					for x in range(0, img.get_width(), 3):
+						top = maxi(top, int(round(img.get_pixel(x, y).r * 255.0)))
+				check(top < day.size(), "%s/%s %s: 색 번호가 색표 안에 있다 (최대 %d, 색 %d개)" % [place, set_name, file, top, day.size()])
 
 
 ## 구운 그림 이름의 뒤쪽: <계절>_<시간대>
@@ -224,14 +230,19 @@ func test_acts_in_their_time() -> void:
 		check(sp["alone"].all(func(m: Variant) -> bool: return m is int and m >= 1 and m <= 12), "%s: 혼자 지내는 달 %s" % [id, sp["alone"]])
 		for k in sp.get("night_on", []):
 			check(k in sp["perches"], "%s: 밤에 앉는 곳 %s" % [id, k])
-	# 큰 새도 앉는 곳으로 적은 데는 모두 앉을 수 있다 (단서 쪽의 '앉는 곳'이 맞게)
+	# 큰 새도 앉는 곳으로 적은 데는 그 새가 오는 장소 어디엔가 다 있다 (단서 쪽의 '앉는 곳'이 맞게)
 	for set_name in Layout.SET_NAMES:
-		var perches := Perches.new()
-		perches.load_file("%s/%s/perches.json" % [HABITAT, set_name])
+		var perches := {}
+		for place: String in Places.open():
+			perches[place] = _perches(place, set_name)
 		_each_look(func(sp: Dictionary, name: String) -> void:
 			var width := SpeciesDB.sprite_size(sp, "stand").x
+			var can := []
+			for place: String in perches:
+				if sp["months_at"][place].max() > 0:
+					can.append_array(perches[place].for_species(sp, width).map(func(p: Dictionary) -> String: return p["kind"]))
 			for k in sp["perches"]:
-				check(perches.for_species(sp, width).any(func(p: Dictionary) -> bool: return p["kind"] == k), "%s: %s(%d칸)가 %s에 앉을 수 있다" % [set_name, name, int(width), k]))
+				check(k in can, "%s: %s(%d칸)가 %s에 앉을 수 있다" % [set_name, name, int(width), k]))
 
 
 func test_dex_text_for_every_species() -> void:

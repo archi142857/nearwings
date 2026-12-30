@@ -17,28 +17,29 @@ import godot_run
 OUT = ROOT / "build" / "store"
 W, H, DENSITY = 1800, 3200, 4.375
 SAVE = "--save=user://store_save.json"
-FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea,suthora_webbiana"
-SEEN = "--seen=pica_serica,hypsipetes_amaurotis,parus_cinereus,streptopelia_orientalis,ardea_cinerea,suthora_webbiana,poecile_palustris"
-# (키, 한국어 이름, 영어 이름, 게임 인자). 순서가 스토어에 올릴 순서다
+FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea,suthora_webbiana,sittiparus_varius,garrulus_glandarius,aegithalos_caudatus"
+SEEN = "--seen=pica_serica,hypsipetes_amaurotis,parus_cinereus,streptopelia_orientalis,ardea_cinerea,suthora_webbiana,poecile_palustris,sittiparus_varius,garrulus_glandarius"
+# (키, 한국어 이름, 영어 이름, 게임 인자). 순서가 스토어에 올릴 순서다. 두 장소와 네 계절이 다 보이게 골랐다: 새는 그 달에 그곳에서 볼 수 있는 것만 쓴다(life.json 'months')
 # 새가 앉는 자리는 --seed가 정한다. 새를 앉히는 셈(bird_spawner.gd)이나 횃대를 고치면 자리가 바뀌니 씨앗을 다시 고른다
 # 앉은 새는 1.5초 뒤부터 돌아설 수 있어서(bird.gd) 그 전에 찍는다. 그래야 두 언어의 그림이 같다
 SCENES = [
-    ("binoculars", "쌍안경으로 관찰", "Seen with binoculars",   # 아래쪽 나뭇가지 (도감 글이 '나무 위'라고 한다)
-     ["--tool=binoculars", "--birds=hypsipetes_amaurotis", "--aim_at=0.3", "--at=1.4", "--fresh", SAVE, "--hour=10", "--seed=7"]),
-    ("camera", "카메라로 찍어 한 쪽 완성", "Camera photo",   # 가로등 (위쪽 가지에서는 이름표가 카메라 괄호를 가린다)
-     ["--tool=camera", "--birds=pica_serica", "--seen=pica_serica", "--shoot_at=0.4", "--at=1.4", "--fresh", SAVE, "--hour=15", "--seed=11"]),
+    ("binoculars", "쌍안경으로 관찰", "Seen with binoculars",   # 벚꽃 핀 하천 공원의 아래쪽 나뭇가지 (도감 글이 '나무 위'라고 한다)
+     ["--tool=binoculars", "--birds=hypsipetes_amaurotis", "--aim_at=0.3", "--at=1.4", "--fresh", SAVE, "--month=4", "--drift=petal", "--hour=10", "--seed=7"]),
+    ("camera", "카메라로 찍어 한 쪽 완성", "Camera photo",   # 단풍 든 숲의 위쪽 가지. 400mm라야 어치가 별 셋을 받는다
+     ["--place=mountain_forest", "--tool=camera", "--lens=1", "--birds=garrulus_glandarius", "--seen=garrulus_glandarius", "--shoot_at=0.4", "--at=1.4", "--fresh", SAVE,
+      "--month=10", "--drift=leaf", "--hour=11", "--seed=5"]),
     ("page", "도감 쪽", "Field guide page",
-     ["--dex", "--detail=pica_serica", FOUND, SEEN, "--fresh", SAVE, "--at=1.6"]),
+     ["--dex", "--detail=pica_serica", FOUND, SEEN, "--fresh", SAVE, "--month=5", "--at=1.6"]),
     ("plate", "수채 도판", "Watercolour plate",
-     ["--dex", "--detail=hypsipetes_amaurotis", "--plate", FOUND, SEEN, "--fresh", SAVE, "--at=1.6"]),
+     ["--dex", "--detail=hypsipetes_amaurotis", "--plate", FOUND, SEEN, "--fresh", SAVE, "--month=5", "--at=1.6"]),
     ("guide", "도감", "Field guide",
-     ["--dex", FOUND, SEEN, "--fresh", SAVE, "--at=1.0"]),
-    ("dusk", "해 질 녘 공원", "Park at dusk",
-     ["--birds=ardea_cinerea", "--pass=anas_platyrhynchos", "--hour=18.4", "--at=0.8", "--seed=3"]),
-    ("night", "밤 공원", "Park at night",   # 밤에만 오는 새 한 마리 (두 마리는 드물고 앞 장면에 이미 둘이다)
-     ["--birds=otus_semitorques", "--hour=22", "--at=1.0", "--seed=3"]),
+     ["--dex", FOUND, SEEN, "--fresh", SAVE, "--month=5", "--at=1.0"]),
     ("here", "지금 오는 새", "Here now",   # 가방과 그 위의 목록. 찾은 새가 있어야 색이 보인다
-     ["--bag=1", FOUND, SEEN, "--fresh", SAVE, "--hour=11", "--at=1.0"]),
+     ["--bag=1", FOUND, SEEN, "--fresh", SAVE, "--month=5", "--hour=11", "--at=1.0"]),
+    ("dusk", "해 질 녘 공원", "Park at dusk",
+     ["--birds=ardea_cinerea", "--pass=anas_zonorhyncha", "--month=7", "--drift=none", "--hour=18.6", "--at=0.8", "--seed=3"]),
+    ("night", "눈 온 밤 숲", "Woods on a snowy night",   # 밤에만 오는 새 한 마리 (두 마리는 드물고 앞 장면에 이미 둘이다)
+     ["--place=mountain_forest", "--birds=strix_nivicolum", "--month=1", "--drift=snow", "--hour=22", "--at=1.0", "--seed=1"]),
 ]
 
 
