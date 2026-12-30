@@ -62,20 +62,24 @@ static func _shuffle(a: Array, r: RandomNumberGenerator) -> void:
 		a[j] = t
 
 
-## 이 사진이 그 목표에 맞는지. shot: {id, length_cm, slot, act, stars, lens, perch, phase, present(와 있는 새), new_slot,
+## 이 사진이 그 목표에 맞는지. shot: {id, length_cm, slot, flying, act, stars, lens, perch, phase, present(와 있는 새), new_slot,
 ##   seen(쌍안경으로 알아본 적 있음), calm(놀라게 하지 않고 이 새를 찍은 장수)}
+## flying: 날고 있는지. 하늘에서 행동하는 새(정지비행, 맴돌기, 물 스치기)는 '나는 모습'이 아니라 그 행동의 칸에 들어간다.
 static func matches(task: String, shot: Dictionary) -> bool:
 	var slot := String(shot.get("slot", ""))
+	var flying := bool(shot.get("flying", false))
 	var stars := int(shot.get("stars", 0))
 	var act := String(shot.get("act", ""))
 	match task:
 		"branch", "lamp", "bench", "reed", "bush", "rock", "log":
-			return slot != "fly" and shot.get("perch", "") == task
+			return not flying and shot.get("perch", "") == task
 		"ground":
-			return slot != "fly" and shot.get("perch", "") in ["ground", "grass"]
+			return not flying and shot.get("perch", "") in ["ground", "grass"]
 		"water":
-			return slot != "fly" and shot.get("perch", "") in ["water", "shallow"]
-		"fly", "common", "special":
+			return not flying and shot.get("perch", "") in ["water", "shallow"]
+		"fly":
+			return flying
+		"common", "special":
 			return slot == task
 		"dawn", "evening", "night":
 			return shot.get("phase", "") == task
@@ -96,7 +100,7 @@ static func matches(task: String, shot: Dictionary) -> bool:
 		"tele3":
 			return stars >= 3 and int(shot.get("lens", 0)) == Shot.LENSES.size() - 1
 		"fly3":
-			return stars >= 3 and slot == "fly"
+			return stars >= 3 and flying
 		"special3":
 			return stars >= 3 and slot == "special"
 		"two":

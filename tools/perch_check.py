@@ -24,7 +24,7 @@ LABEL = {"portrait": "세로형", "square": "정사각형", "landscape": "가로
 MARGIN = 3.0      # bird_spawner.gd MARGIN
 BIRD_CELL = 0.8   # 배경 칸 1.25배
 LENSES = (64.0, 42.0, 28.0)                     # shot.gd LENSES
-BIG, CENTER, EDGE = 0.5, 0.16, 0.6              # shot.gd BIG_SHARE, CENTER_SHARE, EDGE
+BIG, CENTER, EDGE = 0.48, 0.16, 0.6             # shot.gd BIG_SHARE, CENTER_SHARE, EDGE
 OVER = 0.25                                     # capture_ui.gd OVER
 STARS_MIN = 0.5   # 앉을 자리 가운데 적어도 이만큼에서는 별 셋을 받을 수 있어야 한다
 

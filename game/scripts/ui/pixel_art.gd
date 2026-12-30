@@ -28,6 +28,7 @@ const TAG_STAMP_GAP := 7        # 글자 오른끝에서 첫 도장까지
 const TAG_STAMP_OUT := 3        # 마지막 도장이 테두리 밖으로 나가는 칸
 const TAG_STAMP_SEP := 1        # 도장끼리
 const TAG_NAME_LINE := 13       # 이름이 두 줄일 때 줄 간격
+const PLATE_GAP := 4            # 도감 쪽의 새와 '수채 도판' 이름표 사이
 const RING_R := 18              # 겨눈 곳 고리 바깥 반지름 (칸)
 const RING_LIT := Color("ee8a72")   # 어두울 때 고리가 차오르는 색: 밤 배경에서 seal은 대비가 1.5뿐이라 차오를수록 어두워 보인다
 
@@ -451,9 +452,27 @@ static func board_stand(sp: Dictionary, board: Rect2i) -> Vector2i:
 	for k: int in [3, 2]:
 		var tail := SpeciesDB.below_feet(sp) * k
 		at = Vector2i(k, board.end.y - (18 + tail if on_trunk(sp) else maxi(18, tail + k + 1)))
-		if sp["tex"]["stand"].get_width() * k <= board.size.x - 20 and (SpeciesDB.feet_row(sp) + 1) * k <= at.y - board.position.y - 8:
+		if sp["tex"]["stand"].get_width() * k <= board.size.x - 20 and (SpeciesDB.feet_row(sp) + 1) * k <= at.y - board.position.y - 8 and board_spot(sp, at, board).x >= board.position.x + 8:
 			break
 	return at
+
+
+## 그림판에 놓는 새 그림의 왼쪽 위. 판의 가운데인데, 키가 큰 새(수리부엉이의 귀깃)는 '수채 도판' 이름표에서 PLATE_GAP칸 떨어지게 왼쪽으로 비켜 세운다.
+static func board_spot(sp: Dictionary, stand: Vector2i, board: Rect2i) -> Vector2i:
+	var tex: Texture2D = sp["tex"]["stand"]
+	var k := stand.x
+	var at := Vector2i(board.get_center().x - tex.get_width() * k / 2, stand.y - (SpeciesDB.feet_row(sp) + 1) * k)
+	if sp["plate"] == "":
+		return at
+	var near := plate_tag_rect(board).grow(PLATE_GAP)
+	var img := SpeciesDB.picture(tex)
+	var aside := 0
+	for y in mini(img.get_height(), ceili(float(near.end.y - at.y) / k)):   # 이름표보다 아래에 있는 줄은 보지 않는다
+		for x in range(img.get_width() - 1, -1, -1):
+			if img.get_pixel(x, y).a > 0.0:
+				aside = maxi(aside, at.x + (x + 1) * k - near.position.x)
+				break
+	return at - Vector2i(aside, 0)
 
 
 ## 나무줄기에만 앉는 새인지 (딱다구리). 매달린 자세로 그려서, 발밑에 가로줄을 그으면 허공에 뜬 것처럼 보인다.
@@ -510,14 +529,13 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	if tap:
 		lip(img, board)
 	var tex: Texture2D = sp["tex"]["stand"]
-	var bw := tex.get_width()
-	var above := SpeciesDB.feet_row(sp) + 1
 	var stand := board_stand(sp, board)
-	var k := stand.x
-	var line_y := stand.y
+	var spot := board_spot(sp, stand, board)
 	var cx := W / 2
-	img.fill_rect(board_line(sp, stand, board), COL["crease"])
-	put_bird(img, tex, Vector2i(cx - bw * k / 2, line_y - above * k), k)
+	var foothold := board_line(sp, stand, board)
+	foothold.position.x += spot.x + tex.get_width() * stand.x / 2 - cx   # 새가 비켜 서면 앉은 줄도 같이 간다
+	img.fill_rect(foothold.intersection(board.grow_individual(-8, -1, -8, -1)), COL["crease"])
+	put_bird(img, tex, spot, stand.x)
 	if tap:
 		_plate_tag(img, board)
 	# 글: 국명(굵게 2배, 두 줄이면 28칸 간격), 7칸 아래부터 14칸 간격으로 '영명 · 학명', '몸길이 · 상태', 상태의 괄호 설명
@@ -572,16 +590,19 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 		stamps[kind] = r
 		put(img, big, r.position)
 		var cap_y := top + 48 + 8
+		var half := W / 2 - M - 3   # 좁은 화면에서는 작은 글자로: 긴 영어 글이 옆 도장의 것과 붙거나 겹친다
 		if have:
-			var c1 := text("g9", Texts.fmt("seen_caption" if kind == "seen" else "photo_caption", int(e[kind])), COL["ink"])
+			var many := Texts.fmt("seen_caption" if kind == "seen" else "photo_caption", int(e[kind]))
+			var c1 := text("g9" if ink_width("g9", many) <= half else "g7", many, COL["ink"])
 			put_text(img, c1, centered_x(sx, int(c1["w"]), W, M), cap_y)
 			var first := String(e.get(kind + "_first", e.get("first", "")))
 			if first != "":
 				var says := Texts.fmt("first", Texts.date(first))
-				var c2 := text("g9" if ink_width("g9", says) <= W / 2 - M - 3 else "g7", says, COL["ink_soft"])   # 해까지 적은 영어 날짜는 좁은 화면에서 옆 도장의 것과 겹친다
+				var c2 := text("g9" if ink_width("g9", says) <= half else "g7", says, COL["ink_soft"])
 				put_text(img, c2, centered_x(sx, int(c2["w"]), W, M), cap_y + LINE)
 		else:
-			var c0 := text("g9", String(Texts.get_text("seen_empty" if kind == "seen" else "photo_empty")), COL["ink"])
+			var how := String(Texts.get_text("seen_empty" if kind == "seen" else "photo_empty"))
+			var c0 := text("g9" if ink_width("g9", how) <= half else "g7", how, COL["ink"])
 			put_text(img, c0, centered_x(sx, int(c0["w"]), W, M), cap_y)
 	var done_rect := Rect2i()
 	if int(e.get("seen", 0)) > 0 and int(e.get("photo", 0)) > 0:

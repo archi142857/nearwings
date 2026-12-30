@@ -881,6 +881,7 @@ func _circle() -> void:
 	var out := 0.0
 	var step := 0.0
 	var backward := 0
+	var shot := {}
 	for i in 60 * 40:
 		var acting := not b.act.is_empty()
 		if not b._flying(1.0 / 60.0):
@@ -892,12 +893,14 @@ func _circle() -> void:
 		if b.act.is_empty():
 			continue
 		secs += 1.0 / 60.0
+		shot = main._bingo_shot(b, 3, 1, false, false)
 		out = maxf(out, maxf(view.position.x - b.seen_rect().position.x, b.seen_rect().end.x - view.end.x))
 		backward += int(acting and absf(by.x) > 0.05 and (by.x < 0.0) != b.facing_left)
 	var who: String = sp["ko"]
 	_check(secs > BirdSpawner.WHEEL_SEC[0] * Bird.WHEEL_TURNS - 0.1 and secs < BirdSpawner.WHEEL_SEC[1] * Bird.WHEEL_TURNS + 0.1, "%s: 하늘에서 한 바퀴 반을 맴돈다 (%.1f초)" % [who, secs])
 	_check(out <= 0.0 and backward == 0 and step < 4.0, "%s: 맴도는 동안 화면 안에서 가는 쪽을 보고 튀지 않는다 (밖으로 %.1f칸, 뒤로 %d장, 한 장에 %.1f칸)" % [who, out, backward, step])
 	_check((was.x < view.get_center().x) == from_left, "%s: 온 쪽으로 돌아간다" % who)
+	_check(["fly", "fly3", "special3"].all(func(t: String) -> bool: return Bingo.matches(t, shot)), "%s: 맴도는 것을 찍으면 빙고의 '날고 있는 새'도 채워진다 (%s)" % [who, str(shot)])
 	b.queue_free()
 	await _frames(2)
 	main.sound.played.clear()

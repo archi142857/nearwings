@@ -100,6 +100,7 @@ const T := {
 	"photos_sub": ["네 가지 모습을 담아 보세요", "Photograph all four moments"],
 	"photos_done": ["네 가지 모습을 다 모았어요", "All four moments collected"],
 	"slot_watch": ["쌍안경으로 지켜보기", "Use the binoculars"],
+	"phase_run": ["%s부터 %s까지", "%s to %s"],
 	"slot_shoot": ["카메라로 찍기", "Use the camera"],
 	"slot_where": ["%s에서", "On %s"],
 	"slot_where_in": ["%s에서", "In %s"],   # 얕은 물, 덤불
@@ -418,6 +419,28 @@ static func in_months(list: Array, where := "") -> String:
 	if where == "":
 		return months(list) + ("에" if ko() else "")
 	return "%s, %s" % [months(list), where if ko() else where.left(1).to_lower() + where.substr(1)]
+
+
+## 지금은 안 하는 행동을 언제 하는지: '2~6월에' / 'Feb to Jun', '낮에' / 'By day', '해 질 녘부터 새벽까지' / 'Dusk to dawn'. 지금도 하면 "".
+static func act_when(act: Dictionary, m: int, p: String) -> String:
+	var ms: Array = act.get("months", [])
+	if not ms.is_empty() and not m in ms:
+		return in_months(ms)
+	var on: Array = act.get("phases", [])
+	if on.is_empty() or p in on:
+		return ""
+	var out := PackedStringArray()
+	for i in Here.PHASES.size():
+		if not Here.PHASES[i] in on or Here.PHASES[i - 1] in on:   # 앞 시간대에서 이어지면 그 묶음에 들어 있다 (새벽의 앞은 밤이다)
+			continue
+		var last := i
+		while Here.PHASES[(last + 1) % Here.PHASES.size()] in on:
+			last = (last + 1) % Here.PHASES.size()
+		if last == i:
+			out.append(phase(Here.PHASES[i]) + "에" if ko() else pick(HERE_AT[Here.PHASES[i]]))
+		else:
+			out.append(fmt("phase_run", [phase(Here.PHASES[i]), phase(Here.PHASES[last]) if ko() else phase(Here.PHASES[last]).to_lower()]))
+	return ", ".join(out)
 
 
 ## 지금 만날 수 있는지 한마디와, 그것을 옅은 색으로 적을지: {"text", "soft"}. 위에서부터 먼저 맞는 것이다:

@@ -56,6 +56,29 @@ func test_stamps_are_a_pair() -> void:
 	Texts.lang = ""
 
 
+## 두 도장 밑의 글은 어느 폭에서나 서로 떨어져 있다: 본 횟수와 찍은 횟수, 처음 본 날, 빈 칸의 안내.
+func test_stamp_captions_keep_apart() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	for lang in ["ko", "en"]:
+		Texts.lang = lang
+		for entry in [{}, {"seen": 3}, {"photo": 188, "photo_first": "2026-12-28"}, {"seen": 188, "photo": 188, "seen_first": "2026-12-28", "photo_first": "2026-12-28"}, {"seen": 1, "photo": 1, "seen_first": "2025-12-28", "photo_first": "2025-12-28"}]:
+			for W in [200, 204, 208, 226, 270, 300]:
+				PixelArt.drawn = []
+				var at: Dictionary = PixelArt.dex_page(db.by_id["pica_serica"], entry, 1, 49, W, 500)["stamps"]
+				var below: int = (at["seen"] as Rect2i).end.y
+				var rows: Array = PixelArt.drawn.filter(func(t: Array) -> bool: return (t[1] as Rect2i).position.y >= below and (t[1] as Rect2i).position.y < below + 8 + PixelArt.LINE * 2 - 4)
+				PixelArt.drawn = null
+				check(rows.size() >= 2, "%s %d칸 %s: 도장 밑에 글이 있다" % [lang, W, entry])
+				for a in rows:
+					for b in rows:
+						var ra: Rect2i = a[1]
+						var rb: Rect2i = b[1]
+						if ra.position.x < rb.position.x and absi(ra.position.y - rb.position.y) < 9:
+							check(rb.position.x - ra.end.x >= 4, "%s %d칸: '%s'과 '%s'이 떨어져 있다 (%s, %s)" % [lang, W, a[0], b[0], ra, rb])
+	Texts.lang = ""
+
+
 ## 줄마다 그림의 왼쪽 끝과 오른쪽 끝 칸.
 func _outline(img: Image) -> Array:
 	return range(img.get_height()).map(func(y: int) -> Vector2i:
@@ -151,6 +174,41 @@ func test_dex_birds_stay_on_board() -> void:
 			var line := PixelArt.board_line(sp, at, board)
 			check(board.grow_individual(-8, -1, -8, -1).encloses(line) and (line.size.x == 1) == PixelArt.on_trunk(sp), "%s: 앉은 줄이 판 안에 있다 %s" % [sp["ko"], line])
 			check(PixelArt.on_trunk(sp) or line.size.x >= sp["tex"]["stand"].get_width() * at.x + 8, "%s: 앉은 줄이 그림보다 길다 %s" % [sp["ko"], line])
+
+
+## 키가 큰 새(수리부엉이의 귀깃)도 '수채 도판' 이름표에 붙지 않는다: 이름표 둘레 세 칸은 빈 종이다. 비켜 세워도 그림이 판 안에 있다.
+func test_dex_birds_keep_off_the_plate_tag() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	db.load_text("res://data/dex_ko.json", "ko")
+	db.load_text("res://data/dex_en.json", "en")
+	db.load_life("res://data/life.json", Places.ORDER)
+	db.dress(1)
+	var moved := {}
+	for lang in ["ko", "en"]:
+		Texts.lang = lang
+		for W: int in [204, 226, 270, 300]:
+			var board := Rect2i(PixelArt.margin(W), 46, W - 2 * PixelArt.margin(W), 190)
+			var tag := PixelArt.plate_tag_rect(board)
+			for sp: Dictionary in db.list:
+				if sp["plate"] == "":
+					continue
+				var stand := PixelArt.board_stand(sp, board)
+				var spot := PixelArt.board_spot(sp, stand, board)
+				var aside: int = W / 2 - sp["tex"]["stand"].get_width() * stand.x / 2 - spot.x
+				if aside == 0 and W != 226 and sp["id"] != "bubo_bubo":   # 안 비키는 새는 한 폭에서만 그려 본다
+					continue
+				moved[sp["id"]] = moved.get(sp["id"], 0) + int(aside > 0)
+				check(spot.x >= board.position.x + 8, "%s %s %d칸: %d칸 비켜 세워도 판 안이다" % [sp["ko"], lang, W, aside])
+				var img: Image = PixelArt.dex_page(sp, {"seen": 1, "photo": 1}, 1, 42, W, 600)["img"]
+				var dirty := 0
+				var around := tag.grow_individual(3, 3, 3, 3)
+				for y in range(around.position.y, around.end.y):
+					for x in range(around.position.x, around.end.x):
+						dirty += int(not tag.grow(1).has_point(Vector2i(x, y)) and img.get_pixel(x, y) != PixelArt.COL["paper_lo"])
+				eq(dirty, 0, "%s %s %d칸: 이름표 둘레" % [sp["ko"], lang, W])
+	Texts.lang = ""
+	check(moved.get("bubo_bubo", 0) > 0 and moved.get("pica_serica", 0) == 0, "수리부엉이는 비켜 서고 까치는 그대로다 %s" % str(moved))
 
 
 ## 1080×2400 폰(270×600칸)에서는 두 언어 모두 열 종의 도감 쪽이 한 화면에 들어간다(영어 이름이 두 줄이어도).

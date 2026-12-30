@@ -118,6 +118,26 @@ func test_every_bird_has_a_three_star_lens() -> void:
 	eq(used.size(), Shot.LENSES.size(), "렌즈 셋이 다 쓸모 있다 (%s)" % str(used.keys()))
 
 
+## 행동하는 동안 나오는 그림은 모두 가장 긴 렌즈로 '크게'가 된다. 둘 가운데 한 장이라도 작으면 별이 깜빡여서 셋을 받기 어렵다.
+## 줄기 뒤로 숨는 그림(hide)만 빼고. 그 새는 나와 있을 때 찍는다.
+func test_act_pictures_are_big() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	db.load_life("res://data/life.json", Places.ORDER)
+	var seen := 0
+	for month: int in range(1, 13):   # 철마다 모습이 다른 새의 그림까지
+		db.dress(month)
+		for sp: Dictionary in db.list:
+			for act: Dictionary in sp["acts"]:
+				if act["id"] == "hide":
+					continue
+				for tex: Texture2D in act["tex"] + act.get("wet", {}).get("tex", []):
+					var r := SpeciesDB.used_rect(tex).size * 0.8
+					check(maxf(r.x, r.y) >= Shot.LENSES[-1] * Shot.BIG_SHARE, "%s의 %s: 그림이 작아 '크게'가 안 된다 (%s칸)" % [sp["ko"], act["id"], str(r)])
+					seen += 1
+	check(seen > 1000, "그림을 다 봤다 (%d장)" % seen)
+
+
 ## 렌즈에 적은 초점거리가 괄호 크기와 맞고(한 변에 반비례한다), 눌린 그림까지 단추 안에 들어가는지.
 func test_focal_lengths() -> void:
 	var last := Shot.LENSES.size() - 1
@@ -256,11 +276,21 @@ func test_bingo_tasks_can_match() -> void:
 			for perch in ["branch", "lamp", "bench", "reed", "grass", "water", "bush", "rock", "log"]:
 				for phase in ["day", "dawn", "evening", "night"]:
 					for act in ["", "nap", "peck"]:
-						shots.append({"id": id, "length_cm": len_cm, "slot": slot, "act": act, "stars": 3, "lens": 2, "perch": perch,
+						shots.append({"id": id, "length_cm": len_cm, "slot": slot, "flying": slot == "fly", "act": act, "stars": 3, "lens": 2, "perch": perch,
 								"phase": phase, "present": 2, "new_slot": true, "seen": true, "calm": 3})
 	for t: String in Bingo.TASKS:
 		check(shots.any(func(s: Dictionary) -> bool: return Bingo.matches(t, s)), "목표 %s에 맞는 사진이 있다" % t)
 		check(not Bingo.matches(t, {}), "빈 사진은 %s에 안 맞는다" % t)
+
+
+## 하늘을 맴돌거나 물을 스치는 새는 사진이 대표 행동 칸에 들어가지만, 빙고에서는 날고 있는 새이기도 하다.
+func test_air_acts_count_as_flying() -> void:
+	var soar := {"slot": "special", "flying": true, "act": "soar", "stars": 3, "perch": ""}
+	eq(["fly", "fly3", "special", "special3", "branch", "ground", "water", "common"].map(func(t: String) -> bool: return Bingo.matches(t, soar)),
+			[true, true, true, true, false, false, false, false], "맴도는 말똥가리")
+	check(not Bingo.matches("fly3", soar.merged({"stars": 2}, true)), "별 둘이면 '날고 있는 새로 별 셋'은 아니다")
+	var sit := {"slot": "special", "flying": false, "act": "berry", "stars": 3, "perch": "branch"}
+	eq(["fly", "fly3", "special3", "branch"].map(func(t: String) -> bool: return Bingo.matches(t, sit)), [false, false, true, true], "앉아서 하는 행동은 나는 새가 아니다")
 
 
 ## 새가 하는 행동은 빠짐없이 먹는 것, 쉬는 것, 그 밖의 것 가운데 하나다. 새 행동을 넣고 빙고 칸('먹고 마시는 새', '쉬는 새')에 빠뜨리지 않게 한다.
@@ -598,6 +628,39 @@ func test_act_months() -> void:
 	eq([Texts.months([5]), Texts.months([3, 4, 9, 10]), Texts.months([12, 1])], ["5월", "3~4월, 9~10월", "12월~1월"], "한 달, 떨어진 달, 해를 넘긴 달")
 	Texts.lang = "en"
 	eq([DexPages.act_where(trunk), DexPages.act_where(calm), DexPages.act_where(trunk, 60)], ["Feb to Jun, on tree trunks", "Oct to Mar, when it is calm", "Feb to Jun"], "영어")
+	Texts.lang = was
+
+
+## 아직 못 본 행동의 빈칸: 지금 하면 지켜보라고 하고, 지금은 안 하면 언제 하는지 적는다. 어느 달 어느 때에 펼쳐도 칸 안에 들어간다.
+func test_unseen_act_says_when() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	db.load_life("res://data/life.json", Places.ORDER)
+	var drum := {"months": [2, 3, 4, 5, 6], "phases": []}
+	var sun := {"months": [], "phases": ["day"]}
+	var throat := {"months": [], "phases": ["dawn", "evening", "night"]}
+	var both := {"months": [3, 4], "phases": ["dawn", "evening"]}
+	var was := Texts.lang
+	for lang in ["ko", "en"]:
+		Texts.lang = lang
+		eq([Texts.act_when(drum, 12, "day"), Texts.act_when(sun, 12, "night"), Texts.act_when(throat, 12, "day"), Texts.act_when(both, 4, "night"), Texts.act_when(both, 5, "dawn")],
+				["2~6월에", "낮에", "해 질 녘부터 새벽까지", "새벽에, 해 질 녘에", "3~4월에"] if lang == "ko" else ["Feb to Jun", "By day", "Dusk to dawn", "At dawn, At dusk", "Mar to Apr"], "안 하는 때 (%s)" % lang)
+		eq([Texts.act_when(drum, 3, "night"), Texts.act_when(sun, 12, "day"), Texts.act_when(throat, 12, "dawn"), Texts.act_when({}, 1, "day")], ["", "", "", ""], "지금 하는 행동")
+		var watch := String(Texts.get_text("slot_watch"))
+		for sp: Dictionary in db.list:
+			for month: int in range(1, 13):
+				for hour: float in [5.5, 12.0, 18.0, 23.0]:
+					var p := TimeOfDay.phase(hour)
+					var want: Array = ["common", "special"].map(func(s: String) -> String: return watch if SpeciesDB.does_at(sp["act_info"][s], p, month) else Texts.act_when(sp["act_info"][s], month, p))
+					check(not "" in want and want.all(func(s: String) -> bool: return PixelArt.ink_width("g7", s) <= 81), "%s %d월 %s: %s" % [sp["ko"], month, p, want])
+		for at: Array in [["dendrocopos_major", 12, 12.0], ["dendrocopos_major", 3, 12.0], ["tachybaptus_ruficollis", 12, 23.0]]:   # 쪽에 정말 그렇게 적히는지
+			var sp: Dictionary = db.by_id[at[0]]
+			PixelArt.drawn = []
+			DexPages.photo_page(sp, Collection.new(), 1, 42, 270, 600, at[1], at[2])
+			var says: Array = PixelArt.drawn.map(func(t: Array) -> String: return t[0])
+			PixelArt.drawn = null
+			var when := Texts.act_when(sp["act_info"]["special"], at[1], TimeOfDay.phase(at[2]))
+			eq([says.count(watch), says.has(when) if when != "" else true], [2 if when == "" else 1, true], "%s %d월 %d시 사진 쪽 (%s)" % [sp["ko"], at[1], int(at[2]), lang])
 	Texts.lang = was
 
 

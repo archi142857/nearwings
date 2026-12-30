@@ -337,7 +337,7 @@ static func _turners(img: Image, at: Vector2i, look: Dictionary, page: int, many
 	if _knobs(look) == KNOBS:
 		var mid := _cell(at, look, last - 1)
 		var says := "%d / %d" % [page + 1, many]
-		var t := PixelArt.text("g9", says if PixelArt.ink_width("g9", says) <= mid.size.x else says.replace(" ", ""), _c("ink_soft"))
+		var t := PixelArt.text("g9", says if PixelArt.ink_width("g9", says) <= mid.size.x - 6 else says.replace(" ", ""), _c("ink_soft"))   # 단추와 세 칸은 떨어지게
 		PixelArt.put_text(img, t, mid.position.x + (mid.size.x - int(t["w"])) / 2, mid.get_center().y - 5)
 	return out
 

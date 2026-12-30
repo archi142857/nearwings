@@ -126,7 +126,7 @@ static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W
 	for i in Shot.SLOTS.size():
 		var slot: String = Shot.SLOTS[i]
 		var r := Rect2i(x0 + (i % cols) * (card_w + GAP), y + (i / cols) * (card_h + GAP), card_w, card_h)
-		slots[slot] = _slot_card(img, sp, c, slot, r)
+		slots[slot] = _slot_card(img, sp, c, slot, r, month, TimeOfDay.phase(hour))
 	y += (card_h + GAP) * ((Shot.SLOTS.size() + cols - 1) / cols) + 4
 	_dots(img, M, y, W - 2 * M)
 	y = _when(img, sp, month, hour, place, y + 9)
@@ -134,7 +134,8 @@ static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W
 
 
 ## 모습 한 칸. 찍은 칸은 사진 자리를 비워 두고, 빈칸은 그 모습의 그림자나 '?'와 어디서 볼 수 있는지를 적는다.
-static func _slot_card(img: Image, sp: Dictionary, c: Collection, slot: String, r: Rect2i) -> Dictionary:
+## 아직 못 본 행동을 지금은 안 하면 하는 때를 적는다. 지켜보라고 하면 아무리 봐도 안 나온다.
+static func _slot_card(img: Image, sp: Dictionary, c: Collection, slot: String, r: Rect2i, month: int, phase: String) -> Dictionary:
 	var id: String = sp["id"]
 	var side := r.size.x - 2 * EDGE
 	var photo := Rect2i(r.position + Vector2i(EDGE, EDGE), Vector2i(side, side))
@@ -160,9 +161,11 @@ static func _slot_card(img: Image, sp: Dictionary, c: Collection, slot: String, 
 	else:
 		_write_mid(img, "b11", "?", _c("slot"), cx, photo.get_center().y - 16, 3)
 	_fit_mid(img, Texts.slot_name(sp, slot) if known else String(Texts.get_text("unknown")), _c("ink"), cx, y, side + 4)
-	var how := String(Texts.get_text("slot_watch"))
+	var how := Texts.act_when(info, month, phase)
 	if known:
 		how = String(Texts.get_text("slot_shoot")) if info.is_empty() else act_where(info, side + 4)
+	elif how == "":
+		how = String(Texts.get_text("slot_watch"))
 	_fit_mid(img, how, _c("ink"), cx, y + 11, side + 4, "g7")
 	return {"card": r, "photo": photo, "has": false}
 

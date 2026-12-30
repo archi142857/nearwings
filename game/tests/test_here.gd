@@ -208,7 +208,10 @@ func _check_leaves(list: Array, month: int, v: Array, phases: Array) -> void:
 		var size := Vector2i.ZERO
 		for page in many:
 			var what := "%s %d종 %d월 %s %d×%d (노치 %d) %d/%d장" % [Texts.current(), list.size(), month, p, v[0], v[1], v[2], page + 1, many]
+			PixelArt.drawn = []
 			var s := HereSheet.sheet(PARK, list, c, month, p, "night", TimeOfDay.sun_times(month, 15), look, "", page)
+			var count: Array = PixelArt.drawn.filter(func(t: Array) -> bool: return String(t[0]).replace(" ", "") == "%d/%d" % [page + 1, many])
+			PixelArt.drawn = null
 			var paper := Rect2i(HereSheet.spot(s["paper"].size, look, Vector2i(v[0], v[1]), _bottom(v)), s["paper"].size)
 			eq([s["page"], s["pages"]], [page, many], what)
 			check(size == Vector2i.ZERO or size == paper.size, what + ": 장마다 종이의 크기가 같다")
@@ -236,6 +239,9 @@ func _check_leaves(list: Array, month: int, v: Array, phases: Array) -> void:
 					var r := Rect2i(s["knobs"][k].position + paper.position, s["knobs"][k].size)
 					check(not turners[k].has_area() or turners[k].size == r.size and turners[k].position.x == r.position.x, what + ": 넘기는 단추가 제자리에 있다")
 					turners[k] = r
+					for t: Array in count:
+						var gap: int = s["knobs"][k].position.x - t[1].end.x if k == 1 else t[1].position.x - s["knobs"][k].end.x
+						check(gap >= 3, "%s: '%s'가 넘기는 단추에서 %d칸이다" % [what, t[0], gap])
 		eq(seen, ids, "%d×%d %s: 장마다의 새를 이으면 목록이다" % [v[0], v[1], p])
 
 

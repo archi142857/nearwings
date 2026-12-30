@@ -719,6 +719,13 @@ func _develop(frame: Rect2, birds: Array[Bird], sharp: bool) -> Image:
 	return PhotoStore.compose(background.scene_image(b[0]), background.scene_image(b[1]), b[2], frame, items, tint, drift.specks(frame, tint), sharp)
 
 
+## 빙고가 보는 사진 한 장의 값 (Bingo.matches).
+func _bingo_shot(b: Bird, stars: int, present: int, new_slot: bool, seen: bool) -> Dictionary:
+	return {"id": b.sp["id"], "date": Collection.today(), "length_cm": b.sp["length_cm"], "slot": b.slot(), "flying": b.is_flying(), "act": b.act.get("id", ""),
+			"stars": stars, "lens": capture_ui.lens, "perch": b.kind, "phase": TimeOfDay.phase(sky_hour),
+			"present": present, "new_slot": new_slot, "seen": seen, "calm": b.visit_shots}
+
+
 ## 찍힌 새 하나를 도감, 사진 칸, 빙고에 적는다. 주인공이면 인화지를 보인다.
 func _record(b: Bird, grade: Dictionary, photo: Image, present: int, show: bool) -> void:
 	var id: String = b.sp["id"]
@@ -732,10 +739,7 @@ func _record(b: Bird, grade: Dictionary, photo: Image, present: int, show: bool)
 		PhotoStore.save(collection.path, id, slot, photo)
 	if not b.mind.spooked:
 		b.visit_shots += 1
-	var bingo := collection.mark_bingo({"id": id, "date": Collection.today(), "length_cm": b.sp["length_cm"], "slot": slot, "act": b.act.get("id", ""),
-			"stars": grade["stars"], "lens": capture_ui.lens, "perch": b.kind, "phase": TimeOfDay.phase(sky_hour),
-			"present": present, "new_slot": got["new"] or collection.full_count() >= db.list.size(),   # 다 모은 사람은 새 모습이 더 없다
-			"seen": seen_before, "calm": b.visit_shots})
+	var bingo := collection.mark_bingo(_bingo_shot(b, int(grade["stars"]), present, got["new"] or collection.full_count() >= db.list.size(), seen_before))   # 다 모은 사람은 새 모습이 더 없다
 	for i: int in bingo["cells"]:   # 채운 칸에 이 사진을 붙여 둔다
 		PhotoStore.save(collection.path, PhotoStore.bingo_id(int(collection.bingo["card"])), str(i), photo)
 	if show:
