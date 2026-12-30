@@ -1,0 +1,30 @@
+{
+ "habitat": "farmland",
+ "set": "landscape",
+ "size": [480, 300],
+ "note": "디자인 세션 원본(2026-12-31). 단위는 이 벌의 배경 칸. y는 새 발끝이 닿는 면. max_w는 앉을 수 있는 새 그림의 가장 큰 너비(새 칸). seasons 가 있으면 그 계절에만 앉고 없으면 늘 앉는다. 땅은 새가 앞에 있는 나무·덤불·억새·말뚝·전봇대와 겹치지 않는 자리만 잡았다. wire 는 전깃줄을 거의 곧은 토막으로 나눈 것, pole 은 전봇대 꼭대기, paddy 는 마른 논바닥, shallow 는 배수로와 봄의 물 댄 논이다.",
+ "perches": [
+  {"a": [380.0, 76.0], "id": "pole", "kind": "pole", "max_w": 64, "shape": "point"},
+  {"a": [172.0, 103.1], "b": [226.0, 98.7], "id": "wire_1", "kind": "wire", "max_w": 48, "shape": "segment"},
+  {"a": [234.0, 98.0], "b": [290.0, 92.9], "id": "wire_2", "kind": "wire", "max_w": 48, "shape": "segment"},
+  {"a": [298.0, 92.1], "b": [350.0, 86.8], "id": "wire_3", "kind": "wire", "max_w": 48, "shape": "segment"},
+  {"a": [180.0, 132.3], "b": [330.0, 117.7], "id": "wire_low", "kind": "wire", "max_w": 48, "shape": "segment"},
+  {"a": [118.0, 134.7], "b": [144.0, 130.6], "id": "branch_lower", "kind": "branch", "max_w": 48, "shape": "segment"},
+  {"a": [134.0, 106.1], "b": [150.0, 103.1], "id": "branch_upper", "kind": "branch", "max_w": 48, "shape": "segment"},
+  {"a": [304.5, 171.0], "id": "post", "kind": "post", "max_w": 40, "shape": "point"},
+  {"a": [335.5, 169.0], "id": "bush_1", "kind": "bush", "max_w": 30, "shape": "point"},
+  {"a": [348.5, 160.0], "id": "bush_2", "kind": "bush", "max_w": 30, "shape": "point"},
+  {"a": [362.5, 165.0], "id": "bush_3", "kind": "bush", "max_w": 30, "shape": "point"},
+  {"a": [142.5, 158.0], "id": "reed_1", "kind": "reed", "max_w": 30, "shape": "point"},
+  {"a": [151.5, 152.0], "id": "reed_2", "kind": "reed", "max_w": 30, "shape": "point"},
+  {"a": [161.5, 160.0], "id": "reed_3", "kind": "reed", "max_w": 30, "shape": "point"},
+  {"id": "road", "kind": "ground", "max_w": 70, "rect": [210.0, 184.0, 278.0, 188.0], "shape": "area"},
+  {"id": "ditch_1", "kind": "shallow", "max_w": 70, "rect": [174.0, 195.6, 240.0, 197.0], "shape": "area"},
+  {"id": "ditch_2", "kind": "shallow", "max_w": 70, "rect": [240.0, 199.0, 288.0, 200.4], "shape": "area"},
+  {"id": "dike_1", "kind": "grass", "max_w": 70, "rect": [118.0, 199.5, 226.0, 202.0], "shape": "area"},
+  {"id": "dike_2", "kind": "grass", "max_w": 70, "rect": [240.0, 203.0, 372.0, 205.6], "shape": "area"},
+  {"id": "front_dry", "kind": "paddy", "max_w": 80, "rect": [112.0, 216.0, 368.0, 232.0], "seasons": ["autumn", "winter"], "shape": "area"},
+  {"id": "front_wet", "kind": "shallow", "max_w": 80, "rect": [112.0, 216.0, 368.0, 232.0], "seasons": ["spring"], "shape": "area"},
+  {"id": "back_dry", "kind": "paddy", "max_w": 40, "rect": [206.0, 153.0, 316.0, 165.0], "seasons": ["winter", "spring"], "shape": "area"}
+ ]
+}

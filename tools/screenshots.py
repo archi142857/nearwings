@@ -116,6 +116,15 @@ VARIANTS = [
     ("forest_here_phone", "phone_1080x2400", ["--place=mountain_forest", "--bag=1", "--month=12", FOUND, SEEN]),
     ("forest_here_en_cover", "cover_904x2316", ["--place=mountain_forest", "--lang=en", "--bag=1", "--month=5", "--hour=22", FOUND, SEEN]),
     ("forest_label_phone", "phone_1080x2400", ["--place=mountain_forest", "--label", "--month=12", "--hour=17"]),
+    # 논밭: 철마다 논이 다르다(물을 댄 봄, 벼가 선 여름, 벤 가을, 눈이 남은 겨울). 밤, 그곳의 목록과 이름표
+    ("farm_phone", "phone_1080x2400", ["--place=farmland"]),
+    ("farm_spring_tablet_land", "tablet_2560x1600", ["--place=farmland", "--month=4", "--hour=18.5"]),
+    ("farm_autumn_fold", "fold_2160x2400", ["--place=farmland", "--month=10"]),
+    ("farm_winter_cover", "cover_904x2316", ["--place=farmland", "--month=1", "--drift=snow", "--hour=9"]),
+    ("farm_night_phone", "phone_1080x2400", ["--place=farmland", "--month=10", "--hour=22"]),
+    ("farm_here_phone", "phone_1080x2400", ["--place=farmland", "--bag=1", "--month=12", FOUND, SEEN]),
+    ("farm_here_en_cover", "cover_904x2316", ["--place=farmland", "--lang=en", "--bag=1", "--month=5", "--hour=22", FOUND, SEEN]),
+    ("farm_label_phone", "phone_1080x2400", ["--place=farmland", "--label", "--month=12", "--hour=17"]),
     # 설정: 가방 위 톱니를 눌러 여는 쪽(소리 크기, 진동, 링크), 출처와 라이선스. 시험용 표시(fps, 설정 버튼)는 --ui=1일 때만
     ("settings_phone", "phone_1080x2400", ["--bag=1", "--settings", "--prefs=music:0.6,ambience:0"]),
     ("settings_en_cover", "cover_904x2316", ["--lang=en", "--bag=1", "--settings", "--prefs=sfx:0,haptics:false,debug:true"]),

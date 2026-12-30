@@ -427,8 +427,12 @@ static func in_months(list: Array, where := "") -> String:
 	return "%s, %s" % [months(list), where if ko() else where.left(1).to_lower() + where.substr(1)]
 
 
-## 지금은 안 하는 행동을 언제 하는지: '2~6월에' / 'Feb to Jun', '낮에' / 'By day', '해 질 녘부터 새벽까지' / 'Dusk to dawn'. 지금도 하면 "".
-static func act_when(act: Dictionary, m: int, p: String) -> String:
+## 지금은 안 하는 행동을 언제 하는지: '2~6월에' / 'Feb to Jun', '낮에' / 'By day', '해 질 녘부터 새벽까지' / 'Dusk to dawn'. 지금 있는
+## 곳(place)에서는 안 하는 것이면 하는 곳: '산과 숲에서' / 'In wooded hills'. 지금도 하면 "".
+static func act_when(act: Dictionary, m: int, p: String, place := "") -> String:
+	var only: Array = act.get("places", [])
+	if place != "" and not only.is_empty() and not place in only:
+		return fmt("slot_where_in", pick(PLACES[only[0]]).to_lower())
 	var ms: Array = act.get("months", [])
 	if not ms.is_empty() and not m in ms:
 		return in_months(ms)

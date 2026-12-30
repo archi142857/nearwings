@@ -284,7 +284,7 @@ func _spawn_passer(view: Rect2, sp: Dictionary) -> Bird:
 	var b := Vector2(view.end.x + 40.0 if from_left else view.position.x - 40.0, maxf(high, y + App.rng.randf_range(-40.0, 40.0)))
 	var bird := _make(sp)
 	for act: Dictionary in sp.get("acts", []):
-		if act["air"] and SpeciesDB.does_at(act, TimeOfDay.phase(main.sky_hour), main.month):
+		if act["air"] and SpeciesDB.does_at(act, TimeOfDay.phase(main.sky_hour), main.month, main.place):
 			var wheel := _wheel(act)
 			var drop := view.size.y * float(act.get("drop", 0.0))
 			var at := _air_point(sp, act, view, wheel)
@@ -340,6 +340,7 @@ func _make(sp: Dictionary) -> Bird:
 	b.snap_cells = bool(App.settings["snap_motion"])
 	b.phase = TimeOfDay.phase(main.sky_hour)
 	b.month = main.month
+	b.place = main.place
 	b.sounded.connect(func(what: String) -> void:
 		main.sound.play_bird(b, what)
 		if what in ["flush", "dive"]:

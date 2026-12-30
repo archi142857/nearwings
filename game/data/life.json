@@ -1,5 +1,5 @@
 {
- "note": "들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서, drop 화면 높이의 몇 배를 떨어지면서). tools/life_import.py가 쓴다.",
+ "note": "들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), places 하는 장소(없으면 어디서나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서, drop 화면 높이의 몇 배를 떨어지면서). tools/life_import.py가 쓴다.",
  "species": {
   "pica_serica": {
    "months": {
@@ -3067,7 +3067,10 @@
      "desc": {
       "ko": "바위나 돌담의 틈, 쓰러진 통나무 사이를 파고들어 벌레와 거미를 찾는다. 유럽에서는 몹시 추운 밤에 스무 마리까지 옛 둥지에 모여 자기도 한다.",
       "en": "It squeezes into gaps in rocks, old walls and fallen logs to find insects and spiders. In Europe, up to twenty may crowd into one old nest on a freezing night."
-     }
+     },
+     "places": [
+      "mountain_forest"
+     ]
     }
    ],
    "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]

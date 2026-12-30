@@ -12,8 +12,7 @@ extends CanvasLayer
 ##   못 찾은 새의 단서 쪽에서 단추로 광고를 끝까지 보면 그림자가 그 새의 색으로 드러난다(Unveil). 이름은 새를 찾아야 나온다.
 ## 그림은 UI 칸(main.ui_cell(), 폰 4화소)으로 그리고 정수배로 키운다. 새 그림과 사진만 칸 경계 섞기 재질로 그린다.
 
-const GAP := 6                   # 격자 칸 사이 (칸)
-const CARD_MIN := 116            # 격자 칸 최소 폭 (칸)
+const GAP := DexPages.CARD_GAP   # 격자 칸 사이 (칸)
 const CARD_LINE := 76            # 격자 칸: 발끝 줄 (칸 위끝에서)
 const STAMP_AT := [0.35, 0.55]   # 도감 쪽: 새 도장이 닿는 때
 const STAMP_SEC := 0.10
@@ -519,10 +518,8 @@ func refresh() -> void:
 ## 격자 칸의 폭과 높이(칸), 한 줄에 놓을 수 (x, y, z).
 func _card_size() -> Vector3i:
 	var ps := PixelArt.pages(_cells().x)
-	var inner := ps[0].y
-	var cols := clampi((inner + GAP) / (CARD_MIN + GAP), 2, 4)   # 한 쪽에
-	var card_w := (inner - GAP * (cols - 1)) / cols
-	return Vector3i(card_w, _card_height(card_w), cols * ps.size())
+	var card := DexPages.cards(ps[0].y)
+	return Vector3i(card.x, _card_height(card.x), card.y * ps.size())
 
 
 ## 가방이 열려 있는 동안 한 프레임에 한 칸씩 미리 그려 둔다. 도감을 펼칠 때 모든 칸을 한꺼번에 그리면 멈칫한다.
@@ -724,10 +721,8 @@ func pick_cover(id: String) -> void:
 	refresh()
 
 
-func _name_lines(sp: Dictionary, card_w: int) -> PackedStringArray:
-	if not collection.is_found(sp["id"]):
-		return PackedStringArray([String(Texts.get_text("unknown"))])
-	return PixelArt.wrap_lines("b11", Texts.name(sp), card_w - 8)
+func _name_lines(sp: Dictionary, card_w: int) -> Array:
+	return DexPages.card_name(Texts.name(sp) if collection.is_found(sp["id"]) else String(Texts.get_text("unknown")), card_w)
 
 
 func _card_height(card_w: int) -> int:
@@ -787,8 +782,8 @@ func _card_image(sp: Dictionary, card_w: int, card_h: int) -> Image:
 	img.fill_rect(Rect2i(1, 1, card_w - 2, card_h - 2), PixelArt.COL["paper_lo"])
 	PixelArt.lip(img, Rect2i(0, 0, card_w, card_h))
 	var y := _name_top(card_w)
-	for line in _name_lines(sp, card_w):
-		var t := PixelArt.text("b11", line, PixelArt.COL["ink"] if found else PixelArt.COL["ink_soft"])
+	for line: Array in _name_lines(sp, card_w):
+		var t := PixelArt.text(line[0], line[1], PixelArt.COL["ink"] if found else PixelArt.COL["ink_soft"])
 		PixelArt.put_text(img, t, (card_w - int(t["w"])) / 2, y)
 		y += 13
 	if found:
@@ -807,9 +802,12 @@ func _card_image(sp: Dictionary, card_w: int, card_h: int) -> Image:
 	else:
 		var here := Here.many(sp, main.month) > 0
 		var st := Texts.status(sp, main.month, main.sky_hour, main.place)
-		var s: String = st["text"]
-		var t := PixelArt.text("g9" if PixelArt.ink_width("g9", s) <= card_w - 6 else "g7", s, PixelArt.COL["seal"] if here and not st["soft"] else PixelArt.COL["ink_soft"])
-		PixelArt.put_text(img, t, (card_w - int(t["w"])) / 2, y + 5)
+		var says := DexPages.card_says(st["text"], card_w)
+		y += 5 if says.size() == 1 else 3
+		for line: Array in says:
+			var t := PixelArt.text(line[0], line[1], PixelArt.COL["seal"] if here and not st["soft"] else PixelArt.COL["ink_soft"])
+			PixelArt.put_text(img, t, (card_w - int(t["w"])) / 2, y)
+			y += 9
 	return img
 
 

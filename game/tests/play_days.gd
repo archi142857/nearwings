@@ -231,7 +231,7 @@ func _pass_by(sp: Dictionary) -> void:
 	b.passing = true
 	b.fly_left = t
 	for a: Dictionary in sp["acts"]:
-		if a["air"] and SpeciesDB.does_at(a, phase, month):   # Bird.pass_with_act: 가운데에서 멈춰 있거나 스쳐 지나간다
+		if a["air"] and SpeciesDB.does_at(a, phase, month, place):   # Bird.pass_with_act: 가운데에서 멈춰 있거나 스쳐 지나간다
 			var hold := _between(WHEEL_SEC if a.get("circle", false) else HOVER_SEC) if a.get("hover", false) else 0.0
 			b.fly_left = t + hold
 			var half := 0.0 if hold > 0.0 else SpeciesDB.loop_sec(a) * 0.5 if a.has("drop") else t * 0.09
@@ -285,7 +285,7 @@ func _options(b: Visitor) -> Array:
 	var out := []
 	if b.mind.act == "" and b.mind.rest <= STEP:   # 고를 때가 아니면 셈하지 않는다
 		for a: Dictionary in b.sp["acts"]:
-			if not a["air"] and (a["on"].is_empty() or b.kind in a["on"]) and SpeciesDB.does_at(a, phase, month):
+			if not a["air"] and (a["on"].is_empty() or b.kind in a["on"]) and SpeciesDB.does_at(a, phase, month, place):
 				out.append({"id": a["id"], "special": a["slot"] == "special"})
 	return out
 

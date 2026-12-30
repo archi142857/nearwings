@@ -49,7 +49,7 @@ PLACES = {"공원": HOME, HOME: HOME, "mountain_forest": "mountain_forest", "far
 
 # 종 → (흔한 행동, 대표 행동, 대표 행동이 나오는 횃대, 나머지 값)
 # air: 지나가면서 공중에서 한다 / hover: 한자리에 떠 있다 / circle: 떠 있는 대신 그 자리에서 크게 맴돈다 / drop: 한 바퀴 하는 동안 화면 높이의 몇 배를 떨어진다
-# pass: 앉지 않고 지나가기만 하는 비율
+# places: 대표 행동을 하는 장소 (없으면 어디서나) / pass: 앉지 않고 지나가기만 하는 비율
 # flap_hz: 1초에 날갯짓하는 횟수 (없으면 비행 유형마다 정해진 값) / silent: 날개 소리 없이 난다. 이 둘은 species.json에 적는다
 ACTS = {
     "pica_serica": ("preen", "hop", ["ground", "grass"], {}),
@@ -101,7 +101,7 @@ ACTS = {
     "ninox_japonica": ("look", "wing", ["branch"], {"flap_hz": 5.5, "silent": True}),
     "phylloscopus_inornatus": ("flick", "glean", ["branch"], {}),
     "turdus_hortulorum": ("pause", "bundle", ["ground"], {"flap_hz": 9}),
-    "troglodytes_troglodytes": ("perk", "nook", ["rock", "ground"], {"flap_hz": 9}),
+    "troglodytes_troglodytes": ("perk", "nook", ["rock", "ground"], {"flap_hz": 9, "places": ["mountain_forest"]}),   # 그림에 바위가 있어서 공원의 자전거길에는 어울리지 않는다
     "regulus_regulus": ("flutter", "crown", ["branch", "bush"], {}),
     "periparus_ater": ("crest", "cone", ["branch"], {}),
     "chloris_sinica": ("sing", "dandelion", ["grass"], {}),
@@ -154,7 +154,7 @@ def put_acts(sp: str, entry: dict, given: dict, art: Path) -> None:
         a = old.get(act, {"id": act})
         a["slot"] = slot
         a["on"] = where if slot == "special" else []
-        for key in ("air", "hover", "circle", "drop"):
+        for key in ("air", "hover", "circle", "drop", "places"):
             a.pop(key, None)
             if slot == "special" and extra.get(key):
                 a[key] = extra[key]
@@ -320,7 +320,7 @@ def main() -> None:
                     "night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. "
                     "looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. "
                     "dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. "
-                    "acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], "
+                    "acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), places 하는 장소(없으면 어디서나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], "
                     "step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서, drop 화면 높이의 몇 배를 떨어지면서). tools/life_import.py가 쓴다.")
     write(DATA / "life.json", {"note": life["note"], "species": {k: life["species"][k] for k in ACTS if k in life["species"]}})
     for lang, d in dex.items():

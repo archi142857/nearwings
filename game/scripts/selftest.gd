@@ -587,7 +587,7 @@ func run(main_node: Node) -> void:
 		await _wait(Binoculars.HOLD_SEC * 0.5)
 		_check(not main.collection.has_seen(bird.sp["id"]), "쌍안경: 겨누자마자는 알아보지 않는다")
 		await _wait(Binoculars.HOLD_SEC * 0.8)
-		_check(main.collection.has_seen(bird.sp["id"]), "쌍안경: %s를 1초쯤 겨누면 '관찰'" % bird.sp["ko"])
+		_check(main.collection.has_seen(bird.sp["id"]), "쌍안경: %s를 1초쯤 겨누면 '관찰'%s" % [bird.sp["ko"], _aim_note(bird)])
 		await _wait(0.2)
 		_check(main.bino_ui.tag_visible() and main.bino_ui.tag.name_text == Texts.name(bird.sp), "쌍안경: 이름표 '%s'" % main.bino_ui.tag.name_text)
 		_check(main.bino_ring >= 1.0, "쌍안경: 관찰한 새가 고리 안에 있는 동안 고리는 다 찬 채")
@@ -1810,6 +1810,13 @@ func _keep_still(b: Bird) -> void:
 	b.mind.rest = 60.0
 	b._stop()
 	b.idle_left = 60.0
+
+
+## 겨눈 새를 못 알아봤을 때 까닭을 찾을 실마리: 겨눈 점, 그 새와 고리 안의 새, 든 시간, 와 있는 새들의 자리와 상태.
+func _aim_note(b: Bird) -> String:
+	var here: Array = main.spawner.active_birds().map(func(o: Bird) -> String:
+		return "%s%s %s 상태 %d 떠남 %.1f %s" % ["*" if o == b else "", o.sp["ko"], str(o.seen_rect()), o.state, o.go_t, "본 새" if o.has_meta("seen") else ""])
+	return " (겨눈 점 %s, 고리 안 %s, 든 시간 %.2f, 와 있는 새 %s)" % [str(main.bino_aim), main.bino_target.sp["ko"] if is_instance_valid(main.bino_target) else "없음", main.bino_hold, ", ".join(here)]
 
 
 ## 지금 장소에서 늘 도는 환경음.

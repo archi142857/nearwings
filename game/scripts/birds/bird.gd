@@ -53,8 +53,9 @@ var spot := Rect2()             # 앉을 자리 (겹침 검사용, 월드 칸)
 var bird_cell := 0.8            # 새 한 칸 = 배경 몇 칸 (배경 칸 1.25배면 0.8)
 var step := 0.2                 # 화면 한 화소 = 배경 몇 칸
 var snap_cells := false         # 칸 단위로 끊어 움직이기 (비교용)
-var phase := "day"              # 지금 시간대 (TimeOfDay.phase)와 달. 어떤 행동은 정해진 때에만 한다
+var phase := "day"              # 지금 시간대 (TimeOfDay.phase)와 달, 있는 장소. 어떤 행동은 정해진 때나 장소에서만 한다
 var month := 1
+var place := ""
 var sprite: Sprite2D
 var mind: BirdMind
 var act := {}                   # 지금 하는 행동 (sp["acts"]의 하나, 없으면 빈 사전)
@@ -368,7 +369,7 @@ func act_options() -> Array:
 	for a: Dictionary in sp.get("acts", []):
 		if a["step"] < 0.0 and _along(a["step"] * bird_cell) == feet:
 			continue
-		if not a["air"] and (a["on"].is_empty() or kind in a["on"]) and SpeciesDB.does_at(a, phase, month):
+		if not a["air"] and (a["on"].is_empty() or kind in a["on"]) and SpeciesDB.does_at(a, phase, month, place):
 			out.append({"id": a["id"], "special": a["slot"] == "special"})
 	return out
 

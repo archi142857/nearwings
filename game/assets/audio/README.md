@@ -1,11 +1,11 @@
 # 소리
 
-사운드 세션이 만든 소리 한 벌이다(2026-12-31). 127가지, 파일 299개(0.2.0 에서 카메라, 새의 행동, 놀라 날아가는 소리, 계절, 빙고를 더했고, 그 뒤에 산과 숲 22가지, 겨울 새 일곱 종의 7가지, 둘째 일곱 종의 4가지, 봄 새 일곱 종의 4가지, 겨울 새 셋째 일곱 종의 7가지를 더했다. `sounds.json`의 `added`와 `places`). 원본(무손실)과 들어 보는 파일은 사용자 컴퓨터 `멀티 세션용 공유 폴더\0.2.0 발전\소리\`에 있다.
+사운드 세션이 만든 소리 한 벌이다(2026-12-31). 143가지, 파일 326개(0.2.0 에서 카메라, 새의 행동, 놀라 날아가는 소리, 계절, 빙고를 더했고, 그 뒤에 산과 숲 22가지, 겨울 새 일곱 종의 7가지, 둘째 일곱 종의 4가지, 봄 새 일곱 종의 4가지, 겨울 새 셋째 일곱 종의 7가지, 논밭 16가지를 더했다. `sounds.json`의 `added`와 `places`). 원본(무손실)과 들어 보는 파일은 사용자 컴퓨터 `멀티 세션용 공유 폴더\0.2.0 발전\소리\`에 있다.
 
 | 위치 | 내용 |
 |---|---|
 | `music/` | 공원 곡 다섯 줄기(바탕, 새벽, 낮, 해 질 녘, 밤. 133초 루프)와 도감 곡(53초 루프) |
-| `ambience/` | 강물과 먼 도시, 바람, 풀벌레, 겨울 바닥, 여름 매미 루프와 가끔 나는 먼 소리(자전거, 발소리, 물고기, 갈대, 구르는 마른 잎). 산과 숲은 솔바람, 잎사귀 바람, 마른 잎, 매미, 풀벌레 루프와 등산객 발소리, 잔가지, 솔방울, 도토리 |
+| `ambience/` | 강물과 먼 도시, 바람, 풀벌레, 겨울 바닥, 여름 매미 루프와 가끔 나는 먼 소리(자전거, 발소리, 물고기, 갈대, 구르는 마른 잎). 산과 숲은 솔바람, 잎사귀 바람, 마른 잎, 매미, 풀벌레 루프와 등산객 발소리, 잔가지, 솔방울, 도토리. 논밭은 들판 바람, 논물, 벼 잎, 겨울 바람, 개구리, 귀뚜라미, 매미 루프와 전깃줄, 억새, 볏짚, 논으로 뛰어드는 개구리, 먼 경운기 |
 | `jingle/` | 로딩, '새로 찾았다!', '한 쪽 완성!', 사진 네 칸, 빙고 한 판 |
 | `sfx/` | 가방, 도구, 셔터, 초점과 렌즈, 인화지와 별, 도장과 스티커, 도감, 수채 도판, 날갯짓, 내려앉는 소리, 놀라 날아가거나 잠수하는 소리, 새의 행동(부리, 물, 낙엽이 내는 소리), 다른 장소로 가는 발소리 |
 | `sounds.json` | 소리마다의 값(버스, 음량, 무작위 음높이, 루프와 박자, 언제 트는지, 출처)과 섞는 규칙, 달마다의 풀벌레·매미·바람 세기 |
@@ -22,7 +22,7 @@
 |---|---|---|
 | [VCSL](https://github.com/sgossner/VCSL) (커밋 c1ea7bc) | Versilian Studios | 피아노, 포크 하프, 비브라폰, 리코더 |
 | [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) (커밋 4403009) | Versilian Studios | 첼로, 비올라, 하프, 플루트, 클라리넷 |
-| [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | Kenney | 가방, 책, 도구 |
+| [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) | Kenney | 가방, 책, 도구, 논밭으로 가는 발소리 |
 | [202 More Sound Effects](https://opengameart.org/content/202-more-sound-effects) | OwlishMedia | 가방, 카메라 |
 | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | 셔터, 도장, 종이, 부리로 씨를 뽑거나 비늘을 벌리는 소리 |
 | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) | rubberduck | 물 |
@@ -30,6 +30,6 @@
 | [Bicycle Sounds](https://opengameart.org/content/bicycle-sounds) | AntumDeluge | 자전거 |
 | [Sea and river wave sounds (VistulaShort)](https://opengameart.org/content/sea-and-river-wave-sounds) | RandomMind | 강물 |
 | [HyalessaFuscata KR (참매미)](https://commons.wikimedia.org/wiki/File:HyalessaFuscata_KR.flac) | 金旻秀 (kim.min.su) | 여름 매미 |
-| [20 Rustles of dry leaves](https://opengameart.org/content/20-rustles-dry-leaves) | qubodup | 마른 잎, 씨앗과 도토리 |
+| [20 Rustles of dry leaves](https://opengameart.org/content/20-rustles-dry-leaves) | qubodup | 마른 잎, 씨앗과 도토리, 볏짚과 마른 논바닥 |
 | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | 나무 계단, 잔가지, 솔방울, 가시 |
-| [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds | 하천 공원으로 가는 발소리, 부리가 돌 틈과 흙과 얕은 물에 닿는 소리 |
+| [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds | 하천 공원과 논밭으로 가는 발소리, 마른 논바닥에 앉는 소리, 부리가 돌 틈과 흙과 얕은 물에 닿는 소리 |

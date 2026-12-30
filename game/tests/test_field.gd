@@ -650,6 +650,10 @@ func test_unseen_act_says_when() -> void:
 		eq([Texts.act_when(drum, 12, "day"), Texts.act_when(sun, 12, "night"), Texts.act_when(throat, 12, "day"), Texts.act_when(both, 4, "night"), Texts.act_when(both, 5, "dawn")],
 				["2~6월에", "낮에", "해 질 녘부터 새벽까지", "새벽에, 해 질 녘에", "3~4월에"] if lang == "ko" else ["Feb to Jun", "By day", "Dusk to dawn", "At dawn, at dusk", "Mar to Apr"], "안 하는 때 (%s)" % lang)
 		eq([Texts.act_when(drum, 3, "night"), Texts.act_when(sun, 12, "day"), Texts.act_when(throat, 12, "dawn"), Texts.act_when({}, 1, "day")], ["", "", "", ""], "지금 하는 행동")
+		var nook: Dictionary = db.by_id["troglodytes_troglodytes"]["act_info"]["special"]
+		eq([Texts.act_when(nook, 1, "day", Places.HOME), Texts.act_when(nook, 1, "day", "mountain_forest"), DexPages.act_where(nook)],
+				["산과 숲에서", "", "바위에서"] if lang == "ko" else ["In wooded hills", "", "On rocks"], "여기서는 안 하는 행동은 하는 곳을 적는다 (%s)" % lang)
+		check(PixelArt.ink_width("g7", Texts.act_when(nook, 1, "day", Places.HOME)) <= 81, "하는 곳이 사진 칸에 들어간다 (%s)" % lang)
 		var watch := String(Texts.get_text("slot_watch"))
 		for sp: Dictionary in db.list:
 			for month: int in range(1, 13):

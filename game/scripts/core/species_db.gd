@@ -91,6 +91,7 @@ func load_life(path: String, places := Places.open()) -> void:
 			act["on"] = a.get("on", [])
 			var when: Array = a.get("when", [])
 			act["phases"] = when.filter(func(w: Variant) -> bool: return w is String)
+			act["places"] = a.get("places", [])
 			act["months"] = when.filter(func(w: Variant) -> bool: return not w is String).map(func(m: float) -> int: return int(m))
 			act["air"] = bool(a.get("air", false))
 			act["step"] = float(a.get("step", 0.0))
@@ -123,9 +124,11 @@ static func months_in(sp: Dictionary, place: String) -> Array:
 	return sp.get("months", []) if place == "" else sp["months_at"][place]
 
 
-## 그 달 그 시간대에 하는 행동인지. 밤에 쉬러 온 새는 사냥하지 않고, 어떤 행동은 봄에만 한다.
-static func does_at(act: Dictionary, phase: String, month: int) -> bool:
-	return (act["phases"].is_empty() or phase in act["phases"]) and (act["months"].is_empty() or month in act["months"])
+## 그 달 그 시간대에 그곳에서 하는 행동인지. 밤에 쉬러 온 새는 사냥하지 않고, 어떤 행동은 봄에만 하거나 어울리는 장소에서만 한다.
+## place가 ""이면 장소는 보지 않는다.
+static func does_at(act: Dictionary, phase: String, month: int, place := "") -> bool:
+	return (act["phases"].is_empty() or phase in act["phases"]) and (act["months"].is_empty() or month in act["months"]) \
+			and (place == "" or act.get("places", []).is_empty() or place in act["places"])
 
 
 ## 그달의 모습을 입힌다 (철마다 모습이 다른 새만). 켤 때와 달이 바뀔 때 부른다. 와 있는 새와 도감도 같은 사전을 보니 함께 바뀐다.

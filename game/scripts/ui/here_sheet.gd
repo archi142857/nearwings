@@ -526,17 +526,21 @@ static func _tab(img: Image, r: Rect2i, on: bool, go := false) -> Vector2i:
 	return o
 
 
-## 단추들이 나뉘는 자리 (단추보다 하나 많다). 폭이 같으면 글이 안 들어가는 좁은 종이에서는 글 길이에 맞춰 나눈다.
+## 단추들이 나뉘는 자리 (단추보다 하나 많다). 폭이 같으면 글이 안 들어가는 좁은 종이에서는 글마다 옆에 세 칸씩 두고, 남은 폭은 가장 좁은 단추부터 넓힌다.
 static func _cuts(names: Array, w: int) -> Array[int]:
 	var n := names.size()
 	var out: Array[int] = [0]
-	var even: bool = names.max() <= (w - 1) / n - 3
-	var total: int = names.reduce(func(a: int, b: int) -> int: return a + b)
-	var sum := 0
+	if names.max() <= (w - 1) / n - 3:
+		for i in n:
+			out.append(roundi((i + 1) * (w - 1) / float(n)))
+		return out
+	var left: int = w - 1 - names.reduce(func(a: int, b: int) -> int: return a + b)
+	var side := mini(6, left / n)
+	var wide := names.map(func(k: int) -> int: return k + side)
+	for i in left - side * n:
+		wide[wide.find(wide.min())] += 1
 	for i in n:
-		sum += int(names[i])
-		out.append(roundi((i + 1) * (w - 1) / float(n)) if even else sum + (i + 1) * (w - 1 - total) / n)
-	out[n] = w - 1
+		out.append(out[i] + int(wide[i]))
 	return out
 
 

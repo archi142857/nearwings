@@ -10,6 +10,8 @@ const EDGE := 4                 # 사진 둘레의 흰 테두리
 const PHOTO_MAX := 124          # 사진 한 변의 최대 (칸)
 const BAR_H := 25               # 열두 달 막대의 높이 (정도 5)
 const LINE := 14
+const CARD_MIN := 116           # 목록의 칸: 최소 폭과 칸 사이 (칸)
+const CARD_GAP := 6
 const MARK := 44                # 빙고 칸을 채운 사진 한 변
 const PRINT := Vector2i(MARK + 6, MARK + 13)   # 그 사진의 흰 테두리까지: 옆과 위는 3칸, 찍은 날을 적는 아래는 10칸
 const PRINT_WHITE := Color("fffdf6")
@@ -152,7 +154,7 @@ static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W
 	for i in Shot.SLOTS.size():
 		var slot: String = Shot.SLOTS[i]
 		var r := Rect2i(x0 + (i % cols) * (card_w + GAP), y + (i / cols) * (card_h + GAP), card_w, card_h)
-		slots[slot] = _slot_card(img, sp, c, slot, r, month, TimeOfDay.phase(hour))
+		slots[slot] = _slot_card(img, sp, c, slot, r, month, TimeOfDay.phase(hour), place)
 	y += (card_h + GAP) * ((Shot.SLOTS.size() + cols - 1) / cols) + 4
 	_dots(img, M, y, W - 2 * M)
 	y = _when(img, sp, month, hour, place, y + 9)
@@ -161,7 +163,7 @@ static func photo_page(sp: Dictionary, c: Collection, number: int, total: int, W
 
 ## 모습 한 칸. 찍은 칸은 사진 자리를 비워 두고, 빈칸은 그 모습의 그림자나 '?'와 어디서 볼 수 있는지를 적는다.
 ## 아직 못 본 행동을 지금은 안 하면 하는 때를 적는다. 지켜보라고 하면 아무리 봐도 안 나온다.
-static func _slot_card(img: Image, sp: Dictionary, c: Collection, slot: String, r: Rect2i, month: int, phase: String) -> Dictionary:
+static func _slot_card(img: Image, sp: Dictionary, c: Collection, slot: String, r: Rect2i, month: int, phase: String, place: String) -> Dictionary:
 	var id: String = sp["id"]
 	var side := r.size.x - 2 * EDGE
 	var photo := Rect2i(r.position + Vector2i(EDGE, EDGE), Vector2i(side, side))
@@ -187,7 +189,7 @@ static func _slot_card(img: Image, sp: Dictionary, c: Collection, slot: String, 
 	else:
 		_write_mid(img, "b11", "?", _c("slot"), cx, photo.get_center().y - 16, 3)
 	_fit_mid(img, Texts.slot_name(sp, slot) if known else String(Texts.get_text("unknown")), _c("ink"), cx, y, side + 4)
-	var how := Texts.act_when(info, month, phase)
+	var how := Texts.act_when(info, month, phase, place)
 	if known:
 		how = String(Texts.get_text("slot_shoot")) if info.is_empty() else act_where(info, side + 4)
 	elif how == "":
@@ -207,6 +209,24 @@ static func _dashed(img: Image, r: Rect2i) -> void:
 			img.fill_rect(Rect2i(x, r.position.y + y, 1, mini(3, r.size.y - y)), c)
 
 
+## 목록의 한 쪽(폭 inner칸)에 놓는 칸의 폭과 한 줄에 놓을 수.
+static func cards(inner: int) -> Vector2i:
+	var cols := clampi((inner + CARD_GAP) / (CARD_MIN + CARD_GAP), 2, 4)
+	return Vector2i((inner - CARD_GAP * (cols - 1)) / cols, cols)
+
+
+## 도감 칸에 적는 이름의 줄들: [[글꼴, 글], …]. 칸보다 넓은 낱말은 붙임표 뒤에서 나누고, 그래도 넓은 줄은 작은 글자로 적는다.
+static func card_name(s: String, card_w: int) -> Array:
+	return Array(PixelArt.wrap_lines("b11", s, card_w - 8, card_w - 4)).map(func(line: String) -> Array:
+		return ["b11" if PixelArt.ink_width("b11", line) <= card_w - 4 else "g9", line])
+
+
+## 아직 못 찾은 새의 칸에 적는 한마디의 줄들: [[글꼴, 글], …]. 한 줄에 안 들어가면 작은 글자로, 그래도 넓으면 두 줄로 나눈다.
+static func card_says(s: String, card_w: int) -> Array:
+	var key := "g9" if PixelArt.ink_width("g9", s) <= card_w - 6 else "g7"
+	return Array(PixelArt.even_lines(key, s, card_w - 6)).map(func(line: String) -> Array: return [key, line])
+
+
 ## 폭에 맞춰 가운데에 적는다. 안 들어가면 작은 글자로.
 static func _fit_mid(img: Image, s: String, color: Color, cx: int, y: int, width: int, key := "g9") -> void:
 	if key == "g9" and PixelArt.ink_width(key, s) > width:
@@ -221,6 +241,8 @@ static func slot_label(sp: Dictionary, slot: String, rec: Dictionary) -> String:
 ## 행동을 볼 수 있는 자리 한 줄. 하는 달이 정해져 있으면 달도 적는다. width(칸)를 넘으면 첫 곳만, 그래도 넘으면 달만 적는다.
 static func act_where(info: Dictionary, width := 1000) -> String:
 	var on: Array = info.get("on", [])
+	if not info.get("places", []).is_empty():   # 다른 장소에도 있는 횃대는 적지 않는다: 그곳에서는 아무리 봐도 안 나온다
+		on = on.slice(0, 1)
 	var says := []   # 자세한 것부터
 	if info.get("air", false):
 		says = [Texts.get_text("slot_air")]
@@ -270,10 +292,12 @@ static func _when(img: Image, sp: Dictionary, month: int, hour: float, place: St
 		at = PixelArt.page(img.get_width())
 	var x0 := at.x
 	var inner := at.y
-	_write(img, "g9", String(Texts.get_text("when_title")), _c("ink"), x0, y)
+	var title := String(Texts.get_text("when_title"))
+	_write(img, "g9", title, _c("ink"), x0, y)
 	var st := Texts.status(sp, month, hour, place)
-	var s := PixelArt.text("g9", st["text"], _c("ink_soft") if st["soft"] else _c("seal"))
-	PixelArt.put_text(img, s, x0 + inner - int(s["w"]), y)
+	var fits := PixelArt.ink_width("g9", title) + 6 + PixelArt.ink_width("g9", st["text"]) <= inner   # 좁은 화면의 '하천 공원에서 볼 수 있어요'는 제목에 닿는다
+	var s := PixelArt.text("g9" if fits else "g7", st["text"], _c("ink_soft") if st["soft"] else _c("seal"))
+	PixelArt.put_text(img, s, x0 + inner - int(s["w"]), y if fits else y + 1)
 	y += 15
 	var step := inner / 12
 	x0 += (inner - step * 12) / 2

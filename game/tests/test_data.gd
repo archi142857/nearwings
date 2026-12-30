@@ -265,6 +265,8 @@ func test_acts_in_their_time() -> void:
 	var spring := {"phases": ["dawn", "day"], "months": [2, 3, 4]}
 	check(SpeciesDB.does_at(spring, "day", 3) and not SpeciesDB.does_at(spring, "night", 3) and not SpeciesDB.does_at(spring, "day", 7), "때를 적은 행동은 그 달 그 시간대에만 한다")
 	check(SpeciesDB.does_at({"phases": [], "months": [12, 1]}, "night", 12), "달만 적으면 시간대는 아무 때나")
+	var woods := {"phases": [], "months": [], "places": ["mountain_forest"]}
+	check(SpeciesDB.does_at(woods, "day", 1, "mountain_forest") and not SpeciesDB.does_at(woods, "day", 1, Places.HOME) and SpeciesDB.does_at(woods, "day", 1), "장소를 적은 행동은 그곳에서만 한다")
 	var db := _db()
 	db.load_life("res://data/life.json")
 	for sp in db.list:
@@ -274,6 +276,8 @@ func test_acts_in_their_time() -> void:
 				check(p in Arrivals.PHASES, "%s %s: 시간대 이름 %s" % [id, a["id"], p])
 			for m in a["months"]:
 				check(m in range(1, 13), "%s %s: %d월" % [id, a["id"], m])
+			for p: String in a["places"]:
+				check(sp["months_at"].has(p) and sp["months_at"][p].max() > 0, "%s %s: 그 새가 오는 장소를 적었다 (%s)" % [id, a["id"], p])
 		for month in range(1, 13):
 			for phase: String in Arrivals.PHASES:
 				if int(sp["months"][month - 1]) > 0 and int(sp["active"][phase]) > 0:
@@ -282,6 +286,7 @@ func test_acts_in_their_time() -> void:
 		check(sp["alone"].all(func(m: Variant) -> bool: return m is int and m >= 1 and m <= 12), "%s: 혼자 지내는 달 %s" % [id, sp["alone"]])
 		for k in sp.get("night_on", []):
 			check(k in sp["perches"], "%s: 밤에 앉는 곳 %s" % [id, k])
+	eq(db.by_id["troglodytes_troglodytes"]["act_info"]["special"]["places"], ["mountain_forest"], "바위가 그려진 굴뚝새의 행동은 공원의 자전거길에서 나오지 않는다")
 	# 큰 새도 앉는 곳으로 적은 데는 그 새가 오는 장소 어디엔가 다 있다 (단서 쪽의 '앉는 곳'이 맞게)
 	for set_name in Layout.SET_NAMES:
 		var perches := {}

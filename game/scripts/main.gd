@@ -1345,6 +1345,8 @@ func _process(delta: float) -> void:
 			_aim_and_shoot()
 		if App.args.has("aim") and tool == BINO and capture_left == 20:   # 쌍안경: 앉은 새를 시야 가운데에 둔다
 			_aim_binoculars()
+		if App.args.has("dex_y") and capture_left == 20:   # 도감 목록의 아래쪽
+			dex_ui.scroll.scroll_vertical = int(App.args["dex_y"]) * dex_ui.u
 		if capture_left == 0:
 			_capture()
 

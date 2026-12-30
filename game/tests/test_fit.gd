@@ -116,6 +116,7 @@ func test_wide_pages_are_centred() -> void:
 
 ## '지금 볼 수 있어요' 같은 말은 장소와 달과 시간대마다 다르다. 같은 말은 자리도 같으니 한 번만 그려 본다.
 func test_when_lines() -> void:
+	var widths := _card_widths()
 	_each_lang(func(lang: String) -> void:
 		var seen := {}
 		for sp in db.list:
@@ -126,9 +127,31 @@ func test_when_lines() -> void:
 						if seen.has(says):
 							continue
 						seen[says] = true
-						for W: int in [226, 270]:
+						for card_w: int in widths:   # 아직 못 찾은 새의 칸에는 같은 말을 두 줄까지 적는다
+							var lines := DexPages.card_says(says[0], card_w)
+							check(lines.size() <= 2 and lines.all(func(l: Array) -> bool: return PixelArt.ink_width(l[0], l[1]) <= card_w - 6), "%s %d칸: %s" % [lang, card_w, lines])
+						for W: int in [200, 204, 208, 216, 226, 270]:
 							var img := Image.create_empty(W, 110, false, Image.FORMAT_RGBA8)
 							_fits("만날 때 %s %s %s %d월 %d시 %d칸" % [lang, sp["ko"], place, m, int(hour), W], func() -> Variant: return DexPages._when(img, sp, m, hour, place, 4), Rect2i(8, 0, W - 16, 999)))
+
+
+## 도감 목록의 칸이 될 수 있는 폭들. 200칸보다 좁은 화면은 없고, 160칸보다 넓은 칸에는 어느 글이나 들어간다.
+func _card_widths() -> Array:
+	var widths := {}
+	for W in range(200, 900):
+		widths[mini(DexPages.cards(PixelArt.pages(W)[0].y).x, 160)] = true
+	return widths.keys()
+
+
+## 도감 목록의 칸에는 어느 화면에서나 이름이 다 들어간다: 'White-cheeked'처럼 긴 낱말은 붙임표 뒤에서 나뉜다.
+func test_card_names() -> void:
+	var widths := _card_widths()
+	_each_lang(func(lang: String) -> void:
+		for card_w: int in widths:
+			for sp in db.list:
+				var lines := DexPages.card_name(Texts.name(sp), card_w)
+				check(lines.size() <= 3 and lines.all(func(l: Array) -> bool: return PixelArt.ink_width(l[0], l[1]) <= card_w - 4), "%s %d칸: %s" % [lang, card_w, lines])
+				eq("".join(lines.map(func(l: Array) -> String: return l[1])).replace(" ", ""), Texts.name(sp).replace(" ", ""), "%s %d칸: 빠진 글자가 없다" % [lang, card_w]))
 
 
 ## 세 장소에 다 오는 새의 '만나는 곳'은 좁은 화면에서 두 줄이고, 장소 이름의 가운데에서 나뉘지 않는다.
