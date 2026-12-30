@@ -1085,10 +1085,11 @@ func _dex_pages(vs: Vector2) -> void:
 		var save: Rect2 = dex.view_save.get_global_rect()
 		_check(dex.view_save.visible == Share.can_save() and Rect2(Vector2.ZERO, vs).encloses(save) and not save.intersects(paper), "'저장' 단추가 사진 아래 화면 안에 있다 %s" % str(save))
 		if Share.can_save():   # 부품을 빼고 지은 아이폰 판에는 단추가 없다
+			var asked := Time.get_ticks_msec()
 			await _click(save.get_center())
 			_check(dex.view_busy or dex.view_saved, "'저장'을 누르면 바로 만들기 시작한다")
-			await _until(func() -> bool: return not dex.view_busy, 10.0)
-			_check(dex.view_open() and dex.view_saved and dex.view_save.disabled, "'저장'을 누르면 엽서 한 장이 남고 사진은 그대로 떠 있다")
+			await _until(func() -> bool: return not dex.view_busy, 60.0)   # 막 켠 시뮬레이터의 사진첩은 처음 쓸 때 오래 걸린다
+			_check(dex.view_open() and dex.view_saved and dex.view_save.disabled, "'저장'을 누르면 엽서 한 장이 남고 사진은 그대로 떠 있다 (%.1f초, %s %s)" % [(Time.get_ticks_msec() - asked) / 1000.0, "아직 만드는 중" if dex.view_busy else dex.view_failed, Share.answer])
 			dex.show_view(slot)   # 저장할 자리가 없으면 못 했다고 잠깐 적는다. 바로 다시 누를 수 있다
 			var stuck: String = Share.dir.path_join(Share.png_name(dex._postcard_name())) + SafeFile.TMP
 			DirAccess.make_dir_recursive_absolute(stuck)

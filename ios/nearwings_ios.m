@@ -22,7 +22,7 @@ static GDExtensionInterfaceStringNewWithUtf8Chars text_new;
 static GDExtensionInterfaceStringNameNewWithLatin1Chars name_new;
 static GDExtensionPtrDestructor text_free;
 
-static NSString *saved = @"";   // 마지막으로 부른 저장이 어떻게 되었는지: ""(아직), "ok", "denied"(허락하지 않았다), "failed"
+static NSString *saved = @"";   // 마지막으로 부른 저장이 어떻게 되었는지: ""(아직), "ok", "denied"(허락하지 않았다), "failed 오류이름 번호"
 
 // ---- 하는 일 (모두 메인 스레드에서 불린다) ----
 
@@ -41,7 +41,7 @@ static void save(NSString *path) {
 		[PHPhotoLibrary.sharedPhotoLibrary performChanges:^{
 			[[PHAssetCreationRequest creationRequestForAsset] addResourceWithType:PHAssetResourceTypePhoto fileURL:[NSURL fileURLWithPath:path] options:nil];
 		} completionHandler:^(BOOL ok, NSError *error) {
-			end_saving(ok ? @"ok" : @"failed");
+			end_saving(ok ? @"ok" : [NSString stringWithFormat:@"failed %@ %ld", error.domain, (long)error.code]);
 		}];
 	}];
 }

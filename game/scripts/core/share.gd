@@ -11,6 +11,7 @@ const IOS := "NearWingsIos"   # 아이폰에서 사진첩과 공유 창을 맡�
 
 static var dir := "user://share"   # 보내는 그림을 두는 곳. 늘 마지막 한 장만 있다 (자체 시험은 여러 개가 같이 돌아 저마다 다른 곳을 쓴다)
 static var denied := false           # 방금 저장하지 못한 것이 허락하지 않아서다 (아이폰)
+static var answer := ""              # iOS가 마지막에 준 답 그대로 ("ok", "denied", "failed 오류이름 번호"). 자체 시험이 까닭을 적을 때 쓴다
 
 
 static func _android() -> bool:
@@ -66,12 +67,12 @@ static func save(png: PackedByteArray, file_name: String) -> String:
 static func _save_ios(path: String) -> String:
 	if path == "" or not ClassDB.class_call_static(IOS, "save", ProjectSettings.globalize_path(path)):
 		return ""
-	var how := ""
-	while how == "":
+	answer = ""
+	while answer == "":
 		await (Engine.get_main_loop() as SceneTree).process_frame
-		how = ClassDB.class_call_static(IOS, "saved")
-	denied = how == "denied"
-	return path if how == "ok" else ""
+		answer = ClassDB.class_call_static(IOS, "saved")
+	denied = answer == "denied"
+	return path if answer == "ok" else ""
 
 
 ## 공유 창을 연다. 안드로이드에서 받는 앱에는 이 그림 파일 하나만 읽게 해 준다(Godot 안드로이드 라이브러리에 든 FileProvider).

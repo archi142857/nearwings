@@ -23,6 +23,7 @@ from pathlib import Path
 
 APP = "com.nearwings.app"
 EXE = "nearwings"   # 앱 묶음 안 실행 파일의 이름
+ICON = Path(__file__).resolve().parent.parent / "game/icon.png"
 SLOW = 2 if platform.machine() == "x86_64" else 1   # GitHub의 인텔 맥은 느리다. 기다리는 한도를 이만큼 늘린다
 SAVE = "--save=user://look.json"
 FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea"
@@ -110,6 +111,10 @@ class Phone:
                     raise
                 time.sleep(15)
         simctl("privacy", self.udid, "grant", "photos-add", APP, check=False)   # 자체 시험이 저장을 누를 때 허락을 묻는 창에서 멈추지 않게
+        try:   # 사진첩은 처음 쓸 때 만들어진다. 느린 맥에서는 한참 걸려서, 자체 시험이 저장해 보기 전에 그림 한 장을 넣어 깨워 둔다
+            simctl("addmedia", self.udid, str(ICON), wait=180, check=False)
+        except subprocess.TimeoutExpired:
+            pass
         self.home = Path(simctl("get_app_container", self.udid, APP, "data").strip())   # 앱이 파일을 적는 폴더 (user://가 이 안에 있다)
 
     def start(self, args: list[str], log: str) -> None:
