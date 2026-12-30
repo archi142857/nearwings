@@ -47,7 +47,7 @@ func run(main_node: Node) -> void:
 		_check(int(PixelArt.text(key, "새 Bird", Color.BLACK)["w"]) > 0, "글꼴 %s로 글이 그려진다" % key)
 
 	# 1. 공원이 보이면 여기가 어디이고 언제인지 이름표가 뜬다. 뷰파인더와 셔터는 없고, 맨 아래에 가방 윗단이 보인다
-	_check(main.here_label.busy and main.here_label.told == [main.month, TimeOfDay.phase(main.sky_hour)], "공원이 보이면 이름표가 뜬다")
+	_check(main.here_label.busy and main.here_label.told == [main.place, main.month, TimeOfDay.phase(main.sky_hour)], "공원이 보이면 이름표가 뜬다")
 	var name_tag := Rect2(main.here_label.tag.pic.position, main.here_label.tag.pic.size)
 	_check(Rect2(0.0, UiStyle.insets().y, vs.x, vs.y).encloses(name_tag), "공원 이름표가 화면 안에 있다 %s" % str(name_tag))
 	_check(not cu.finder.visible and not cu.shutter.visible, "기본 화면에는 뷰파인더와 셔터가 없다")
@@ -129,8 +129,9 @@ func run(main_node: Node) -> void:
 	_heard("가방 열기", ["sfx_bag_drag", "sfx_bag_open", "sfx_tool_settle"], ["sfx_bag_close"])
 	if bool(App.settings["sound"]):   # 공원 음악과 환경음이 돌고, 가방을 열면 World 버스가 먹먹해진다
 		_check(main.sound.music.park.playing, "소리: 공원 음악이 돈다")
-		_check(main.sound.ambience.loops["amb_urban_river_park_bed"].playing, "소리: 환경음이 돈다")
-		_check(not main.sound.ambience.loops["amb_urban_river_park_night"].playing, "소리: 낮에는 풀벌레를 돌리지 않는다")
+		_check(_bed().playing, "소리: 환경음이 돈다")
+		if main.place == Places.HOME:
+			_check(not main.sound.ambience.loops["amb_urban_river_park_night"].playing, "소리: 낮에는 풀벌레를 돌리지 않는다")
 		_check(_world_hz() < 1500.0, "소리: 가방을 열면 공원 소리가 먹먹하다 (%.0f Hz)" % _world_hz())
 	else:
 		_check(main.sound.music.park == null and main.sound.ambience.loops.is_empty(), "소리를 끄면 음악과 환경음을 만들지도 않는다")
@@ -333,12 +334,18 @@ func run(main_node: Node) -> void:
 	_press(behind, true)
 	await _frames(2)
 	flier._process(0.15)
-	_press(behind, false)
+	_lift(behind)
 	await _frames(2)
 	var flown: Vector2 = main.to_screen(flier.seen_rect().get_center())
 	_check(cu.finder.get_rect().get_center().distance_to(flown) < 3.0, "날아가는 새를 누르면 뗀 뒤에도 뷰파인더가 그 새에 있다: %s, 새 %s" % [str(cu.finder.get_rect().get_center().round()), str(flown.round())])
 	flier.queue_free()
 	cu.move_finder_to(fc)
+	for id: String in ["corvus_macrorhynchos", "garrulus_glandarius", "parus_cinereus"]:
+		var comer: Bird = main.spawner._make(main.db.by_id[id])
+		comer.set_process(false)
+		comer._fly(Bird.State.ARRIVING, sky.position, sky.position, sky.position + Vector2(40.0, 0.0))
+		_check(absf(comer.dur - comer.wing_at - Bird.WING_IN_SEC / comer.flap_speed()) < 0.001, "%s: 가까이서 날아와도 날개 소리가 앉는 순간에 끝난다" % comer.sp["ko"])
+		comer.queue_free()
 
 	# 9. 빈 곳을 누른 채 끌면 뷰파인더가 손가락이 움직인 만큼만 움직인다(손가락이 새를 가리지 않는다). 위로 끌어도 가방이 열리지 않는다
 	for up: bool in [false, true]:
@@ -399,7 +406,9 @@ func run(main_node: Node) -> void:
 	await _frames(2)
 	_finger(1, spot, true)
 	await _frames(2)
+	main.second_ms = Time.get_ticks_msec()
 	_finger(1, spot, false)
+	Input.flush_buffered_events()
 	await _frames(2)
 	_check(absf(cu.finder.get_rect().get_center().x - spot.x) < vs.x * 0.12, "두 손가락: 셔터를 누른 채 다른 손가락으로 짧게 누르면 그 자리로 온다")
 	_finger(0, knob.get_center(), false)
@@ -477,7 +486,7 @@ func run(main_node: Node) -> void:
 	var moving: bool = not bag.is_open()
 	_press(tool_spot, true)
 	await _frames(1)
-	_press(tool_spot, false)
+	_lift(tool_spot)
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
 	_check(main.tool == "binoculars", "가방이 움직이는 동안(%s) 누른 도구를 꺼낸다" % str(moving))
 	await _click(cu.swap_btn.get_rect().get_center())
@@ -557,12 +566,13 @@ func run(main_node: Node) -> void:
 		_check(int(main.collection.entry(bird.sp["id"]).get("seen", 0)) == 1, "쌍안경: 계속 겨누고 있어도 한 번만 센다")
 		_heard("쌍안경으로 알아보기", ["jingle_page" if photographed else "sfx_binoculars_id", "sfx_stamp"])
 		if is_instance_valid(bird):   # 아는 새를 다시 알아보면, 지금 이 새가 많이 보이는 까닭이 작은 줄에 있다
-			var months: Array = bird.sp["months"]
-			bird.sp["months"] = range(1, 13).map(func(m: int) -> int: return 5 if m == main.month else 1)   # 이달에 특히 자주 보이는 새로 친다
+			var at: Dictionary = bird.sp["months_at"]
+			var months: Array = at[main.place]
+			at[main.place] = range(1, 13).map(func(m: int) -> int: return 5 if m == main.month else 1)   # 이달에 특히 자주 보이는 새로 친다
 			bird.remove_meta("seen")
 			main._identify(bird)
 			_check(main.bino_line == Texts.fmt("here_common", Texts.month_name(main.month)), "쌍안경: 다시 본 %s의 작은 줄 '%s'" % [bird.sp["ko"], main.bino_line])
-			bird.sp["months"] = months
+			at[main.place] = months
 		var watched: Array = bird.act_options()
 		if not watched.is_empty():   # 알아본 새가 행동하는 것을 지켜보면 도감의 그 칸에 이름이 적힌다
 			var act_id: String = watched[0]["id"]
@@ -635,6 +645,7 @@ func run(main_node: Node) -> void:
 	await _click(dex.band_back.get_center())
 	_check(not dex.is_open() and bag.is_open(), "'‹ 가방'을 누르면 도감을 덮는다")
 	await _here(vs)
+	await _go(vs)
 	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
 	if main.ads is FakeAds:
@@ -644,6 +655,8 @@ func run(main_node: Node) -> void:
 	if App.args.has("rotate"):
 		var before_set: String = main.scene_set
 		var size: Vector2i = main.get_tree().root.size
+		if not main.spawner.active_birds().any(func(b: Bird) -> bool: return b.state == Bird.State.PERCHED):
+			_keep_still(_seat("pica_serica"))
 		main.get_tree().root.size = Vector2i(size.y, size.x)   # 기기를 돌린 것처럼 창 크기만 바꾼다
 		await _frames(20)
 		var want2 := Layout.choose_set(Vector2(size.y, size.x), main.set_sizes)
@@ -695,7 +708,7 @@ func run(main_node: Node) -> void:
 	# 15-1. 밤에 앱으로 돌아오면, 밤에는 안 오는 새가 앉아 있지 않다
 	var day_bird: Bird = null
 	for sp in main.db.list:
-		if day_bird == null and int(sp["active"]["night"]) == 0 and int(sp["months"][main.month - 1]) > 0:
+		if day_bird == null and int(sp["active"]["night"]) == 0 and Here.many(sp, main.month, main.place) > 0:
 			main.spawner.waiting = sp
 			day_bird = main.spawner._spawn(main.view_rect(), true)
 	_check(day_bird != null, "낮에 오는 새를 앉힌다")
@@ -714,7 +727,7 @@ func run(main_node: Node) -> void:
 		main._put_away()
 	await _until(func() -> bool: return bag.is_closed() and main.here_label.done() and not main.notice.busy, 12.0)
 	_check(bag.is_closed() and not dex.is_open(), "공원만 보이게 도감과 가방을 덮는다")
-	_check(main.here_label.told == [main.month, "night"], "밤이 되면 공원 이름표가 다시 뜬다 %s" % str(main.here_label.told))
+	_check(main.here_label.told == [main.place, main.month, "night"], "밤이 되면 공원 이름표가 다시 뜬다 %s" % str(main.here_label.told))
 	for was in range(1, 13):   # 달이 바뀐 뒤 처음 공원을 보면 달라진 새를 한 번 알린다
 		if not Here.change(main.db.list, was, main.month).is_empty():
 			main.collection.month = was
@@ -736,8 +749,7 @@ func run(main_node: Node) -> void:
 	App.rest_left -= main.CALM_AFTER
 	await _wait(main.STILL_AFTER + 0.2)
 	_check(Engine.max_fps == main.CALM_FPS, "조용하면 덜 그린다 (초당 %d장까지)" % Engine.max_fps)
-	main.spawner.waiting = main.db.by_id["pica_serica"]
-	var sitter: Bird = main.spawner._spawn(main.view_rect(), true)
+	var sitter := _seat("pica_serica")
 	_keep_still(sitter)
 	sitter.keep_doing("preen")
 	await _wait(main.STILL_AFTER + 0.2)
@@ -847,7 +859,7 @@ func _settings() -> void:
 	_heard("효과음 크기 바꾸기", ["sfx_tool_press"])
 	if sound_on:
 		_check(not main.sound.music.park.playing, "설정: 음악을 0으로 하면 멈춘다")
-		_check(main.sound.ambience.loops["amb_urban_river_park_bed"].playing, "설정: 환경음은 그대로 돈다")
+		_check(_bed().playing, "설정: 환경음은 그대로 돈다")
 	await _click(at.call("sfx", ui.bar_x - 4.0))
 	App.buzzed.clear()
 	await _click(on_row.call("haptics"))
@@ -935,7 +947,7 @@ func _settings() -> void:
 		OS.set_environment(main.sound.OTHERS, "1")   # 다른 앱의 음악을 켠 채 돌아왔다
 		main.propagate_notification(NOTIFICATION_APPLICATION_RESUMED)
 		await _wait(0.7)
-		_check(not main.sound.music.park.playing and main.sound.ambience.loops["amb_urban_river_park_bed"].playing, "소리: 듣던 음악이 있으면 우리 음악만 쉰다")
+		_check(not main.sound.music.park.playing and _bed().playing, "소리: 듣던 음악이 있으면 우리 음악만 쉰다")
 		main.sound.wake_music()
 		await _wait(0.2)
 		_check(main.sound.music.park.playing, "소리: 설정에서 음악 막대를 누르면 다시 튼다")
@@ -979,7 +991,7 @@ func _dex_scroll() -> void:
 		await _drag(card, Vector2(0.0, by + slip), 12)
 		_check(list.scroll_vertical <= (by + slip) / 6.0, "도감: 반대로 끌면 돌아온다 (%d)" % list.scroll_vertical)
 		list.scroll_vertical = 0
-		await _swipe(card, Vector2(0.0, -room * 0.2), 0.1)
+		await _swipe(card, Vector2(0.0, -room * 0.2), 0.1, list)
 		var let_go := list.scroll_vertical
 		await _wait(0.15)
 		_check(list.scroll_vertical > let_go and not dex.page_open(), "도감: 휙 밀고 놓으면 더 미끄러진다 (%d → %d)" % [let_go, list.scroll_vertical])
@@ -1006,7 +1018,8 @@ func _dex_scroll() -> void:
 ## 펼친 도감 쪽에서 그 이름의 자리(page의 back, board)의 화면 가운데.
 func _on_page(part: String) -> Vector2:
 	var dex: CanvasLayer = main.dex_ui
-	return dex.page_pic.global_position + Rect2(dex.page[part]).get_center() * dex.u
+	var pic: TextureRect = dex.page_band if part == "back" else dex.page_pic   # 위 띠는 새 도장이 보이게 쪽이 내려가도 그 자리에 있다
+	return pic.global_position + Rect2(dex.page[part]).get_center() * dex.u
 
 
 ## 쪽의 누를 수 있는 것은 누르고 있는 동안 내려앉고, 끌기 시작하거나 떼면 도로 올라온다. 위 띠는 쪽을 내려도 그 자리에 있다.
@@ -1225,7 +1238,7 @@ func _here(vs: Vector2) -> void:
 	_check(list.visible and Rect2(0.0, UiStyle.insets().y, vs.x, bag.top_px()).encloses(paper) and paper.end.y <= bag.top_px() and not paper.intersects(main.settings_ui.gear_tag()),
 			"목록이 가방 위에, 톱니를 피해 있다 %s" % str(paper))
 	var now := TimeOfDay.phase(main.sky_hour)
-	var here := func(p: String) -> Array: return Here.birds(main.db.list, main.month, p).map(func(b: Dictionary) -> String: return b["sp"]["id"])
+	var here := func(p: String) -> Array: return Here.birds(main.db.list, main.month, p, main.place).map(func(b: Dictionary) -> String: return b["sp"]["id"])
 	var ids := func() -> Array: return list.sheet["list"].map(func(sp: Dictionary) -> String: return sp["id"])
 	_check(list.shown() == now and ids.call() == here.call(now), "가방을 열면 지금 올 수 있는 새들이 있다")
 	_check("here" in main.collection.tips, "목록을 봤으면 목록이 생겼다는 안내는 하지 않는다")
@@ -1243,13 +1256,68 @@ func _here(vs: Vector2) -> void:
 	var other := "day" if now == "night" else "night"
 	await _click(list.spot_center(["phase", other]))
 	_check(list.shown() == other and ids.call() == here.call(other) and bag.is_open() and TimeOfDay.phase(main.sky_hour) == now, "시간대 단추를 누르면 목록만 그때로 바뀐다")
+	for p: String in Places.open().filter(func(id: String) -> bool: return id != main.place):
+		await _click(list.spot_center(["place", p]))
+		_check(list.shown_place() == p and list.shown() == other and bag.is_open() and main.place != p, "장소 단추를 누르면 목록만 그곳으로 바뀐다")
 	await _click(list.position + Vector2(3, 3) * list.u)
 	_check(bag.is_open() and not dex.is_open(), "목록의 빈 자리를 눌러도 그대로다")
 	await _drag(list.spot_center(["bird", 0]), Vector2(0.0, vs.y * 0.35))
 	await _until(func() -> bool: return bag.is_closed(), 3.0)
 	_check(bag.is_closed() and not dex.is_open(), "목록 위에서 아래로 밀어도 가방이 닫힌다")
 	await _open_bag(vs)
-	_check(list.shown() == now and ids.call() == here.call(now), "가방을 다시 열면 지금 시간대다")
+	_check(list.shown() == now and list.shown_place() == main.place and ids.call() == here.call(now), "가방을 다시 열면 지금 있는 곳의 지금 시간대다")
+	main.sound.played.clear()
+
+
+## 갈 수 있는 장소를 모두 다녀온다: 목록의 장소 단추를 누르면 그곳의 목록을 보고, 한 번 더 누르면 가방이 닫히며 고개를 들면 그 장소다. 있던 새는 두고 간다.
+## 열린 가방에서 시작해 처음 장소에서 그대로 끝난다.
+func _go(vs: Vector2) -> void:
+	var from: String = main.place
+	var list: HereList = main.bag.here
+	for to: String in Places.open().filter(func(p: String) -> bool: return p != from) + ([from] if Places.open().size() > 1 else []):
+		var what: String = Texts.pick(Texts.PLACES[to])
+		if main.spawner.active_birds().is_empty():
+			_seat("pica_serica")
+		var had: Array = main.spawner.active_birds()
+		var due: Dictionary = main.db.list[0].duplicate()   # 오기로 한 새. 가기 전에 앉아 버리지 않게 한다
+		main.spawner.waiting = due
+		main.spawner.waited = 0.0
+		main.spawner.retry = 60.0
+		var far: String = {"urban_river_park": "amb_shot_steps", "mountain_forest": "amb_shot_hiker"}[main.place]   # 5초쯤 나는 먼 소리를 틀어 놓고 간다
+		if bool(App.settings["sound"]) and list.has_room():
+			main.sound.ambience.last_shot = far
+			main.sound.play(far)
+		if list.has_room():
+			var was: String = main.place
+			await _click(list.spot_center(["place", to]))
+			await _click(list.spot_center(["place", to]))
+			_check(main.place == was and main.bag.is_open() or Time.get_ticks_msec() - list.picked_at > HereList.GO_WAIT, "%s: 장소 단추를 잇따라 두 번 눌러도 목록부터 본다" % what)
+			await _wait(HereList.GO_WAIT / 1000.0)
+			_check(main.place != was or main.background._ahead == Places.dir(to), "%s: 목록을 보는 동안 그곳의 그림을 미리 읽는다" % what)
+			if main.place == was:   # 아주 느린 기기에서는 두 번째에 벌써 간다
+				await _click(list.spot_center(["place", to]))
+		else:   # 목록을 둘 자리가 없는 창
+			main.go_to(to)
+		_check(main.place == to and main.background.habitat_dir == Places.dir(to) and main.spawner.perches == main.set_perches[main.scene_set], "%s(으)로 간다" % what)
+		# 새 장소의 첫 새가 마침 바로 올 수도 있어서(평균 9초에 한 마리), 새가 없는지가 아니라 두고 온 새가 따라왔는지를 본다
+		_check(had.all(func(b: Variant) -> bool: return not is_instance_valid(b) or b.is_queued_for_deletion()) and not is_same(main.spawner.waiting, due) and main.spawner.first_in < 0.0, "%s: 있던 새와 오기로 한 새는 두고 간다" % what)
+		await _until(func() -> bool: return main.bag.is_closed(), 3.0)
+		_check(main.background._ahead == "" and main.background._read.is_empty() and main.background._reading.is_empty(), "%s: 미리 읽은 그림을 놓는다" % what)
+		await _until(func() -> bool: return main.here_label.busy, 2.0)
+		_check(main.bag.is_closed() and main.here_label.busy and main.here_label.told[0] == to, "%s: 가방이 닫히고 그곳의 이름표가 뜬다" % what)
+		if bool(App.settings["sound"]):
+			_check(int(main.sound.played.get("sfx_walk_" + to, 0)) == 1, "%s: 걸어가는 소리가 한 번 난다" % what)
+			await _wait(main.sound.ambience.MOVE_SEC + 0.2)
+			_check(main.sound.ambience.loops.keys().all(func(id: String) -> bool: return id.begins_with("amb_%s_" % to) or not main.sound.ambience.loops[id].playing), "%s: 다른 장소의 환경음은 멈춘다" % what)
+			_check(not main.sound.players.has(far) or not main.sound.players[far].playing, "%s: 앞 장소의 먼 소리도 멈춘다" % what)
+		main.propagate_notification(NOTIFICATION_APPLICATION_PAUSED)
+		var reread := Collection.new()
+		reread.load_file(main.collection.path)
+		main.propagate_notification(NOTIFICATION_APPLICATION_RESUMED)
+		_check(reread.place == to, "%s: 다시 켜면 그곳에서 시작한다" % what)
+		await _open_bag(vs)
+		_check(main.bag.here.sheet.is_empty() or main.bag.here.sheet["list"] == Here.birds(main.db.list, main.month, TimeOfDay.phase(main.sky_hour), to).map(func(b: Dictionary) -> Dictionary: return b["sp"]),
+				"%s: 목록에는 그곳에 오는 새들이 있다" % what)
 	main.sound.played.clear()
 
 
@@ -1431,6 +1499,17 @@ func _perched_bird(centred := false) -> Bird:
 	return null
 
 
+## 이 종을 화면 안에 앉힌다. 빈 자리를 마흔 번 안에 못 고를 때가 있어서 몇 번 해 본다.
+func _seat(id: String) -> Bird:
+	for i in 10:
+		main.spawner.waiting = main.db.by_id[id]
+		var b: Bird = main.spawner._spawn(main.view_rect(), true)
+		if b != null:
+			return b
+	_check(false, "%s이(가) 앉을 자리가 있다" % id)
+	return null
+
+
 ## 새를 가만히 앉혀 둔다: 하던 것을 그치고, 시험하는 동안 다른 행동을 하거나 폴짝 뛰거나 돌아서지 않는다 (물에 뜬 새는 천천히 떠다닌다).
 ## 그냥 두면 겨눈 뒤 초점이 맞는 사이에 자리를 옮겨 괄호 가운데를 벗어날 수 있다.
 func _keep_still(b: Bird) -> void:
@@ -1439,6 +1518,11 @@ func _keep_still(b: Bird) -> void:
 	b.mind.rest = 60.0
 	b._stop()
 	b.idle_left = 60.0
+
+
+## 지금 장소에서 늘 도는 환경음.
+func _bed() -> AudioStreamPlayer:
+	return main.sound.ambience.loops["amb_%s_bed" % main.place]
 
 
 ## 새를 모두 내보내고 새로 오지 않게 한다(false). 빈 곳을 누르는 시험에서 마침 그 자리에 온 새를 누르지 않게. true면 다시 온다.
@@ -1583,21 +1667,29 @@ func _move(pos: Vector2, rel: Vector2) -> void:
 func _click(pos: Vector2) -> void:
 	_press(pos, true)
 	await _frames(2)
-	_press(pos, false)
+	_lift(pos)
 	await _frames(3)
 
 
-## 휙 밀기: 화면이 느려도 손가락은 같은 빠르기로 움직인다 (sec초 동안 by만큼).
-func _swipe(from: Vector2, by: Vector2, sec := 0.12) -> void:
+## 짧게 누른 손가락을 뗀다. 맥의 시뮬레이터에서는 장면 하나가 0.5초 넘게 끊기기도 해서, 앱이 재는 시계를 손가락에 맞추고 바로 건넨다.
+func _lift(pos: Vector2) -> void:
+	main.touch_ms = Time.get_ticks_msec()
+	_press(pos, false)
+	Input.flush_buffered_events()
+
+
+## 휙 밀기: sec초 동안 by만큼. 장면이 끊겨도 같은 빠르기가 되게 재는 쪽(who)의 시계를 손가락에 맞춘다.
+func _swipe(from: Vector2, by: Vector2, sec := 0.12, who: Node = main) -> void:
 	_press(from, true)
-	var began := Time.get_ticks_msec()
-	var done := 0.0
-	while done < 1.0:
+	Input.flush_buffered_events()
+	var steps := 7
+	for i in range(1, steps + 1):
 		await _frames(1)
-		var u := minf(1.0, (Time.get_ticks_msec() - began) / 1000.0 / sec)
-		_move(from + by * u, by * (u - done))
-		done = u
+		who.touch_ms = Time.get_ticks_msec() - roundi(sec * 1000.0 * i / steps)
+		_move(from + by * i / steps, by / steps)
+		Input.flush_buffered_events()
 	_press(from + by, false)
+	Input.flush_buffered_events()
 	await _frames(3)
 
 

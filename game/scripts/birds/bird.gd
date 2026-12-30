@@ -15,9 +15,9 @@ signal acted(id: String)       # 행동을 시작했다
 enum State { ARRIVING, PERCHED, LEAVING, PASSING }
 
 const SPEED := {"undulating": 58.0, "direct": 72.0, "slow": 40.0}  # 배경 칸/초
-const FLAP_HZ := {"undulating": 9.0, "direct": 6.0, "slow": 2.2}
+const FLAP_HZ := {"undulating": 9.0, "direct": 6.0, "slow": 2.2}   # 1초에 날개를 치는 횟수. 잰 값이 따로 있는 새는 species.json의 flap_hz
 const WING := {State.ARRIVING: "in", State.LEAVING: "out", State.PASSING: "pass"}
-const WING_IN_SEC := 1.0        # 날아드는 소리는 1초이고 끝이 앉는 순간이다
+const WING_IN_SEC := 1.0        # 날아드는 소리는 1초이고 끝이 앉는 순간이다 (날갯짓이 다른 새는 그만큼 길거나 짧다: flap_speed)
 const WING_PASS_MID := 1.1      # 지나가는 소리는 2.2초이고 가운데가 가장 크다. 화면 가운데를 지날 때에 맞춘다
 const GO_SEC := 0.55            # 떠나기 전 몸을 낮추는 시간
 const FLUSH_SPEED := 1.45       # 놀라서 날아갈 때 빠르기
@@ -90,6 +90,16 @@ func setup(species: Dictionary, mat: ShaderMaterial) -> void:
 
 func speed() -> float:
 	return float(sp.get("speed", SPEED.get(sp["flight"], 60.0)))
+
+
+## 1초에 날개를 치는 횟수.
+func flap_hz() -> float:
+	return float(sp.get("flap_hz", FLAP_HZ[sp["flight"]]))
+
+
+## 같은 비행 유형의 날갯짓 소리보다 몇 배 빠르게 치는지. 소리도 이 빠르기로 튼다.
+func flap_speed() -> float:
+	return flap_hz() / FLAP_HZ[sp["flight"]]
 
 
 ## 횃대 on의 at_feet에 앉은 새의 자리 (월드 칸). 앉아 있는 동안 발을 둔 채 돌아서기도 하니 왼쪽을 볼 때와 오른쪽을 볼 때를
@@ -254,9 +264,11 @@ func _fly(s: State, a: Vector2, c: Vector2, b: Vector2) -> void:
 	dur = maxf(1.0, _arc_length() / speed())
 	match s:
 		State.ARRIVING:
-			wing_at = dur - WING_IN_SEC
+			var sec := WING_IN_SEC / flap_speed()
+			dur = maxf(dur, sec)   # 가까이서 날아와도 소리가 앉은 뒤까지 이어지지 않는다
+			wing_at = dur - sec
 		State.PASSING:
-			wing_at = maxf(0.0, dur * 0.5 - WING_PASS_MID)
+			wing_at = maxf(0.0, dur * 0.5 - WING_PASS_MID / flap_speed())
 		_:
 			wing_at = -1.0 if fled else 0.0   # 놀라서 날 때는 따로 소리가 난다
 	feet = a
@@ -570,7 +582,7 @@ func _flying(delta: float) -> bool:
 	if absf(dx) > 0.01:
 		facing_left = dx < 0.0
 	feet = pos
-	flap += delta * float(FLAP_HZ.get(sp["flight"], 6.0))
+	flap += delta * flap_hz()
 	if x < 1.0:
 		return true
 	if state == State.ARRIVING:

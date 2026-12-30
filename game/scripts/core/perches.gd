@@ -2,7 +2,7 @@ class_name Perches
 extends RefCounted
 ## 배경 한 벌의 횃대(새가 앉는 자리). 형식은 assets/habitats/<서식지>/<벌>/perches.json 참고.
 
-const KINDS := ["branch", "lamp", "bench", "reed", "wire", "roof", "water", "shallow", "ground", "grass", "trunk", "post"]
+const KINDS := ["branch", "lamp", "bench", "reed", "wire", "roof", "water", "shallow", "ground", "grass", "trunk", "post", "bush", "rock", "log"]
 
 var items: Array[Dictionary] = []
 

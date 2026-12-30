@@ -461,12 +461,13 @@ static func on_trunk(sp: Dictionary) -> bool:
 	return sp["perches"] == ["trunk"]
 
 
-## 그림판에서 새가 앉은 줄의 자리: 발밑의 가로줄, 줄기에 매달린 새는 발가락이 닿는 세로줄. 그림보다 앞뒤로 14칸씩 길다. cx: 그림 가운데
-static func board_line(sp: Dictionary, stand: Vector2i, cx: int) -> Rect2i:
+## 그림판에서 새가 앉은 줄의 자리: 발밑의 가로줄, 줄기에 매달린 새는 발가락이 닿는 세로줄. 그림보다 앞뒤로 14칸씩 길되 판의 테두리에서 8칸은 떨어진다.
+static func board_line(sp: Dictionary, stand: Vector2i, board: Rect2i) -> Rect2i:
 	var size := Vector2i(sp["tex"]["stand"].get_size()) * stand.x
+	var cx := board.get_center().x
 	if on_trunk(sp):
 		return Rect2i(cx - size.x / 2 - 1, stand.y + SpeciesDB.below_feet(sp) * stand.x - size.y - 14, 1, size.y + 28)
-	var half := size.x / 2 + 14
+	var half := mini(size.x / 2 + 14, board.size.x / 2 - 8)
 	return Rect2i(cx - half, stand.y, half * 2, 1)
 
 
@@ -510,7 +511,7 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	var k := stand.x
 	var line_y := stand.y
 	var cx := W / 2
-	img.fill_rect(board_line(sp, stand, cx), COL["crease"])
+	img.fill_rect(board_line(sp, stand, board), COL["crease"])
 	put_bird(img, tex, Vector2i(cx - bw * k / 2, line_y - above * k), k)
 	if tap:
 		_plate_tag(img, Vector2i(board.end.x - 5, board.position.y + 5))

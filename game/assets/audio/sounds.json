@@ -1,5 +1,5 @@
 {
- "version": "2026-12-24 (0.2.0: camera, bird, season, bingo)",
+ "version": "2026-12-28 (0.2.0: camera, bird, season, bingo, 산과 숲)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -80,6 +80,9 @@
   "grass": "ground",
   "water": "water",
   "shallow": "water",
+  "bush": "reed",
+  "rock": "hard",
+  "log": "wood",
   "trunk": "wood",
   "post": "wood"
  },
@@ -244,6 +247,9 @@
    ],
    "sec": [
     48.0
+   ],
+   "places": [
+    "urban_river_park"
    ]
   },
   {
@@ -282,6 +288,9 @@
     -1,
     -4,
     -8
+   ],
+   "places": [
+    "urban_river_park"
    ]
   },
   {
@@ -320,6 +329,9 @@
     -4,
     null,
     null
+   ],
+   "places": [
+    "urban_river_park"
    ]
   },
   {
@@ -340,6 +352,9 @@
    "sec": [
     2.067,
     3.711
+   ],
+   "places": [
+    "urban_river_park"
    ]
   },
   {
@@ -361,6 +376,9 @@
    "sec": [
     4.941,
     4.88
+   ],
+   "places": [
+    "urban_river_park"
    ]
   },
   {
@@ -381,6 +399,9 @@
    "sec": [
     5.99,
     5.986
+   ],
+   "places": [
+    "urban_river_park"
    ]
   },
   {
@@ -417,6 +438,9 @@
     0,
     null,
     null
+   ],
+   "places": [
+    "urban_river_park"
    ]
   },
   {
@@ -437,6 +461,9 @@
    "sec": [
     4.194,
     4.865
+   ],
+   "places": [
+    "urban_river_park"
    ]
   },
   {
@@ -1309,7 +1336,7 @@
     0.181,
     0.124
    ],
-   "when": "갈대에 앉음",
+   "when": "갈대, 덤불에 앉음",
    "sync": "앉는 순간",
    "source": [
     "합성 (직접 만듦)"
@@ -1337,7 +1364,7 @@
     0.004,
     0.004
    ],
-   "when": "가로등, 벤치, 지붕, 전깃줄에 앉음",
+   "when": "가로등, 벤치, 지붕, 전깃줄, 바위에 앉음",
    "sync": "앉는 순간",
    "source": [
     "합성 (직접 만듦)"
@@ -1633,7 +1660,7 @@
     0.004,
     0.004
    ],
-   "when": "나무줄기, 말뚝에 앉음",
+   "when": "나무줄기, 말뚝, 통나무에 앉음",
    "sync": "앉는 순간",
    "source": [
     "합성 (직접 만듦)"
@@ -2035,6 +2062,294 @@
    "added": "0.2.0"
   },
   {
+   "id": "sfx_land_leaves",
+   "files": [
+    "sfx/sfx_land_leaves_01.wav",
+    "sfx/sfx_land_leaves_02.wav",
+    "sfx/sfx_land_leaves_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 1.0,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.014,
+    0.02,
+    0.021
+   ],
+   "when": "산과 숲의 땅(낙엽)에 앉음",
+   "sync": "앉는 순간",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.16,
+    0.176,
+    0.176
+   ],
+   "added": "산과 숲"
+  },
+  {
+   "id": "sfx_walk_mountain_forest",
+   "files": [
+    "sfx/sfx_walk_mountain_forest_01.wav",
+    "sfx/sfx_walk_mountain_forest_02.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 0.5,
+   "hit_sec": [
+    0.262,
+    0.306
+   ],
+   "when": "'산과 숲으로 가기'를 누름",
+   "sync": "누른 순간(0초). 낙엽 길을 세 걸음(0, 0.25, 0.49초) 걷는다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '42 Snow and Gravel Footsteps' Corsica_S (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.732,
+    0.737
+   ],
+   "added": "산과 숲"
+  },
+  {
+   "id": "sfx_walk_urban_river_park",
+   "files": [
+    "sfx/sfx_walk_urban_river_park_01.wav",
+    "sfx/sfx_walk_urban_river_park_02.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 0.5,
+   "hit_sec": [
+    0.26,
+    0.304
+   ],
+   "when": "'하천 공원으로 가기'를 누름",
+   "sync": "누른 순간(0초). 잔자갈 깔린 산책로를 세 걸음(0, 0.25, 0.49초) 걷는다",
+   "source": [
+    "녹음 '42 Snow and Gravel Footsteps' Corsica_S (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.686,
+    0.703
+   ],
+   "added": "산과 숲"
+  },
+  {
+   "id": "act_husk",
+   "files": [
+    "sfx/act_husk_01.wav",
+    "sfx/act_husk_02.wav",
+    "sfx/act_husk_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.025,
+    0.055,
+    0.028
+   ],
+   "when": "열매 껍질 벗기기(곤줄박이)",
+   "sync": "껍질을 뜯어내는 그림마다",
+   "source": [
+    "녹음 '202 More Sound Effects' OwlishMedia (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.13,
+    0.133,
+    0.137
+   ],
+   "added": "산과 숲"
+  },
+  {
+   "id": "act_seed",
+   "files": [
+    "sfx/act_seed_01.wav",
+    "sfx/act_seed_02.wav",
+    "sfx/act_seed_03.wav",
+    "sfx/act_seed_04.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 1.0,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.003,
+    0.003,
+    0.003,
+    0.003
+   ],
+   "when": "씨앗 굴려 까기(노랑턱멧새)",
+   "sync": "고개를 든 그림마다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.062,
+    0.061,
+    0.064,
+    0.062
+   ],
+   "added": "산과 숲"
+  },
+  {
+   "id": "act_bury",
+   "files": [
+    "sfx/act_bury_01.wav",
+    "sfx/act_bury_02.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.3,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.327,
+    0.12
+   ],
+   "when": "도토리 묻기(어치): 낙엽 사이로 밀어 넣기",
+   "sync": "부리를 밀어 넣는 그림이 나올 때 한 바퀴에 한 번. 그 그림이 나오는 0.9초 동안 세 번 민다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.778,
+    0.806
+   ],
+   "added": "산과 숲"
+  },
+  {
+   "id": "act_leaf",
+   "files": [
+    "sfx/act_leaf_01.wav",
+    "sfx/act_leaf_02.wav",
+    "sfx/act_leaf_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.018,
+    0.029,
+    0.008
+   ],
+   "when": "도토리 묻기(어치): 마른 잎 덮기",
+   "sync": "잎을 덮는 그림마다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)"
+   ],
+   "sec": [
+    0.16,
+    0.17,
+    0.18
+   ],
+   "added": "산과 숲"
+  },
+  {
+   "id": "act_rake",
+   "files": [
+    "sfx/act_rake_01.wav",
+    "sfx/act_rake_02.wav",
+    "sfx/act_rake_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.01,
+    0.041,
+    0.071
+   ],
+   "when": "땅 헤치기(꿩)",
+   "sync": "마른 잎이 튀는 그림마다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.284,
+    0.393,
+    0.337
+   ],
+   "added": "산과 숲"
+  },
+  {
+   "id": "act_whirr",
+   "files": [
+    "sfx/act_whirr_01.wav",
+    "sfx/act_whirr_02.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    1.095,
+    1.201
+   ],
+   "when": "홰치기(꿩)",
+   "sync": "날개를 든 그림이 처음 나올 때 한 바퀴에 한 번. 날개를 내려치는 그림의 때(0.09, 0.27초, 0.78초부터 0.105초마다 아홉 번)에 맞췄다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.875,
+    1.873
+   ],
+   "added": "산과 숲"
+  },
+  {
+   "id": "act_pellet",
+   "files": [
+    "sfx/act_pellet_01.wav",
+    "sfx/act_pellet_02.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.974,
+    0.926
+   ],
+   "when": "펠릿 토하기(올빼미)",
+   "sync": "덩어리가 떨어지는 그림이 나올 때 한 번. 0.9초 뒤에 낙엽에 닿는다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.089,
+    1.109
+   ],
+   "added": "산과 숲"
+  },
+  {
    "id": "sfx_star_1",
    "files": [
     "sfx/sfx_star_1.wav"
@@ -2256,6 +2571,9 @@
     null,
     -6,
     0
+   ],
+   "places": [
+    "urban_river_park"
    ]
   },
   {
@@ -2296,6 +2614,9 @@
     null,
     null,
     null
+   ],
+   "places": [
+    "urban_river_park"
    ]
   },
   {
@@ -2332,30 +2653,481 @@
     0,
     0,
     0
+   ],
+   "places": [
+    "urban_river_park"
+   ]
+  },
+  {
+   "id": "amb_mountain_forest_bed",
+   "files": [
+    "ambience/amb_mountain_forest_bed.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -3,
+    "day": 0,
+    "evening": -1,
+    "night": -3
+   },
+   "when": "소나무에 부는 바람과 멀리 작게 들리는 도시. 늘 켠다",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    47.0
+   ],
+   "added": "산과 숲",
+   "places": [
+    "mountain_forest"
+   ]
+  },
+  {
+   "id": "amb_mountain_forest_canopy",
+   "files": [
+    "ambience/amb_mountain_forest_canopy.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -6,
+    "day": 0,
+    "evening": -2,
+    "night": -5
+   },
+   "when": "신갈나무 잎에 부는 바람. 4~11월",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    39.0
+   ],
+   "added": "산과 숲",
+   "month_db": [
+    null,
+    null,
+    null,
+    -8,
+    -2,
+    0,
+    0,
+    0,
+    0,
+    -1,
+    -6,
+    null
+   ],
+   "places": [
+    "mountain_forest"
+   ]
+  },
+  {
+   "id": "amb_mountain_forest_winter",
+   "files": [
+    "ambience/amb_mountain_forest_winter.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -2,
+    "day": 0,
+    "evening": -1,
+    "night": -2
+   },
+   "when": "빈 가지의 낮은 바람과 땅에서 뒤척이는 마른 잎. 11~3월",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    43.0
+   ],
+   "added": "산과 숲",
+   "month_db": [
+    0,
+    -1,
+    -5,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    -5,
+    0
+   ],
+   "places": [
+    "mountain_forest"
+   ]
+  },
+  {
+   "id": "amb_mountain_forest_cicada",
+   "files": [
+    "ambience/amb_urban_river_park_cicada.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -5,
+    "day": 0,
+    "evening": -7,
+    "night": null
+   },
+   "when": "멀리서 우는 참매미. 8~9월 낮. 하천 공원과 같은 파일이다",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "녹음 'HyalessaFuscata KR (참매미)' 金旻秀 (kim.min.su) (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    53.0
+   ],
+   "added": "산과 숲",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0,
+    -3,
+    null,
+    null,
+    null
+   ],
+   "places": [
+    "mountain_forest"
+   ]
+  },
+  {
+   "id": "amb_mountain_forest_night",
+   "files": [
+    "ambience/amb_mountain_forest_night.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -8,
+    "day": null,
+    "evening": -8,
+    "night": 0
+   },
+   "when": "덤불과 돌 밑의 풀벌레. 8~10월 밤",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    41.0
+   ],
+   "added": "산과 숲",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    -2,
+    0,
+    -4,
+    null,
+    null
+   ],
+   "places": [
+    "mountain_forest"
+   ]
+  },
+  {
+   "id": "amb_shot_stairs",
+   "files": [
+    "ambience/amb_shot_stairs_01.ogg",
+    "ambience/amb_shot_stairs_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": false,
+   "when": "옆 등산로의 나무 계단을 누가 오르내림",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 '50 RPG sound effects' Kenney (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    6.384,
+    6.305
+   ],
+   "added": "산과 숲",
+   "places": [
+    "mountain_forest"
+   ]
+  },
+  {
+   "id": "amb_shot_hiker",
+   "files": [
+    "ambience/amb_shot_hiker_01.ogg",
+    "ambience/amb_shot_hiker_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": false,
+   "when": "등산객이 뒤쪽 낙엽 길을 지나감",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '42 Snow and Gravel Footsteps' Corsica_S (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    6.469,
+    6.539
+   ],
+   "added": "산과 숲",
+   "places": [
+    "mountain_forest"
+   ]
+  },
+  {
+   "id": "amb_shot_gust",
+   "files": [
+    "ambience/amb_shot_gust_01.ogg",
+    "ambience/amb_shot_gust_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "가까운 가지의 잎이 한 번 크게 쓸림. 4~11월",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    4.3,
+    5.089
+   ],
+   "added": "산과 숲",
+   "month_db": [
+    null,
+    null,
+    null,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    null
+   ],
+   "places": [
+    "mountain_forest"
+   ]
+  },
+  {
+   "id": "amb_shot_litter",
+   "files": [
+    "ambience/amb_shot_litter_01.ogg",
+    "ambience/amb_shot_litter_02.ogg",
+    "ambience/amb_shot_litter_03.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "마른 잎 몇 장이 바람에 구름. 10~3월",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    3.638,
+    4.079,
+    4.589
+   ],
+   "added": "산과 숲",
+   "month_db": [
+    0,
+    0,
+    0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0,
+    0,
+    0
+   ],
+   "places": [
+    "mountain_forest"
+   ]
+  },
+  {
+   "id": "amb_shot_twig",
+   "files": [
+    "ambience/amb_shot_twig_01.ogg",
+    "ambience/amb_shot_twig_02.ogg",
+    "ambience/amb_shot_twig_03.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "마른 가지가 떨어짐",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.55,
+    1.555,
+    1.466
+   ],
+   "added": "산과 숲",
+   "places": [
+    "mountain_forest"
+   ]
+  },
+  {
+   "id": "amb_shot_cone",
+   "files": [
+    "ambience/amb_shot_cone_01.ogg",
+    "ambience/amb_shot_cone_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "솔방울이 떨어져 비탈을 구름",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.654,
+    1.676
+   ],
+   "added": "산과 숲",
+   "places": [
+    "mountain_forest"
+   ]
+  },
+  {
+   "id": "amb_shot_acorn",
+   "files": [
+    "ambience/amb_shot_acorn_01.ogg",
+    "ambience/amb_shot_acorn_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "도토리가 떨어짐. 9~10월",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.363,
+    1.423
+   ],
+   "added": "산과 숲",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    0,
+    0,
+    null,
+    null
+   ],
+   "places": [
+    "mountain_forest"
    ]
   }
  ],
- "photo": {
-  "print_after_shutter_sec": 0.1,
-  "print_stop_sec": 0.17,
-  "first_star_after_shutter_sec": 0.44,
-  "star_gap_sec": 0.16,
-  "slots_after_last_star_sec": 0.16,
-  "note": "게임의 움직임(ui/print_card.gd)에 맞췄다. 셔터가 0초. 새로 찾은 새의 징글(0.30초)과 별은 같이 울려도 된다: 별 셋(0.44, 0.60, 0.76초)이 징글의 둘째·셋째·넷째 음과 같은 음이고 때도 거의 같다. 별이 하나라도 붙는 사진에서는 sfx_photo_again 을 내지 않는다. 네 칸을 다 채웠으면 마지막 별 다음 자리(0.16초 뒤)에서 jingle_slots"
+ "perch_to_land_at": {
+  "mountain_forest": {
+   "ground": "leaves"
+  }
  },
  "bird": {
-  "alert": "sfx_rustle",
-  "flush": {
-   "small": "sfx_flush_small",
-   "big": "sfx_flush_big",
-   "big_from_cm": 30,
-   "big_on_water": "sfx_flush_water",
-   "water_perches": [
-    "water",
-    "shallow"
-   ]
-  },
   "acts": {
+   "husk": [
+    "act_husk",
+    2,
+    "each"
+   ],
+   "seed": [
+    "act_seed",
+    2,
+    "each"
+   ],
+   "acorn": [
+    [
+     "act_bury",
+     1,
+     "loop"
+    ],
+    [
+     "act_leaf",
+     2,
+     "each"
+    ]
+   ],
+   "rake": [
+    "act_rake",
+    2,
+    "each"
+   ],
+   "whirr": [
+    "act_whirr",
+    1,
+    "loop"
+   ],
+   "pellet": [
+    "act_pellet",
+    2,
+    "loop"
+   ],
    "peck": [
     "act_peck",
     1,
@@ -2437,7 +3209,23 @@
     "once"
    ]
   },
+  "alert": "sfx_rustle",
+  "flush": {
+   "small": "sfx_flush_small",
+   "big": "sfx_flush_big",
+   "big_from_cm": 30,
+   "big_on_water": "sfx_flush_water",
+   "water_perches": [
+    "water",
+    "shallow"
+   ]
+  },
   "note": "acts 는 [소리, 그 그림이 나올 때(번호), 얼마나 자주]. each 나올 때마다, loop 한 바퀴에 한 번, once 그 행동에 한 번 (core/sound_mix.gd 의 ACT_SOUND 와 같은 꼴). 없는 행동은 조용하다"
+ },
+ "places": {
+  "field": "places",
+  "walk": "sfx_walk_<장소>",
+  "note": "환경음마다 나는 장소를 적었다. 늘 나는 소리는 이름도 amb_<장소>_ 로 시작한다. perch_to_land_at 은 그 장소에서만 다른 내려앉는 소리다(없으면 perch_to_land)"
  },
  "months": {
   "field": "month_db",
@@ -2449,5 +3237,13 @@
   "full": "jingle_bingo",
   "sticker": "sfx_sticker",
   "note": "한 줄은 자주 나오니 짧은 sfx_bingo_line, 한 판을 다 채운 것만 jingle_bingo. 한 줄 소리는 음악을 내리지 않는다"
+ },
+ "photo": {
+  "print_after_shutter_sec": 0.1,
+  "print_stop_sec": 0.17,
+  "first_star_after_shutter_sec": 0.44,
+  "star_gap_sec": 0.16,
+  "slots_after_last_star_sec": 0.16,
+  "note": "게임의 움직임(ui/print_card.gd)에 맞췄다. 셔터가 0초. 새로 찾은 새의 징글(0.30초)과 별은 같이 울려도 된다: 별 셋(0.44, 0.60, 0.76초)이 징글의 둘째·셋째·넷째 음과 같은 음이고 때도 거의 같다. 별이 하나라도 붙는 사진에서는 sfx_photo_again 을 내지 않는다. 네 칸을 다 채웠으면 마지막 별 다음 자리(0.16초 뒤)에서 jingle_slots"
  }
 }

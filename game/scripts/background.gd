@@ -9,6 +9,8 @@ extends Sprite2D
 ## (SubViewport로 실행 중에 굽는 방법은 Compatibility 렌더러에서 색이 어두워져 쓰지 않는다.)
 
 const BLURRED := ["scene_blur", "ground_blur"]
+const FILES := {"scene": "baked_%s.png", "scene_blur": "baked_blur_%s.png", "ground": "ground_%s.png", "ground_blur": "ground_blur_%s.png"}
+const FADE_STEP := 0.05   # 땅이 바뀌는 동안 한 장에 이보다 많이 나아가지 않는다. 한 장이 길어져도 건너뛰지 않게 (초)
 
 var habitat_dir := ""
 var palette_order: Array = []
@@ -16,12 +18,14 @@ var layers := {}          # 이름 → {sprite, mat, textures: {색표: 그림},
 var set_id := ""
 var season := "summer"    # 지금 그리는 계절 (Seasons.ORDER)
 var _images := {}         # 색표 → 장면 Image (사진을 그릴 때 쓴다)
+var _ahead := ""          # 미리 읽는 서식지 (갈지도 모르는 곳)
+var _reading: Array[String] = []     # 뒤에서 읽는 중인 그림
+var _read: Array[Resource] = []      # 미리 읽은 그림. 잡고 있는 동안 load가 바로 돌려준다
+var _old_ground: Array[Sprite2D] = []   # 걷히는 중인 앞 장소의 땅
+var _old_sec := 1.0
 
 
-func setup(dir: String) -> void:
-	habitat_dir = dir
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/palettes.json"))
-	palette_order = data["order"]
+func setup() -> void:
 	centered = false
 	z_index = -10
 	_add_layer("scene", self)
@@ -42,11 +46,67 @@ func _add_layer(name: String, s: Sprite2D) -> void:
 	layers[name] = {"sprite": s, "mat": mat, "textures": {}, "shown": ["", ""]}
 
 
+func _process(delta: float) -> void:
+	for path: String in _reading.duplicate():
+		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			_take(path)
+	for s: Sprite2D in _old_ground.duplicate():
+		s.modulate.a -= minf(delta, FADE_STEP) / _old_sec
+		if s.modulate.a <= 0.0:
+			_old_ground.erase(s)
+			s.queue_free()
+
+
+## 갈지도 모르는 서식지의 그림을 뒤에서 미리 읽는다 ('지금 오는 새'에서 그곳의 목록을 볼 때). 열여덟 장을 갈 때 읽으면 폰에서 0.3초쯤 멈칫한다.
+## ""이면 잡고 있던 것을 놓는다.
+func read_ahead(dir: String) -> void:
+	if dir == _ahead:
+		return
+	_ahead = dir
+	_read.clear()
+	if dir == "" or set_id == "":
+		return
+	var paths := Layout.SET_NAMES.map(func(s: String) -> String: return _path(s, FILES["scene"], palette_order[0], dir))   # 크기를 볼 세 벌(set_sizes)
+	for name: String in FILES:
+		paths.append_array(palette_order.map(func(p: String) -> String: return _path(set_id, FILES[name], p, dir)))
+	for path: String in paths:
+		if not path in _reading and ResourceLoader.exists(path) and ResourceLoader.load_threaded_request(path) == OK:
+			_reading.append(path)
+
+
+## 뒤에서 읽던 그림을 받는다. 아직이면 기다린다. 받지 않으면 메모리에 남는다.
+func _take(path: String) -> void:
+	var tex := ResourceLoader.load_threaded_get(path)
+	_reading.erase(path)
+	if _ahead != "" and path.begins_with(_ahead + "/"):
+		_read.append(tex)
+
+
+## 이 서식지의 그림을 쓴다. 이어서 use_set으로 벌을 고른다.
+func use_habitat(dir: String) -> void:
+	for path: String in _reading.duplicate():
+		_take(path)
+	habitat_dir = dir
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/palettes.json"))
+	palette_order = data["order"]
+
+
+## 다른 서식지로 바꾸기 바로 전에 부른다: 지금 발밑 땅을 위에 한 장 남겨 두고 sec초 동안 걷는다. 장면은 가방을 여느라 화면 밖에 있다.
+func fade_ground(sec: float) -> void:
+	for name in ["ground", "ground_blur"]:
+		var now: Sprite2D = layers[name]["sprite"]
+		var old := now.duplicate() as Sprite2D
+		old.material = now.material.duplicate()
+		add_child(old)
+		_old_ground.append(old)
+	_old_sec = sec
+
+
 ## 이 서식지에 있는 벌과 장면 크기(칸): {벌 이름: Vector2}.
 func set_sizes() -> Dictionary:
 	var out := {}
 	for s in Layout.SET_NAMES:
-		var path := _path(s, "baked_%s.png", palette_order[0])
+		var path := _path(s, FILES["scene"], palette_order[0])
 		if ResourceLoader.exists(path):
 			out[s] = Vector2((load(path) as Texture2D).get_size())
 	return out
@@ -67,8 +127,8 @@ func set_season(s: String) -> void:
 
 
 ## 구운 그림의 경로. pattern은 "baked_%s.png"처럼 <계절>_<시간대> 자리가 하나다.
-func _path(id: String, pattern: String, palette: String) -> String:
-	return "%s/%s/%s" % [habitat_dir, id, pattern % (season + "_" + palette)]
+func _path(id: String, pattern: String, palette: String, dir := habitat_dir) -> String:
+	return "%s/%s/%s" % [dir, id, pattern % (season + "_" + palette)]
 
 
 ## 그 색표로 구운 장면 (사진용).
@@ -82,12 +142,11 @@ func scene_image(palette: String) -> Image:
 func use_set(id: String) -> void:
 	set_id = id
 	_images.clear()
-	var files := {"scene": "baked_%s.png", "scene_blur": "baked_blur_%s.png", "ground": "ground_%s.png", "ground_blur": "ground_blur_%s.png"}
 	for name in layers:
 		var L: Dictionary = layers[name]
 		L["textures"] = {}
 		for p in palette_order:
-			var path := _path(id, files[name], p)
+			var path := _path(id, FILES[name], p)
 			if ResourceLoader.exists(path):
 				L["textures"][p] = load(path)
 		L["shown"] = ["", ""]

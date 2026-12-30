@@ -11,10 +11,13 @@
 흐린 그림은 디자인 세션 배치값(art/bag/design_layout.json 'focus_pull')을 따른다: 폰 화면(한 칸 5화소)에서
 가우스 3.6화소로 흐린 뒤 5화소 칸마다 평균을 낸다. 같은 계산을 칸 단위로 바로 한다(KERNEL). 공원과 발밑 바닥은 한 장으로
 이어지므로 장면 아래에 바닥을 붙여 함께 흐린 뒤 나눈다. 채도 빼기와 어둡게 하기는 게임이 흐린 정도에 맞춰 한다.
+번진 칸의 색은 4씩 끊는다. 많아야 2가 달라 눈으로는 같고, 파일은 3분의 2로 준다. 번지지 않은 넓은 면은 제 색 그대로 둔다.
+흐린 그림은 앱에 손실 압축(WebP, 품질 95)으로 넣는다(.import의 compress). 뚜렷한 경계가 없어 6배로 키워도 같아 보이고, 두 장소에서 8MB쯤 준다.
 
 사용법: python3 tools/bake_palettes.py [서식지 폴더 ...]  (생략하면 game/assets/habitats/* 전부)
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -26,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SETS = ("portrait", "square", "landscape")
 CELL_PX = 5        # 폰에서 배경 한 칸
 BLUR_PX = 3.6      # 가방 메뉴를 다 열었을 때 흐림 (가우스 표준편차, 폰 화소)
+BLUR_QUALITY = 0.95   # 흐린 그림을 앱에 넣을 때의 손실 압축 품질
 
 
 def cell_kernel(cell: int = CELL_PX, sigma: float = BLUR_PX) -> np.ndarray:
@@ -45,7 +49,8 @@ def blur_cells(rgb: np.ndarray) -> np.ndarray:
     f = rgb.astype(float)
     for axis in (0, 1):
         f = ndi.convolve1d(f, KERNEL, axis=axis, mode="nearest")
-    return np.clip(np.round(f), 0, 255).astype(np.uint8)
+    flat = (np.round(f) == rgb).all(-1, keepdims=True)
+    return np.where(flat, rgb, np.clip(np.round(f / 4) * 4, 0, 255)).astype(np.uint8)
 
 
 def lut_of(cols: list) -> np.ndarray:
@@ -66,6 +71,15 @@ def index_of(folder: Path, name: str, season: str):
 
 def save(rgb: np.ndarray, path: Path) -> None:
     Image.fromarray(rgb).save(path, optimize=True)
+
+
+def save_blur(rgb: np.ndarray, path: Path) -> None:
+    save(rgb, path)
+    f = path.with_name(path.name + ".import")   # Godot가 가져올 때의 설정. 없으면 여기 적은 것만 따르고 나머지는 Godot가 채운다
+    was = f.read_text(encoding="utf-8") if f.exists() else '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=0\ncompress/lossy_quality=0.7\n'
+    now = re.sub(r"compress/mode=\d", "compress/mode=1", re.sub(r"compress/lossy_quality=[\d.]+", f"compress/lossy_quality={BLUR_QUALITY}", was))
+    if now != was or not f.exists():
+        f.write_text(now, encoding="utf-8", newline="\n")
 
 
 def bake(habitat: Path) -> None:
@@ -91,8 +105,8 @@ def bake(habitat: Path) -> None:
                 ground = lut[g]
                 save(ground, folder / f"ground_{name}.png")
                 both = blur_cells(np.concatenate([scene, ground], axis=0))
-                save(both[:scene.shape[0]], folder / f"baked_blur_{name}.png")
-                save(both[scene.shape[0]:], folder / f"ground_blur_{name}.png")
+                save_blur(both[:scene.shape[0]], folder / f"baked_blur_{name}.png")
+                save_blur(both[scene.shape[0]:], folder / f"ground_blur_{name}.png")
         done.append(f"{s} {index.shape[1]}×{index.shape[0]}" + (" + 바닥" if g is not None else ""))
     print(f"{habitat.name}: {', '.join(done)} / {', '.join(data['seasons'])} × {', '.join(data['order'])} 구움")
 

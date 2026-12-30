@@ -1,7 +1,7 @@
 class_name BirdSpawner
 extends Node
 ## 새가 오고 가는 것을 맡는다. 몇 마리가 얼마나 자주 오는지는 BirdRules(한 화면 0~2마리, 2마리는 드물게)를 따르고,
-## 누가 오는지는 출현표(Arrivals: 달과 시간대)를 따른다.
+## 누가 오는지는 출현표(Arrivals: 장소, 달, 시간대)를 따른다.
 ## 어떤 새가 언제 오는지는 화면과 상관없이 정한다. 그래야 기기마다 새가 오는 확률이 같다(결정 기록 2026-10-22).
 ## 온 새는 지금 보이는 횃대 가운데 그 새가 앉을 수 있는 곳에 앉고, 자리가 없으면 다른 새로 바꾸지 않고 기다린다.
 ## 그래서 배경 세 벌 모두 화면에 늘 보이는 곳(안전 영역)에 그 서식지 새들이 앉을 횃대가 다 있어야 한다(tools/perch_check.py).
@@ -48,10 +48,12 @@ func bird_present() -> bool:
 	return active_birds().any(func(b: Bird) -> bool: return b.state != Bird.State.LEAVING)
 
 
-## 다음에 올 새: 화면과 상관없이 그 달 그 시간대의 출현표(Arrivals)에서 고른다. 혼자 지내는 새가 와 있으면(지나가거나 떠나는 중이어도) 그 종만 뺀다.
+## 다음에 올 새: 화면과 상관없이 그 장소의 그 달 그 시간대 출현표(Arrivals)에서 고른다. 혼자 지내는 새가 와 있으면(지나가거나 떠나는 중이어도) 그 종만 뺀다.
+## 올 수 있는 새가 다 와 있으면 빈 사전.
 func next_species() -> Dictionary:
 	var can := Arrivals.free_to_come(db.list, main.month, active_birds().map(func(b: Bird) -> String: return b.sp["id"]))
-	return can[Arrivals.pick(can, main.month, main.sky_hour, App.rng.randf())]
+	var i := Arrivals.pick(can, main.month, main.sky_hour, App.rng.randf(), main.place)
+	return can[i] if i >= 0 else {}
 
 
 ## 앱을 켰을 때: 새가 이미 와 있거나, 곧 첫 새가 온다. 텅 빈 공원을 오래 보게 하지 않는다. 기기와 상관없이 같다.
@@ -61,6 +63,15 @@ func open_scene() -> void:
 			if _spawn(main.view_rect(), true) != null:
 				return
 	first_in = App.rng.randf_range(1.0, BirdRules.OPEN_WAIT)
+
+
+## 다른 장소로 간다: 와 있던 새와 오기로 한 새는 두고 간다. 그곳의 첫 새도 평소 간격으로 온다. open_scene처럼 맞이하면
+## 장소를 오가는 것이 새를 빨리 부르는 법이 된다.
+func leave_place() -> void:
+	for b in active_birds():
+		b.queue_free()
+	waiting = {}
+	first_in = -1.0
 
 
 ## 이 새가 지금 앉을 수 있는 자리 하나: {at: 발끝, perch: 횃대, rect: 그림 자리}. 없으면 빈 사전. only: 이 횃대 종류만(빈 칸은 다).
@@ -125,7 +136,9 @@ func prewarm() -> void:
 		if b != null:
 			b.stay = 60.0
 			break
-	_pass_midway(_spawn_passer(view, next_species()))
+	var sp := next_species()
+	if not sp.is_empty():
+		_pass_midway(_spawn_passer(view, sp))
 
 
 ## 지나가는 새를 화면 가운데쯤 와 있게 한다.
@@ -163,10 +176,10 @@ func reseat(new_set: bool) -> void:
 ## 앱으로 돌아왔다: 그사이 달이나 시간대가 바뀌어 지금은 올 수 없는 새를 치운다. 아무도 안 남으면 앱을 켰을 때처럼 새로 맞는다.
 func come_back() -> void:
 	var now := TimeOfDay.phase(main.sky_hour)
-	var gone := active_birds().filter(func(b: Bird) -> bool: return not Arrivals.can_come(b.sp, main.month, now))
+	var gone := active_birds().filter(func(b: Bird) -> bool: return not Arrivals.can_come(b.sp, main.month, now, main.place))
 	for b: Bird in gone:
 		b.queue_free()
-	if not waiting.is_empty() and not Arrivals.can_come(waiting, main.month, now):
+	if not waiting.is_empty() and not Arrivals.can_come(waiting, main.month, now, main.place):
 		waiting = {}
 	if not gone.is_empty() and active_birds().is_empty():
 		open_scene()
@@ -217,6 +230,8 @@ func _process(delta: float) -> void:
 			_spawn(view, false)
 	elif App.rng.randf() < BirdRules.arrival_rate(present) * delta:
 		var sp := next_species()
+		if sp.is_empty():
+			return
 		if App.rng.randf() < float(sp.get("pass", BirdRules.PASS_CHANCE)):
 			_spawn_passer(view, sp)
 		else:
@@ -231,6 +246,8 @@ func _spawn(view: Rect2, instant: bool, only: Array = []) -> Bird:
 	if waiting.is_empty():
 		waiting = next_species()
 		waited = 0.0
+		if waiting.is_empty():
+			return null
 	var inner: Rect2 = main.play_rect().grow(-MARGIN)
 	var s := find_spot(waiting, inner, _only_now(waiting) if only.is_empty() else only)   # 화면 요소에 가리지 않는 곳에만 앉는다
 	if s.is_empty():

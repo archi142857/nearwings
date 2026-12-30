@@ -16,6 +16,7 @@ const DIR := "res://assets/bag"
 const OPEN_SHARE := 0.25          # 이만큼 넘게 밀고 놓으면 끝까지 넘어간다
 const OPEN_SEC := 0.45            # 손을 뗀 뒤 끝까지 열기 (ease-out cubic)
 const CLOSE_SEC := 0.45           # 닫기 (ease-in-out cubic)
+const STEP := 0.05                # 여닫는 동안 한 장에 이보다 많이 나아가지 않는다. 한 장이 길어져도 건너뛰지 않게 (초)
 const TAG_OUT_SEC := 0.12         # 닫을 때 이름표가 먼저 사라진다
 const SETTLE_GAP := 0.06          # 도구가 차례로(도감, 쌍안경, 카메라) 떴다 앉는 간격
 const SETTLE_SEC := 0.26
@@ -235,7 +236,7 @@ func _process(delta: float) -> void:
 		return
 	match phase:
 		Phase.OPENING:
-			anim_t += delta
+			anim_t += minf(delta, STEP)
 			var u := clampf(anim_t / OPEN_SEC, 0.0, 1.0)
 			look = lerpf(from_look, 1.0, _ease_out_cubic(u))
 			if u >= 1.0:
@@ -255,7 +256,7 @@ func _process(delta: float) -> void:
 				if settle_t > SETTLE_GAP * (order.size() - 1) + maxf(SETTLE_SEC, TAG_IN_SEC):
 					settle_t = -1.0
 		Phase.CLOSING:
-			anim_t += delta
+			anim_t += minf(delta, STEP)
 			var wait := TAG_OUT_SEC if tags_from > 0.0 else 0.0   # 이름표가 보이면 먼저 사라지게 한다
 			tags_a = tags_from * clampf(1.0 - anim_t / TAG_OUT_SEC, 0.0, 1.0)
 			var u := clampf((anim_t - wait) / CLOSE_SEC, 0.0, 1.0)
@@ -267,7 +268,7 @@ func _process(delta: float) -> void:
 				if was_open:
 					main.sound.play("sfx_bag_close")
 				was_open = false
-				here.pick = ""
+				here.reset()
 				closed.emit()
 	lift = BagLayout.bag_progress(look)
 	_place()

@@ -9,12 +9,14 @@
   그림/birds/배치.json                  행동마다 feet, seq, step, water(물 위 그림의 feet) / 새 종은 cells, feet_x, feet_row, fly_feet_row도
                                         looks: {모습: 기본 모습과 다른 발 자리만 feet_x, feet_row, fly_feet_row, acts: {행동: {feet, water: {feet}}}}
   그림/plates/<종>.webp                 수채 도판
-  그림/공원/palettes.json, <벌>/*.png, <벌>/perches.json   계절 배경의 원본 → assets/habitats/urban_river_park/
-                                        (옮긴 뒤 tools/bake_palettes.py로 굽는다)
+  그림/<장소>/palettes.json, <벌>/*.png, <벌>/perches.json   계절 배경의 원본 → assets/habitats/<장소>/
+                                        (장소는 PLACES의 이름, 하천 공원은 '공원'이어도 된다. 옮긴 뒤 tools/bake_palettes.py로 굽는다)
   그림/ui/*.png                         카메라·도감 화면 그림 → assets/ui/field/
   글/글.json                            종마다 달·시간대·예민함·구별 포인트·단서·행동 글, 새 종의 이름과 도감 글, 빙고 문장
                                         looks: {모습: [그 모습인 달들]}. 행동의 when에는 시간대 이름과 달(1~12)을 섞어 적는다(["dawn", "day", 2, 3, 4])
                                         alone: 혼자 지내는 달들. 그 달에는 같은 종이 둘 오지 않는다
+                                        months는 열두 칸이면 하천 공원의 것이다. 장소마다 다르면 장소.json에 적는다
+  글/장소.json                          종마다 months: {장소: 열두 달}, add_perches: 그 장소들에 가려고 더하는 횃대
 
 쓰는 곳: game/data/life.json, species.json, dex_ko.json, dex_en.json, bingo.json과 game/assets/birds, plates, ui/field.
 행동이 어느 칸(흔한·대표)에 들고 어디서 나오는지는 아래 ACTS에 있다. 이어서 `godot --headless --path game --import`를 돌린다.
@@ -35,17 +37,20 @@ DATA = ROOT / "game" / "data"
 BIRDS = ROOT / "game" / "assets" / "birds"
 PLATES = ROOT / "game" / "assets" / "plates"
 FIELD = ROOT / "game" / "assets" / "ui" / "field"
-PARK = ROOT / "game" / "assets" / "habitats" / "urban_river_park"
+HABITATS = ROOT / "game" / "assets" / "habitats"
+HOME = "urban_river_park"
+PLACES = {"공원": HOME, HOME: HOME, "mountain_forest": "mountain_forest"}   # 받는 폴더 이름 → 장소 (core/places.gd)
 
 # 종 → (흔한 행동, 대표 행동, 대표 행동이 나오는 횃대, 나머지 값)
 # air: 지나가면서 공중에서 한다 / hover: 한자리에 떠 있다 / pass: 앉지 않고 지나가기만 하는 비율
+# flap_hz: 1초에 날갯짓하는 횟수 (없으면 비행 유형마다 정해진 값) / silent: 날개 소리 없이 난다. 이 둘은 species.json에 적는다
 ACTS = {
     "pica_serica": ("preen", "hop", ["ground", "grass"], {}),
     "hypsipetes_amaurotis": ("crest", "berry", [], {}),
     "parus_cinereus": ("preen", "crack", ["branch", "bench"], {}),
     "passer_montanus": ("peck", "dust", ["ground", "grass"], {}),
     "streptopelia_orientalis": ("preen", "bow", [], {}),
-    "corvus_macrorhynchos": ("preen", "wipe", ["lamp", "branch"], {}),
+    "corvus_macrorhynchos": ("preen", "wipe", ["lamp", "branch"], {"flap_hz": 4}),
     "poecile_palustris": ("peck", "cache", ["branch"], {}),
     "anas_platyrhynchos": ("nap", "upend", ["water"], {}),
     "ardea_cinerea": ("hunch", "strike", ["shallow"], {}),
@@ -56,12 +61,18 @@ ACTS = {
     "dendrocopos_major": ("climb", "drum", ["trunk"], {}),
     "hirundo_rustica": ("preen", "skim", [], {"air": True, "pass": 0.6}),
     "alcedo_atthis": ("bob", "catch", [], {}),
-    "larus_crassirostris": ("nap", "skyward", [], {"pass": 0.3}),
+    "larus_crassirostris": ("nap", "skyward", [], {"pass": 0.3, "flap_hz": 3.3}),
     "fulica_atra": ("preen", "weed", ["water"], {}),
-    "phalacrocorax_carbo": ("preen", "dry", ["post", "lamp"], {}),
+    "phalacrocorax_carbo": ("preen", "dry", ["post", "lamp"], {"flap_hz": 5}),
     "phoenicurus_auroreus": ("bob", "quiver", [], {}),
     "nycticorax_nycticorax": ("hunch", "neck", [], {}),
-    "otus_semitorques": ("blink", "turn", ["branch"], {}),
+    "otus_semitorques": ("blink", "turn", ["branch"], {"silent": True}),
+    "sittiparus_varius": ("tilt", "husk", ["branch"], {}),
+    "emberiza_elegans": ("crest", "seed", ["ground", "grass"], {}),
+    "garrulus_glandarius": ("preen", "acorn", ["ground"], {"flap_hz": 6.5}),
+    "aegithalos_caudatus": ("hang", "feather", ["branch"], {}),
+    "phasianus_colchicus": ("rake", "whirr", ["ground", "grass"], {}),
+    "strix_nivicolum": ("stretch", "pellet", ["branch"], {"flap_hz": 4, "silent": True}),
 }
 POSES = ("", "_fly1", "_fly2", "_swim")
 
@@ -154,14 +165,18 @@ def put_looks(sp: str, entry: dict, row: dict, given: dict, art: Path) -> None:
                 copy_pair(name, a["id"] + "_water", to["acts"][a["id"]]["water"]["feet"], art)
 
 
-def put_words(sp: str, entry: dict, w: dict) -> list:
+def put_words(sp: str, entry: dict, w: dict, months_at: dict) -> list:
     """글과 달, 시간대를 옮긴다. 그림이 아직 없는 모습은 달을 적지 않고 그 이름을 돌려준다."""
     waiting = []
-    for key in ("months", "active", "wary", "mark", "hint"):
+    for key in ("active", "wary", "mark", "hint"):
         if key in w:
             entry[key] = w[key]
-    if len(entry["months"]) != 12:
-        raise SystemExit("months는 열두 칸이어야 한다")
+    if months_at:
+        entry["months"] = months_at
+    elif "months" in w:
+        entry["months"] = {HOME: w["months"]}
+    if set(entry["months"]) - set(PLACES.values()) or any(len(m) != 12 for m in entry["months"].values()):
+        raise SystemExit(f"{sp}: months는 장소마다 열두 칸이어야 한다 {entry['months']}")
     if w:   # 빈 것은 적지 않는다: when이 없으면 아무 때나, night_on이 없으면 앉던 데 다, alone이 없으면 같은 종이 둘 와도 된다
         for key in ("night_on", "alone"):
             entry.pop(key, None)
@@ -207,6 +222,7 @@ def main() -> None:
     layout = read(art / "배치.json", {})
     words = read(src / "글" / "글.json", {})
     told = words.get("species", {})
+    lives = read(src / "글" / "장소.json", {}).get("species", {})
     species = read(DATA / "species.json", None)
     life = read(DATA / "life.json", {"species": {}})
     dex = {lang: read(DATA / f"dex_{lang}.json", None) for lang in ("ko", "en")}
@@ -240,11 +256,17 @@ def main() -> None:
         for key in ("season", "perches"):
             if w.get("base", {}).get(key):
                 row[key] = w["base"][key]
-        entry = life["species"].setdefault(sp, {"months": [3] * 12, "active": {"day": 3, "dawn": 2, "evening": 2, "night": 0},
+        row["perches"] += [p for p in lives.get(sp, {}).get("add_perches", []) if p not in row["perches"]]
+        for key in ("flap_hz", "silent"):
+            if key in ACTS[sp][3]:
+                row[key] = ACTS[sp][3][key]
+            else:
+                row.pop(key, None)
+        entry = life["species"].setdefault(sp, {"months": {HOME: [3] * 12}, "active": {"day": 3, "dawn": 2, "evening": 2, "night": 0},
                                                 "wary": 0.4, "mark": {"ko": "", "en": ""}, "hint": {"ko": "", "en": ""}})
         put_acts(sp, entry, g.get("acts", {}), art)
         put_looks(sp, entry, row, g.get("looks", {}), art)
-        waiting += put_words(sp, entry, w)
+        waiting += put_words(sp, entry, w, lives.get(sp, {}).get("months", {}))
         for lang in dex:
             if "dex" in w:
                 dex[lang]["species"][sp] = w["dex"][lang]
@@ -256,7 +278,7 @@ def main() -> None:
     head = json.dumps(species["note"], ensure_ascii=False)
     rows = ",\n".join(species_line(s) for s in species["species"])
     (DATA / "species.json").write_text(f'{{\n "note": {head},\n "species": [\n{rows}\n ]\n}}\n', encoding="utf-8", newline="\n")
-    life["note"] = ("들판 자료. months: 1~12월에 도시 하천 공원에서 만날 만한 정도(0 없음~5 아주 흔함). active: 시간대마다 움직이는 정도(0 안 보임~3). "
+    life["note"] = ("들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). "
                     "wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. "
                     "night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. "
                     "looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. "
@@ -266,16 +288,18 @@ def main() -> None:
     for lang, d in dex.items():
         write(DATA / f"dex_{lang}.json", d)
     if "bingo" in words:
-        write(DATA / "bingo.json", {"note": "탐조 빙고의 목표 문장 (core/bingo.gd). tools/life_import.py가 쓴다.", "tasks": words["bingo"]})
+        tasks = read(DATA / "bingo.json", {"tasks": {}})["tasks"] | words["bingo"]
+        write(DATA / "bingo.json", {"note": "탐조 빙고의 목표 문장 (core/bingo.gd). tools/life_import.py가 쓴다.", "tasks": tasks})
     ui = sorted((src / "그림" / "ui").glob("*.png"))
     for f in ui:
         copy_png(f, FIELD / f.name)
-    park = src / "그림" / "공원"
-    for f in sorted(park.rglob("*")):   # 색 번호 그림(회색 PNG)과 자료는 그대로 옮긴다
-        if f.is_file():
-            to = PARK / f.relative_to(park)
-            to.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(f, to)
+    for name, place in PLACES.items():
+        given = src / "그림" / name
+        for f in sorted(given.rglob("*")):   # 색 번호 그림(회색 PNG)과 자료는 그대로 옮긴다
+            if f.is_file():
+                to = HABITATS / place / f.relative_to(given)
+                to.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(f, to)
     drawn = sum(1 for e in life["species"].values() for a in e["acts"] if "seq" in a)
     print(f"종 {len(species['species'])}가지(새로 {', '.join(added) or '없음'}), 그림 있는 행동 {drawn}가지, 글 {len(told)}종, 화면 그림 {len(ui)}장")
     if waiting:

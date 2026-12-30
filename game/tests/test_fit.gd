@@ -43,6 +43,15 @@ func test_pages() -> void:
 								"" if note == "" else String(Texts.get_text(note)), note in ["kept_same", "swapped"], note == "swapped"), Rect2i(6, 0, w - 12, 9999)))
 
 
+## 쪽 왼쪽 위의 돌아가기 이름표: 장소 이름이 길어도 번호와 겹치지 않는다.
+func test_back_tags() -> void:
+	_each_lang(func(lang: String) -> void:
+		for back: String in ["back_dex", "back_bag"] + Places.ORDER.map(func(p: String) -> String: return "back_" + p):
+			for W: int in [208, 226, 270]:
+				check(Texts.T.has(back), back + ": 글이 있다")
+				_fits("돌아가기 %s %s %d칸" % [lang, back, W], func() -> Variant: return DexPages.clue_page(db.list[0], 128, 128, W, 600, 12, 12.0, back), Rect2i(PixelArt.margin(W) - 4, 0, W - 2 * PixelArt.margin(W) + 8, 9999)))
+
+
 ## 크게 본 사진의 마지막 줄은 렌즈로 끝난다. 폴더블 바깥 화면부터는 날짜, 계절, 시간대가 다 있고, 더 좁은 창에서는 렌즈가 잘리지 않게 앞의 것을 뺀다.
 func test_view_ends_with_lens() -> void:
 	_each_lang(func(lang: String) -> void:
@@ -85,20 +94,21 @@ func test_wide_pages_are_centred() -> void:
 		eq(cards[0].position.y == cards[3].position.y, W >= 576, "%d칸: 사진 네 칸이 한 줄" % W)
 
 
-## '지금 볼 수 있어요' 같은 말은 달과 시간대마다 다르다. 같은 말은 자리도 같으니 한 번만 그려 본다.
+## '지금 볼 수 있어요' 같은 말은 장소와 달과 시간대마다 다르다. 같은 말은 자리도 같으니 한 번만 그려 본다.
 func test_when_lines() -> void:
 	_each_lang(func(lang: String) -> void:
 		var seen := {}
 		for sp in db.list:
-			for m in range(1, 13):
-				for hour: float in [5.5, 12.0, 18.0, 23.0]:
-					var says: String = Texts.status(sp, m, hour)["text"]
-					if seen.has(says):
-						continue
-					seen[says] = true
-					for W: int in [226, 270]:
-						var img := Image.create_empty(W, 90, false, Image.FORMAT_RGBA8)
-						_fits("만날 때 %s %s %d월 %d시 %d칸" % [lang, sp["ko"], m, int(hour), W], func() -> Variant: return DexPages._when(img, sp, m, hour, 4), Rect2i(8, 0, W - 16, 999)))
+			for place: String in sp["months_at"]:
+				for m in range(1, 13):
+					for hour: float in [5.5, 12.0, 18.0, 23.0]:
+						var says := [Texts.status(sp, m, hour, place)["text"], Texts.found_in(sp)]
+						if seen.has(says):
+							continue
+						seen[says] = true
+						for W: int in [226, 270]:
+							var img := Image.create_empty(W, 110, false, Image.FORMAT_RGBA8)
+							_fits("만날 때 %s %s %s %d월 %d시 %d칸" % [lang, sp["ko"], place, m, int(hour), W], func() -> Variant: return DexPages._when(img, sp, m, hour, place, 4), Rect2i(8, 0, W - 16, 999)))
 
 
 ## 화면 아래 한 줄 알림(첫 안내, 빙고, 스티커)은 화면 폭에 맞춰 줄을 나눈다: 가장 좁은 화면(옛 폴더블 바깥 208칸)에서도 종이가 화면 안에 있다.

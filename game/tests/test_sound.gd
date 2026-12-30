@@ -65,8 +65,32 @@ func test_every_bird_and_perch_has_a_sound() -> void:
 		for what in ["in", "out", "pass"]:
 			var id := "sfx_wing_%s_%s" % [bank.wing.get(sp["flight"], "?"), what]
 			check(bank.sounds.has(id), "%s 날갯짓 %s" % [sp["ko"], id])
-	for kind: String in Perches.KINDS:
-		check(bank.sounds.has("sfx_land_%s" % bank.land.get(kind, "?")), "%s에 앉는 소리" % kind)
+	for place: String in Places.ORDER:
+		check(bank.sounds.has("sfx_walk_" + place), "%s로 걸어가는 소리" % place)
+		for kind: String in Perches.KINDS:
+			check(bank.land.has(kind) and bank.sounds.has(bank.land_sound(place, kind)), "%s의 %s에 앉는 소리" % [place, kind])
+	eq(bank.land_sound("mountain_forest", "ground"), "sfx_land_leaves", "숲의 땅에는 낙엽이 있다")
+	eq(bank.land_sound("urban_river_park", "ground"), "sfx_land_ground", "공원의 땅은 그대로")
+
+
+func test_acts_have_sounds() -> void:
+	var bank := SoundBank.new()
+	var life: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/life.json"))["species"]
+	var made := {}
+	for id: String in life:
+		for act: Dictionary in life[id]["acts"]:
+			for s: Array in act["seq"]:
+				var sound := SoundMix.act_sound(act["id"], int(s[0]), true, 0) if int(s[0]) > 0 else ""
+				if sound != "":
+					check(bank.sounds.has(sound), "%s의 %s: %s" % [id, act["id"], sound])
+					made[act["id"]] = true
+	for act: String in SoundMix.ACT_SOUND:   # 그림 번호가 어긋나면 그 행동은 조용해진다
+		check(made.has(act), "%s 소리가 나는 때가 있다" % act)
+	# 어치는 도토리를 묻을 때와 낙엽을 덮을 때의 소리가 다르다
+	eq(SoundMix.act_sound("acorn", 1, true, 1), "act_bury", "두 바퀴째에도 묻는다")
+	eq(SoundMix.act_sound("acorn", 2, true, 0), "act_leaf", "낙엽을 덮는다")
+	eq(SoundMix.act_sound("acorn", 0, true, 0), "", "다른 그림에는 소리가 없다")
+	eq(SoundMix.act_sound("없는 행동", 1, true, 0), "", "없는 행동은 조용하다")
 
 
 func test_phase_weights_follow_background() -> void:
@@ -144,7 +168,11 @@ func test_far_sounds_by_month_and_night() -> void:
 	check("amb_shot_leaves" in AMBIENCE.shot_choices(bank, false, 11, ""), "늦가을에는 마른 잎이 구른다")
 	for month in range(1, 13):
 		for night in [false, true]:
-			check(AMBIENCE.shot_choices(bank, night, month, "").size() >= 2, "%d월 %s에도 고를 소리가 둘은 있다" % [month, "밤" if night else "낮"])
+			var at := {}
+			for place: String in Places.ORDER:
+				at[place] = AMBIENCE.shot_choices(bank, night, month, "", place)
+				check(at[place].size() >= 2, "%d월 %s %s에도 고를 소리가 둘은 있다" % [month, "밤" if night else "낮", place])
+			check(not at[Places.ORDER[0]].any(func(id: String) -> bool: return id in at[Places.ORDER[1]]), "%d월에 공원과 숲의 먼 소리가 섞이지 않는다" % month)
 
 
 func test_world_filter() -> void:
