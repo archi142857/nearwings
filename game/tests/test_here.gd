@@ -19,35 +19,36 @@ func _ids(birds: Array, want := "*") -> Array:
 func test_december_list() -> void:
 	var list := _list()
 	var day := Here.birds(list, 12, "day", PARK)
-	eq(day.size(), 31, "12월 낮 하천 공원에 올 수 있는 새")
+	eq(day.size(), 38, "12월 낮 하천 공원에 올 수 있는 새")
 	var by_month := _ids(day, "month")
 	by_month.sort()
-	eq(by_month, ["anas_crecca", "anas_platyrhynchos", "aythya_ferina", "cyanopica_cyanus", "emberiza_elegans", "fulica_atra", "suthora_webbiana", "tachybaptus_ruficollis"], "12월에 자주 보이는 새")
+	eq(by_month, ["aix_galericulata", "anas_crecca", "anas_platyrhynchos", "aythya_ferina", "cyanopica_cyanus", "emberiza_elegans", "fringilla_montifringilla", "fulica_atra", "mergus_merganser",
+			"suthora_webbiana", "tachybaptus_ruficollis"], "12월에 자주 보이는 새")
 	eq(_ids(day, "phase"), [], "낮에는 시간대 표시가 없다")
-	eq(_ids(day).slice(0, 8).all(func(id: String) -> bool: return id in by_month), true, "표시가 붙은 새가 앞에 온다")
+	eq(_ids(day).slice(0, by_month.size()).all(func(id: String) -> bool: return id in by_month), true, "표시가 붙은 새가 앞에 온다")
 	var night := Here.birds(list, 12, "night", PARK)
 	var active := _ids(night, "phase")
 	active.sort()
-	eq(night.size(), 6, "12월 밤에 올 수 있는 새")
-	eq(active, ["nycticorax_nycticorax", "otus_semitorques"], "밤에 활발한 새")
+	eq(night.size(), 7, "12월 밤에 올 수 있는 새")
+	eq(active, ["bubo_bubo", "nycticorax_nycticorax", "otus_semitorques"], "밤에 활발한 새")
 	eq(_ids(night, "month"), ["anas_platyrhynchos", "anas_crecca"], "밤에도 12월에 자주 보이는 새")
-	eq(_ids(night).slice(2, 4), _ids(night, "month"), "시간대 표시, 달 표시, 나머지 차례다")
+	eq(_ids(night).slice(active.size(), active.size() + 2), _ids(night, "month"), "시간대 표시, 달 표시, 나머지 차례다")
 
 
-## 장소마다 오는 새가 다르다: 물새는 숲에 없고, 어치와 올빼미는 하천 공원에 없고, 숲의 밤에는 올빼미 둘뿐이다.
+## 장소마다 오는 새가 다르다: 물새는 숲에 없고, 어치와 올빼미는 하천 공원에 없고, 숲의 밤에는 올빼미과의 셋뿐이다.
 ## 장소를 안 정하면 어느 한 곳에서라도 볼 수 있는 새가 다 나온다.
 func test_each_place_has_its_own_birds() -> void:
 	var list := _list()
 	var park := _ids(Here.birds(list, 12, "day", PARK))
 	var woods := _ids(Here.birds(list, 12, "day", WOODS))
-	eq(woods.size(), 19, "12월 낮 산과 숲에 올 수 있는 새")
+	eq(woods.size(), 24, "12월 낮 산과 숲에 올 수 있는 새")
 	check("anas_platyrhynchos" in park and not "anas_platyrhynchos" in woods, "청둥오리는 하천 공원에만 온다")
 	check("garrulus_glandarius" in woods and not "garrulus_glandarius" in park, "어치는 산과 숲에만 온다")
 	check(Here.birds(list, 12, "day").size() == list.filter(func(sp: Dictionary) -> bool: return sp["id"] in park or sp["id"] in woods).size(), "장소를 안 정하면 둘을 합친 것이다")
 	for month in range(1, 13):
 		var night := _ids(Here.birds(list, month, "night", WOODS))
 		night.sort()
-		eq(night, ["otus_semitorques", "strix_nivicolum"], "%d월 밤의 산과 숲" % month)
+		eq(night, ["bubo_bubo", "otus_semitorques", "strix_nivicolum"], "%d월 밤의 산과 숲" % month)
 	for sp: Dictionary in list:
 		eq(sp["months"], range(12).map(func(m: int) -> int: return maxi(sp["months_at"][PARK][m], sp["months_at"][WOODS][m])), "%s: 도감의 열두 달은 두 장소 가운데 큰 값이다" % sp["id"])
 		check(sp["months"].max() > 0, "%s: 어느 장소에선가 온다" % sp["id"])
@@ -102,7 +103,7 @@ func test_month_change() -> void:
 	eq(ids.call(12, 1), ["", []], "달라지는 새가 없는 달")
 	eq(ids.call(2, 3), ["new", ["hirundo_rustica"]], "3월에는 제비가 온다")
 	eq(ids.call(3, 4)[0], "common", "새로 오는 새가 없으면 자주 보이게 된 새")
-	eq(ids.call(4, 5), ["rare", ["anas_platyrhynchos", "fulica_atra", "anas_crecca"]], "그것도 없으면 드물어진 새")
+	eq(ids.call(4, 5), ["rare", ["anas_platyrhynchos", "fulica_atra", "anas_crecca", "fringilla_montifringilla"]], "그것도 없으면 드물어진 새")
 	eq(ids.call(12, 3), ["new", ["hirundo_rustica"]], "몇 달 만에 켜도 두 달을 바로 견준다")
 
 
@@ -149,11 +150,22 @@ func test_month_is_kept() -> void:
 
 # 칸으로 잰 화면: 폭, 높이, 노치. 폰, 폴더블 바깥 화면, 좁은 폰, 짧은 폰, 태블릿, 펼친 폴더블, 가로 태블릿, 가로 폰, 나눈 창
 const VIEWS := [[270, 600, 0], [270, 600, 24], [226, 579, 20], [213, 533, 0], [200, 440, 0], [250, 444, 0], [270, 480, 0], [240, 426, 0], [320, 512, 0],
-	[600, 540, 0], [640, 400, 0], [600, 270, 0], [579, 226, 0], [270, 287, 0], [270, 287, 16], [360, 266, 0], [270, 200, 0]]
+	[600, 540, 0], [640, 400, 0], [600, 270, 0], [579, 226, 0], [270, 287, 0], [270, 287, 16], [360, 266, 0], [270, 200, 0], [270, 585, 26], [270, 585, 38], [240, 533, 20]]
 
 
-func _look(list: Array, month: int, v: Array) -> Dictionary:
-	return HereSheet.fit(list, month, Vector2i(v[0], v[1]), v[2], _bottom(v), _gear(v))
+func _look(list: Array, month: int, v: Array, places := [PARK]) -> Dictionary:
+	return HereSheet.fit(list, month, Vector2i(v[0], v[1]), v[2], _bottom(v), _gear(v), places)
+
+
+## 새가 more종 더 들어온 셈 친 목록: 12월 낮에 하천 공원에 오는 새들을 ID만 바꿔 되풀이한다.
+func _more(list: Array, more: int) -> Array:
+	var day := Here.birds(list, 12, "day", PARK)
+	var out := list.duplicate()
+	for i in more:
+		var sp: Dictionary = day[i % day.size()]["sp"].duplicate()
+		sp["id"] = "%s_%d" % [sp["id"], i]
+		out.append(sp)
+	return out
 
 
 func _bottom(v: Array) -> int:   # 가방 윗단에서 6칸 위
@@ -164,64 +176,103 @@ func _gear(v: Array) -> Rect2i:
 	return Rect2i(v[0] - 33, 8 + v[2], 21, 22)
 
 
-## 어느 화면, 어느 시간대에서나 종이가 화면 안에 있고 톱니에 닿지 않으며, 칸과 단추가 종이 안에서 겹치지 않는다. 시간대를 바꿔도 단추는 제자리다.
+## 어느 화면, 어느 시간대에서나 종이와 그 밑에 깔린 장이 화면 안에 있고 톱니에 닿지 않으며, 칸과 단추가 종이 안에서 겹치지 않는다. 새가 훨씬 많아져도 그렇다.
+## 시간대를 바꾸거나 장을 넘겨도 단추는 제자리고, 장마다의 새를 이으면 목록이 된다.
 func test_sheet_fits_the_screen() -> void:
-	var list := _list()
-	var c := Collection.new()
-	c.photo("pica_serica", "2026-12-20")
 	for lang: String in ["ko", "en"]:
 		Texts.lang = lang
 		for month: int in [3, 9, 12]:
 			for v: Array in VIEWS:
-				var look := _look(list, month, v)
-				var buttons := []
-				for p: String in Here.PHASES:
-					var what := "%s %d월 %s %d×%d (노치 %d)" % [lang, month, p, v[0], v[1], v[2]]
-					var s := HereSheet.sheet(PARK, list, c, month, p, "night", TimeOfDay.sun_times(month, 15), look)
-					var paper := Rect2i(HereSheet.spot(s["paper"].size, look, Vector2i(v[0], v[1]), _bottom(v)), s["paper"].size)
-					check(Rect2i(4, v[2] + 4, v[0] - 8, _bottom(v) - v[2] - 4).encloses(paper), "%s: 화면 안에 있다 %s" % [what, paper])
-					check(not paper.grow(2).intersects(_gear(v)), "%s: 톱니에 닿지 않는다 %s" % [what, paper])
-					var many: int = Here.birds(list, month, p, PARK).size()
-					eq(s["birds"].size(), many if many <= look["cap"] else look["cap"] - 1, what + ": 새의 수")
-					var all := []
-					all.append_array(s["birds"])
-					all.append_array(s["phases"].map(func(r: Rect2i) -> Rect2i: return r.grow_individual(0, 0, -1, 0)))   # 이웃한 단추는 테두리 한 줄을 같이 쓴다
-					for i in all.size():
-						check(s["paper"].grow(-1).encloses(all[i]), "%s: %d번 칸이 종이 안에 있다 %s" % [what, i, all[i]])
-						for j in i:
-							check(not all[i].intersects(all[j]), "%s: %d번과 %d번 칸이 겹친다" % [what, i, j])
-					var at: Array = s["phases"].map(func(r: Rect2i) -> Rect2i: return Rect2i(r.position + paper.position, r.size))
-					check(buttons.is_empty() or buttons == at, what + ": 단추가 제자리에 있다")
-					buttons = at
+				_check_leaves(_list_now, month, v, Here.PHASES)
+	Texts.lang = "ko"
+	for more: int in [7, 65]:
+		var list := _more(_list_now, more)
+		for i: int in [1, 2, 4, 10, 11, 13]:
+			_check_leaves(list, 12, VIEWS[i], ["evening", "night"])
 	Texts.lang = ""
 
 
-## 폰과 폴더블과 태블릿에서는 아무것도 빠지지 않는다: 하늘 그림, 제목 아래 줄, 표시 풀이, 모든 새. 좁은 화면에서도 글과 새는 다 보인다.
-## 갈 곳이 둘이면 단추가 한 줄 늘어, 노치가 있는 폰과 태블릿에서는 시간대의 하늘 그림이 빠진다. 장소의 풍경과 글은 그대로다.
-## 폭이 1080화소인 폰은 높이(2340~2520)와 카메라 구멍의 자리가 기계마다 달라서 여럿을 다 본다.
+var _list_now := _list()
+
+
+func _check_leaves(list: Array, month: int, v: Array, phases: Array) -> void:
+	var c := Collection.new()
+	c.photo("pica_serica", "2026-12-20")
+	var look := _look(list, month, v)
+	var buttons := []
+	var turners := [Rect2i(), Rect2i()]   # 넘기는 단추 둘의 화면 자리
+	for p: String in phases:
+		var ids := _ids(Here.birds(list, month, p, PARK))
+		var many := HereSheet.pages(ids.size(), look)
+		var seen := []
+		var size := Vector2i.ZERO
+		for page in many:
+			var what := "%s %d종 %d월 %s %d×%d (노치 %d) %d/%d장" % [Texts.current(), list.size(), month, p, v[0], v[1], v[2], page + 1, many]
+			var s := HereSheet.sheet(PARK, list, c, month, p, "night", TimeOfDay.sun_times(month, 15), look, "", page)
+			var paper := Rect2i(HereSheet.spot(s["paper"].size, look, Vector2i(v[0], v[1]), _bottom(v)), s["paper"].size)
+			eq([s["page"], s["pages"]], [page, many], what)
+			check(size == Vector2i.ZERO or size == paper.size, what + ": 장마다 종이의 크기가 같다")
+			size = paper.size
+			var pile := HereSheet.pile(paper.size, page, many)
+			var under := Rect2i(paper.position + pile["at"], pile["img"].get_size() - HereSheet.SHADOW)
+			check(Rect2i(4, v[2] + 4, v[0] - 8, _bottom(v) + HereSheet.LEAVES - v[2] - 4).encloses(under) and paper.end.y == _bottom(v), "%s: 화면 안에 있다 %s" % [what, under])
+			check(not under.grow(2).intersects(_gear(v)), "%s: 톱니에 닿지 않는다 %s" % [what, under])
+			eq(s["first"], seen.size(), what + ": 이 장의 첫 새")
+			seen.append_array(s["list"].slice(s["first"], s["first"] + s["birds"].size()).map(func(sp: Dictionary) -> String: return sp["id"]))
+			var all := []
+			all.append_array(s["birds"])
+			all.append_array(s["phases"].map(func(r: Rect2i) -> Rect2i: return r.grow_individual(0, 0, -1, 0)))   # 이웃한 단추는 테두리 한 줄을 같이 쓴다
+			all.append_array(s["knobs"].filter(func(r: Rect2i) -> bool: return r.has_area()))
+			for i in all.size():
+				check(s["paper"].grow(-1).encloses(all[i]), "%s: %d번 칸이 종이 안에 있다 %s" % [what, i, all[i]])
+				for j in i:
+					check(not all[i].intersects(all[j]), "%s: %d번과 %d번 칸이 겹친다" % [what, i, j])
+			var at: Array = s["phases"].map(func(r: Rect2i) -> Rect2i: return Rect2i(r.position + paper.position, r.size))
+			check(buttons.is_empty() or buttons == at, what + ": 단추가 제자리에 있다")
+			buttons = at
+			eq(s["knobs"].map(func(r: Rect2i) -> bool: return r.has_area()), [page > 0, page < many - 1] if many > 1 else [], what + ": 넘길 장이 있는 쪽만 누를 수 있다")
+			for k in s["knobs"].size():
+				if s["knobs"][k].has_area():
+					var r := Rect2i(s["knobs"][k].position + paper.position, s["knobs"][k].size)
+					check(not turners[k].has_area() or turners[k].size == r.size and turners[k].position.x == r.position.x, what + ": 넘기는 단추가 제자리에 있다")
+					turners[k] = r
+		eq(seen, ids, "%d×%d %s: 장마다의 새를 이으면 목록이다" % [v[0], v[1], p])
+
+
+## 폰과 폴더블과 태블릿에서는 새가 백 종이 되어도 아무것도 빠지지 않는다: 하늘 그림, 풍경 그림, 제목 아래 줄, 표시 풀이. 좁은 폰은 하늘 그림이, 작은 폰은 그림이 빠져도 글은 남는다.
 func test_common_screens_show_everything() -> void:
-	var list := _list()
-	for v: Array in [VIEWS[2], VIEWS[3], VIEWS[6]]:
-		for places: Array in [[PARK], Places.ORDER] if v != VIEWS[3] else [[PARK]]:
-			var look := HereSheet.fit(list, 3, Vector2i(v[0], v[1]), v[2], _bottom(v), _gear(v), places)
-			check(look["shape"]["sub"] and look["shape"]["key"] != "" and look["cap"] >= look["most"] and look["side"] >= HereSheet.CELL_TIGHT, "%d×%d, 장소 %d곳: %s" % [v[0], v[1], places.size(), look])
-	for month in range(1, 13):
-		for v: Array in [VIEWS[0], VIEWS[1], VIEWS[8], VIEWS[9], VIEWS[10]]:
-			var both := HereSheet.fit(list, month, Vector2i(v[0], v[1]), v[2], _bottom(v), _gear(v), Places.ORDER)
-			check(both["shape"]["view"] and both["shape"]["sub"] and both["shape"]["key"] != "" and both["cap"] >= both["most"] and both["side"] >= HereSheet.CELL_OK, "%d×%d, %d월, 장소 둘: %s" % [v[0], v[1], month, both])
+	for more: int in [0, 7, 65]:
+		var list := _more(_list_now, more)
+		for month: int in range(1, 13) if more == 0 else [3, 12]:
+			for v: Array in VIEWS:
+				var what := "%d월 %d×%d (노치 %d) %d종" % [month, v[0], v[1], v[2], list.size()]
+				var shape: Dictionary = _look(list, month, v, Places.ORDER)["shape"]
+				if v[0] >= 270 and v[1] >= 400 and v[1] != 480:
+					check(shape["sky"] and shape["view"], what + ": 그림이 다 있다")
+				elif v[0] >= 213 and v[1] >= 533:
+					check(shape["view"], what + ": 장소 그림은 있다")
+				if v[0] >= 213 and v[1] >= 426 or v[0] >= 579:
+					check(shape["sub"] and shape["key"] != "", what + ": 글이 다 있다")
+				elif v[1] >= 426:
+					check(shape["key"] != "", what + ": 표시 풀이는 있다")
+	for month: int in range(1, 13):   # 폭이 1080화소인 폰은 높이(2340~2520)와 카메라 구멍의 자리가 기계마다 달라서 여럿을 다 본다
 		for high: int in [585, 600, 606, 630]:
 			for top: int in [0, 15, 22, 29, 33, 40]:
-				var v := [270, high, top]
-				var phone := HereSheet.fit(list, month, Vector2i(270, high), top, _bottom(v), _gear(v), Places.ORDER)
-				check(phone["shape"]["view"] and phone["shape"]["sub"] and phone["shape"]["key"] != "" and phone["cap"] >= phone["most"] and phone["side"] >= HereSheet.CELL_TIGHT, "폰 270×%d (노치 %d), %d월: %s" % [high, top, month, phone])
-	for v: Array in [VIEWS[0], VIEWS[1], VIEWS[8], VIEWS[9], VIEWS[10], VIEWS[11]]:
-		var look := _look(list, 3, v)
-		check(look["shape"]["sky"] and look["shape"]["sub"] and look["shape"]["key"] == "g9" and look["cap"] >= look["most"] and look["side"] >= HereSheet.CELL_OK, "%d×%d: %s" % [v[0], v[1], look])
-	eq(HereSheet.fit(list, 12, Vector2i(270, 110), 0, 47, Rect2i(237, 8, 21, 22)), {}, "한 줄도 둘 데가 없으면 두지 않는다")
-	eq(HereSheet.fit_cells(22, 236, 130, 24), {"cols": 8, "side": 28}, "폰: 한 줄에 여덟")
-	eq(HereSheet.fit_cells(5, 236, 130, 24)["side"], HereSheet.CELL_MAX, "적으면 가장 큰 칸")
-	eq([HereSheet.fit_cells(32, 236, 118, 24), HereSheet.fit_cells(32, 236, 118, 24, 220)], [{"cols": 8, "side": 26}, {"cols": 9, "side": 25}], "글이 더 넓은 종이를 바라면 한 줄에 더 놓는다")
-	eq([HereSheet.fit_cells(30, 152, 134, 22, 144), HereSheet.fit_cells(30, 152, 134, 22, 143 + HereSheet.SLACK + 1)], [{"cols": 6, "side": 23}, {}], "글이 몇 칸만 더 넓으면 봐준다")
+				var phone := _look(_list_now, month, [270, high, top], Places.ORDER)
+				check(phone["shape"]["sky"] and phone["shape"]["view"] and phone["shape"]["sub"] and phone["shape"]["key"] != "", "폰 270×%d (노치 %d), %d월: %s" % [high, top, month, phone])
+	eq(HereSheet.fit(_list_now, 12, Vector2i(270, 110), 0, 47, Rect2i(237, 8, 21, 22)), {}, "한 줄도 둘 데가 없으면 두지 않는다")
+
+
+## 한 장에 다 들어가면 칸을 크게 잡고, 안 들어가면 장 수를 가장 적게, 그다음에 칸을 크게 잡는다.
+func test_cells() -> void:
+	eq(HereSheet.fit_cells(22, 236, 130), {"cols": 8, "side": 28, "lines": 3}, "폰: 한 줄에 여덟")
+	eq(HereSheet.fit_cells(5, 236, 130)["side"], HereSheet.CELL_MAX, "적으면 가장 큰 칸")
+	eq(HereSheet.fit_cells(40, 236, 90), {}, "다 안 들어가면 한 장으로 하지 않는다")
+	eq(HereSheet.fit_pages(40, 236, 90, 0, 18), {"cols": 8, "side": 27, "lines": 3}, "폰: 스물한 마리씩 두 장")
+	eq(HereSheet.fit_pages(48, 236, 90, 0, 18), {"cols": 9, "side": 25, "lines": 3}, "더 많으면 칸을 줄여 두 장에 넣는다")
+	eq(HereSheet.fit_pages(40, 236, 40, 0, 18), {}, "한 장에 너무 적게 들어가면 나누지 않는다")
+	var look := {"cols": 9, "side": 25, "lines": 3}
+	eq([1, 27, 28, 48, 49].map(func(n: int) -> int: return HereSheet.pages(n, look)), [1, 1, 2, 2, 3], "스물일곱까지는 한 장, 여러 장이면 스물넷씩")
 
 
 ## 큰 새는 부리와 머리 쪽이 남고, 작은 새는 통째로 보인다.

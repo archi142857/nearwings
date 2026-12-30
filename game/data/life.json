@@ -1,5 +1,5 @@
 {
- "note": "들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], step 한 바퀴에 나아가는 칸, water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서). tools/life_import.py가 쓴다.",
+ "note": "들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서). tools/life_import.py가 쓴다.",
  "species": {
   "pica_serica": {
    "months": {
@@ -2109,6 +2109,450 @@
      }
     }
    ]
+  },
+  "aix_galericulata": {
+   "months": {
+    "urban_river_park": [4, 4, 3, 2, 2, 2, 2, 2, 2, 3, 3, 4],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 0
+   },
+   "wary": 0.55,
+   "mark": {
+    "ko": "등에 선 주황 돛깃(수컷)",
+    "en": "Orange sails on the back (male)"
+   },
+   "hint": {
+    "ko": "물에 떠다니다가 나뭇가지에도 올라앉는 새다. 수컷은 등에 주황색 깃이 돛처럼 서 있고 부리가 붉다.",
+    "en": "A water bird that also likes to sit on branches. The male has a red bill, and orange feathers that stand up on his back like sails."
+   },
+   "acts": [
+    {
+     "id": "shake",
+     "slot": "common",
+     "on": [],
+     "feet": [23, 24],
+     "seq": [[1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [0, 900]],
+     "water": {
+      "feet": [24, 21]
+     },
+     "name": {
+      "ko": "몸 털기",
+      "en": "Shaking itself"
+     },
+     "desc": {
+      "ko": "온몸의 깃을 부풀리고 세게 턴다. 깃이 젖었을 때 하는 동작인데, 수컷은 구애할 때도 머리와 몸을 유난히 크게 턴다.",
+      "en": "It fluffs up its feathers and shakes hard. Ducks do this to throw off water, but a courting male also shakes his head and body in an exaggerated way."
+     }
+    },
+    {
+     "id": "sail",
+     "slot": "special",
+     "on": [
+      "water"
+     ],
+     "feet": [27, 23],
+     "seq": [[1, 420], [0, 160], [2, 700], [0, 1400]],
+     "name": {
+      "ko": "돛깃 건드리기",
+      "en": "Touching its sail"
+     },
+     "desc": {
+      "ko": "수컷은 부리를 물에 댔다가 곧바로 등의 돛깃 뒤에 댄다. 깃을 다듬는 시늉을 하는 구애 동작이고, 암컷이 없을 때 수컷끼리도 한다.",
+      "en": "The male dips his bill in the water, then at once puts it behind the sail on his back, as if to preen. It is part of courtship, but males also do it among themselves."
+     },
+     "when": [10, 11, 12, 1, 2, 3]
+    }
+   ],
+   "looks": {
+    "eclipse": {
+     "months": [7, 8, 9],
+     "feet_row": 26,
+     "feet_x": 20,
+     "fly_feet_row": 37,
+     "acts": {
+      "shake": {
+       "feet": [23, 24],
+       "water": {
+        "feet": [24, 21]
+       }
+      },
+      "sail": {
+       "feet": [27, 23]
+      }
+     }
+    }
+   }
+  },
+  "mergus_merganser": {
+   "months": {
+    "urban_river_park": [4, 4, 3, 2, 0, 0, 0, 0, 0, 1, 4, 4],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.5,
+   "mark": {
+    "ko": "가늘고 긴 붉은 부리",
+    "en": "Long, thin red bill"
+   },
+   "hint": {
+    "ko": "겨울에 강과 호수에서 잠수해 물고기를 잡는 큰 새다. 붉은 부리가 가늘고 길며, 수컷은 몸이 희고 머리가 검다.",
+    "en": "A large winter bird that dives for fish on rivers and lakes. It has a long, thin red bill, and the male is white with a dark head."
+   },
+   "acts": [
+    {
+     "id": "peer",
+     "slot": "common",
+     "on": [],
+     "feet": [32, 20],
+     "seq": [[1, 1300], [0, 260], [1, 1000], [2, 700]],
+     "name": {
+      "ko": "물속 들여다보기",
+      "en": "Peering below"
+     },
+     "desc": {
+      "ko": "잠수하기 전에 눈까지 물에 담그고 물고기를 찾는다. 보일 때까지 몇 번이고 다시 담그다가, 찾으면 잠수해서 뒤쫓는다.",
+      "en": "Before diving it puts its head under as far as the eyes to look for fish. It keeps dipping until it sees one, then dives and chases it."
+     }
+    },
+    {
+     "id": "salute",
+     "slot": "special",
+     "on": [
+      "water"
+     ],
+     "feet": [25, 41],
+     "seq": [[1, 300], [2, 700], [1, 240], [0, 1600]],
+     "name": {
+      "ko": "하늘 가리키기",
+      "en": "Pointing skyward"
+     },
+     "desc": {
+      "ko": "수컷이 암컷 가까이에서 갑자기 목을 뻗어 부리로 하늘을 가리킨다. 영국에서는 여럿이 모여 구애하는 모습을 12월부터 흔히 볼 수 있다.",
+      "en": "Near a female, the male suddenly stretches up his neck and points his bill at the sky. In Britain, groups can often be seen courting from December onwards."
+     },
+     "when": [12, 1, 2, 3]
+    }
+   ]
+  },
+  "buteo_japonicus": {
+   "months": {
+    "urban_river_park": [2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2],
+    "mountain_forest": [1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.65,
+   "mark": {
+    "ko": "배 옆의 짙은 갈색 얼룩",
+    "en": "Dark brown patch on each flank"
+   },
+   "hint": {
+    "ko": "겨울 하늘에서 날개를 편 채 둥글게 맴도는 새다. 날개가 넓고 꼬리가 짧으며, 앉으면 배 옆의 짙은 얼룩이 보인다.",
+    "en": "A winter bird that circles in the sky on motionless wings. It has a short tail, and a dark patch shows on each flank."
+   },
+   "acts": [
+    {
+     "id": "scan",
+     "slot": "common",
+     "on": [],
+     "feet": [21, 32],
+     "seq": [[1, 1500], [2, 900], [1, 1100], [0, 600]],
+     "name": {
+      "ko": "땅 내려다보기",
+      "en": "Watching for prey"
+     },
+     "desc": {
+      "ko": "높은 곳에 앉아 땅을 살피다가, 쥐 같은 먹이가 보이면 내려가 덮친다. 우리나라에서는 나무뿐 아니라 가로등과 전봇대에도 앉는다.",
+      "en": "It watches the ground from a high perch and drops on mice and other small animals. In Korea it uses street lamps and utility poles as well as trees."
+     }
+    },
+    {
+     "id": "soar",
+     "slot": "special",
+     "on": [],
+     "air": true,
+     "hover": true,
+     "circle": true,
+     "feet": [38, 41],
+     "seq": [[1, 1400], [2, 1400]],
+     "name": {
+      "ko": "하늘 맴돌기",
+      "en": "Soaring in circles"
+     },
+     "desc": {
+      "ko": "상승 기류를 타고, 날개를 얕은 V 자로 편 채 맴돈다. 편 날개의 폭은 1.3m쯤이고, 아래에서 보면 날개가 꺾이는 곳에 검은 얼룩이 있다.",
+      "en": "It rides rising air in circles, holding its wings in a shallow V. They span about 1.3 metres, and from below a dark patch shows at each wrist."
+     },
+     "when": [
+      "day"
+     ]
+    }
+   ],
+   "pass": 0.5,
+   "alone": [1, 2, 3, 4, 10, 11, 12]
+  },
+  "lanius_bucephalus": {
+   "months": {
+    "urban_river_park": [2, 2, 2, 2, 1, 1, 2, 2, 3, 3, 3, 2],
+    "mountain_forest": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.45,
+   "mark": {
+    "ko": "검은 눈줄, 굽은 부리(수컷)",
+    "en": "Black mask, hooked bill (male)"
+   },
+   "hint": {
+    "ko": "트인 곳에 혼자 앉아 긴 꼬리를 빙빙 돌리는 새다. 부리 끝이 매처럼 굽었고, 잡은 먹이를 가시에 꽂아 두기도 한다.",
+    "en": "A bird with a hooked bill that sits alone in the open, swinging its long tail round and round. It may leave its prey stuck on a thorn."
+   },
+   "acts": [
+    {
+     "id": "swing",
+     "slot": "common",
+     "on": [],
+     "feet": [13, 19],
+     "seq": [[1, 170], [0, 120], [2, 170], [0, 120], [1, 170], [0, 120], [2, 170], [0, 120], [1, 170], [0, 120], [2, 170], [0, 120], [0, 900]],
+     "name": {
+      "ko": "꼬리 돌리기",
+      "en": "Swinging its tail"
+     },
+     "desc": {
+      "ko": "나뭇가지나 전깃줄에 앉아 긴 꼬리를 빙빙 돌리듯 흔든다. 먹이를 찾을 때는 땅 위를 낮게 날다가 갑자기 솟아올라 나무에 앉는다.",
+      "en": "Perched on a branch or a wire, it swings its long tail as if drawing circles. When hunting it flies low over the ground, then shoots up into a tree."
+     }
+    },
+    {
+     "id": "impale",
+     "slot": "special",
+     "on": [
+      "branch",
+      "bush"
+     ],
+     "feet": [25, 19],
+     "seq": [[2, 500], [1, 260], [2, 360], [1, 300], [2, 1600]],
+     "name": {
+      "ko": "먹이 꽂아 두기",
+      "en": "Storing its prey"
+     },
+     "desc": {
+      "ko": "잡은 벌레나 개구리를 가시나 잔가지에 꽂아 둔다. 일본에서는 수컷이 이 먹이를 주로 1월에 먹었고, 많이 먹을수록 번식기에 노래가 빨랐다.",
+      "en": "It sticks insects and frogs on thorns and twigs. In Japan the males ate most of these stores in January, and those that ate more sang faster in the breeding season."
+     },
+     "when": [10, 11, 12, 1]
+    }
+   ],
+   "alone": [9, 10, 11, 12, 1]
+  },
+  "sitta_europaea": {
+   "months": {
+    "urban_river_park": [1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1],
+    "mountain_forest": [4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.25,
+   "mark": {
+    "ko": "눈을 지나는 굵은 검은 줄",
+    "en": "Bold black line through the eye"
+   },
+   "hint": {
+    "ko": "숲에서 나무줄기를 머리부터 거꾸로 내려오는 작은 새다. 등이 청회색이고, 굵은 검은 줄이 눈을 지난다.",
+    "en": "A small bird that comes down tree trunks head first. It is blue-grey above, with a thick black line through the eye."
+   },
+   "acts": [
+    {
+     "id": "down",
+     "slot": "common",
+     "on": [],
+     "feet": [0, 10],
+     "seq": [[1, 380], [2, 160], [1, 380], [2, 160], [1, 380], [2, 160], [1, 380], [2, 160], [0, 700]],
+     "step": -6,
+     "name": {
+      "ko": "거꾸로 내려가기",
+      "en": "Climbing head first"
+     },
+     "desc": {
+      "ko": "한 발을 앞으로 내딛고 다른 발로 껍질을 꽉 붙들며 머리부터 내려온다. 딱다구리와 달리 꼬리로 몸을 받치지 않고 발로만 줄기를 탄다.",
+      "en": "It comes down head first, stepping out with one foot while the other grips the bark. Unlike a woodpecker, it uses only its feet and never props itself on its tail."
+     }
+    },
+    {
+     "id": "wedge",
+     "slot": "special",
+     "on": [
+      "trunk"
+     ],
+     "feet": [3, 12],
+     "seq": [[1, 200], [2, 90], [1, 200], [2, 90], [1, 200], [2, 90], [1, 200], [2, 90], [1, 500], [1, 200], [2, 90], [1, 200], [2, 90], [1, 200], [2, 90], [1, 900]],
+     "name": {
+      "ko": "틈에 끼워 깨기",
+      "en": "Hammering a nut"
+     },
+     "desc": {
+      "ko": "도토리나 큰 벌레를 나무껍질 틈에 끼우고 부리로 내리쳐 깬다. 가을에는 씨앗을 틈에 숨기고 이끼로 덮었다가, 먹이가 모자랄 때 꺼내 먹는다.",
+      "en": "It wedges an acorn or a large insect into a crack in the bark and hammers it open. In autumn it hides seeds under moss or bark, and eats them when food is scarce."
+     },
+     "when": [9, 10, 11, 12, 1, 2]
+    }
+   ]
+  },
+  "fringilla_montifringilla": {
+   "months": {
+    "urban_river_park": [4, 4, 3, 2, 1, 0, 0, 0, 0, 2, 3, 4],
+    "mountain_forest": [4, 4, 3, 3, 1, 0, 0, 0, 0, 3, 4, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.4,
+   "mark": {
+    "ko": "주황색 가슴과 어깨",
+    "en": "Orange breast and shoulders"
+   },
+   "hint": {
+    "ko": "겨울에 무리 지어 와서 씨앗을 먹는 작은 새다. 가슴이 주황색이고, 날아갈 때 허리가 하얗게 보인다.",
+    "en": "A small winter bird that feeds on seeds in flocks. It has an orange breast, and shows a white rump when it flies."
+   },
+   "acts": [
+    {
+     "id": "crest",
+     "slot": "common",
+     "on": [],
+     "feet": [12, 17],
+     "seq": [[1, 160], [2, 900], [1, 160], [0, 320], [1, 140], [2, 600], [1, 160]],
+     "name": {
+      "ko": "머리깃 세우기",
+      "en": "Raising its crest"
+     },
+     "desc": {
+      "ko": "정수리의 깃을 뾰족하게 세울 때가 있다. 겨울에는 큰 무리를 이루는데, 독일의 한 숲에서는 3백만 마리 넘게 모여 잔 적도 있다.",
+      "en": "Now and then it raises the feathers on its crown to a point. It forms huge flocks in winter, and more than three million once shared a roost in a German wood."
+     }
+    },
+    {
+     "id": "elm",
+     "slot": "special",
+     "on": [
+      "branch"
+     ],
+     "feet": [29, 18],
+     "seq": [[1, 300], [2, 520], [1, 260], [2, 620], [1, 240], [2, 1100]],
+     "name": {
+      "ko": "느릅나무 열매 먹기",
+      "en": "Eating elm seeds"
+     },
+     "desc": {
+      "ko": "겨울까지 가지에 남은 참느릅나무 열매를 먹는다. 열매는 동전처럼 납작하고, 얇은 날개 한가운데에 씨앗이 들어 있다.",
+      "en": "It feeds on lacebark elm fruits, which can stay on the branches into winter. Each is as flat as a coin, with a seed in the middle of a thin wing."
+     },
+     "when": [12, 1, 2, 3]
+    }
+   ],
+   "looks": {
+    "summer": {
+     "months": [4, 5],
+     "feet_row": 15,
+     "feet_x": 12,
+     "fly_feet_row": 24,
+     "acts": {
+      "crest": {
+       "feet": [12, 17]
+      },
+      "elm": {
+       "feet": [29, 18]
+      }
+     }
+    }
+   }
+  },
+  "bubo_bubo": {
+   "months": {
+    "urban_river_park": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    "mountain_forest": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+   },
+   "active": {
+    "day": 1,
+    "dawn": 2,
+    "evening": 2,
+    "night": 3
+   },
+   "wary": 0.6,
+   "mark": {
+    "ko": "긴 귀깃, 주황빛 눈",
+    "en": "Long ear tufts, orange eyes"
+   },
+   "hint": {
+    "ko": "밤에 소리 없이 나는 아주 큰 새다. 머리 양쪽에 긴 깃이 솟아 있고 눈이 주황빛이며, 꿩이나 토끼도 잡는다.",
+    "en": "A huge night bird that flies without a sound. It has long tufts on its head and orange eyes, and can catch hares and pheasants."
+   },
+   "acts": [
+    {
+     "id": "ears",
+     "slot": "common",
+     "on": [],
+     "feet": [15, 54],
+     "seq": [[1, 900], [2, 2200], [1, 500], [0, 900]],
+     "name": {
+      "ko": "귀깃 세우기",
+      "en": "Raising its tufts"
+     },
+     "desc": {
+      "ko": "귀깃은 귀가 아니라 머리깃이고, 소리를 듣는 데 쓰이지 않는다. 흥분하거나 방해를 받으면 곧게 세우고, 낮에 쉴 때도 세워서 모습을 감춘다.",
+      "en": "The tufts are feathers, not ears, and play no part in hearing. It raises them when excited or disturbed, and also while resting by day, to help it stay hidden."
+     }
+    },
+    {
+     "id": "throat",
+     "slot": "special",
+     "on": [
+      "branch",
+      "rock"
+     ],
+     "feet": [17, 46],
+     "seq": [[1, 420], [2, 2400], [1, 420], [2, 2400]],
+     "name": {
+      "ko": "흰 멱 부풀리기",
+      "en": "Showing its throat"
+     },
+     "desc": {
+      "ko": "울 때마다 목이 부풀면서 멱의 흰 깃이 드러난다. 해 질 무렵과 새벽에 자주 울고, 달이 밝은 밤에는 더 많이 운다.",
+      "en": "Each time it calls, its throat swells and shows a patch of white feathers. It calls most around dusk and dawn, and more on moonlit nights."
+     },
+     "when": [
+      "dawn",
+      "evening",
+      "night"
+     ]
+    }
+   ],
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   }
  }
 }

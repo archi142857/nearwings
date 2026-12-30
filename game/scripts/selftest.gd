@@ -83,6 +83,18 @@ func run(main_node: Node) -> void:
 		main.sound.play_bird(owl, what)
 	_check(main.sound.played == heard, "큰소쩍새는 소리 없이 난다")
 	owl.free()
+	main.sound.played.clear()
+	for row: Array in [["ardea_cinerea", "shallow", "flush", ["sfx_flush_slow", "act_splash_small"], ["sfx_flush_big", "sfx_flush_water"]],
+			["buteo_japonicus", "branch", "flush", ["sfx_flush_slow"], ["sfx_flush_big", "act_splash_small"]],
+			["anas_zonorhyncha", "water", "flush", ["sfx_flush_water"], ["sfx_flush_slow", "act_splash_small"]],
+			["aix_galericulata", "water", "act:shake:1", ["act_ruffle_water"], ["act_ruffle"]],
+			["aix_galericulata", "branch", "act:shake:1", ["act_ruffle"], ["act_ruffle_water"]]]:
+		var one: Bird = main.spawner._make(main.db.by_id[row[0]])
+		one.kind = row[1]
+		main.sound.last_at.clear()   # 바로 앞에 낸 같은 소리는 겹치지 않게 막힌다 (SAME_SEC)
+		main.sound.play_bird(one, row[2])
+		_heard("%s, %s, %s" % [one.sp["ko"], row[1], row[2]], row[3], row[4])
+		one.free()
 	App.rng.state = dice   # 뒤의 시험이 늘 같은 새로 돌게
 	_check(with_loner == 0 and without > 0, "혼자 지내는 새가 와 있으면 같은 종은 또 안 온다 (%d번, 없을 때 %d번)" % [with_loner, without])
 
@@ -355,6 +367,10 @@ func run(main_node: Node) -> void:
 	if main.place == Places.HOME:   # 숲에는 물이 없다
 		for id: String in ["aythya_ferina", "tachybaptus_ruficollis"]:
 			await _dive(id)
+
+	# 8-4. 하늘을 맴도는 새와 머리를 아래로 두고 줄기를 내려가는 새
+	await _circle()
+	await _head_down()
 
 	# 9. 빈 곳을 누른 채 끌면 뷰파인더가 손가락이 움직인 만큼만 움직인다(손가락이 새를 가리지 않는다). 위로 끌어도 가방이 열리지 않는다
 	for up: bool in [false, true]:
@@ -851,6 +867,69 @@ func _dive(id: String) -> void:
 	main.sound.played.clear()
 
 
+## 말똥가리: 지나가다 하늘에서 맴돌고 온 쪽으로 돌아간다. 도는 동안 화면 안에 있어서 찍을 수 있고, 늘 가는 쪽을 보며, 튀지 않고 움직인다.
+## 달과 시간대를 가리지 않게 고쳐 띄우고, 손으로 움직인다.
+func _circle() -> void:
+	var sp: Dictionary = main.db.by_id["buteo_japonicus"].duplicate()
+	var soar: Dictionary = sp["acts"].filter(func(a: Dictionary) -> bool: return a.get("circle", false))[0].duplicate()
+	soar.merge({"phases": [], "months": []}, true)
+	sp["acts"] = [soar]
+	var view: Rect2 = main.view_rect()
+	var b: Bird = main.spawner._spawn_passer(view, sp)
+	b.set_process(false)
+	var from_left := b.p0.x < b.p2.x
+	var was := b.feet
+	var secs := 0.0
+	var out := 0.0
+	var step := 0.0
+	var backward := 0
+	for i in 60 * 40:
+		var acting := not b.act.is_empty()
+		if not b._flying(1.0 / 60.0):
+			break
+		b._update()
+		var by := b.feet - was
+		was = b.feet
+		step = maxf(step, by.length())
+		if b.act.is_empty():
+			continue
+		secs += 1.0 / 60.0
+		out = maxf(out, maxf(view.position.x - b.seen_rect().position.x, b.seen_rect().end.x - view.end.x))
+		backward += int(acting and absf(by.x) > 0.05 and (by.x < 0.0) != b.facing_left)
+	var who: String = sp["ko"]
+	_check(secs > BirdSpawner.WHEEL_SEC[0] * Bird.WHEEL_TURNS - 0.1 and secs < BirdSpawner.WHEEL_SEC[1] * Bird.WHEEL_TURNS + 0.1, "%s: 하늘에서 한 바퀴 반을 맴돈다 (%.1f초)" % [who, secs])
+	_check(out <= 0.0 and backward == 0 and step < 4.0, "%s: 맴도는 동안 화면 안에서 가는 쪽을 보고 튀지 않는다 (밖으로 %.1f칸, 뒤로 %d장, 한 장에 %.1f칸)" % [who, out, backward, step])
+	_check((was.x < view.get_center().x) == from_left, "%s: 온 쪽으로 돌아간다" % who)
+	b.queue_free()
+	await _frames(2)
+	main.sound.played.clear()
+
+
+## 동고비: 줄기의 위쪽에 앉아 머리를 아래로 두고 내려가기만 하고, 줄기가 끝나면 거기 머문다.
+func _head_down() -> void:
+	var b := _seat("sitta_europaea")
+	if b == null:
+		return
+	b.set_process(false)
+	_keep_still(b)
+	b.stay = 999.0
+	b.keep_doing("down")
+	var top := b.feet.y
+	var was := top
+	var up := 0.0
+	for i in 60 * 90:
+		b._process(1.0 / 60.0)
+		up = maxf(up, was - b.feet.y)
+		was = b.feet.y
+		if b.act.is_empty():
+			break
+	var left := b.act_options().map(func(o: Dictionary) -> String: return o["id"])
+	_check(b.act.is_empty() and was > top + 1.0 and up == 0.0 and not "down" in left, "%s: 줄기를 아래로만 내려가다 끝에서 멈춘다 (%.1f칸 내려감, 거꾸로 %.1f칸, 이어서 할 수 있는 행동 %s)" % [b.sp["ko"], was - top, up, str(left)])
+	b.queue_free()
+	await _frames(2)
+	main.sound.played.clear()
+
+
 ## 저장 공간이 꽉 찼을 때: 앞의 기록은 그대로이고, 한 번 알리고, 공간을 비우고 돌아오면 그사이에 찍은 것까지 저장한다.
 func _full_storage(target: Bird) -> void:
 	var c: Collection = main.collection
@@ -1328,7 +1407,7 @@ func _here(vs: Vector2) -> void:
 	_check("here" in main.collection.tips, "목록을 봤으면 목록이 생겼다는 안내는 하지 않는다")
 	main.sound.played.clear()
 	for found: bool in [true, false]:
-		var at := range(ids.call().size()).filter(func(i: int) -> bool: return main.collection.is_found(ids.call()[i]) == found)
+		var at := range(list.sheet["birds"].size()).filter(func(i: int) -> bool: return main.collection.is_found(ids.call()[i]) == found)   # 첫 장의 새
 		if at.is_empty():
 			continue
 		await _click(list.spot_center(["bird", at[0]]))
@@ -1337,6 +1416,7 @@ func _here(vs: Vector2) -> void:
 		await _click(_on_page("back"))
 		_check(not dex.is_open() and bag.is_open(), "거기서 '‹ 가방'을 누르면 바로 가방이다")
 	_heard("목록에서 새 누르기", ["sfx_dex_open", "sfx_dex_close"])
+	await _turn_leaves(vs)
 	var other := "day" if now == "night" else "night"
 	await _click(list.spot_center(["phase", other]))
 	_check(list.shown() == other and ids.call() == here.call(other) and bag.is_open() and TimeOfDay.phase(main.sky_hour) == now, "시간대 단추를 누르면 목록만 그때로 바뀐다")
@@ -1351,6 +1431,60 @@ func _here(vs: Vector2) -> void:
 	await _open_bag(vs)
 	_check(list.shown() == now and list.shown_place() == main.place and ids.call() == here.call(now), "가방을 다시 열면 지금 있는 곳의 지금 시간대다")
 	main.sound.played.clear()
+
+
+## 목록이 여러 장이면 넘겨 본다: 단추, 옆으로 밀기, 다른 장의 새 누르기, 가방을 닫으면 첫 장. 첫 장에서 시작해 첫 장으로 끝난다.
+func _turn_leaves(vs: Vector2) -> void:
+	var list: HereList = main.bag.here
+	if not list.has_leaves():
+		_check(list.sheet["birds"].size() == list.sheet["list"].size(), "한 장이면 모든 새가 거기 있다")
+		return
+	var dex: CanvasLayer = main.dex_ui
+	var still := func() -> bool: return list.top < 0 and list.turn_t >= 1.0
+	var mid := list.position + Vector2(list.sheet["paper"].size) * list.u * Vector2(0.5, 0.35)
+	var wide := vs.x * 0.25
+	main.sound.played.clear()
+	await _drag(mid, Vector2(wide, 0.0))
+	await _until(still, 1.0)
+	_check(list.page == 0 and list.pic.position == Vector2.ZERO and int(main.sound.played.get("sfx_dex_card", 0)) == 0, "첫 장에서 오른쪽으로 밀면 제자리로 돌아온다")
+	await _click(list.spot_center(["leaf", 1]))
+	_check(list.page == 1 and list.sheet["first"] == list.leaves[0]["birds"].size() and main.bag.is_open(), "'›'를 누르면 다음 장이다")
+	await _until(still, 1.0)
+	var i: int = list.sheet["first"]
+	await _click(list.spot_center(["bird", i]))
+	_check(dex.page_open() and dex.page_sp["id"] == list.sheet["list"][i]["id"], "둘째 장의 새를 누르면 그 새의 쪽이 열린다")
+	await _wait(0.9)
+	await _click(_on_page("back"))
+	_check(not dex.is_open() and main.bag.is_open() and list.page == 1, "돌아오면 보던 장이다")
+	await _drag(mid, Vector2(wide, 0.0))
+	_check(list.page == 0 and not dex.is_open(), "오른쪽으로 밀면 앞 장이다")
+	await _until(still, 1.0)
+	await _drag(mid, Vector2(-wide, 0.0), 0, true)
+	await _until(still, 1.0)
+	_check(list.page == 0 and list.pic.position == Vector2.ZERO, "폰이 손짓을 가져가면 넘기지 않는다")
+	await _drag(mid, Vector2(-wide, 0.0))
+	_check(list.page == 1, "왼쪽으로 밀면 다음 장이다")
+	await _until(still, 1.0)
+	await _click(list.spot_center(["leaf", -1]))
+	_check(list.page == 0, "'‹'를 누르면 앞 장이다")
+	await _click(list.spot_center(["leaf", 1]))
+	var turned := int(main.sound.played.get("sfx_dex_card", 0))
+	_check(turned == (5 if bool(App.settings["sound"]) else 0), "소리를 켜 두면 넘길 때마다 소리가 난다 (%d번)" % turned)
+	await _drag(mid, Vector2(0.0, vs.y * 0.35))
+	await _until(func() -> bool: return main.bag.is_closed(), 3.0)
+	await _open_bag(vs)
+	_check(list.page == 0 and list.sheet["page"] == 0, "가방을 다시 열면 첫 장이다")
+	_press(mid, true)
+	await _frames(2)
+	for k in 6:
+		_move(mid + Vector2(-wide * (k + 1) / 6.0, 0.0), Vector2(-wide / 6.0, 0.0))
+		await _frames(1)
+	_check(list.top == 0 and list.away > 0.0, "미는 동안 맨 위의 장이 따라온다")
+	main._go_back()
+	await _until(func() -> bool: return main.bag.is_closed(), 3.0)
+	_press(mid + Vector2(-wide, 0.0), false)
+	await _open_bag(vs)
+	_check(list.page == 0 and list.top < 0, "미는 도중에 뒤로 가면 가방만 닫히고 장은 넘어가지 않는다")
 
 
 ## 갈 수 있는 장소를 모두 다녀온다: 목록의 장소 단추를 누르면 그곳의 목록을 보고, 한 번 더 누르면 가방이 닫히며 고개를 들면 그 장소다. 있던 새는 두고 간다.

@@ -11,6 +11,8 @@ const OFFSCREEN_LIMIT := 8.0    # 앉은 새가 화면 밖에 이만큼 있으�
 const RETRY := 1.0              # 오기로 정한 새가 앉을 자리를 다시 찾는 간격 (초)
 const WAIT_LIMIT := 20.0        # 앉을 자리를 이만큼 못 찾으면 그 새는 안 온 것으로 친다 (초, 자료가 틀렸을 때만)
 const HOVER_SEC := [4.5, 7.5]   # 정지비행으로 멈춰 있는 시간
+const WHEEL_SEC := [5.0, 6.0]   # 맴도는 새가 한 바퀴 도는 시간 (Bird.WHEEL_TURNS바퀴를 돈다)
+const WHEEL_WIDE := 0.75        # 그 타원의 가로 반지름: 그림 폭의 몇 배인지. 세로는 이것의 3분의 1
 
 var main: Node                  # view_rect(), play_rect(), bird_cell(), pixel_step() 제공
 var layer: Node2D
@@ -87,6 +89,7 @@ func find_spot(sp: Dictionary, inner: Rect2, only: Array = [], tries := 40) -> D
 	if cands.is_empty():
 		return {}
 	var cell: float = main.bird_cell()
+	var downward: bool = sp.get("acts", []).any(func(a: Dictionary) -> bool: return a["step"] < 0.0)
 	# 땅과 물 자리는 그림 가운데를 놓아도 앞에 선 나무나 가로등과 안 겹치게 잡은 것이라, 발이 벗어난 만큼 양 끝을 줄인다
 	var inset := absf(SpeciesDB.feet_ahead(sp)) * cell
 	for i in tries:
@@ -94,6 +97,8 @@ func find_spot(sp: Dictionary, inner: Rect2, only: Array = [], tries := 40) -> D
 		var at := Perches.point_on(p, App.rng, inset)
 		if not p.has("face"):
 			at.y += 0.6   # 발이 가지 윗면에 살짝 걸치게
+		elif downward:   # 머리를 아래로 두고 내려가는 새는 줄기 위쪽에 앉는다. 위쪽이 가렸거나 차 있으면 점점 아래도 본다
+			at.y = lerpf(minf(p["a"][1], p["b"][1]), at.y, maxf(0.3, float(i + 1) / tries))
 		var r := Bird.spot_on(sp, p, at, cell)
 		if _room(p, inner).encloses(r) and not _occupied(r):
 			return {"at": at, "perch": p, "rect": r}
@@ -266,33 +271,57 @@ func _spawn(view: Rect2, instant: bool, only: Array = []) -> Bird:
 	return b
 
 
+## 지나가는 새가 날 수 있는 맨 위: 카메라 괄호의 가운데가 올라가는 데까지. 더 위로 날면 찍을 수 없다.
+func _high() -> float:
+	return main.play_rect().position.y + Shot.LENSES[0] * 0.5
+
+
 func _spawn_passer(view: Rect2, sp: Dictionary) -> Bird:
 	var from_left := App.rng.randf() < 0.5
-	var high: float = main.play_rect().position.y + Shot.LENSES[0] * 0.5   # 카메라 괄호의 가운데가 올라가는 데까지. 더 위로 날면 찍을 수 없다
+	var high := _high()
 	var y := App.rng.randf_range(high, maxf(high, view.position.y + view.size.y * 0.6))
 	var a := Vector2(view.position.x - 40.0 if from_left else view.end.x + 40.0, y)
 	var b := Vector2(view.end.x + 40.0 if from_left else view.position.x - 40.0, maxf(high, y + App.rng.randf_range(-40.0, 40.0)))
 	var bird := _make(sp)
 	for act: Dictionary in sp.get("acts", []):
 		if act["air"] and SpeciesDB.does_at(act, TimeOfDay.phase(main.sky_hour), main.month):
-			var at := _air_point(sp, act, view)
+			var wheel := _wheel(act)
+			var at := _air_point(sp, act, view, wheel)
 			if at != Vector2.INF:
 				a.y = maxf(high, at.y - App.rng.randf_range(10.0, 60.0))
 				b.y = maxf(high, at.y - App.rng.randf_range(20.0, 90.0))
-				bird.pass_with_act(a, at, b, act, App.rng.randf_range(HOVER_SEC[0], HOVER_SEC[1]) if act.get("hover", false) else 0.0)
+				var hold := 0.0
+				if wheel != Vector2.ZERO:
+					hold = App.rng.randf_range(WHEEL_SEC[0], WHEEL_SEC[1]) * Bird.WHEEL_TURNS
+				elif act.get("hover", false):
+					hold = App.rng.randf_range(HOVER_SEC[0], HOVER_SEC[1])
+				bird.pass_with_act(a, at, b, act, hold, wheel)
 				return bird
 	bird.pass_through(a, b)
 	return bird
 
 
-## 공중 행동을 할 곳: 정지비행은 하늘 가운데쯤, 물 스치기는 물 위(그림의 발끝 점이 물에 닿게). 없으면 INF.
-func _air_point(sp: Dictionary, act: Dictionary, view: Rect2) -> Vector2:
+## 맴도는 새가 도는 타원의 반지름 (월드 칸). 좁은 화면에서는 새가 다 보이게 줄인다. 맴돌지 않는 행동이면 0.
+func _wheel(act: Dictionary) -> Vector2:
+	if not act.get("circle", false):
+		return Vector2.ZERO
+	var w: float = act["tex"][0].get_width() * main.bird_cell()
+	var x := clampf((main.play_rect().size.x - MARGIN * 2.0 - w) * 0.5, 0.0, w * WHEEL_WIDE)
+	return Vector2(x, x / 3.0)
+
+
+## 공중 행동을 할 곳: 정지비행은 하늘 가운데쯤, 맴돌기도 거기(타원의 맨 아래), 물 스치기는 물 위(그림의 발끝 점이 물에 닿게). 없으면 INF.
+func _air_point(sp: Dictionary, act: Dictionary, view: Rect2, wheel: Vector2) -> Vector2:
 	var inner: Rect2 = main.play_rect().grow(-MARGIN)
 	if not inner.has_area():
 		return Vector2.INF
 	if act.get("hover", false):
 		var w: float = SpeciesDB.sprite_size(sp, "fly").x * main.bird_cell()
-		return Vector2(App.rng.randf_range(inner.position.x + w, inner.end.x - w), view.position.y + view.size.y * App.rng.randf_range(0.24, 0.42))
+		if wheel != Vector2.ZERO:
+			w = act["tex"][0].get_width() * main.bird_cell() * 0.5 + wheel.x
+		var x := App.rng.randf_range(inner.position.x + w, inner.end.x - w)
+		var rise: float = (float(act["feet"][1]) - SpeciesDB.used_rect(act["tex"][0]).get_center().y) * main.bird_cell()   # 그림의 가운데가 발끝 점보다 이만큼 위다
+		return Vector2(x, maxf(view.position.y + view.size.y * App.rng.randf_range(0.24, 0.42), _high() + rise + wheel.y * 2.0))
 	for p in perches.items:
 		if p["kind"] == "water" and inner.intersects(Perches.bounds(p)):
 			return Perches.point_on(p, App.rng, 0.0)

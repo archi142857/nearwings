@@ -7,7 +7,7 @@ extends Node2D
 ##
 ## 앉은 새는 가만히 있지 않는다: 작은 새는 가지 위에서 종종 자리를 옮기고, 땅의 새는 걷고, 물새는 떠다닌다(_wander).
 ## 마음(BirdMind)이 편하면 그 종의 행동(data/life.json)을 하고, 놀라면 머리 위에 표시를 띄우며 멈춘다(경계). 떠나기 바로
-## 전에는 갈 쪽을 보고 몸을 낮춘다(GO_SEC). 공중에서 볼 행동이 있는 새(정지비행, 물 스치기)는 지나가면서 한다(pass_with_act).
+## 전에는 갈 쪽을 보고 몸을 낮춘다(GO_SEC). 공중에서 볼 행동이 있는 새(정지비행, 맴돌기, 물 스치기)는 지나가면서 한다(pass_with_act).
 ## 물에 떠 있다 놀라면 날지 않고 잠수하는 새(sp["dive"]: 흰죽지, 논병아리)는 잠수하는 그림 두 장을 보이고 물결(Ripple)만 남긴다.
 
 signal sounded(what: String)   # 소리 낼 때 (Sound.play_bird): in, land, out, pass, flush, dive, alert, act:<행동>:<그림 번호>
@@ -30,6 +30,7 @@ const WALK := 7.0               # 걷는 빠르기 (배경 칸/초)
 const SWIM := 2.6               # 떠다니는 빠르기
 const TICK_SEC := 0.22          # 경계할 때 두리번거리는 간격의 최소
 const LONG_ACT_MS := 3000.0     # 한 바퀴가 이보다 길면(졸기, 쉬기) 끝까지 기다리지 않고 멈춘다
+const WHEEL_TURNS := 1.5        # 맴도는 새가 도는 바퀴 수. 반 바퀴가 더 있어 온 쪽으로 돌아간다
 
 var sp: Dictionary
 var state := State.ARRIVING
@@ -69,11 +70,11 @@ var hop_from := Vector2.ZERO
 var hop_to := Vector2.ZERO
 var walk_to := INF              # 걸어갈 x (INF면 서 있다)
 var swim_dir := 0.0
-var climb := 1.0                # 줄기를 오르는지(1), 뒷걸음으로 내려오는지(-1)
+var climb := 1.0                # 줄기를 오르는지(1), 뒷걸음으로 내려오는지(-1). 머리를 아래로 두고 내려가는 새는 늘 1
 var go_t := -1.0                # 떠나기 전 몸을 낮춘 시간 (-1이면 아직)
 var go_to := Vector2.ZERO
 var fled := false               # 놀라서 날아갔거나 잠수했다
-var air := {}                   # 지나가면서 할 행동: {"act", "from", "to"(경로 0~1), "hold"(거기서 멈춰 있을 초)}
+var air := {}                   # 지나가면서 할 행동: {"act", "from", "to"(경로 0~1), "hold"(거기서 멈춰 있을 남은 초), "sec"(처음의 hold), "wheel"(맴도는 타원의 반지름)}
 var visit_shots := 0            # 이번에 와서 놀라지 않은 채 찍힌 장수 (빙고 calm)
 var glint := false              # 도감에 없는 모습을 보이는 중이라는 표시 (main이 정한다)
 var mark_color := Color("6f6250")   # 표시 색 (main.line_light)
@@ -159,8 +160,9 @@ func pass_through(from: Vector2, to: Vector2) -> void:
 
 
 ## 지나가면서 공중에서 행동을 보인다. at: 행동이 나오는 곳(경로 가운데). hold초 동안 거기 멈춰 있고, 0이면 스쳐 지나간다.
-func pass_with_act(from: Vector2, at: Vector2, to: Vector2, a: Dictionary, hold: float) -> void:
-	air = {"act": a, "from": 0.5 if hold > 0.0 else 0.41, "to": 0.5 if hold > 0.0 else 0.59, "hold": hold}
+## wheel이 있으면 멈춰 있는 대신 at을 맨 아래로 하는 납작한 타원을 돈다(반지름, 월드 칸).
+func pass_with_act(from: Vector2, at: Vector2, to: Vector2, a: Dictionary, hold: float, wheel := Vector2.ZERO) -> void:
+	air = {"act": a, "from": 0.5 if hold > 0.0 else 0.41, "to": 0.5 if hold > 0.0 else 0.59, "hold": hold, "sec": hold, "wheel": wheel}
 	_fly(State.PASSING, from, at * 2.0 - (from + to) * 0.5, to)
 
 
@@ -255,7 +257,7 @@ func is_leaving() -> bool:
 
 ## 자리를 옮기는 중인지: 날거나, 잠수하거나, 폴짝 뛰거나, 걷거나, 나아가는 행동을 한다. 그림만 바뀌는 행동과 물에 떠서 느리게 가는 것은 아니다.
 func is_moving() -> bool:
-	return is_flying() or state == State.DIVING or hop_t >= 0.0 or walk_to != INF or float(act.get("step", 0.0)) > 0.0
+	return is_flying() or state == State.DIVING or hop_t >= 0.0 or walk_to != INF or float(act.get("step", 0.0)) != 0.0
 
 
 ## 지금 보이는 행동 그림의 번호 (0이면 앉거나 나는 그림).
@@ -281,7 +283,10 @@ func _fly(s: State, a: Vector2, c: Vector2, b: Vector2) -> void:
 			dur = maxf(dur, sec)   # 가까이서 날아와도 소리가 앉은 뒤까지 이어지지 않는다
 			wing_at = dur - sec
 		State.PASSING:
-			wing_at = maxf(0.0, dur * 0.5 - WING_PASS_MID / flap_speed())
+			var mid := WING_PASS_MID / flap_speed()
+			if air.get("wheel", Vector2.ZERO) != Vector2.ZERO:
+				mid *= 2.0   # 맴돌 때는 날개를 펴고만 있으니 그 전에 소리가 끝나게 한다
+			wing_at = maxf(0.0, dur * 0.5 - mid)
 		_:
 			wing_at = -1.0 if fled else 0.0   # 놀라서 날 때는 따로 소리가 난다
 	feet = a
@@ -352,10 +357,12 @@ func _perched(delta: float) -> void:
 		_wander(delta)
 
 
-## 지금 자리에서 할 수 있는 행동들 (BirdMind.pick).
+## 지금 자리에서 할 수 있는 행동들 (BirdMind.pick). 줄기를 내려가는 행동은 한 바퀴를 내려갈 데가 남아 있어야 한다.
 func act_options() -> Array:
 	var out := []
 	for a: Dictionary in sp.get("acts", []):
+		if a["step"] < 0.0 and _along(a["step"] * bird_cell) == feet:
+			continue
 		if not a["air"] and (a["on"].is_empty() or kind in a["on"]) and SpeciesDB.does_at(a, phase, month):
 			out.append({"id": a["id"], "special": a["slot"] == "special"})
 	return out
@@ -457,8 +464,9 @@ func _lift_of(i: int) -> float:
 
 
 ## 앞으로 나아가는 행동(step칸)은 뛰어오른 그림(2번)이 나오는 동안 나아간다. 횃대 끝이면 돌아서고, 줄기를 다 오르면 뒷걸음으로 내려온다.
+## step이 0보다 작으면 머리를 아래로 두고 줄기를 내려가는 새다. 끝에 닿으면 하던 한 바퀴를 마저 하고 거기 머문다.
 func _advance(delta: float) -> void:
-	if float(act["step"]) <= 0.0 or act_step < 0 or int(act["seq"][act_step][0]) != 2:
+	if float(act["step"]) == 0.0 or act_step < 0 or int(act["seq"][act_step][0]) != 2:
 		return
 	var moving := 0.0
 	for s: Array in act["seq"]:
@@ -469,6 +477,8 @@ func _advance(delta: float) -> void:
 	var to := _along(dx * (climb if trunk else -1.0 if facing_left else 1.0))
 	if to != feet:
 		feet = to
+	elif dx < 0.0:
+		act_over = true
 	elif trunk:
 		climb = -climb
 	else:
@@ -577,6 +587,9 @@ func _flying(delta: float) -> bool:
 			air["to"] = x
 			t += delta
 		_play_act(delta)
+		if air["wheel"] != Vector2.ZERO:
+			_wheel(_bezier(x))
+			return true
 		var a := clock * 2.3
 		feet = _bezier(x) + Vector2(sin(a) * 0.9, sin(a * 1.7) * 0.6)
 		return true
@@ -611,6 +624,22 @@ func _flying(delta: float) -> bool:
 		sounded.emit("land")
 		return true
 	return false
+
+
+## 맴돈다: 가던 쪽으로 at에서 돌기 시작해 떠올랐다 내려오고, 가는 쪽을 본다. 다 돌면 at 위에서 온 쪽을 보고 있으니 그리로 날아간다.
+func _wheel(at: Vector2) -> void:
+	var r: Vector2 = air["wheel"]
+	var a := TAU * WHEEL_TURNS * (1.0 - float(air["hold"]) / float(air["sec"]))
+	var ahead := signf(p2.x - p0.x)
+	feet = at + Vector2(ahead * r.x * sin(a), r.y * (cos(a) - 1.0))
+	facing_left = ahead * cos(a) < 0.0
+	if air["hold"] <= 0.0:
+		var from := p0
+		p0 = p2
+		p2 = from
+		p1 = feet * 2.0 - (p0 + p2) * 0.5
+		t = dur * 0.5
+		air["to"] = 0.5
 
 
 ## 물속으로 사라지고 그 자리에 물결을 남긴다.
