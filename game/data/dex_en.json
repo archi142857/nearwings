@@ -253,6 +253,48 @@
    "status": "Resident",
    "note": "",
    "desc": "The largest owl in Korea, it has long ear tufts and orange eyes. It sets out as darkness falls and stays active until sunrise, catching anything from mice to hares and pheasants."
+  },
+  "egretta_garzetta": {
+   "length": "c. 60 cm",
+   "status": "Summer visitor",
+   "note": "(some also winter here)",
+   "desc": "The smallest white egret in Korea, with a black bill and black legs that end in yellow toes. In spring and early summer two thin plumes hang from the back of its head, and it nests in colonies with other herons and egrets."
+  },
+  "motacilla_alba": {
+   "length": "c. 21 cm",
+   "status": "Summer visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "It has a white face, a black back and breast, and a long black tail edged with white. It is the first summer visitor to reach Korea, arriving by early March, and it nests in gaps between rocks or in buildings."
+  },
+  "eophona_migratoria": {
+   "length": "c. 17 cm",
+   "status": "Summer visitor",
+   "note": "(some flocks also winter here)",
+   "desc": "It has a stout yellow bill with a black tip, and the male's head is black while the female's is grey-brown. It lives in pairs in the breeding season and in flocks for the rest of the year, cracking open tree seeds."
+  },
+  "oriolus_chinensis": {
+   "length": "c. 26 cm",
+   "status": "Summer visitor",
+   "note": "",
+   "desc": "The male is bright yellow, with a broad black band through the eyes that joins at the back of the head. It hangs a cup-shaped nest near the end of a branch, and sometimes attacks birds of prey in its territory."
+  },
+  "ninox_japonica": {
+   "length": "29-33 cm",
+   "status": "Summer visitor",
+   "note": "(some also pass through in spring and autumn)",
+   "desc": "It has a round head without ear tufts, big yellow eyes and thick rusty streaks on a white belly. By day it sits on a branch, and at night it hunts the insects that gather round street lamps, even in towns."
+  },
+  "phylloscopus_inornatus": {
+   "length": "c. 10 cm",
+   "status": "Passage migrant",
+   "note": "",
+   "desc": "Olive above, with a long pale yellow brow and two white bars on each wing. It weighs less than 10 grams, yet it travels between Siberia and South-east Asia, passing through Korea in spring and autumn."
+  },
+  "turdus_hortulorum": {
+   "length": "c. 23 cm",
+   "status": "Summer visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "The male is blue-grey with a white belly and orange flanks, while the female has a brown back. It builds its nest in oaks and other tall trees, and its song is heard most often in early May."
   }
  }
 }

@@ -188,9 +188,9 @@ const PERCHES := {
 const STICKERS := {
 	"feather": ["첫 깃털", "First feather"], "bird": ["열다섯 종", "15 species"], "moon": ["밤의 새 다섯 종", "Five night birds"],
 	"camera": ["세 종 네 모습", "All moments × 3"], "film": ["열 종 네 모습", "All moments × 10"],
-	"snow": ["겨울 스무 종", "20 winter birds"], "blossom": ["봄 스무 종", "20 spring birds"],
-	"sun": ["여름 스무 종", "20 summer birds"], "maple": ["가을 스무 종", "20 autumn birds"],
-	"binoculars": ["30종 관찰", "30 birds seen"], "star": ["별 350개", "350 stars"], "bingo": ["빙고 백 줄", "100 bingo lines"],
+	"snow": ["겨울 서른 종", "30 winter birds"], "blossom": ["봄 서른 종", "30 spring birds"],
+	"sun": ["여름 서른 종", "30 summer birds"], "maple": ["가을 서른 종", "30 autumn birds"],
+	"binoculars": ["30종 관찰", "30 birds seen"], "star": ["별 380개", "380 stars"], "bingo": ["빙고 백 줄", "100 bingo lines"],
 	"wing": ["모든 새", "Every bird"],
 }
 const COVERS := {
@@ -439,8 +439,9 @@ static func act_when(act: Dictionary, m: int, p: String) -> String:
 		if last == i:
 			out.append(phase(Here.PHASES[i]) + "에" if ko() else pick(HERE_AT[Here.PHASES[i]]))
 		else:
-			out.append(fmt("phase_run", [phase(Here.PHASES[i]), phase(Here.PHASES[last]) if ko() else phase(Here.PHASES[last]).to_lower()]))
-	return ", ".join(out)
+			out.append(fmt("phase_run", [phase(Here.PHASES[i]), phase(Here.PHASES[last])]))
+	var says := ", ".join(out)
+	return says.left(1) + says.substr(1).to_lower()   # 영어는 맨 앞만 크게 쓴다: At dawn, at dusk
 
 
 ## 지금 만날 수 있는지 한마디와, 그것을 옅은 색으로 적을지: {"text", "soft"}. 위에서부터 먼저 맞는 것이다:

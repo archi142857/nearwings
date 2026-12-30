@@ -89,6 +89,13 @@ ACTS = {
     "sitta_europaea": ("down", "wedge", ["trunk"], {}),
     "fringilla_montifringilla": ("crest", "elm", ["branch"], {}),
     "bubo_bubo": ("ears", "throat", ["branch", "rock"], {"flap_hz": 3.5, "silent": True}),
+    "egretta_garzetta": ("dash", "stir", ["shallow"], {"flap_hz": 4}),
+    "motacilla_alba": ("wag", "leap", ["ground", "grass"], {}),
+    "eophona_migratoria": ("stretch", "maple", ["branch"], {}),
+    "oriolus_chinensis": ("sing", "larva", ["branch"], {}),
+    "ninox_japonica": ("look", "wing", ["branch"], {"flap_hz": 5.5, "silent": True}),
+    "phylloscopus_inornatus": ("flick", "glean", ["branch"], {}),
+    "turdus_hortulorum": ("pause", "bundle", ["ground"], {"flap_hz": 9}),
 }
 POSES = ("", "_fly1", "_fly2", "_swim")
 

@@ -199,9 +199,9 @@ def three_stars(bird, view, inner, px, dens):
     return False
 
 
-def star_share(sp, perches, view, inner, px, dens, rng):
-    """앉을 자리 가운데 별 셋을 받을 수 있는 자리의 비율."""
-    birds = [b for _, boxes in seats(sp, perches, inner, rng, 25) for b in boxes]
+def star_share(sp, perches, view, inner, px, dens, seed):
+    """앉을 자리 가운데 별 셋을 받을 수 있는 자리의 비율. 뽑는 자리는 종과 기기마다 따로 정해져 있어서, 새를 더해도 다른 새의 값은 그대로다."""
+    birds = [b for _, boxes in seats(sp, perches, inner, random.Random(seed), 300) for b in boxes]
     return sum(three_stars(b, view, inner, px, dens) for b in birds) / max(1, len(birds))
 
 
@@ -218,7 +218,7 @@ def check(habitat: Path) -> int:
         for sp in species:   # 밤에 정해 둔 곳에만 앉는 새는 그곳도 화면에 있어야 한다 (bird_spawner.gd _only_now)
             if sp["night_on"] and not spots(sp, [p for p in sets[s]["perches"] if p["kind"] in sp["night_on"]], inner, rng):
                 missing.append(sp["ko"] + "(밤)")
-        share = {sp["ko"]: star_share(sp, sets[s]["perches"], view, inner, px, dens, rng) for sp in species if sp["ko"] not in missing}
+        share = {sp["ko"]: star_share(sp, sets[s]["perches"], view, inner, px, dens, f"{name} {sp['ko']}") for sp in species if sp["ko"] not in missing}
         dim = [f"{ko} {v * 100:.0f}%" for ko, v in share.items() if v < STARS_MIN]
         bad += bool(missing or dim)
         prev = safe.get(s)

@@ -430,7 +430,7 @@ func _record(stars: int) -> void:
 	var put := c.add_shot(id, slot, stars, {"date": date, "lens": lens, "phase": phase, "season": season})
 	if not bird.mind.spooked:
 		bird.shots += 1
-	c.mark_bingo({"id": id, "length_cm": bird.sp["length_cm"], "slot": slot, "flying": bird.is_flying(), "act": bird.act.get("id", ""), "stars": stars, "lens": lens,
+	c.mark_bingo({"id": id, "length_cm": bird.sp["length_cm"], "slot": slot, "flying": bird.flies(), "act": bird.act.get("id", ""), "stars": stars, "lens": lens,
 			"perch": bird.kind, "phase": phase, "present": _present(), "new_slot": put["new"] or c.full_count() >= db.list.size(),
 			"seen": seen_before, "calm": bird.shots})
 

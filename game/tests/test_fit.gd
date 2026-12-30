@@ -27,6 +27,9 @@ func test_pages() -> void:
 	var e := {"seen": 128, "photo": 128, "seen_first": LONG["date"], "photo_first": LONG["date"]}   # 해까지 적는 지난해 날짜가 더 길다
 	_each_lang(func(lang: String) -> void:
 		for sp in db.list:
+			for W: int in [204, 208, 216]:   # 옛 폴더블 바깥 화면, 화면 표시 크기를 가장 크게 한 폰
+				_fits("설명 쪽 %s %s %d칸" % [lang, sp["ko"], W], func() -> Variant: return PixelArt.dex_page(sp, e, 49, 49, W, 600), Rect2i(4, 0, W - 8, 9999))
+			eq(PixelArt.wrap_lines("b11", Texts.name(sp), 101, 105).size(), PixelArt.wrap_lines("b11", Texts.name(sp), 101).size(), "%s %s: 폴더블 바깥 화면(226칸)부터는 이름을 붙임표에서 나누지 않는다" % [lang, sp["ko"]])
 			for W: int in WIDTHS:
 				var what := "%s %s %d칸" % [lang, sp["ko"], W]
 				var side := PixelArt.margin(W) - 4

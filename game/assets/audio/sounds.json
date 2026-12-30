@@ -1,5 +1,5 @@
 {
- "version": "2026-12-31 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱)",
+ "version": "2026-12-31 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -2685,6 +2685,138 @@
    "added": "겨울 새 둘째 일곱"
   },
   {
+   "id": "act_wade",
+   "files": [
+    "sfx/act_wade_01.wav",
+    "sfx/act_wade_02.wav",
+    "sfx/act_wade_03.wav",
+    "sfx/act_wade_04.wav",
+    "sfx/act_wade_05.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.025,
+    0.012,
+    0.004,
+    0.014,
+    0.007
+   ],
+   "when": "얕은 물에서 뛰어다니기(쇠백로)",
+   "sync": "발을 내딛는 그림마다. 두 그림 다이고 0.15초 간격이다. 튄 물이 0.36초까지 남아 다음 걸음과 이어진다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.36,
+    0.36,
+    0.36,
+    0.36,
+    0.36
+   ],
+   "added": "봄 새 일곱"
+  },
+  {
+   "id": "act_stir",
+   "files": [
+    "sfx/act_stir_01.wav",
+    "sfx/act_stir_02.wav",
+    "sfx/act_stir_03.wav",
+    "sfx/act_stir_04.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.04,
+    0.041,
+    0.115,
+    0.037
+   ],
+   "when": "발로 물 휘젓기(쇠백로)",
+   "sync": "그림 2 가 나올 때마다(0.18초 간격). 발이 갔다 오는 두 번(0.03, 0.12초)이 들어 있어 이어지면 그림마다 한 번씩 찰랑인다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.245,
+    0.245,
+    0.245,
+    0.245
+   ],
+   "added": "봄 새 일곱"
+  },
+  {
+   "id": "act_samara",
+   "files": [
+    "sfx/act_samara_01.wav",
+    "sfx/act_samara_02.wav",
+    "sfx/act_samara_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.009,
+    0.005,
+    0.005
+   ],
+   "when": "단풍나무 씨 까먹기(밀화부리)",
+   "sync": "씨를 물고 고개를 든 그림마다. 0초에 깨물고 0.2초와 0.34초에 더 씹는다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.362,
+    0.374,
+    0.381
+   ],
+   "added": "봄 새 일곱"
+  },
+  {
+   "id": "act_rummage",
+   "files": [
+    "sfx/act_rummage_01.wav",
+    "sfx/act_rummage_02.wav",
+    "sfx/act_rummage_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.018,
+    0.023,
+    0.028
+   ],
+   "when": "낙엽 뒤져 벌레 물기(되지빠귀)",
+   "sync": "고개를 숙인 그림마다. 그 그림이 나오는 0.3~0.36초 동안 부리를 세 번 밀어 넣는다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.38,
+    0.379,
+    0.397
+   ],
+   "added": "봄 새 일곱"
+  },
+  {
    "id": "sfx_star_1",
    "files": [
     "sfx/sfx_star_1.wav"
@@ -3603,6 +3735,33 @@
    "elm": [
     "act_seed",
     2,
+    "each"
+   ],
+   "dash": [
+    [
+     "act_wade",
+     1,
+     "each"
+    ],
+    [
+     "act_wade",
+     2,
+     "each"
+    ]
+   ],
+   "stir": [
+    "act_stir",
+    2,
+    "each"
+   ],
+   "maple": [
+    "act_samara",
+    2,
+    "each"
+   ],
+   "bundle": [
+    "act_rummage",
+    1,
     "each"
    ]
   },

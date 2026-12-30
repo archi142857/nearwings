@@ -1,9 +1,10 @@
 """며칠을 하면 스티커가 붙고 도감이 얼마나 차는지 표로 낸다. 스티커, 표지 색, 빙고의 조건을 정하거나 바꿀 때 본다.
 
 오는 새와 때, 행동, 별, 기록은 앱의 규칙 그대로이고, 새의 움직임은 시간만 세며, 사람이 하는 일은 흉내다 (game/tests/play_days.gd).
-실행: python tools/play_days.py            표를 다 낸다 (십 분쯤)
+실행: python tools/play_days.py            표를 다 낸다 (윈도우 PC에서 30초쯤)
       python tools/play_days.py 보통 …     PLANS에서 고른 것만
-      python tools/play_days.py quick      보통 사람의 두 주만 (1분쯤)
+      python tools/play_days.py quick      보통 사람의 두 주만 (몇 초)
+      python tools/play_days.py check      이틀만 돌려 도구가 멈추지 않는지만 본다 (몇 초. tools/check.sh)
       NEARWINGS_JOBS=2 …                   한꺼번에 몇 개를 돌릴지 (기본 3)
 Godot는 환경 변수 GODOT(없으면 godot)를 쓴다.
 """
@@ -36,6 +37,7 @@ PLANS = [
     ("가을에 시작", {**BASE, "days": 5, "start": [9, 1]}),
 ]
 QUICK = [("보통", {**BASE, "days": 14})]
+CHECK = [("보통", {**BASE, "players": JOBS, "days": 2})]
 SHOW = [1, 3, 5, 7, 14, 30, 60, 90]
 ROWS = [("found", "찾은 종"), ("seen", "쌍안경으로 본 종"), ("full", "네 모습을 다 모은 종"), ("stars", "별"), ("night", "밤에 찍은 종"), ("season", "이 계절에 찍은 종"),
         ("lines", "빙고 줄"), ("boards", "넘긴 빙고판"), ("whole", "다 채운 빙고판"), ("shots", "찍은 사진"), ("most", "한 종을 가장 많이 찍은 수")]
@@ -43,7 +45,7 @@ ROWS = [("found", "찾은 종"), ("seen", "쌍안경으로 본 종"), ("full", "
 
 def run(plans):
     """계획마다 [사람마다의 결과]. 사람을 JOBS개 프로세스에 나눈다. 켤 때 코드와 자료를 다 읽으므로 도는 동안 고쳐도 섞이지 않는다."""
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:   # 하나가 멈추면 나머지가 아직 기록 파일을 잡고 있다
         procs = []
         for j in range(JOBS):
             part = [{**p, "players": (p["players"] + j) // JOBS} for _, p in plans]
@@ -95,6 +97,12 @@ def table(head, rows):
 
 def main():
     only = sys.argv[1:]
+    if "check" in only:
+        shots = sum(p["days"][-1]["shots"] for p in run(CHECK)[0])
+        if not shots:
+            sys.exit("며칠 재기: 이틀 동안 사진이 한 장도 없다")
+        print(f"며칠 재기: 통과 ({JOBS}명이 이틀 동안 사진 {shots}장)")
+        return
     plans = QUICK if "quick" in only else [p for p in PLANS if not only or p[0] in only]
     began = time.time()
     got = run(plans)

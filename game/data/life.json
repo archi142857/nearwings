@@ -2284,9 +2284,6 @@
      "id": "soar",
      "slot": "special",
      "on": [],
-     "air": true,
-     "hover": true,
-     "circle": true,
      "feet": [38, 41],
      "seq": [[1, 1400], [2, 1400]],
      "name": {
@@ -2297,6 +2294,9 @@
       "ko": "상승 기류를 타고, 날개를 얕은 V 자로 편 채 맴돈다. 편 날개의 폭은 1.3m쯤이고, 아래에서 보면 날개가 꺾이는 곳에 검은 얼룩이 있다.",
       "en": "It rides rising air in circles, holding its wings in a shallow V. They span about 1.3 metres, and from below a dark patch shows at each wrist."
      },
+     "air": true,
+     "hover": true,
+     "circle": true,
      "when": [
       "day"
      ]
@@ -2553,6 +2553,417 @@
     }
    ],
    "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  },
+  "egretta_garzetta": {
+   "months": {
+    "urban_river_park": [3, 3, 2, 2, 2, 3, 4, 4, 3, 3, 3, 3],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 0
+   },
+   "wary": 0.5,
+   "mark": {
+    "ko": "검은 다리에 노란 발가락",
+    "en": "Black legs, yellow toes"
+   },
+   "hint": {
+    "ko": "얕은 물을 이리저리 뛰어다니며 물고기를 쫓는 날씬하고 흰 새다. 부리와 다리가 검고, 발을 들면 노란 발가락이 보인다.",
+    "en": "A slim white bird that dashes about in the shallows after fish. Its bill and legs are black, and its toes show yellow as it lifts a foot."
+   },
+   "acts": [
+    {
+     "id": "dash",
+     "slot": "common",
+     "on": [],
+     "feet": [34, 38],
+     "seq": [[1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [0, 900]],
+     "step": 20,
+     "name": {
+      "ko": "물에서 뛰어다니기",
+      "en": "Dashing about"
+     },
+     "desc": {
+      "ko": "날개를 반쯤 들고 얕은 물을 뛰어다니며 작은 물고기를 놀라게 한다. 국내에서 백로류 다섯 종을 견주어 보니 이 새가 가장 활발하게 사냥했다.",
+      "en": "It runs through the shallows with its wings raised, startling small fish. When five kinds of heron were compared in Korea, this one was the most active hunter."
+     }
+    },
+    {
+     "id": "stir",
+     "slot": "special",
+     "on": [
+      "shallow"
+     ],
+     "feet": [35, 29],
+     "seq": [[1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 900], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [0, 1200]],
+     "name": {
+      "ko": "발로 물 휘젓기",
+      "en": "Stirring the water"
+     },
+     "desc": {
+      "ko": "한 발을 앞으로 뻗고 빠르게 떨어서 바닥에 숨은 먹이를 나오게 한다. 흐린 물속에서도 노란 발가락이 눈에 띄어 먹이가 놀란다는 설명이 있다.",
+      "en": "It stretches one foot forward and shakes it to flush prey from the bottom. The yellow toes may help, as prey can see them better in muddy water."
+     }
+    }
+   ],
+   "looks": {
+    "winter": {
+     "months": [7, 8, 9, 10, 11, 12, 1, 2],
+     "feet_row": 33,
+     "feet_x": 29,
+     "fly_feet_row": 45,
+     "acts": {
+      "dash": {
+       "feet": [34, 38]
+      },
+      "stir": {
+       "feet": [35, 29]
+      }
+     }
+    }
+   }
+  },
+  "motacilla_alba": {
+   "months": {
+    "urban_river_park": [1, 1, 4, 3, 3, 2, 2, 2, 3, 4, 2, 1],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.35,
+   "mark": {
+    "ko": "흰 얼굴, 검은 등과 가슴",
+    "en": "White face, black back"
+   },
+   "hint": {
+    "ko": "이른 봄 냇가를 종종걸음으로 다니는 날씬한 새다. 멈출 때마다 긴 꼬리를 위아래로 까딱이고, 얼굴이 희며 등이 검다.",
+    "en": "A slim bird that runs along streams in early spring. It has a pale face and a black back, and bobs its long tail each time it stops."
+   },
+   "acts": [
+    {
+     "id": "wag",
+     "slot": "common",
+     "on": [],
+     "feet": [10, 16],
+     "seq": [[1, 110], [2, 130], [1, 110], [2, 130], [1, 110], [2, 130], [1, 110], [2, 130], [0, 700]],
+     "name": {
+      "ko": "꼬리 까딱이기",
+      "en": "Wagging its tail"
+     },
+     "desc": {
+      "ko": "걷다가 멈추거나 내려앉으면 긴 꼬리를 위아래로 까딱인다. 이유는 아직 분명하지 않지만, 주위를 많이 살필수록 더 자주 까딱였다는 연구가 있다.",
+      "en": "It pumps its long tail up and down when it lands or stops walking. Nobody is sure why, but one study found that it wags more when it is more watchful."
+     }
+    },
+    {
+     "id": "leap",
+     "slot": "special",
+     "on": [
+      "ground",
+      "grass"
+     ],
+     "feet": [14, 29],
+     "seq": [[1, 450], [2, 70, 4], [2, 110, 8], [2, 90, 5], [1, 160], [0, 900]],
+     "name": {
+      "ko": "뛰어올라 벌레 잡기",
+      "en": "Leaping for insects"
+     },
+     "desc": {
+      "ko": "땅에서 뛰어올라 날아가는 벌레를 낚아챈다. 작은 새는 대개 두 발을 모아 폴짝폴짝 뛰지만, 이 새는 두 발을 번갈아 디디며 걷는다.",
+      "en": "It leaps up from the ground to snatch insects out of the air. Most small birds hop with both feet together, but this one walks, one foot after the other."
+     },
+     "when": [3, 4, 5, 6, 7, 8, 9, 10, 11]
+    }
+   ],
+   "alone": [4, 5, 6, 7]
+  },
+  "eophona_migratoria": {
+   "months": {
+    "urban_river_park": [3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3],
+    "mountain_forest": [2, 2, 3, 3, 3, 3, 2, 2, 3, 3, 2, 2]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.4,
+   "mark": {
+    "ko": "끝이 검은 크고 노란 부리",
+    "en": "Big yellow bill, black tip"
+   },
+   "hint": {
+    "ko": "공원의 큰 나무에서 단단한 씨앗을 깨 먹는 통통한 새다. 수컷은 머리가 새까맣고, 검은 날개의 끝이 희다.",
+    "en": "A stocky bird that cracks hard seeds in tall park trees. The male has a jet-black head, and black wings with white tips."
+   },
+   "acts": [
+    {
+     "id": "stretch",
+     "slot": "common",
+     "on": [],
+     "feet": [12, 19],
+     "seq": [[1, 300], [2, 1400], [1, 300], [0, 900]],
+     "name": {
+      "ko": "기지개 켜기",
+      "en": "Stretching a wing"
+     },
+     "desc": {
+      "ko": "쉬다가 한쪽 날개를 옆으로 쭉 편다. 접은 날개에서 작은 점 같던 흰 무늬는 날개를 펴면 끝을 따라 넓게 이어진다.",
+      "en": "While resting it stretches one wing out to the side. The white looks like small spots on the folded wing, but opens into a broad patch along the tip."
+     }
+    },
+    {
+     "id": "maple",
+     "slot": "special",
+     "on": [
+      "branch"
+     ],
+     "feet": [30, 22],
+     "seq": [[1, 300], [2, 520], [1, 260], [2, 620], [1, 240], [2, 1100]],
+     "name": {
+      "ko": "단풍나무 씨 까먹기",
+      "en": "Eating maple seeds"
+     },
+     "desc": {
+      "ko": "겨울에도 가지에 매달려 있는 단풍나무 열매를 따 먹는다. 열매는 씨가 날개 한쪽에 쏠려 있어서, 떨어질 때 빙글빙글 돈다.",
+      "en": "It picks maple fruits that still hang from the twigs in winter. Each has its seed at one end of a thin wing, so it spins round and round as it falls."
+     },
+     "when": [12, 1, 2, 3]
+    }
+   ],
+   "alone": [4, 5, 6, 7]
+  },
+  "oriolus_chinensis": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 1, 3, 2, 3, 3, 2, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 1, 4, 4, 4, 3, 3, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.6,
+   "mark": {
+    "ko": "샛노란 몸, 눈에 검은 띠",
+    "en": "Yellow with a black eye band"
+   },
+   "hint": {
+    "ko": "늦봄에 와서 높은 나무의 잎 사이에서 맑은 소리로 노래하는 새다. 온몸이 샛노랗고, 검은 띠가 눈을 지난다.",
+    "en": "It arrives in late spring and sings in a clear voice high among the leaves. It is bright yellow, with a dark band through the eyes."
+   },
+   "acts": [
+    {
+     "id": "sing",
+     "slot": "common",
+     "on": [],
+     "feet": [19, 23],
+     "seq": [[1, 360], [2, 140], [1, 260], [2, 140], [1, 520], [2, 1500]],
+     "name": {
+      "ko": "여러 소리로 울기",
+      "en": "Calling many ways"
+     },
+     "desc": {
+      "ko": "맑은 소리로 노래하다가도 둥지에 다른 새가 오면 거친 소리를 낸다. 옛 책 '물명고'에는 이 새의 소리에 서른두 가지 굴림이 있다고 적혀 있다.",
+      "en": "Its song is clear and fluting, but its voice turns harsh when other birds come near the nest. An old Korean book says that it rolls its voice in thirty-two ways."
+     }
+    },
+    {
+     "id": "larva",
+     "slot": "special",
+     "on": [
+      "branch"
+     ],
+     "feet": [18, 24],
+     "seq": [[1, 1100], [2, 380], [0, 1500]],
+     "name": {
+      "ko": "애벌레 먹기",
+      "en": "Eating caterpillars"
+     },
+     "desc": {
+      "ko": "봄에는 애벌레를 즐겨 먹고, 가을에는 나무 열매도 많이 먹는다. 1965년에 새끼들의 먹이를 조사했더니 절반 가까이가 송충이였다.",
+      "en": "In spring it is fond of caterpillars. In a 1965 study in Korea, pine moth larvae made up nearly half of the food brought to its chicks."
+     }
+    }
+   ],
+   "alone": [4, 5, 6, 7]
+  },
+  "ninox_japonica": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 1, 2, 2, 2, 2, 1, 1, 0, 0],
+    "mountain_forest": [0, 0, 0, 1, 3, 3, 3, 3, 2, 1, 0, 0]
+   },
+   "active": {
+    "day": 0,
+    "dawn": 2,
+    "evening": 3,
+    "night": 3
+   },
+   "wary": 0.5,
+   "mark": {
+    "ko": "노란 눈, 배의 굵은 줄무늬",
+    "en": "Yellow eyes, streaked belly"
+   },
+   "hint": {
+    "ko": "여름밤에 소리 없이 날아 날벌레를 잡는 새다. 머리가 둥글고 꼬리가 길며, 큰 눈이 노랗다.",
+    "en": "A bird that hunts flying insects on summer nights. It has a round head, a long tail and big yellow eyes, and makes no sound as it flies."
+   },
+   "acts": [
+    {
+     "id": "look",
+     "slot": "common",
+     "on": [],
+     "feet": [8, 24],
+     "seq": [[1, 1100], [0, 260], [2, 1300], [0, 700]],
+     "name": {
+      "ko": "두리번거리기",
+      "en": "Looking around"
+     },
+     "desc": {
+      "ko": "가지에 앉아 먹이를 찾다가 날아 내려가 공중이나 땅에서 잡는다. 암컷이 알을 품는 동안 수컷은 앞이 트인 가지에 앉아 망을 본다.",
+      "en": "It looks for prey from a perch, then swoops to take it in the air or on the ground. While the female sits on the eggs, the male keeps watch from a branch."
+     }
+    },
+    {
+     "id": "wing",
+     "slot": "special",
+     "on": [
+      "branch"
+     ],
+     "feet": [14, 24],
+     "seq": [[1, 900], [2, 700], [0, 1400]],
+     "name": {
+      "ko": "날개 떼고 먹기",
+      "en": "Tearing off wings"
+     },
+     "desc": {
+      "ko": "벌레를 한 발로 들고 부리로 날개를 뜯어낸다. 새끼에게 줄 먹이에서도 소화하기 어려운 머리와 다리, 날개를 떼어 낸다.",
+      "en": "It holds an insect in one foot and tears off the wings with its bill. For its chicks it removes the parts that are hard to digest: heads, legs and wings."
+     }
+    }
+   ]
+  },
+  "phylloscopus_inornatus": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 1, 2, 0, 0, 0, 1, 2, 1, 0],
+    "mountain_forest": [0, 0, 0, 2, 4, 0, 0, 0, 2, 4, 1, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.2,
+   "mark": {
+    "ko": "긴 눈썹선, 흰 날개띠 두 줄",
+    "en": "Long brow, two white wing bars"
+   },
+   "hint": {
+    "ko": "봄과 가을에만 지나가는 아주 작은 새다. 잎 사이를 쉬지 않고 돌아다니고, 올리브색 날개에 흰 띠가 두 줄 있다.",
+    "en": "A tiny olive bird that only passes through in spring and autumn. It moves restlessly among leaves and has two white bars on each wing."
+   },
+   "acts": [
+    {
+     "id": "flick",
+     "slot": "common",
+     "on": [],
+     "feet": [9, 12],
+     "seq": [[1, 60], [2, 60], [1, 50], [0, 420], [1, 60], [2, 60], [1, 50], [0, 900]],
+     "name": {
+      "ko": "날개 파닥이기",
+      "en": "Flicking its wings"
+     },
+     "desc": {
+      "ko": "먹이를 찾을 때 날개를 쳐서 숨은 벌레를 나오게 한다. 번식지에서는 수컷이 제 영역을 지킬 때도 날개를 자주 파닥인다.",
+      "en": "It beats its wings to drive out hidden insects as it searches for food. On the breeding grounds the males also flick their wings when defending a territory."
+     }
+    },
+    {
+     "id": "glean",
+     "slot": "special",
+     "on": [
+      "branch"
+     ],
+     "feet": [19, 23],
+     "seq": [[1, 420], [2, 110], [1, 260], [2, 110], [1, 900]],
+     "name": {
+      "ko": "잎 뒤 벌레 잡기",
+      "en": "Hovering at leaves"
+     },
+     "desc": {
+      "ko": "공중에 떠서 잎 뒷면에 붙은 벌레를 집어 먹는다. 나무 꼭대기부터 덤불까지 민첩하게 돌아다니며 딱정벌레와 파리를 즐겨 먹는다.",
+      "en": "It hovers to pick insects from the underside of leaves. It moves nimbly from the treetops down to the bushes, and is fond of beetles and flies."
+     }
+    }
+   ],
+   "alone": [4, 5, 9, 10, 11]
+  },
+  "turdus_hortulorum": {
+   "months": {
+    "urban_river_park": [0, 0, 1, 3, 3, 3, 3, 2, 2, 3, 1, 0],
+    "mountain_forest": [0, 0, 1, 3, 4, 4, 4, 3, 3, 4, 1, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 0
+   },
+   "wary": 0.5,
+   "mark": {
+    "ko": "주황색 옆구리, 흰 배",
+    "en": "Orange flanks, white belly"
+   },
+   "hint": {
+    "ko": "늦봄 숲에서 큰 소리로 노래하는 새다. 땅에 내려와 낙엽 속에서 벌레를 찾고, 흰 배의 양옆이 주황색이다.",
+    "en": "A loud singer in the woods in late spring. It looks for insects among dead leaves on the ground, and its white belly has orange sides."
+   },
+   "acts": [
+    {
+     "id": "pause",
+     "slot": "common",
+     "on": [],
+     "feet": [19, 26],
+     "seq": [[1, 900], [2, 650], [1, 700], [0, 450]],
+     "name": {
+      "ko": "멈춰 서기",
+      "en": "Standing tall"
+     },
+     "desc": {
+      "ko": "땅에서 몇 번 뛰고 나면 가슴을 펴고 멈춰 선다. 겨울을 나러 가는 홍콩에서는 새벽과 해 질 녘에 숲길 옆의 낙엽을 뒤진다.",
+      "en": "It hops a few steps, then stops and stands upright. In Hong Kong, where it spends the winter, it feeds in the leaf litter beside forest paths at dawn and dusk."
+     }
+    },
+    {
+     "id": "bundle",
+     "slot": "special",
+     "on": [
+      "ground"
+     ],
+     "feet": [32, 24],
+     "seq": [[1, 360], [2, 700], [1, 300], [2, 1600]],
+     "name": {
+      "ko": "벌레 잔뜩 물기",
+      "en": "Filling its bill"
+     },
+     "desc": {
+      "ko": "새끼를 키우는 철에는 지렁이와 애벌레를 부리에 여러 마리 문다. 벌레뿐 아니라 층층나무 같은 나무의 열매도 먹는다.",
+      "en": "In the breeding season it gathers several worms and caterpillars in its bill at once. As well as insects, it eats the berries of dogwoods and other trees."
+     },
+     "when": [5, 6, 7]
+    }
+   ],
+   "alone": [4, 5, 6, 7]
   }
  }
 }

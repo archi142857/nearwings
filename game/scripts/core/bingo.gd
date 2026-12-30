@@ -18,7 +18,8 @@ const FIRST := ["branch", "common", "small", "fly", "star2", "water", "ground", 
 const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
 const BLACK := ["corvus_macrorhynchos", "phalacrocorax_carbo", "fulica_atra"]
 const FEEDING := ["peck", "berry", "crack", "cache", "upend", "strike", "gulp", "catch", "weed", "skim", "hang", "rake", "seed", "husk", "acorn",
-		"sift", "tap", "lick", "kaki", "toss", "impale", "wedge", "elm"]   # 새 행동이 생기면 여기나 SLEEPY에 넣을지 정한다 (test_field.gd test_every_act_is_sorted)
+		"sift", "tap", "lick", "kaki", "toss", "impale", "wedge", "elm",
+		"stir", "leap", "maple", "larva", "wing", "glean", "bundle"]   # 새 행동이 생기면 여기나 SLEEPY에 넣을지 정한다 (test_field.gd test_every_act_is_sorted)
 const SLEEPY := ["nap", "hunch", "fluff", "sun"]
 
 

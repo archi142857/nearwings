@@ -406,7 +406,7 @@ static func back_tag(img: Image, at: Vector2i, s: String) -> Rect2i:
 
 
 ## 한 줄 글을 폭 width(칸) 안에서 띄어쓰기마다 나눈 줄들 (한국어는 어절, 영어는 낱말).
-static func wrap_lines(key: String, s: String, width: int) -> PackedStringArray:
+static func wrap_lines(key: String, s: String, width: int, most := 1 << 20) -> PackedStringArray:
 	var out := PackedStringArray()
 	var cur := ""
 	for word in s.split(" ", false):
@@ -416,6 +416,10 @@ static func wrap_lines(key: String, s: String, width: int) -> PackedStringArray:
 			cur = word
 		else:
 			cur = trial
+		var cut := cur.find("-") + 1
+		if cut > 0 and ink_width(key, cur) > most:   # 한 줄에 못 들어가는 낱말(Vinous-throated)은 붙임표 뒤에서 나눈다
+			out.append(cur.left(cut))
+			cur = cur.substr(cut)
 	if cur != "":
 		out.append(cur)
 	return out
@@ -542,7 +546,7 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	var tx := M
 	var tw := W - 2 * M
 	var y := 248
-	for line in wrap_lines("b11", Texts.name(sp), tw / 2):
+	for line in wrap_lines("b11", Texts.name(sp), tw / 2, (tw + 8) / 2):   # 긴 낱말은 오른쪽 여백을 8칸까지 넘어도 된다. 더 길면 화면에서 잘린다
 		put_text(img, text("b11", line, COL["ink"]), tx, y, 2)
 		y += 28
 	y += 1
