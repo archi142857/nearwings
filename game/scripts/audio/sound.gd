@@ -127,12 +127,14 @@ func play(id: String, after := 0.0) -> void:
 
 
 ## 새가 내는 소리: in(앉기 1초 전), land(앉음), out(날아감), pass(지나감), alert(경계), flush(놀라 날아감), act:<행동>:<그림>.
-## 행동 소리는 부리로 쪼거나 물이 튀는 소리이고 울음이 아니다(결정 기록 2026-10-23).
+## 행동 소리는 부리로 쪼거나 물이 튀는 소리이고 울음이 아니다(결정 기록 2026-10-23). 소리 없이 나는 새(silent, 올빼미 무리)는 날개 소리를 내지 않는다.
 func play_bird(b: Bird, what: String) -> void:
 	if what == "land":
 		play("sfx_land_%s" % bank.land.get(b.kind, "branch"))
 	elif what == "alert":
 		play("sfx_rustle")
+	elif b.sp.get("silent", false) and not what.begins_with("act:"):
+		return
 	elif what == "flush":
 		var big := float(b.sp.get("length_cm", 0.0)) >= 30.0   # 멧비둘기(33cm)부터 날개 부딪는 소리가 뚜렷하다
 		play("sfx_flush_water" if big and b.kind in ["water", "shallow"] else "sfx_flush_big" if big else "sfx_flush_small")

@@ -108,6 +108,17 @@ static func text_image(key: String, s: String, color: Color) -> Image:
 	return img if img.get_used_rect().end.y > h + 3 else img.get_region(Rect2i(0, 3, img.get_width(), h))
 
 
+## 렌즈 단추의 초점거리: 굵은 숫자 아래에 작은 mm. 한 줄로 쓰면 단추보다 넓다.
+static func focal(mm: int) -> Image:
+	var rows: Array = [text_image("b11", str(mm), PixelArt.COL["ink"]), text_image("g7", "mm", PixelArt.COL["ink_soft"])].map(
+			func(t: Image) -> Image: return t.get_region(t.get_used_rect()))
+	var w: int = maxi(rows[0].get_width(), rows[1].get_width())
+	var img := Image.create_empty(w, rows[0].get_height() + 2 + rows[1].get_height(), false, Image.FORMAT_RGBA8)
+	PixelArt.put(img, rows[0], Vector2i((w - rows[0].get_width()) / 2, 0))
+	PixelArt.put(img, rows[1], Vector2i((w - rows[1].get_width()) / 2, rows[0].get_height() + 2))
+	return img
+
+
 ## 폭 width칸에 들어가는 이름 줄들: 굵은 글자로 안 들어가면 줄을 나누고, 낱말 하나가 넘치면 작은 글자로 바꾼다.
 ## 결과: [[글꼴, 글], ...]
 static func fit_lines(s: String, width: int, key := "b11") -> Array:

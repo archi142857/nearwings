@@ -32,6 +32,53 @@ func test_open_pages() -> void:
 		eq(PixelArt.pages(W), [PixelArt.page(W)] as Array[Vector2i], "%d칸: 한 쪽" % W)
 
 
+## 지난 빙고판과 사진이 붙은 칸: 채운 날과 화살표가 제 줄에 들어가고, 사진 아래의 글이 칸을 넘지 않는다.
+func test_past_boards() -> void:
+	_each_lang(func(lang: String) -> void:
+		for W: int in [226, 270, 540]:
+			for t: String in Bingo.TASKS:
+				var label := DexPages.mark_label(Texts.bingo(t), PixelArt.pages(W)[0].y / 3 - 5)
+				check(label[1].size() <= 2 and Array(label[1]).all(func(l: String) -> bool: return PixelArt.ink_width(label[0], l) <= PixelArt.pages(W)[0].y / 3 - 5), "%s %d칸: '%s'가 사진 아래 두 줄에 들어간다 %s" % [lang, W, Texts.bingo(t), label])
+			for n in [0, 5, 12]:
+				var tasks := Bingo.card(n)
+				var board := {"card": n, "tasks": tasks, "done": [], "marks": []}
+				for i in 9:
+					board["done"].append(i != 4 or n % 3 > 0)
+					board["marks"].append({"id": "pica_serica", "slot": "perch", "date": "2019-12-2%d" % i})
+				var ps := PixelArt.pages(W)
+				var c := Collection.new()
+				c.bingo["card"] = 200
+				for at: int in [n, 199]:   # 지난 판, 지금 하는 판
+					var what := "%s %d판 %d칸 %d/200" % [lang, n + 1, W, at + 1]
+					var look := {"board": board, "at": at, "of": 200, "photos": [0, 1, 2, 4, 5, 7, 8], "hint": true}
+					var sides: Array = ps.map(func(q: Vector2i) -> Rect2i: return Rect2i(q.x - 2, 0, q.y + 4, 9999))
+					_fits(what, func() -> Variant: return DexPages.goals_page(c, W, 400, false, TimeOfDay.sun_times(12, 27), ps, look), Rect2i(0, 0, W, 9999),
+							func(res: Dictionary) -> Array: return sides + res["cells"] + [Rect2i(ps[0].x - 2, 0, res["prev"].position.x - ps[0].x + 4, 16)])
+					var got := DexPages.goals_page(c, W, 400, false, Vector2.ZERO, ps, look)
+					eq(got["marks"].keys(), [0, 1, 2, 5, 7, 8] if n % 3 == 0 else [0, 1, 2, 4, 5, 7, 8], what + ": 사진이 있는 채운 칸")
+					eq((got["next"] as Rect2i).has_area(), at == 199 and Bingo.line_count(board["done"]) > 0, what + ": 지난 판에는 다음 판 단추가 없다")
+					check(got["later"].end.x == ps[0].x + ps[0].y and not got["prev"].intersects(got["later"]), what + ": 화살표 자리")
+					for i: int in got["marks"]:
+						check(got["cells"][i].encloses(got["prints"][i]) and got["prints"][i].encloses(got["marks"][i]), what + ": 사진이 칸 안에 있다")
+		for d in ["2019-12-28", "2026-10-30"]:
+			check(PixelArt.ink_width("g7", Texts.day_tag(d)) <= DexPages.PRINT.x - 4, "%s: 날 %s이 사진의 흰 테두리에 들어간다" % [lang, Texts.day_tag(d)]))
+
+
+## '지금 오는 새' 종이와 공원 이름표: 열두 달, 네 시간대, 화면 폭마다. 지금 시간대에는 점이 붙어 단추의 글이 길어진다.
+func test_here_sheets() -> void:
+	_each_lang(func(lang: String) -> void:
+		var c := Collection.new()
+		for month in range(1, 13):
+			for W: int in [208, 226, 270]:
+				var look := HereSheet.fit(db.list, month, Vector2i(W, 540), 0, 254, Rect2i(W - 33, 8, 21, 22))
+				for p: String in Here.PHASES:
+					var draw := func() -> Variant: return HereSheet.sheet("urban_river_park", db.list, c, month, p, p, TimeOfDay.sun_times(month, 28), look)
+					var paper: Rect2i = draw.call()["paper"]
+					_fits("지금 오는 새 %s %d월 %s %d칸" % [lang, month, p, W], draw, paper.grow_individual(-HereSheet.PAD, -HereSheet.PAD, -HereSheet.PAD, 0), func(res: Dictionary) -> Array: return res["phases"])
+			for p: String in Here.PHASES:
+				check(HereSheet.label("urban_river_park", month, p).get_width() <= 200, "%s: 공원 이름표 %d월 %s" % [lang, month, p]))
+
+
 func test_goals_pages() -> void:
 	_each_lang(func(lang: String) -> void:
 		for n in 24:

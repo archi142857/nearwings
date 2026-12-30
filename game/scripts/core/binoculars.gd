@@ -2,13 +2,16 @@ class_name Binoculars
 extends RefCounted
 ## 쌍안경 0단계(결정 기록 2026-11-04, `02_MVP 범위.md` '가방 도구별 기능'): 화면이 쌍안경 시야(두 원이 겹친 테두리)로
 ## 바뀌고 장면을 2배로 키운다. 끌어서 시야를 옮기고, 새를 시야 가운데에 1초쯤 두면 이름표가 뜨며 처음 본 새면 도감에
-## '동정'이 찍힌다(0.1.7까지 '봄'). 상태가 없는 함수만 둔다 (단위 시험 대상). 좌표는 배경 칸, 화면 값은 화면 화소.
+## '관찰'이 찍힌다(0.1.7까지 '봄', 0.2.5까지 '동정'). 상태가 없는 함수만 둔다 (단위 시험 대상). 좌표는 배경 칸, 화면 값은 화면 화소.
 ##
 ## 겨눈 곳(aim)은 늘 화면 가운데이고 고리도 거기 있다. 끌면 풍경이 손가락을 따라온다(결정 기록 2026-12-26). 휙 밀고 놓으면
 ## 조금 더 미끄러진다. 새가 앉는 가장자리까지 겨눌 수 있어서 그때는 장면 밖도 보인다: 배경 그림이 없는 위와 옆은 시야 테두리와
 ## 같은 색으로 어둡고, 아래는 발밑 바닥이 이어진다 (디자인 원본 1227 점검 고침, 셰이더의 world).
 
-const ZOOM := 2.0             # 장면 배율 (정수배라 칸이 깨끗하다)
+const ZOOM := 2.0             # 들었을 때의 배율 (정수배라 칸이 깨끗하다)
+const ZOOMS := [2.0, 3.0, 4.0]   # 고를 수 있는 배율. 손가락을 벌리는 동안만 사이 값을 지난다
+const NUDGE := 1.12           # 두 손가락 사이가 이만큼(배) 벌어지거나 좁아지면 한 단 간다. 이보다 작은 떨림에는 그대로다
+const ZOOM_RATE := 10.0       # 설 배율로 가는 빠르기 (배/초)
 const HOLD_SEC := 1.0         # 겨눈 곳에 이만큼 두면 알아본다
 const EDGE := 10.0            # 맨눈 장면의 가장자리에서 이만큼(배경 칸) 안쪽까지 겨눈다: 고리가 어두운 단에 걸리지 않는다
 const SLOW := 5.0             # 놓은 뒤 느려지는 정도 (Glide의 k): 놓은 빠르기의 0.2초만큼 더 간다. 새를 지나치지 않게 목록보다 짧다
@@ -70,6 +73,34 @@ static func in_view(p: Vector2, view_px: Vector2) -> bool:
 	return p.distance_to(cc["left"]) <= r or p.distance_to(cc["right"]) <= r
 
 
+## 손을 뗐을 때 설 배율. from: 벌리기 시작했을 때의 배율. 조금만 벌려도 그쪽으로 한 단 간다.
+static func settle(z: float, from: float) -> float:
+	if z >= from:
+		var up: float = ZOOMS[0]
+		for i in range(1, ZOOMS.size()):
+			if z >= ZOOMS[i - 1] * NUDGE:
+				up = ZOOMS[i]
+		return up
+	var down: float = ZOOMS[-1]
+	for i in range(ZOOMS.size() - 2, -1, -1):
+		if z <= ZOOMS[i + 1] / NUDGE:
+			down = ZOOMS[i]
+	return down
+
+
+## 단추를 눌렀을 때: 다음 배율, 끝이면 처음으로.
+static func next_zoom(z: float) -> float:
+	for v: float in ZOOMS:
+		if v > z + 0.01:
+			return v
+	return ZOOMS[0]
+
+
+## 장면 점 at 이 화면 점 p 에 머물게 하는 겨눈 곳. zoom_px: 배경 한 칸이 화면 몇 화소인지.
+static func aim_for(at: Vector2, p: Vector2, view_px: Vector2, zoom_px: float, view: Rect2) -> Vector2:
+	return clamp_aim(at - (p - view_px * 0.5) / maxf(zoom_px, 0.001), view)
+
+
 static func ease_out_cubic(x: float) -> float:
 	var v := 1.0 - clampf(x, 0.0, 1.0)
 	return 1.0 - v * v * v
@@ -79,14 +110,14 @@ static func ease_out_cubic(x: float) -> float:
 ##   scale: 테두리 원 크기 배율, alpha: 어둠 알파, zoom: 장면 배율(1 또는 2), blur: 초점 흐림(가방 흐림과 같은 것, 0~1).
 ## 들기: 0~0.10 맨눈 화면에 테두리가 닫힌다(1.6배 → 1배, 알파 0 → 1, ease-out cubic). 0.10에 2배로 바뀌고 0.10~0.20 초점이 맞는다.
 ## 내리기: 0~0.10 테두리가 열린다(1배 → 1.3배, 알파 1 → 0.5). 0.10에 맨눈으로. 0.10~0.20 1.3 → 1.6배, 알파 0.5 → 0.
-static func raise_state(t: float, raising: bool) -> Dictionary:
+static func raise_state(t: float, raising: bool, zoom := ZOOM) -> Dictionary:
 	var second := clampf((t - SWITCH_SEC) / (RAISE_SEC - SWITCH_SEC), 0.0, 1.0)
 	if raising:
 		if t < SWITCH_SEC:
 			var u := ease_out_cubic(t / SWITCH_SEC)
 			return {"scale": lerpf(RAISE_FROM, 1.0, u), "alpha": u, "zoom": 1.0, "blur": 0.0}
-		return {"scale": 1.0, "alpha": 1.0, "zoom": ZOOM, "blur": 1.0 - ease_out_cubic(second)}
+		return {"scale": 1.0, "alpha": 1.0, "zoom": zoom, "blur": 1.0 - ease_out_cubic(second)}
 	if t < SWITCH_SEC:
 		var w := clampf(t / SWITCH_SEC, 0.0, 1.0)
-		return {"scale": lerpf(1.0, LOWER_MID, w), "alpha": lerpf(1.0, 0.5, w), "zoom": ZOOM, "blur": 0.0}
+		return {"scale": lerpf(1.0, LOWER_MID, w), "alpha": lerpf(1.0, 0.5, w), "zoom": zoom, "blur": 0.0}
 	return {"scale": lerpf(LOWER_MID, RAISE_FROM, second), "alpha": lerpf(0.5, 0.0, second), "zoom": 1.0, "blur": 0.0}

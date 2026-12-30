@@ -383,9 +383,9 @@ static func ring(progress: float, light := 0.0) -> Image:
 	return img
 
 
-## 도장 그림. kind: "seen"(동정, 쌍안경) / "photo"(사진, 카메라).
+## 도장 그림. kind: "seen"(관찰, 쌍안경) / "photo"(사진, 카메라).
 ## style: "stamp"(받은 도장), "slot"(아직 없는 도장의 빈 칸), "mini"(도감 칸), "mini_off"(도감 칸, 아직 없음).
-## 영어 화면은 영어 도장(ID·PHOTO, assets/ui/en/).
+## 영어 화면은 영어 도장(SEEN·PHOTO, assets/ui/en/).
 static func stamp(kind: String, style := "stamp") -> Image:
 	var base: String = {"seen": "dongjeong", "photo": "photo"}[kind]
 	var file := "%s_%s" % [style, base]
@@ -557,10 +557,11 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	for i in 2:
 		var kind: String = ["seen", "photo"][i]
 		var have := int(e.get(kind, 0)) > 0
-		var sx := cx + (-apart if i == 0 else apart)
 		var st := stamp(kind, "stamp" if have and not kind in pending else "slot")
 		var big := scaled(st, 2)
-		sx = centered_x(sx, big.get_width(), W, M) + big.get_width() / 2   # 좁은 화면에서는 넓은 도장(PHOTO)이 안쪽으로 온다
+		var bw2 := big.get_width() / 2
+		var sx := cx + maxi(apart, bw2 + 4) * (-1 if i == 0 else 1)
+		sx = centered_x(sx, bw2 * 2, W, mini(M, W / 2 - bw2 * 2 - 4)) + bw2   # 아주 좁은 창에서는 넓은 영어 도장 둘이 겹치지 않게 본문 여백을 조금 넘는다
 		var r := Rect2i(sx - big.get_width() / 2, top + 48 - big.get_height(), big.get_width(), big.get_height())
 		stamps[kind] = r
 		put(img, big, r.position)

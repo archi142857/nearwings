@@ -62,12 +62,26 @@ func test_save_and_load_round_trip() -> void:
 	eq(int(d.entry("anas_platyrhynchos")["seen"]), 1, "다시 읽은 본 횟수")
 	check(not FileAccess.file_exists(PATH + ".tmp"), "임시 파일이 남지 않는다")
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	eq(saved.keys(), ["bingo", "cover", "goals_new", "peeked", "schema", "species", "stickers", "tips"], "저장 파일 맨 위 항목")
+	eq(saved.keys(), ["bingo", "cover", "goals_new", "month", "peeked", "schema", "species", "stickers", "tips"], "저장 파일 맨 위 항목")
 	eq(int(saved["schema"]), 3, "3판으로 저장")
 	for id in saved["species"]:
 		var keys: Array = (saved["species"][id] as Dictionary).keys()
 		keys.sort()
 		eq(keys, ["first", "met", "photo", "photo_first", "seen", "seen_first", "shown", "slots", "watched"], "%s: 날짜·횟수·도장 받은 날·보여 준 도장만 (위치 값 없음)" % id)
+
+
+## 본 안내는 바로 적지 않고 표시만 해 둔다. 저장하면 표시가 지워지고, 다시 읽으면 본 것으로 남아 있다.
+func test_tips_are_saved_later() -> void:
+	var c := _fresh()
+	check(not c.later, "새 기록에는 미뤄 둔 것이 없다")
+	check(c.take_tip("here") and c.later, "처음 본 안내는 나중에 적을 것으로 표시한다")
+	c.save()
+	check(not c.later and not c.take_tip("here") and not c.later, "저장하면 표시가 지워지고, 이미 본 안내는 다시 표시하지 않는다")
+	var d := Collection.new()
+	d.take_tip("bag")
+	d.load_file(PATH)
+	eq(d.tips, ["here"] as Array[String], "다시 읽은 본 안내")
+	check(not d.later, "방금 읽은 기록에는 미뤄 둔 것이 없다")
 
 
 ## 색을 미리 본 새: 옛 ID는 새 ID로 읽고, 이상한 것은 버린다. 그 항목이 없던 때의 파일도 읽는다.
@@ -89,7 +103,7 @@ func test_old_file_is_moved_to_new_form() -> void:
 	eq(c.found_count(), 2, "옛 기록이 그대로 남는다")
 	check(not c.is_found("parus_minor") and c.is_found("parus_cinereus"), "박새는 새 ID로 옮긴다")
 	eq(int(c.entry("parus_cinereus")["photo"]), 3, "옛 횟수는 찍은 횟수")
-	eq(int(c.entry("parus_cinereus")["seen"]), 0, "'동정'은 없다")
+	eq(int(c.entry("parus_cinereus")["seen"]), 0, "'관찰'은 없다")
 	eq(c.entry("parus_cinereus")["first"], "2026-10-22", "처음 본 날")
 	eq(c.entry("parus_cinereus")["photo_first"], "2026-10-22", "옛 기록은 사진을 처음 받은 날 = 처음 본 날")
 	eq(c.unshown("parus_cinereus"), ["photo"], "도감 쪽에서 아직 찍는 움직임을 보여 주지 않은 도장")
@@ -135,7 +149,7 @@ func test_stamp_dates_and_shown_flags() -> void:
 	c.see("pica_serica", "2026-11-06")
 	var e := c.entry("pica_serica")
 	eq(e["photo_first"], "2026-11-04", "사진을 처음 받은 날")
-	eq(e["seen_first"], "2026-11-05", "동정을 처음 받은 날 (그다음 날짜로 바뀌지 않는다)")
+	eq(e["seen_first"], "2026-11-05", "관찰을 처음 받은 날 (그다음 날짜로 바뀌지 않는다)")
 	eq(c.unshown("pica_serica"), ["seen", "photo"], "둘 다 아직 도감 쪽에서 찍지 않았다")
 	c.mark_shown("pica_serica", "seen")
 	eq(c.unshown("pica_serica"), ["photo"], "보여 준 도장은 빠진다")

@@ -5,7 +5,7 @@ func test_tags_match_design() -> void:
 	var dj := PixelArt.image("stamp_dongjeong")
 	var ph := PixelArt.image("stamp_photo")
 	same(PixelArt.tag("까치")["img"], _ref("tag_plain_kkachi_1x.png"), "이름만")
-	same(PixelArt.tag("직박구리", "새로 찾았다!", [dj])["img"], _ref("tag_new_dongjeong_jikbakguri_1x.png"), "새로 찾았다 + 동정")
+	same(PixelArt.tag("직박구리", "새로 찾았다!", [dj])["img"], _ref("tag_new_dongjeong_jikbakguri_1x.png"), "새로 찾았다 + 관찰")
 	same(PixelArt.tag("직박구리", "한 쪽 완성!", [dj, ph])["img"], _ref("tag_done_jikbakguri_1x.png"), "한 쪽 완성")
 	same(PixelArt.tag("직박구리", "", [dj, ph])["img"], _ref("tag_again_jikbakguri_1x.png"), "다시 봄")
 	same(PixelArt.tag("왜가리", "3번째 사진", [ph])["img"], _ref("tag_again_photo_waegari_1x.png"), "또 찍음")
@@ -13,7 +13,7 @@ func test_tags_match_design() -> void:
 	same(PixelArt.tag("붉은머리오목눈이", "새로 찾았다!", [dj])["img"], _ref("tag_long_bulgeunmeori_1x.png"), "긴 이름")
 
 
-## 긴 영어 이름: 폰(270칸)에서는 한 줄, 폴더블 바깥 화면(226칸)에서는 두 줄.
+## 긴 영어 이름: 폰(270칸)에서는 거의 한 줄, 폴더블 바깥 화면(226칸)에서는 두 줄.
 func test_long_name_tags_match_design() -> void:
 	Texts.lang = "en"
 	var stamps := [PixelArt.stamp("seen"), PixelArt.stamp("photo")]
@@ -31,11 +31,35 @@ func test_long_name_tags_match_design() -> void:
 			check(tag["img"].get_width() <= W - 8, "%s 이름표가 %d칸 화면에 들어간다 (%d칸)" % [sp["en"], W, tag["img"].get_width()])
 			if (tag["frame"] as Rect2i).size.y > 31:
 				two[W].append(sp["id"])
-	eq(two[270], ["dendrocopos_major", "nycticorax_nycticorax"], "폰에서 두 줄인 종")
-	eq(two[226], ["passer_montanus", "streptopelia_orientalis", "suthora_webbiana", "anas_zonorhyncha", "dendrocopos_major", "nycticorax_nycticorax", "otus_semitorques"], "좁은 화면에서 두 줄인 종")
+	eq(two[270], ["suthora_webbiana", "dendrocopos_major", "nycticorax_nycticorax"], "폰에서 두 줄인 종")
+	eq(two[226], ["hypsipetes_amaurotis", "passer_montanus", "streptopelia_orientalis", "suthora_webbiana", "anas_zonorhyncha", "dendrocopos_major", "alcedo_atthis", "nycticorax_nycticorax", "otus_semitorques"], "좁은 화면에서 두 줄인 종")
 	eq(Array(PixelArt.name_lines("Vinous-throated Parrotbill", 40)), ["Vinous-throated", "Parrotbill"], "더 나눌 띄어쓰기가 없으면 그대로 둔다")
 	eq(PixelArt.name_lines("Eurasian Tree Sparrow", 60).size(), 3, "두 줄로도 넘치면 한 줄 더")
 	Texts.lang = ""
+
+
+## 두 도장은 테가 같고(색과 글자만 다르다), 아주 좁은 창(200칸)에서도 도감 쪽에서 겹치지 않는다.
+func test_stamps_are_a_pair() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	for lang in ["ko", "en"]:
+		Texts.lang = lang
+		for style in ["stamp", "mini", "mini_off"]:
+			eq(_outline(PixelArt.stamp("seen", style)), _outline(PixelArt.stamp("photo", style)), "%s %s: 두 도장의 테" % [lang, style])
+		eq(PixelArt.stamp("seen", "slot").get_size(), PixelArt.stamp("photo", "slot").get_size(), "%s: 두 빈 칸의 크기" % lang)
+		for W in [200, 208, 226, 270, 300]:
+			var at: Dictionary = PixelArt.dex_page(db.by_id["pica_serica"], {"seen": 1, "photo": 1}, 1, 22, W, 500)["stamps"]
+			var a: Rect2i = at["seen"]
+			var b: Rect2i = at["photo"]
+			check(a.position.x >= 8 and b.end.x <= W - 8 and b.position.x - a.end.x >= 8, "%s %d칸: 두 도장이 쪽 안에서 떨어져 있다 (%s, %s)" % [lang, W, a, b])
+	Texts.lang = ""
+
+
+## 줄마다 그림의 왼쪽 끝과 오른쪽 끝 칸.
+func _outline(img: Image) -> Array:
+	return range(img.get_height()).map(func(y: int) -> Vector2i:
+		var on := range(img.get_width()).filter(func(x: int) -> bool: return img.get_pixel(x, y).a > 0.0)
+		return Vector2i(-1, -1) if on.is_empty() else Vector2i(on[0], on[-1]))
 
 
 ## 수채 도판을 붙이는 종이: 디자인 기준과 같고, 어느 폭에서나 도판이 비율대로 들어가며 그림판의 새를 다 덮는다.

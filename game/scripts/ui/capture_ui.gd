@@ -13,11 +13,12 @@ signal shutter_pressed
 signal lens_changed(i: int)
 signal swap_pressed
 signal put_pressed
+signal zoom_pressed
 
 const SHUTTER_CELLS := 22.0
 const LENS_SEC := 0.14       # 렌즈를 바꿀 때 괄호가 줄고 느는 시간
 const OVER := 0.25           # 뷰파인더가 화면 옆으로 나갈 수 있는 정도 (한 변의 비율). 배경이 이어지는 데까지만
-const BUTTON_W := 40         # 그 단추들의 폭 (UI 칸). 가장 긴 렌즈 이름의 이름표까지 들어간다
+const BUTTON_W := 40         # 그 단추들의 폭 (UI 칸). 초점거리(숫자 아래에 mm)의 이름표까지 들어간다
 const BUTTON_OFF := 0.29     # 셔터 양옆 단추가 화면 가운데에서 떨어진 정도 (화면 폭 비율, 넓은 화면은 150dp까지)
 
 var main: Node
@@ -41,6 +42,8 @@ var side_cells := 64.0  # 지금 그리는 괄호 한 변 (렌즈를 바꾸는 �
 var lens_btn: TextureButton
 var swap_btn: TextureButton
 var put_btn: TextureButton   # 왼쪽 위 '‹ 도구 넣기'
+var zoom_btn: TextureButton  # 쌍안경 배율: 카메라의 렌즈 단추와 같은 자리
+var zoom := Binoculars.ZOOM
 var print_card: PrintCard
 var hidden := false     # 가방이 움직이거나 열려 있다: 누를 수 없다
 var fade := 1.0         # 가방을 미는 만큼 사라진다 (밀기 첫 15%, BagMenu.ui_alpha)
@@ -81,6 +84,7 @@ func setup(main_node: Node) -> void:
 	lens_btn = _button(func() -> void: set_lens((lens + 1) % Shot.LENSES.size()))
 	swap_btn = _button(func() -> void: swap_pressed.emit())
 	put_btn = _button(func() -> void: put_pressed.emit())
+	zoom_btn = _button(func() -> void: zoom_pressed.emit())
 	put_btn.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED   # 누르는 자리가 그림보다 넓다
 	print_card = PrintCard.new()
 	print_card.visible = false
@@ -136,10 +140,21 @@ func set_lens(i: int, quiet := false) -> void:
 		lens_changed.emit(lens)
 
 
+func set_zoom(z: float) -> void:
+	zoom = z
+	_draw_buttons()
+
+
+## 이 화면 점이 단추 위인지.
+func on_button(p: Vector2) -> bool:
+	return [shutter, lens_btn, swap_btn, put_btn, zoom_btn].any(func(b: TextureButton) -> bool: return b.visible and b.get_rect().has_point(p))
+
+
 func _draw_buttons() -> void:
-	var label := FieldArt.text_image("b11", Shot.LENS_LABELS[lens], PixelArt.COL["ink"])
+	var power := FieldArt.text_image("b11", "%d×" % roundi(zoom), PixelArt.COL["ink"])
+	var label := FieldArt.focal(Shot.LENS_MM[lens])
 	var other := FieldArt.icon("binoculars" if tool == "camera" else "camera")
-	for p: Array in [[lens_btn, label], [swap_btn, other]]:
+	for p: Array in [[lens_btn, label], [swap_btn, other], [zoom_btn, power]]:
 		var b: TextureButton = p[0]
 		b.texture_normal = PixelArt.texture(FieldArt.button(p[1], BUTTON_W))
 		b.texture_pressed = PixelArt.texture(FieldArt.button(p[1], BUTTON_W, 34, true))
@@ -186,7 +201,7 @@ func set_line(light: float) -> void:
 
 func _refresh() -> void:
 	var show := active and fade > 0.0
-	for n in [finder, shutter, hint, lens_btn, swap_btn, put_btn]:
+	for n in [finder, shutter, hint, lens_btn, swap_btn, put_btn, zoom_btn]:
 		n.modulate.a = fade
 	finder.visible = show
 	shutter.visible = show
@@ -196,6 +211,8 @@ func _refresh() -> void:
 	for b: TextureButton in [swap_btn, put_btn]:   # 카메라와 쌍안경 둘 다
 		b.visible = tool != "" and fade > 0.0
 		b.disabled = tool == "" or hidden
+	zoom_btn.visible = tool == "binoculars" and fade > 0.0
+	zoom_btn.disabled = hidden
 	hint.visible = show and not hint_done
 
 
@@ -220,6 +237,7 @@ func on_resized() -> void:
 	var off := minf(vs.x * BUTTON_OFF, dp(150))
 	var mid := shutter.position.y + shutter.size.y * 0.5
 	lens_btn.position = Vector2(vs.x * 0.5 - off - lens_btn.size.x * 0.5, mid - lens_btn.size.y * 0.5).round()
+	zoom_btn.position = lens_btn.position
 	swap_btn.position = Vector2(vs.x * 0.5 + off - swap_btn.size.x * 0.5, mid - swap_btn.size.y * 0.5).round()
 	_draw_put(u, ins)
 	var hint_img := PixelArt.note(PixelArt.note_lines(String(Texts.get_text("camera_hint")), int(vs.x) / u))

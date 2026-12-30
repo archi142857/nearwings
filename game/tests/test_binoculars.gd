@@ -39,3 +39,30 @@ func test_view_circles() -> void:
 		check(not Binoculars.in_view(Vector2(vs.x * 0.5, 2.0), vs), "%s 위 가운데(두 원이 만나는 곳)는 시야 밖" % str(vs))
 		near((cc["left"] as Vector2).y, vs.y * 0.5, 1e-6, "두 원은 화면 가운데 높이")
 		near(((cc["left"] as Vector2) + (cc["right"] as Vector2)).x * 0.5, vs.x * 0.5, 1e-6, "좌우 대칭")
+
+
+## 손가락을 떼면 2, 3, 4배 가운데 하나에 선다. 조금(12% 안쪽) 벌리거나 오므린 것은 떨림이라 보던 배율로 돌아온다.
+func test_zoom_settles_on_whole_steps() -> void:
+	for c: Array in [[2.0, 2.14, 2.0], [2.0, 2.4, 3.0], [2.0, 3.3, 3.0], [2.0, 3.42, 4.0], [3.0, 3.2, 3.0], [3.0, 3.5, 4.0], [3.0, 2.8, 3.0], [3.0, 2.6, 2.0],
+			[4.0, 3.7, 4.0], [4.0, 3.15, 3.0], [4.0, 2.6, 2.0], [4.0, 4.0, 4.0]]:
+		eq(Binoculars.settle(c[1], c[0]), c[2], "%.0f배에서 %.2f배까지" % [c[0], c[1]])
+	eq([2.0, 3.0, 4.0].map(Binoculars.next_zoom), [3.0, 4.0, 2.0], "버튼은 2, 3, 4, 2배로 돈다")
+	check(Binoculars.ZOOMS.all(func(z: float) -> bool: return z == roundf(z)), "정수배라 칸이 깨끗하다")
+
+
+## 배율이 바뀌는 동안 손가락 아래의 풍경은 그 자리에 있다. 장면 끝에서는 고리가 벗어나지 않는 데까지만 간다.
+func test_zoom_keeps_the_spot_under_the_fingers() -> void:
+	var px := Vector2(1080, 2400)
+	var p := Vector2(700, 900)
+	var spot := Vector2(110, 220)
+	for z in [2.0, 2.5, 3.0, 4.0]:
+		var aim := Binoculars.aim_for(spot, p, px, 5.0 * z, VIEW)
+		check(((spot - aim) * 5.0 * z + px * 0.5).distance_to(p) < 0.01, "%.1f배에서도 화면의 같은 자리에 있다" % z)
+	var edge := Binoculars.aim_for(Vector2(12, 0), px, px, 20.0, VIEW)
+	eq(edge, Binoculars.clamp_aim(edge, VIEW), "장면 끝을 넘지 않는다")
+
+
+func test_raise_uses_the_chosen_zoom() -> void:
+	eq(Binoculars.raise_state(Binoculars.RAISE_SEC, true, 4.0)["zoom"], 4.0, "보던 배율로 든다")
+	eq(Binoculars.raise_state(0.0, false, 3.0)["zoom"], 3.0, "내리기 시작할 때도 그 배율이다")
+	eq(Binoculars.raise_state(Binoculars.RAISE_SEC, false, 3.0)["zoom"], 1.0, "다 내리면 맨눈이다")

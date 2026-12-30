@@ -1,6 +1,6 @@
 class_name Collection
 extends RefCounted
-## 도감 기록: 종마다 처음 본 날(날짜만), 쌍안경으로 알아본 횟수('동정', 0.1.7까지 '봄'), 카메라로 찍은 횟수('사진').
+## 도감 기록: 종마다 처음 본 날(날짜만), 쌍안경으로 알아본 횟수('관찰', 0.1.7까지 '봄', 0.2.5까지 '동정'), 카메라로 찍은 횟수('사진').
 ## 둘 중 하나만 있어도 도감에 오르고, 둘 다 모이면 그 종 페이지가 완성된다(결정 기록 2026-11-04).
 ## 기기 안의 JSON 파일 하나에 저장한다. 위치 관련 값은 넣지 않는다(결정 기록 권장).
 ## 2단계 위젯도 같은 파일을 읽고 쓸 수 있게 단순한 JSON으로 둔다.
@@ -13,10 +13,14 @@ extends RefCounted
 ##   종마다 "slots": {"perch"|"fly"|"common"|"special": {"stars": 0~3, "n": 찍은 횟수, "date", "lens", "phase", "season"}}
 ##     (칸마다 가장 잘 찍은 사진의 값. 사진 파일은 PhotoStore), "watched": 쌍안경으로 지켜본 행동 id들,
 ##     "met": 그 종을 찍은 적이 있는 시간대와 계절들(0.2.2). 칸의 사진이 바뀌어도 줄지 않는다. 없으면 칸에 남은 사진으로 채운다
-##   맨 위 "bingo": {"card": 판 번호, "done": [아홉 칸], "lines": 지금까지 채운 줄, "full": 다 채운 판},
+##   맨 위 "bingo": {"card": 판 번호, "done": [아홉 칸], "marks": [칸마다 그 칸을 채운 사진], "lines": 지금까지 채운 줄, "full": 다 채운 판},
+##     marks(0.2.6)의 하나는 {"id": 종, "slot": 모습, "date": 날}. 빈칸이거나 0.2.5까지 채워서 모르는 칸은 {}. 그 사진은 PhotoStore에 있다
 ##   "stickers": {스티커: 붙인 날}, "cover": 고른 표지 색(Covers), "tips": 이미 본 안내들,
 ##   "goals_new": 도감의 '목표'에 아직 안 본 것(채운 줄, 스티커, 표지 색)이 있다,
 ##   "peeked": 광고를 보고 색을 미리 본 새들(0.2.4). 아직 못 찾은 새의 단서 쪽에서 그림자 대신 제 색으로 보인다
+##   "month": 마지막으로 공원을 본 달(0.2.6, 1~12). 달이 바뀌며 달라진 새를 알릴 때 견준다. 없으면 0
+## 지나간 빙고판(0.2.6)은 곁의 파일(save_boards.json)에 둔다: {"boards": [{"card", "tasks": 그때의 아홉 목표, "done", "marks"}, ...]}.
+##   판이 쌓여도 셔터를 누를 때마다 적는 양과 켤 때 읽는 양이 늘지 않게 따로 두고, 다음 판으로 넘길 때와 지난 판을 볼 때만 읽는다
 
 const SCHEMA := 3
 const DEFAULT_PATH := "user://save.json"
@@ -31,7 +35,9 @@ var cover := Covers.PLAIN
 var tips: Array[String] = []
 var goals_new := false
 var peeked: Array[String] = []
+var month := 0
 var unsaved := false         # 마지막 저장이 안 됐다 (저장 공간이 꽉 찼을 때)
+var later := false           # 적을 것이 있지만 급하지 않다 (본 안내, 공원을 본 달). 다음에 저장할 때나 앱을 떠날 때 적는다 (main._save_again)
 
 
 func _init() -> void:
@@ -46,15 +52,18 @@ func _clear() -> void:
 	tips = []
 	goals_new = false
 	peeked = []
+	month = 0
 
 
 static func new_bingo(card: int, lines := 0, full := 0) -> Dictionary:
-	return {"card": card, "done": [false, false, false, false, false, false, false, false, false], "lines": lines, "full": full}
+	return {"card": card, "done": [false, false, false, false, false, false, false, false, false],
+			"marks": [{}, {}, {}, {}, {}, {}, {}, {}, {}], "lines": lines, "full": full}
 
 
 func load_file(p: String = DEFAULT_PATH) -> void:
 	path = p
 	unsaved = false
+	later = false
 	_clear()
 	var parsed := SafeFile.read_json(p, _is_record)
 	if parsed.is_empty():
@@ -105,16 +114,16 @@ static func _is_record(data: Dictionary) -> bool:
 
 ## 빙고, 스티커, 표지 색, 본 안내. 모양이 이상하면 처음 값으로 둔다.
 func _load_extras(parsed: Dictionary) -> void:
-	var b: Variant = parsed.get("bingo")
-	if b is Dictionary and b.get("done") is Array and b["done"].size() == 9:
-		bingo = new_bingo(maxi(0, int(b.get("card", 0))), maxi(0, int(b.get("lines", 0))), maxi(0, int(b.get("full", 0))))
-		for i in 9:
-			bingo["done"][i] = b["done"][i] == true
+	var board := _read_board(parsed.get("bingo"))
+	if not board.is_empty():
+		bingo = new_bingo(board["card"], maxi(0, int(parsed["bingo"].get("lines", 0))), maxi(0, int(parsed["bingo"].get("full", 0))))
+		bingo.merge({"done": board["done"], "marks": board["marks"]}, true)
 	if parsed.get("stickers") is Dictionary:
 		for id in parsed["stickers"]:
 			stickers[String(id)] = String(parsed["stickers"][id])
 	choose_cover(String(parsed.get("cover", Covers.PLAIN)))
 	goals_new = parsed.get("goals_new", false) == true
+	month = clampi(int(parsed["month"]), 0, 12) if parsed.get("month") is float else 0
 	if parsed.get("tips") is Array:
 		for t in parsed["tips"]:
 			tips.append(String(t))
@@ -122,6 +131,25 @@ func _load_extras(parsed: Dictionary) -> void:
 		for id in parsed["peeked"]:
 			if id is String:
 				peek(ALIASES.get(id, id))
+
+
+## 적어 둔 빙고판 하나: {"card", "tasks", "done", "marks"}. 모양이 이상하면 빈 사전.
+static func _read_board(v: Variant) -> Dictionary:
+	if not (v is Dictionary and _nine(v.get("done"))):
+		return {}
+	var n := maxi(0, int(v.get("card", 0)))
+	var empty := new_bingo(n)
+	var out := {"card": n, "tasks": v["tasks"] if _nine(v.get("tasks")) else Bingo.card(n), "done": empty["done"], "marks": empty["marks"]}
+	for i in 9:
+		out["done"][i] = v["done"][i] is bool and v["done"][i]
+		var m: Variant = v["marks"][i] if _nine(v.get("marks")) else {}
+		if out["done"][i] and m is Dictionary and m.get("id") is String:
+			out["marks"][i] = {"id": String(ALIASES.get(m["id"], m["id"])), "slot": String(m.get("slot", "")), "date": String(m.get("date", ""))}
+	return out
+
+
+static func _nine(v: Variant) -> bool:
+	return v is Array and v.size() == 9
 
 
 static func _read_slots(v: Variant) -> Dictionary:
@@ -160,11 +188,12 @@ func _merge(id: String, rec: Dictionary) -> void:
 
 ## 적지 못했으면 false이고 앞의 기록은 그대로다. 늘 전부를 적으므로, 다음에 적히면 그사이의 것도 다 남는다.
 func save() -> bool:
-	unsaved = not SafeFile.write_json(path, {"schema": SCHEMA, "species": species, "bingo": bingo, "stickers": stickers, "cover": cover, "tips": tips, "goals_new": goals_new, "peeked": peeked})
+	unsaved = not SafeFile.write_json(path, {"schema": SCHEMA, "species": species, "bingo": bingo, "stickers": stickers, "cover": cover, "tips": tips, "goals_new": goals_new, "peeked": peeked, "month": month})
+	later = false
 	return not unsaved
 
 
-## 쌍안경으로 알아봤다('동정').
+## 쌍안경으로 알아봤다('관찰').
 ## 돌려주는 값: {"new": 도감에 처음 오름, "stamp": 이 도장이 처음, "complete": 이번에 페이지가 완성됨, "count": 본 횟수}
 func see(id: String, date: String) -> Dictionary:
 	return _add(id, "seen", date)
@@ -200,7 +229,7 @@ func has_photo(id: String) -> bool:
 	return int(entry(id).get("photo", 0)) > 0
 
 
-## '동정'과 '사진'이 다 모였다.
+## '관찰'과 '사진'이 다 모였다.
 func is_complete(id: String) -> bool:
 	return has_seen(id) and has_photo(id)
 
@@ -362,7 +391,13 @@ func has_watched(id: String, act: String) -> bool:
 
 # ---- 빙고, 안내 ----
 
-## 이 사진으로 채운 빙고 칸들을 적는다.
+## 지금 하는 빙고판. past_boards의 하나와 같은 모양이다.
+func board() -> Dictionary:
+	var n := int(bingo["card"])
+	return {"card": n, "tasks": Bingo.card(n), "done": bingo["done"], "marks": bingo["marks"]}
+
+
+## 이 사진으로 채운 빙고 칸들을 적는다. shot: Bingo.matches가 보는 것과 date(찍은 날).
 ## 돌려주는 값: {"cells": [이번에 채운 칸], "lines": 이번에 는 줄, "full": 이번에 다 찼다, "covers": 이번에 열린 표지 색}
 func mark_bingo(shot: Dictionary) -> Dictionary:
 	var done: Array = bingo["done"]
@@ -372,6 +407,7 @@ func mark_bingo(shot: Dictionary) -> Dictionary:
 	for i in 9:
 		if not done[i] and Bingo.matches(tasks[i], shot):
 			done[i] = true
+			bingo["marks"][i] = {"id": shot.get("id", ""), "slot": shot.get("slot", ""), "date": shot.get("date", "")}
 			cells.append(i)
 	var lines := Bingo.line_count(done) - before
 	var full := not cells.is_empty() and not false in done
@@ -382,9 +418,28 @@ func mark_bingo(shot: Dictionary) -> Dictionary:
 	return {"cells": cells, "lines": lines, "full": full, "covers": covers}
 
 
-## 다음 판으로 넘어간다 (한 줄이라도 채운 뒤에).
-func next_bingo() -> void:
+## 다음 판으로 넘어간다 (한 줄이라도 채운 뒤에). 이 판은 지난 판으로 남긴다. 저장 공간이 꽉 차서 남기지 못하면 넘어가지 않고 false.
+func next_bingo() -> bool:
+	var boards := past_boards()
+	boards.append(board())
+	if not SafeFile.write_json(_boards_path(), {"boards": boards}):
+		return false
 	bingo = new_bingo(int(bingo["card"]) + 1, int(bingo["lines"]), int(bingo["full"]))
+	return true
+
+
+## 지나간 빙고판들, 앞의 것부터 (_read_board). 0.2.5까지 지나간 판은 남아 있지 않다: 그 판에서 아는 것은 목표(Bingo.card)뿐이다.
+func past_boards() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for b: Variant in SafeFile.read_json(_boards_path(), func(d: Dictionary) -> bool: return d.get("boards") is Array).get("boards", []):
+		var board := _read_board(b)
+		if not board.is_empty() and int(board["card"]) < int(bingo["card"]):   # 지금 판을 남기고 도감을 적기 전에 꺼졌으면 지금 판도 들어 있다
+			out.append(board)
+	return out
+
+
+func _boards_path() -> String:
+	return path.get_basename() + "_boards.json"
 
 
 ## 지금까지 채운 빙고 줄로 그 표지 색이 열렸는지.
@@ -415,6 +470,7 @@ func take_tip(id: String) -> bool:
 	if id in tips:
 		return false
 	tips.append(id)
+	later = true
 	return true
 
 

@@ -34,9 +34,9 @@ DEVICES = [
 
 # 장면 말고 다른 화면도 찍어 본다: 이름, 기기, 게임 인자
 FOUND = "--found=pica_serica,parus_cinereus,anas_platyrhynchos,ardea_cinerea,passer_montanus"   # '사진'
-SEEN = "--seen=parus_cinereus,hypsipetes_amaurotis,ardea_cinerea,suthora_webbiana"                  # '동정'
+SEEN = "--seen=parus_cinereus,hypsipetes_amaurotis,ardea_cinerea,suthora_webbiana"                  # '관찰'
 VARIANTS = [
-    # 도감: 칸마다 '동정'·'사진' 작은 도장, 도감 쪽(도감 글, 큰 도장, 날짜·횟수). 박새·왜가리는 둘 다 있어 한 쪽 완성.
+    # 도감: 칸마다 '관찰'·'사진' 작은 도장, 도감 쪽(도감 글, 큰 도장, 날짜·횟수). 박새·왜가리는 둘 다 있어 한 쪽 완성.
     # 도감 쪽은 펼친 뒤 0.35·0.55초에 새 도장을 찍는다(--fresh라 모두 새 도장). 그림판에 붙인 수채 도판, 영어 화면
     ("dex_phone", "phone_1080x2400", ["--dex", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("dex_fold_land", "fold_2400x2160", ["--dex", FOUND, SEEN, "--save=user://shot_save.json"]),
@@ -50,7 +50,7 @@ VARIANTS = [
     ("plate_en_phone", "phone_1080x2400", ["--lang=en", "--dex", "--detail=suthora_webbiana", "--plate", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("dex_en_phone", "phone_1080x2400", ["--lang=en", "--dex", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("detail_en_phone", "phone_1080x2400", ["--lang=en", "--dex", "--detail=parus_cinereus", FOUND, SEEN, "--save=user://shot_save.json"]),
-    # 쌍안경: 장면 2배, 두 원 시야(4px 칸 네 단 테두리), 겨눈 곳 고리, 알아본 새의 이름표('새로 찾았다!', 동정 도장)
+    # 쌍안경: 장면 2배, 두 원 시야(4px 칸 네 단 테두리), 겨눈 곳 고리, 알아본 새의 이름표('새로 찾았다!', 관찰 도장)
     ("binoculars_phone", "phone_1080x2400", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
     ("binoculars_look_phone", "phone_1080x2400", ["--tool=binoculars", SEEN]),   # 테두리 검사용 (첫 안내가 없는 화면)
     ("binoculars_hint_phone", "phone_1080x2400", ["--tool=binoculars", "--fresh", "--save=user://shot_save.json"]),
@@ -58,7 +58,7 @@ VARIANTS = [
     ("binoculars_tablet_land", "tablet_2560x1600", ["--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
     ("binoculars_en_phone", "phone_1080x2400", ["--lang=en", "--tool=binoculars", "--aim", "--fresh", "--save=user://shot_save.json"]),
     ("binoculars_en_cover", "cover_904x2316", ["--lang=en", "--tool=binoculars", "--birds=suthora_webbiana", "--aim", "--fresh", "--save=user://shot_save.json"]),
-    # 카메라를 든 화면 (뷰파인더·셔터), 찍은 뒤 이름표('새로 찾았다!', 사진 도장. 동정이 있던 새는 '한 쪽 완성!')
+    # 카메라를 든 화면 (뷰파인더·셔터), 찍은 뒤 이름표('새로 찾았다!', 사진 도장. 관찰이 있던 새는 '한 쪽 완성!')
     ("camera_phone", "phone_1080x2400", ["--tool=camera"]),
     # 밤에는 괄호, 고리, 가방 화살표를 밝은 색으로 그린다
     ("camera_night_phone", "phone_1080x2400", ["--tool=camera", "--hour=22"]),
@@ -98,6 +98,15 @@ VARIANTS = [
     ("bag_tablet_land", "tablet_2560x1600", ["--bag=1"]),
     ("bag_night_phone", "phone_1080x2400", ["--bag=1", "--hour=23"]),
     ("bag_en_phone", "phone_1080x2400", ["--lang=en", "--bag=1"]),
+    # 가방 위의 '지금 오는 새' 목록(다른 시간대를 고른 것, 두 단으로 줄어드는 좁은 화면, 옆에 자리가 많은 화면, 나눈 창)과 공원 이름표
+    ("here_phone", "phone_1080x2400", ["--bag=1", "--month=12", "--here=evening", FOUND, SEEN]),
+    ("here_night_phone", "phone_1080x2400", ["--bag=1", "--month=12", "--hour=22", FOUND, SEEN]),
+    ("here_en_cover", "cover_904x2316", ["--lang=en", "--bag=1", "--month=5", "--hour=19", FOUND, SEEN]),
+    ("here_fold_land", "fold_2400x2160", ["--bag=1", "--month=5", FOUND, SEEN]),
+    ("here_tablet_land", "tablet_2560x1600", ["--bag=1", "--month=10", FOUND, SEEN]),
+    ("here_split", "split_1080x1150", ["--bag=1", "--month=10", FOUND, SEEN]),
+    ("label_phone", "phone_1080x2400", ["--label", "--month=12", "--hour=17"]),
+    ("label_en_cover", "cover_904x2316", ["--lang=en", "--label", "--month=9", "--hour=18.5"]),
     # 설정: 가방 위 톱니를 눌러 여는 쪽(소리 크기, 진동, 링크), 출처와 라이선스. 시험용 표시(fps, 설정 버튼)는 --ui=1일 때만
     ("settings_phone", "phone_1080x2400", ["--bag=1", "--settings", "--prefs=music:0.6,ambience:0"]),
     ("settings_en_cover", "cover_904x2316", ["--lang=en", "--bag=1", "--settings", "--prefs=sfx:0,haptics:false,debug:true"]),
@@ -127,6 +136,7 @@ AFTER = [
     ("photos_phone", "phone_1080x2400", ["--dex", "--detail=pica_serica", "--photos", "--save=user://shot_print_phone.json"]),
     ("photos_fold_land", "fold_2400x2160", ["--dex", "--detail=ardea_cinerea", "--photos", "--save=user://shot_print_fold_land.json"]),
     ("photos_en_phone", "phone_1080x2400", ["--lang=en", "--dex", "--detail=passer_montanus", "--photos", "--save=user://shot_print_en_phone.json"]),
+    ("goals_photo_phone", "phone_1080x2400", ["--dex=goals", "--save=user://shot_print_phone.json"]),   # 채운 칸에 남은 사진
     ("view_phone", "phone_1080x2400", ["--dex", "--detail=pica_serica", "--photos=common", "--save=user://shot_print_phone.json"]),
     ("view_tablet_land", "tablet_2560x1600", ["--dex", "--detail=anas_platyrhynchos", "--photos=special", "--save=user://shot_print_tablet_land.json"]),
 ]
@@ -208,7 +218,7 @@ def bag_check():
 def bino_frame_check():
     """쌍안경 시야 테두리가 디자인 원본(art/binoculars/frame_phone_1080x2400_cells.png, 4px 칸 알파)과 같은지:
     원본에서 다 어두운 칸(알파 255)은 캡처에서 #1d1a16, 시야 안 칸(알파 0)은 #1d1a16이 아니어야 한다.
-    가방 윗단·화살표(아래 160화소)와 고리, 도구 바꾸기 단추, '도구 넣기' 이름표는 빼고 본다(binoculars_look_phone: 겨누지 않은 화면)."""
+    가방 윗단·화살표(아래 160화소)와 고리, 배율과 도구 바꾸기 단추, '도구 넣기' 이름표는 빼고 본다(binoculars_look_phone: 겨누지 않은 화면)."""
     shot = np.array(Image.open(OUT / "binoculars_look_phone.png").convert("RGB")).astype(int)
     ref = np.array(Image.open(ROOT / "art/binoculars/frame_phone_1080x2400_cells.png").convert("RGBA"))[:, :, 3].astype(int)
     centre = shot[2::4, 2::4][: ref.shape[0], : ref.shape[1]]
@@ -217,6 +227,7 @@ def bino_frame_check():
     use[(2400 - 160) // 4:] = False
     use[1200 // 4 - 12:1200 // 4 + 12, 540 // 4 - 12:540 // 4 + 12] = False   # 고리
     use[2080 // 4:2200 // 4, 780 // 4:930 // 4] = False                            # 도구 바꾸기 단추
+    use[2080 // 4:2200 // 4, 150 // 4:300 // 4] = False                            # 배율 단추
     use[8:26, 12:72] = False                                                       # '도구 넣기' 이름표
     bad_dark = int(((ref == 255) & ~dark & use).sum())
     bad_in = int(((ref == 0) & dark & use).sum())
@@ -229,7 +240,7 @@ def ground_check():
     """폰에서 다 연 가방 위 바닥이 배치값(art/bag/design_layout.json 'focus_pull', 'bag_shadow_on_ground')대로인지 본다.
     구운 바닥(ground_summer_day.png)을 5화소 칸으로 키워 가우스 3.6화소로 흐리고 칸마다 평균 → 세 채널 평균 쪽으로 채도 18% 빼기 →
     16% 어둡게 → 가방 모양을 9화소 최댓값 거르기로 넓혀 16화소로 흐린 그림자(세기 0.28)를 곱한 것과 견준다.
-    오른쪽 위 톱니 이름표를 피해 위에서 200화소부터. 반올림과 오차 함수 근사 차이로 3까지는 같다고 본다."""
+    오른쪽 위 톱니 이름표를 피해 위에서 200화소부터 보고, '지금 오는 새' 목록이 놓이는 가운데 자리는 뺀다. 반올림과 오차 함수 근사 차이로 3까지는 같다고 본다."""
     sys.path.insert(0, str(ROOT / "tools"))
     from bake_palettes import blur_cells
     from scipy import ndimage as ndi
@@ -248,6 +259,7 @@ def ground_check():
     look[200:1160] = True
     look[1160:, :25] = True
     look[1160:, 1055:] = True
+    look[380:1155, 45:1040] = False                                    # 목록과 그 그림자
     d = np.where(look, np.abs(shot - want).max(-1), 0.0)
     bad = int((d > 3).sum())
     ok = bad == 0
