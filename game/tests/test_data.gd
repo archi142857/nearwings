@@ -16,7 +16,7 @@ func _perches(place: String, set_name: String) -> Perches:
 
 func test_species_ids_and_sprites() -> void:
 	var db := _db()
-	eq(db.list.size(), 28, "28종")
+	eq(db.list.size(), 35, "35종")
 	var re := RegEx.create_from_string("^[a-z]+_[a-z]+$")
 	for sp in db.list:
 		var id: String = sp["id"]
@@ -90,6 +90,21 @@ func test_act_sprites() -> void:
 				check(act["feet"][0] >= 0 and act["feet"][0] <= s.x and act["feet"][1] >= 0 and act["feet"][1] < s.y, "%s %s: 발끝 점이 그림 안" % [id, a["id"]]))
 
 
+## 물에서 놀라면 잠수하는 새: 그림 두 장은 크기가 같고, 발끝 점 아래에는 물결 한 줄만 있다. 이런 새는 물에만 앉는다.
+func test_dive_sprites() -> void:
+	var divers := []
+	_each_look(func(sp: Dictionary, id: String) -> void:
+		if sp.has("dive"):
+			divers.append(id)
+			var s: Vector2 = sp["dive"]["tex"][0].get_size()
+			eq(sp["dive"]["tex"][1].get_size(), s, "%s: 잠수하는 두 장의 크기" % id)
+			check(sp["dive"]["feet"][0] > 0 and sp["dive"]["feet"][0] < s.x, "%s: 발끝 점이 그림 안" % id)
+			eq(int(sp["dive"]["feet"][1]), int(s.y) - 2, "%s: 맨 아랫줄은 물결이다" % id)
+			check(sp["tex"]["swim"] != null and sp["perches"] == ["water"], "%s: 물에만 앉는다" % id))
+	divers.sort()
+	eq(divers, ["aythya_ferina", "tachybaptus_ruficollis", "tachybaptus_ruficollis-winter"], "잠수하는 새")
+
+
 ## 철마다 다른 모습(looks)에는 그림 한 벌과 그 모습인 달이 다 있고 달이 겹치지 않는다. 갈아입었다가 돌아오면 처음 그대로다.
 func test_looks_by_month() -> void:
 	var db := _db()
@@ -119,7 +134,7 @@ func test_looks_by_month() -> void:
 
 ## 지금 입은 그림과 발 자리.
 func _worn(sp: Dictionary) -> Array:
-	return [sp["tex"]["stand"], sp["tex"]["fly"], sp["tex"]["swim"], sp["feet_row"], sp["feet_x"], sp["fly_feet_row"],
+	return [sp["tex"]["stand"], sp["tex"]["fly"], sp["tex"]["swim"], sp["feet_row"], sp["feet_x"], sp["fly_feet_row"], sp.get("dive", {}).duplicate(),
 			sp["acts"].map(func(a: Dictionary) -> Array: return [a["tex"], a["feet"], a["wet"]["tex"] if a.has("wet") else null])]
 
 

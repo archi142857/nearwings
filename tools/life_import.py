@@ -5,9 +5,11 @@
   그림/birds/<종>_<행동>1.png, 2.png    행동 그림 두 장 (크기와 발 자리가 같다)
   그림/birds/<종>_<행동>_water1.png, 2.png   물 위와 뭍에서 모습이 다른 행동의 물 위 그림
   그림/birds/<종>.png, _fly1, _fly2, _swim   새로 들어오는 종의 그림
+  그림/birds/<종>_dive1.png, 2.png      물에서 놀라면 날지 않고 잠수하는 새의 그림 두 장
   그림/birds/<종>-<모습>.png, <종>-<모습>_fly1.png, <종>-<모습>_<행동>1.png …   철마다 모습이 다른 새의 다른 모습 한 벌 (기본 모습에 있는 그림은 다 있어야 한다)
   그림/birds/배치.json                  행동마다 feet, seq, step, water(물 위 그림의 feet) / 새 종은 cells, feet_x, feet_row, fly_feet_row도
-                                        looks: {모습: 기본 모습과 다른 발 자리만 feet_x, feet_row, fly_feet_row, acts: {행동: {feet, water: {feet}}}}
+                                        dive: {feet} 잠수하는 그림의 발끝 점
+                                        looks: {모습: 기본 모습과 다른 발 자리만 feet_x, feet_row, fly_feet_row, acts: {행동: {feet, water: {feet}}}, dive: {feet}}
   그림/plates/<종>.webp                 수채 도판
   그림/<장소>/palettes.json, <벌>/*.png, <벌>/perches.json   계절 배경의 원본 → assets/habitats/<장소>/
                                         (장소는 PLACES의 이름, 하천 공원은 '공원'이어도 된다. 옮긴 뒤 tools/bake_palettes.py로 굽는다)
@@ -73,6 +75,13 @@ ACTS = {
     "aegithalos_caudatus": ("hang", "feather", ["branch"], {}),
     "phasianus_colchicus": ("rake", "whirr", ["ground", "grass"], {}),
     "strix_nivicolum": ("stretch", "pellet", ["branch"], {"flap_hz": 4, "silent": True}),
+    "anas_crecca": ("sift", "dance", ["water"], {"flap_hz": 9}),
+    "aythya_ferina": ("nap", "throw", ["water"], {"flap_hz": 8.5}),
+    "tachybaptus_ruficollis": ("peer", "sun", ["water"], {"flap_hz": 9}),
+    "yungipicus_kizuki": ("tap", "red", ["trunk"], {}),
+    "picus_canus": ("hide", "lick", ["trunk"], {}),
+    "cyanopica_cyanus": ("tail", "kaki", ["ground", "grass"], {"flap_hz": 8}),
+    "turdus_naumanni": ("pause", "toss", ["ground"], {"flap_hz": 9}),
 }
 POSES = ("", "_fly1", "_fly2", "_swim")
 
@@ -141,6 +150,13 @@ def put_acts(sp: str, entry: dict, given: dict, art: Path) -> None:
         entry["pass"] = extra["pass"]
 
 
+def put_dive(sp: str, entry: dict, given: dict, art: Path) -> None:
+    """놀라면 잠수하는 새: 그림 두 장과 발끝 점."""
+    if given:
+        copy_pair(sp, "dive", given["feet"], art)
+        entry["dive"] = {"feet": given["feet"]}
+
+
 def put_looks(sp: str, entry: dict, row: dict, given: dict, art: Path) -> None:
     """철마다 모습이 다른 새: 모습마다 그림 한 벌과 발 자리를 옮긴다. 배치.json에 없는 발 자리는 기본 모습과 같은 것으로 친다."""
     for look, g in given.items():
@@ -163,6 +179,8 @@ def put_looks(sp: str, entry: dict, row: dict, given: dict, art: Path) -> None:
             if "water" in a:
                 to["acts"][a["id"]]["water"] = {"feet": at.get("water", a["water"])["feet"]}
                 copy_pair(name, a["id"] + "_water", to["acts"][a["id"]]["water"]["feet"], art)
+        if "dive" in entry:
+            put_dive(name, to, g.get("dive", entry["dive"]), art)
 
 
 def put_words(sp: str, entry: dict, w: dict, months_at: dict) -> list:
@@ -265,6 +283,7 @@ def main() -> None:
         entry = life["species"].setdefault(sp, {"months": {HOME: [3] * 12}, "active": {"day": 3, "dawn": 2, "evening": 2, "night": 0},
                                                 "wary": 0.4, "mark": {"ko": "", "en": ""}, "hint": {"ko": "", "en": ""}})
         put_acts(sp, entry, g.get("acts", {}), art)
+        put_dive(sp, entry, g.get("dive", {}), art)
         put_looks(sp, entry, row, g.get("looks", {}), art)
         waiting += put_words(sp, entry, w, lives.get(sp, {}).get("months", {}))
         for lang in dex:
@@ -282,6 +301,7 @@ def main() -> None:
                     "wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. "
                     "night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. "
                     "looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. "
+                    "dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. "
                     "acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], "
                     "step 한 바퀴에 나아가는 칸, water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서). tools/life_import.py가 쓴다.")
     write(DATA / "life.json", {"note": life["note"], "species": {k: life["species"][k] for k in ACTS if k in life["species"]}})

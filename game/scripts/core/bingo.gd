@@ -17,8 +17,9 @@ const TIMES := ["dawn", "evening", "night"]   # 한 판에 하나만: 하루 중
 const FIRST := ["branch", "common", "small", "fly", "star2", "water", "ground", "id", "lamp"]   # 첫 판은 정해 둔다
 const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
 const BLACK := ["corvus_macrorhynchos", "phalacrocorax_carbo", "fulica_atra"]
-const FEEDING := ["peck", "berry", "crack", "cache", "upend", "strike", "gulp", "catch", "weed", "skim", "hang", "rake", "seed", "husk", "acorn"]   # 새 행동이 생기면 여기나 SLEEPY에 넣을지 정한다 (test_field.gd test_every_act_is_sorted)
-const SLEEPY := ["nap", "hunch", "fluff"]
+const FEEDING := ["peck", "berry", "crack", "cache", "upend", "strike", "gulp", "catch", "weed", "skim", "hang", "rake", "seed", "husk", "acorn",
+		"sift", "tap", "lick", "kaki", "toss"]   # 새 행동이 생기면 여기나 SLEEPY에 넣을지 정한다 (test_field.gd test_every_act_is_sorted)
+const SLEEPY := ["nap", "hunch", "fluff", "sun"]
 
 
 ## n번째 판(0부터)의 아홉 목표. 누구에게나 같다. 뒤로 갈수록 어려운 칸이 늘어난다.

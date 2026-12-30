@@ -11,7 +11,8 @@ const EDGE := 11         # 화면 옆에서 종이까지. 가방보다 조금 �
 const PAD := 6           # 종이 테두리에서 내용까지
 const MAX_W := 300       # 종이의 폭은 도감 쪽보다 넓지 않다 (옆으로 나눈 모양은 빼고)
 const CELL_MAX := 32     # 새 한 칸. 폰에서는 28~32
-const CELL_OK := 24      # 이보다 작게 해야 하면 먼저 다른 것(하늘 그림, 제목 아래 줄)을 뺀다
+const CELL_OK := 24      # 이보다 작게 해야 하면 먼저 그림(시간대의 하늘, 장소의 풍경)을 뺀다
+const CELL_TIGHT := 22   # 그래도 안 들어가면 여기까지는 줄여서 글(제목 아래 줄, 표시 풀이)을 지킨다. 새가 많은 달의 좁은 화면이 그렇다
 const CELL_MIN := 20
 const ROW_COST := 5      # 새 칸의 줄이 하나 느는 것을 칸이 이만큼 작아지는 것과 같게 친다
 const SKY_H := 16        # 시간대 단추의 하늘 그림, 장소 단추의 풍경 그림
@@ -22,7 +23,7 @@ const STEP := 4          # 장소 단추와 시간대 단추 사이
 const DOT := 4           # 그림이 없을 때 딱지 대신 찍는 점의 자리
 const SHADOW := Vector2i(2, 3)
 
-## 화면이 좁거나 낮으면 앞에서부터, 들어가는 첫 모양을 쓴다. sky: 시간대 단추의 하늘 그림, view: 장소 단추의 풍경 그림, sub: 제목 아래 줄,
+## 화면이 좁거나 낮으면 앞에서부터, 들어가는 첫 모양을 쓴다(fit: 글이 다 있는 모양을 먼저 본다). sky: 시간대 단추의 하늘 그림, view: 장소 단추의 풍경 그림, sub: 제목 아래 줄,
 ## key: 표시 풀이의 글꼴(빈 글이면 적지 않는다), split: 새 칸을 오른쪽에 둔다(가로로 긴 화면).
 const SHAPES := [
 	{"sky": true, "view": true, "sub": true, "key": "g9", "split": false},
@@ -63,13 +64,15 @@ static func fit(list: Array, month: int, view: Vector2i, top: int, bottom: int, 
 	var free := gear.position.x - 5   # 톱니의 왼쪽으로 비켜난 오른쪽 끝
 	var beside := bottom - top - 5
 	var middle := [Vector2i(view.x - 2 * EDGE, bottom - gear.end.y - 3), Vector2i(2 * free - view.x, beside)]   # 가운데: 톱니 아래, 톱니 옆
-	for least: int in [CELL_OK, CELL_MIN]:
-		for shape: Dictionary in SHAPES:
+	var worded := SHAPES.filter(func(s: Dictionary) -> bool: return s["sub"] and s["key"] != "")
+	for step: Array in [[CELL_OK, worded], [CELL_TIGHT, worded], [CELL_OK, SHAPES], [CELL_MIN, SHAPES]]:
+		var least: int = step[0]
+		for shape: Dictionary in step[1]:
 			for area: Vector2i in middle:
 				var f := _try(shape, legends, most, area, least, places)
 				if not f.is_empty():
 					return f
-		for shape: Dictionary in SHAPES:   # 가운데에 못 두면 톱니를 피해 왼쪽에 붙인다
+		for shape: Dictionary in step[1]:   # 가운데에 못 두면 톱니를 피해 왼쪽에 붙인다
 			var f := _try(shape, legends, most, Vector2i(free - EDGE, beside), least, places)
 			if not f.is_empty():
 				return f.merged({"left": true}, true)

@@ -90,6 +90,8 @@ func test_acts_have_sounds() -> void:
 	eq(SoundMix.act_sound("acorn", 1, true, 1), "act_bury", "두 바퀴째에도 묻는다")
 	eq(SoundMix.act_sound("acorn", 2, true, 0), "act_leaf", "낙엽을 덮는다")
 	eq(SoundMix.act_sound("acorn", 0, true, 0), "", "다른 그림에는 소리가 없다")
+	eq([1, 2].map(func(n: int) -> String: return SoundMix.act_sound("peer", n, false, 3)), ["act_dunk", "act_drip"], "논병아리는 머리를 담글 때와 들 때의 소리가 다르다")
+	check(bank.sounds.has("sfx_dive_big") and bank.sounds.has("sfx_dive_small"), "놀라 잠수하는 소리")
 	eq(SoundMix.act_sound("없는 행동", 1, true, 0), "", "없는 행동은 조용하다")
 
 

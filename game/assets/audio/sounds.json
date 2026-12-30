@@ -1,5 +1,5 @@
 {
- "version": "2026-12-28 (0.2.0: camera, bird, season, bingo, 산과 숲)",
+ "version": "2026-12-30 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -2350,6 +2350,221 @@
    "added": "산과 숲"
   },
   {
+   "id": "act_sift",
+   "files": [
+    "sfx/act_sift_01.wav",
+    "sfx/act_sift_02.wav",
+    "sfx/act_sift_03.wav",
+    "sfx/act_sift_04.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.023,
+    0.014,
+    0.063,
+    0.017
+   ],
+   "when": "물 걸러 먹기(쇠오리)",
+   "sync": "부리 앞에 물이 튀는 그림마다(0.24초 간격). 부리질 네 번이 들어 있어 이어지면 1초에 열여덟 번쯤으로 들린다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.245,
+    0.245,
+    0.245,
+    0.245
+   ],
+   "added": "겨울 새 일곱"
+  },
+  {
+   "id": "act_dunk",
+   "files": [
+    "sfx/act_dunk_01.wav",
+    "sfx/act_dunk_02.wav",
+    "sfx/act_dunk_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.007,
+    0.007,
+    0.009
+   ],
+   "when": "물속 들여다보기(논병아리): 머리를 담그기",
+   "sync": "머리를 담그는 그림마다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)"
+   ],
+   "sec": [
+    0.197,
+    0.214,
+    0.232
+   ],
+   "added": "겨울 새 일곱"
+  },
+  {
+   "id": "act_drip",
+   "files": [
+    "sfx/act_drip_01.wav",
+    "sfx/act_drip_02.wav",
+    "sfx/act_drip_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.033,
+    0.033,
+    0.033
+   ],
+   "when": "물속 들여다보기(논병아리): 부리 끝에서 떨어지는 물방울",
+   "sync": "고개를 드는 그림마다. 0.6초 안에 서너 방울",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.53,
+    0.62,
+    0.58
+   ],
+   "added": "겨울 새 일곱"
+  },
+  {
+   "id": "act_tap",
+   "files": [
+    "sfx/act_tap_01.wav",
+    "sfx/act_tap_02.wav",
+    "sfx/act_tap_03.wav",
+    "sfx/act_tap_04.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.3,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.015,
+    0.015,
+    0.016,
+    0.015
+   ],
+   "when": "나무 쪼기(쇠딱다구리)",
+   "sync": "부리가 줄기에 닿는 그림마다. 같은 자리를 쪼니 높이는 거의 같다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.103,
+    0.107,
+    0.108,
+    0.135
+   ],
+   "added": "겨울 새 일곱"
+  },
+  {
+   "id": "act_fruit",
+   "files": [
+    "sfx/act_fruit_01.wav",
+    "sfx/act_fruit_02.wav",
+    "sfx/act_fruit_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.015,
+    0.016,
+    0.014
+   ],
+   "when": "떨어진 감 먹기(물까치)",
+   "sync": "부리를 감에 박는 그림마다. 0.19초에 살을 물고 뺀다(고개를 드는 그림)",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.26,
+    0.263,
+    0.256
+   ],
+   "added": "겨울 새 일곱"
+  },
+  {
+   "id": "sfx_dive_small",
+   "files": [
+    "sfx/sfx_dive_small_01.wav",
+    "sfx/sfx_dive_small_02.wav",
+    "sfx/sfx_dive_small_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.127,
+    0.128,
+    0.127
+   ],
+   "when": "작은 새(30cm 아래, 논병아리)가 놀라 잠수함",
+   "sync": "잠수 첫 그림이 나올 때(0초). 0.12~0.16초에 몸이 들어간다. 이때 날갯짓 소리는 내지 않는다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.992,
+    0.903,
+    0.922
+   ],
+   "added": "겨울 새 일곱"
+  },
+  {
+   "id": "sfx_dive_big",
+   "files": [
+    "sfx/sfx_dive_big_01.wav",
+    "sfx/sfx_dive_big_02.wav",
+    "sfx/sfx_dive_big_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.148,
+    0.149,
+    0.148
+   ],
+   "when": "큰 새(30cm 부터, 흰죽지)가 놀라 잠수함",
+   "sync": "잠수 첫 그림이 나올 때(0초). 0.15초에 몸이 들어가고 1.2초까지 물결이 남는다. 이때 날갯짓 소리는 내지 않는다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.264,
+    1.261,
+    1.252
+   ],
+   "added": "겨울 새 일곱"
+  },
+  {
    "id": "sfx_star_1",
    "files": [
     "sfx/sfx_star_1.wav"
@@ -3128,6 +3343,43 @@
     2,
     "loop"
    ],
+   "sift": [
+    "act_sift",
+    2,
+    "each"
+   ],
+   "peer": [
+    [
+     "act_dunk",
+     1,
+     "each"
+    ],
+    [
+     "act_drip",
+     2,
+     "each"
+    ]
+   ],
+   "tap": [
+    "act_tap",
+    1,
+    "each"
+   ],
+   "hide": [
+    "act_claw",
+    1,
+    "loop"
+   ],
+   "kaki": [
+    "act_fruit",
+    1,
+    "each"
+   ],
+   "toss": [
+    "act_leaf",
+    2,
+    "each"
+   ],
    "peck": [
     "act_peck",
     1,
@@ -3209,8 +3461,10 @@
     "once"
    ]
   },
-  "alert": "sfx_rustle",
   "flush": {
+   "small_anyway": [
+    "cyanopica_cyanus"
+   ],
    "small": "sfx_flush_small",
    "big": "sfx_flush_big",
    "big_from_cm": 30,
@@ -3220,16 +3474,20 @@
     "shallow"
    ]
   },
+  "dive": {
+   "small": "sfx_dive_small",
+   "big": "sfx_dive_big",
+   "big_from_cm": 30,
+   "body_in_sec": 0.16,
+   "note": "놀라면 날지 않고 잠수하는 새(흰죽지, 논병아리). 잠수 첫 그림이 나올 때 한 번 튼다. 그림은 0.16초, 0.24초, 물결 1초에 맞췄다. flush 소리는 내지 않는다"
+  },
+  "alert": "sfx_rustle",
   "note": "acts 는 [소리, 그 그림이 나올 때(번호), 얼마나 자주]. each 나올 때마다, loop 한 바퀴에 한 번, once 그 행동에 한 번 (core/sound_mix.gd 의 ACT_SOUND 와 같은 꼴). 없는 행동은 조용하다"
  },
  "places": {
   "field": "places",
   "walk": "sfx_walk_<장소>",
   "note": "환경음마다 나는 장소를 적었다. 늘 나는 소리는 이름도 amb_<장소>_ 로 시작한다. perch_to_land_at 은 그 장소에서만 다른 내려앉는 소리다(없으면 perch_to_land)"
- },
- "months": {
-  "field": "month_db",
-  "note": "1~12월의 세기(dB). null 이면 그 달에는 틀지 않는다. 적지 않은 소리는 늘 같다. 시간대 세기(time_of_day_db)에 곱한다. 가끔 나는 소리(amb_shot_*)는 null 이 아닌 달에만 고른다"
  },
  "bingo": {
   "cell": "sfx_bingo_mark",
@@ -3245,5 +3503,9 @@
   "star_gap_sec": 0.16,
   "slots_after_last_star_sec": 0.16,
   "note": "게임의 움직임(ui/print_card.gd)에 맞췄다. 셔터가 0초. 새로 찾은 새의 징글(0.30초)과 별은 같이 울려도 된다: 별 셋(0.44, 0.60, 0.76초)이 징글의 둘째·셋째·넷째 음과 같은 음이고 때도 거의 같다. 별이 하나라도 붙는 사진에서는 sfx_photo_again 을 내지 않는다. 네 칸을 다 채웠으면 마지막 별 다음 자리(0.16초 뒤)에서 jingle_slots"
+ },
+ "months": {
+  "field": "month_db",
+  "note": "1~12월의 세기(dB). null 이면 그 달에는 틀지 않는다. 적지 않은 소리는 늘 같다. 시간대 세기(time_of_day_db)에 곱한다. 가끔 나는 소리(amb_shot_*)는 null 이 아닌 달에만 고른다"
  }
 }

@@ -43,9 +43,9 @@ func active_birds() -> Array[Bird]:
 	return out
 
 
-## 새가 와 있는지 (날아가는 새는 뺀다). 음악의 시간대 층이 물러날 때를 정한다.
+## 새가 와 있는지 (떠나는 새는 뺀다). 음악의 시간대 층이 물러날 때를 정한다.
 func bird_present() -> bool:
-	return active_birds().any(func(b: Bird) -> bool: return b.state != Bird.State.LEAVING)
+	return active_birds().any(func(b: Bird) -> bool: return not b.is_leaving())
 
 
 ## 다음에 올 새: 화면과 상관없이 그 장소의 그 달 그 시간대 출현표(Arrivals)에서 고른다. 혼자 지내는 새가 와 있으면(지나가거나 떠나는 중이어도) 그 종만 뺀다.
@@ -68,8 +68,8 @@ func open_scene() -> void:
 ## 다른 장소로 간다: 와 있던 새와 오기로 한 새는 두고 간다. 그곳의 첫 새도 평소 간격으로 온다. open_scene처럼 맞이하면
 ## 장소를 오가는 것이 새를 빨리 부르는 법이 된다.
 func leave_place() -> void:
-	for b in active_birds():
-		b.queue_free()
+	for c in layer.get_children():   # 새와 물결
+		c.queue_free()
 	waiting = {}
 	first_in = -1.0
 
@@ -152,6 +152,9 @@ func _pass_midway(b: Bird) -> void:
 func reseat(new_set: bool) -> void:
 	var inner: Rect2 = main.play_rect().grow(-MARGIN)
 	var move: Array[Bird] = []
+	for c in layer.get_children():
+		if new_set and c is Ripple:
+			c.queue_free()
 	for b in active_birds():
 		if new_set and b.state != Bird.State.PERCHED:
 			b.queue_free()
@@ -189,7 +192,7 @@ func _process(delta: float) -> void:
 	var view: Rect2 = main.view_rect()
 	var present := 0
 	for b in active_birds():
-		if b.state != Bird.State.LEAVING:
+		if not b.is_leaving():
 			present += 1
 	var excess := present - BirdRules.MAX_BIRDS
 	for b in active_birds():
@@ -306,7 +309,7 @@ func _make(sp: Dictionary) -> Bird:
 	b.month = main.month
 	b.sounded.connect(func(what: String) -> void:
 		main.sound.play_bird(b, what)
-		if what == "flush":
+		if what in ["flush", "dive"]:
 			App.buzz("flush"))
 	layer.add_child(b)
 	return b

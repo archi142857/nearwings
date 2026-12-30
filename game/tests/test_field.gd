@@ -263,8 +263,8 @@ func test_bingo_tasks_can_match() -> void:
 
 ## 새가 하는 행동은 빠짐없이 먹는 것, 쉬는 것, 그 밖의 것 가운데 하나다. 새 행동을 넣고 빙고 칸('먹고 마시는 새', '쉬는 새')에 빠뜨리지 않게 한다.
 func test_every_act_is_sorted() -> void:
-	var other := ["blink", "bob", "bow", "climb", "crest", "drum", "dry", "dust", "feather", "flap", "hop", "hover", "neck", "pellet", "preen", "quiver",
-			"skyward", "split", "stretch", "tilt", "turn", "whirr", "wipe"]
+	var other := ["blink", "bob", "bow", "climb", "crest", "dance", "drum", "dry", "dust", "feather", "flap", "hide", "hop", "hover", "neck", "pause", "peer", "pellet", "preen", "quiver",
+			"red", "skyward", "split", "stretch", "tail", "throw", "tilt", "turn", "whirr", "wipe"]
 	var db := SpeciesDB.new()
 	db.load_file("res://data/species.json")
 	db.load_life("res://data/life.json")
@@ -319,10 +319,16 @@ func test_sticker_needs() -> void:
 		var got := Stickers.earned(c)
 		var n := i + 1
 		eq(["bird" in got, "moon" in got, "camera" in got, "film" in got, "snow" in got, "binoculars" in got, "wing" in got],
-				[n >= 15, n >= 5, n >= 3, n >= 10, n >= 20, n >= 20, n == birds.size()], "%d종" % n)
+				[n >= 15, n >= 5, n >= 3, n >= 10, n >= 20, n >= 25, n == birds.size()], "%d종" % n)
 	check(not Stickers.earned(c).any(func(id: String) -> bool: return id in ["star", "bingo", "blossom", "sun", "maple"]), "별 %d개, 줄 0" % c.total_stars())
 	c.bingo["lines"] = 100
 	check("bingo" in Stickers.earned(c), "빙고 백 줄")
+	for id: String in birds:
+		for slot: String in Shot.SLOTS:
+			if c.total_stars() < 300:
+				check(not "star" in Stickers.earned(c), "별 %d개" % c.total_stars())
+				c.add_shot(id, slot, 3, {})
+	check(c.total_stars() == 300 and "star" in Stickers.earned(c), "별 삼백 개 (%d)" % c.total_stars())
 
 
 func test_extras_round_trip() -> void:

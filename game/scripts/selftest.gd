@@ -349,6 +349,11 @@ func run(main_node: Node) -> void:
 		_check(absf(comer.dur - comer.wing_at - Bird.WING_IN_SEC / comer.flap_speed()) < 0.001, "%s: 가까이서 날아와도 날개 소리가 앉는 순간에 끝난다" % comer.sp["ko"])
 		comer.queue_free()
 
+	# 8-3. 물에 떠 있다 놀라면 날지 않고 잠수하는 새
+	if main.place == Places.HOME:   # 숲에는 물이 없다
+		for id: String in ["aythya_ferina", "tachybaptus_ruficollis"]:
+			await _dive(id)
+
 	# 9. 빈 곳을 누른 채 끌면 뷰파인더가 손가락이 움직인 만큼만 움직인다(손가락이 새를 가리지 않는다). 위로 끌어도 가방이 열리지 않는다
 	for up: bool in [false, true]:
 		var before: Vector2 = cu.finder.get_rect().get_center()
@@ -362,12 +367,13 @@ func run(main_node: Node) -> void:
 	await _wait(main.SHUTTER_SEC)
 	var kept: Vector2 = cu.finder.get_rect().get_center()
 	var knob: Rect2 = cu.shutter.get_rect()
+	var shot := _shots()
 	await _click(Vector2(knob.end.x + cu.dp(8), knob.get_center().y))
-	_check(main.shutter_left > 0.0, "셔터를 살짝 비껴 눌러도 찍힌다")
+	_check(_shots() == shot + 1, "셔터를 살짝 비껴 눌러도 찍힌다")
 	await _wait(main.SHUTTER_SEC)
 	if cu.swap_btn.position.x - knob.end.x > cu.dp(20):   # 아주 좁은 창에는 사이가 없다
 		await _click(Vector2((knob.end.x + cu.swap_btn.position.x) * 0.5 + cu.dp(6), knob.get_center().y))
-		_check(main.shutter_left <= 0.0 and cu.finder.get_rect().get_center().distance_to(kept) < 1.0 and main.tool == "camera", "단추 사이를 눌러도 겨눈 것이 그대로다")
+		_check(_shots() == shot + 1 and cu.finder.get_rect().get_center().distance_to(kept) < 1.0 and main.tool == "camera", "단추 사이를 눌러도 겨눈 것이 그대로다")
 
 	# 9-2. 두 손가락: 한 손가락으로 뷰파인더를 끌면서 다른 손가락으로 셔터와 렌즈를 누른다. 셔터를 누른 채 다른 손가락으로 끌어도 된다
 	await _wait(main.SHUTTER_SEC)
@@ -375,14 +381,15 @@ func run(main_node: Node) -> void:
 	_finger(0, spot, true)
 	await _frames(2)
 	_check(cu.finder.get_rect().get_center().distance_to(kept) < 1.0, "두 손가락: 빈 곳에 엄지를 대도 겨눈 것이 그대로다")
+	shot = _shots()
 	_finger(1, knob.get_center(), true)
 	await _frames(2)
-	_check(main.shutter_left > 0.0, "두 손가락: 뷰파인더를 잡은 채 다른 손가락으로 셔터를 누른다")
+	_check(_shots() == shot + 1, "두 손가락: 뷰파인더를 잡은 채 다른 손가락으로 셔터를 누른다")
 	_finger(1, knob.get_center(), false)
 	await _wait(main.SHUTTER_SEC)
 	_finger(1, Vector2(knob.end.x + cu.dp(8), knob.get_center().y), true)
 	await _frames(2)
-	_check(main.shutter_left > 0.0, "두 손가락: 다른 손가락이 셔터를 살짝 비껴도 찍힌다")
+	_check(_shots() == shot + 2, "두 손가락: 다른 손가락이 셔터를 살짝 비껴도 찍힌다")
 	_finger(1, Vector2(knob.end.x + cu.dp(8), knob.get_center().y), false)
 	_finger(1, cu.lens_btn.get_rect().get_center(), true)
 	await _frames(2)
@@ -396,10 +403,11 @@ func run(main_node: Node) -> void:
 	_check(cu.finder.get_rect().get_center().y < held.y - vs.y * 0.05, "두 손가락: 셔터를 누른 뒤에도 뷰파인더가 첫 손가락을 따라온다")
 	_finger(0, spot, false)
 	await _wait(main.SHUTTER_SEC)
+	shot = _shots()
 	_finger(0, knob.get_center(), true)
 	_finger(1, Vector2(vs.x - spot.x, vs.y * 0.4), true)
 	await _frames(2)
-	var fired: bool = main.shutter_left > 0.0
+	var fired := _shots() == shot + 1
 	held = cu.finder.get_rect().get_center()
 	_finger_drag(1, Vector2(vs.x - spot.x, vs.y * 0.4), Vector2(0.0, vs.y * 0.08))
 	await _frames(2)
@@ -475,9 +483,9 @@ func run(main_node: Node) -> void:
 	var thumb: Vector2 = cu.shutter.get_rect().get_center()
 	for up: float in [cu.dp(main.SHUTTER_PULL_DP) * 0.7, vs.y * 0.36]:
 		await _wait(main.SHUTTER_SEC)
-		var shots := int(App.buzzed["shot"])
+		var shots := _shots()
 		await _drag(thumb, Vector2(0.0, -up))
-		_check(int(App.buzzed["shot"]) == shots + 1, "셔터에서 %d화소 위로 밀면 한 번 찍힌다" % int(up))
+		_check(_shots() == shots + 1, "셔터에서 %d화소 위로 밀면 한 번 찍힌다" % int(up))
 		_check(bag.is_closed() == (up < vs.y * 0.3), "셔터에서 %d화소 위로 밀면 가방이 %s" % [int(up), "닫힌 채다" if up < vs.y * 0.3 else "열린다"])
 	await _until(func() -> bool: return bag.is_open() and not bag.is_settling(), 4.0)
 	_check(bag.is_open() and main.touch == main.Touch.NONE and not main.on_shutter, "셔터에서 시작해 위로 밀어도 가방이 열린다")
@@ -784,6 +792,54 @@ func run(main_node: Node) -> void:
 	_heard("끝", [])
 	print("자체 시험 %s (배경 %s)" % ["통과" if failures.is_empty() else "실패 %d건" % failures.size(), main.scene_set])
 	App.quit(0 if failures.is_empty() else 1)
+
+
+## 흰죽지와 논병아리: 놀라면 경계한 뒤 잠수하는 그림 두 장을 차례로 보이고 물결만 남긴다. 편히 떠날 때는 날아간다.
+## 새가 오가는 것을 멈춰 둔 동안(_birds(false)) 부른다. 화면이 느려도 그림을 하나씩 보게 손으로 움직인다.
+func _dive(id: String) -> void:
+	var b := _seat(id)
+	if b == null:
+		return
+	var who: String = b.sp["ko"]
+	var layer: Node = b.get_parent()
+	var buzzes := int(App.buzzed.get("flush", 0))
+	main.sound.played.clear()
+	b.set_process(false)
+	_keep_still(b)
+	b.mind.alarm = 1.1
+	b._process(0.02)
+	main.spawner._process(0.0)
+	_check(b.is_alert() and b.state == Bird.State.PERCHED, "%s: 놀라면 먼저 경계한다" % who)
+	b._process(BirdMind.ALERT_MIN_SEC + 0.1)
+	main.spawner._process(0.0)
+	_check(b.state == Bird.State.DIVING and b.fled and not b.is_flying(), "%s: 그래도 놀라게 하면 날지 않고 잠수한다" % who)
+	_check(int(App.buzzed.get("flush", 0)) == buzzes + 1, "%s: 잠수해도 진동이 온다" % who)
+	main._mark_birds()
+	_check("dive" in main.collection.tips or main.notice.has_tip("dive"), "처음 잠수하면 날아갔다고 하지 않고 잠수했다고 알린다")
+	var pics: Array = []
+	for sec: float in [0.02, Bird.DIVE_SEC[0]]:
+		b._process(sec)
+		pics.append(b.sp["dive"]["tex"].find(b.sprite.texture))
+	_check(pics == [0, 1] and b.slot() == "perch", "%s: 잠수하는 그림 두 장이 차례로 보인다 %s" % [who, str(pics)])
+	var at := b.position
+	b._process(Bird.DIVE_SEC[1])
+	await _frames(2)
+	var rings := layer.get_children().filter(func(n: Node) -> bool: return n is Ripple)
+	_check(not is_instance_valid(b) and rings.size() == 1 and rings[0].position == at, "%s: 있던 자리에 물결만 남는다" % who)
+	await _until(func() -> bool: return layer.get_child_count() == 0, Ripple.sec() + 3.0)
+	_check(layer.get_child_count() == 0, "%s: 물결도 사라진다" % who)
+	_heard("%s의 잠수" % who, ["sfx_dive_big" if id == "aythya_ferina" else "sfx_dive_small"], main.sound.bank.sounds.keys().filter(func(s: String) -> bool: return s.begins_with("sfx_flush") or s.begins_with("sfx_wing")))
+	var calm := _seat(id)
+	if calm == null:
+		return
+	calm.set_process(false)
+	_keep_still(calm)
+	calm.leave(Vector2.ZERO)
+	calm._process(Bird.GO_SEC)
+	_check(calm.state == Bird.State.LEAVING and calm.is_flying() and not calm.fled, "%s: 놀라지 않고 떠날 때는 날아간다" % who)
+	calm.queue_free()
+	await _frames(2)
+	main.sound.played.clear()
 
 
 ## 저장 공간이 꽉 찼을 때: 앞의 기록은 그대로이고, 한 번 알리고, 공간을 비우고 돌아오면 그사이에 찍은 것까지 저장한다.
@@ -1528,6 +1584,11 @@ func _seat(id: String) -> Bird:
 			return b
 	_check(false, "%s이(가) 앉을 자리가 있다" % id)
 	return null
+
+
+## 지금까지 찍힌 횟수. main.shutter_left로 보면, 화면이 느릴 때는 들여다보기 전에 벌써 0이 되어 있다.
+func _shots() -> int:
+	return int(App.buzzed.get("shot", 0))
 
 
 ## 새를 가만히 앉혀 둔다: 하던 것을 그치고, 시험하는 동안 다른 행동을 하거나 폴짝 뛰거나 돌아서지 않는다 (물에 뜬 새는 천천히 떠다닌다).

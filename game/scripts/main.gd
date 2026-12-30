@@ -680,7 +680,7 @@ func _on_shutter() -> void:
 			b.show_act()
 	var shots := _grade_all(birds, frame)
 	var main_i: int = shots["main"]
-	var present := birds.filter(func(b: Bird) -> bool: return b.state != Bird.State.LEAVING).size()
+	var present := birds.filter(func(b: Bird) -> bool: return not b.is_leaving()).size()
 	sound.play("sfx_shutter")
 	App.buzz("shot")
 	capture_ui.flash_now()
@@ -1395,17 +1395,18 @@ func _tell_month() -> void:
 func _mark_birds() -> void:
 	var c := PixelArt.line_color(line_light)
 	var alert := false
-	var fled := false
+	var fled := ""
 	for b in spawner.active_birds():
 		b.mark_color = c
 		b.glint = tool == CAMERA and not collection.has_slot(b.sp["id"], b.slot())
 		alert = alert or b.is_alert()
-		fled = fled or b.fled
+		if b.fled:
+			fled = "dive" if b.state == Bird.State.DIVING else "flush"
 	if tool != CAMERA:
 		return
-	if fled:
+	if fled != "":
 		notice.drop_tip("alert")   # 가만히 있으라기에는 늦었다
-		notice.tip("flush", Notice.STAY, true)
+		notice.tip(fled, Notice.STAY, true)
 	elif alert:
 		notice.tip("alert", Notice.STAY, true)
 

@@ -19,19 +19,19 @@ func _ids(birds: Array, want := "*") -> Array:
 func test_december_list() -> void:
 	var list := _list()
 	var day := Here.birds(list, 12, "day", PARK)
-	eq(day.size(), 24, "12월 낮 하천 공원에 올 수 있는 새")
+	eq(day.size(), 31, "12월 낮 하천 공원에 올 수 있는 새")
 	var by_month := _ids(day, "month")
 	by_month.sort()
-	eq(by_month, ["anas_platyrhynchos", "emberiza_elegans", "fulica_atra", "suthora_webbiana"], "12월에 자주 보이는 새")
+	eq(by_month, ["anas_crecca", "anas_platyrhynchos", "aythya_ferina", "cyanopica_cyanus", "emberiza_elegans", "fulica_atra", "suthora_webbiana", "tachybaptus_ruficollis"], "12월에 자주 보이는 새")
 	eq(_ids(day, "phase"), [], "낮에는 시간대 표시가 없다")
-	eq(_ids(day).slice(0, 4).all(func(id: String) -> bool: return id in by_month), true, "표시가 붙은 새가 앞에 온다")
+	eq(_ids(day).slice(0, 8).all(func(id: String) -> bool: return id in by_month), true, "표시가 붙은 새가 앞에 온다")
 	var night := Here.birds(list, 12, "night", PARK)
 	var active := _ids(night, "phase")
 	active.sort()
-	eq(night.size(), 5, "12월 밤에 올 수 있는 새")
+	eq(night.size(), 6, "12월 밤에 올 수 있는 새")
 	eq(active, ["nycticorax_nycticorax", "otus_semitorques"], "밤에 활발한 새")
-	eq(_ids(night, "month"), ["anas_platyrhynchos"], "밤에도 12월에 자주 보이는 새")
-	eq(_ids(night).slice(0, 3).slice(-1), ["anas_platyrhynchos"], "시간대 표시, 달 표시, 나머지 차례다")
+	eq(_ids(night, "month"), ["anas_platyrhynchos", "anas_crecca"], "밤에도 12월에 자주 보이는 새")
+	eq(_ids(night).slice(2, 4), _ids(night, "month"), "시간대 표시, 달 표시, 나머지 차례다")
 
 
 ## 장소마다 오는 새가 다르다: 물새는 숲에 없고, 어치와 올빼미는 하천 공원에 없고, 숲의 밤에는 올빼미 둘뿐이다.
@@ -40,7 +40,7 @@ func test_each_place_has_its_own_birds() -> void:
 	var list := _list()
 	var park := _ids(Here.birds(list, 12, "day", PARK))
 	var woods := _ids(Here.birds(list, 12, "day", WOODS))
-	eq(woods.size(), 15, "12월 낮 산과 숲에 올 수 있는 새")
+	eq(woods.size(), 19, "12월 낮 산과 숲에 올 수 있는 새")
 	check("anas_platyrhynchos" in park and not "anas_platyrhynchos" in woods, "청둥오리는 하천 공원에만 온다")
 	check("garrulus_glandarius" in woods and not "garrulus_glandarius" in park, "어치는 산과 숲에만 온다")
 	check(Here.birds(list, 12, "day").size() == list.filter(func(sp: Dictionary) -> bool: return sp["id"] in park or sp["id"] in woods).size(), "장소를 안 정하면 둘을 합친 것이다")
@@ -102,7 +102,7 @@ func test_month_change() -> void:
 	eq(ids.call(12, 1), ["", []], "달라지는 새가 없는 달")
 	eq(ids.call(2, 3), ["new", ["hirundo_rustica"]], "3월에는 제비가 온다")
 	eq(ids.call(3, 4)[0], "common", "새로 오는 새가 없으면 자주 보이게 된 새")
-	eq(ids.call(4, 5), ["rare", ["anas_platyrhynchos", "fulica_atra"]], "그것도 없으면 드물어진 새")
+	eq(ids.call(4, 5), ["rare", ["anas_platyrhynchos", "fulica_atra", "anas_crecca"]], "그것도 없으면 드물어진 새")
 	eq(ids.call(12, 3), ["new", ["hirundo_rustica"]], "몇 달 만에 켜도 두 달을 바로 견준다")
 
 
@@ -196,10 +196,19 @@ func test_sheet_fits_the_screen() -> void:
 	Texts.lang = ""
 
 
-## 폰과 폴더블과 태블릿에서는 아무것도 빠지지 않는다: 하늘 그림, 제목 아래 줄, 표시 풀이, 모든 새.
+## 폰과 폴더블과 태블릿에서는 아무것도 빠지지 않는다: 하늘 그림, 제목 아래 줄, 표시 풀이, 모든 새. 좁은 화면에서도 글과 새는 다 보인다.
+## 갈 곳이 둘이면 단추가 한 줄 늘어, 노치가 있는 폰과 태블릿에서는 시간대의 하늘 그림이 빠진다. 장소의 풍경과 글은 그대로다.
 func test_common_screens_show_everything() -> void:
 	var list := _list()
-	for v: Array in [VIEWS[0], VIEWS[1], VIEWS[2], VIEWS[3], VIEWS[8], VIEWS[9], VIEWS[10], VIEWS[11]]:
+	for v: Array in [VIEWS[2], VIEWS[3], VIEWS[6]]:
+		for places: Array in [[PARK], Places.ORDER] if v != VIEWS[3] else [[PARK]]:
+			var look := HereSheet.fit(list, 3, Vector2i(v[0], v[1]), v[2], _bottom(v), _gear(v), places)
+			check(look["shape"]["sub"] and look["shape"]["key"] != "" and look["cap"] >= look["most"] and look["side"] >= HereSheet.CELL_TIGHT, "%d×%d, 장소 %d곳: %s" % [v[0], v[1], places.size(), look])
+	for month in range(1, 13):
+		for v: Array in [VIEWS[0], VIEWS[1], VIEWS[8], VIEWS[9], VIEWS[10]]:
+			var both := HereSheet.fit(list, month, Vector2i(v[0], v[1]), v[2], _bottom(v), _gear(v), Places.ORDER)
+			check(both["shape"]["view"] and both["shape"]["sub"] and both["shape"]["key"] != "" and both["cap"] >= both["most"] and both["side"] >= HereSheet.CELL_OK, "%d×%d, %d월, 장소 둘: %s" % [v[0], v[1], month, both])
+	for v: Array in [VIEWS[0], VIEWS[1], VIEWS[8], VIEWS[9], VIEWS[10], VIEWS[11]]:
 		var look := _look(list, 3, v)
 		check(look["shape"]["sky"] and look["shape"]["sub"] and look["shape"]["key"] == "g9" and look["cap"] >= look["most"] and look["side"] >= HereSheet.CELL_OK, "%d×%d: %s" % [v[0], v[1], look])
 	eq(HereSheet.fit(list, 12, Vector2i(270, 110), 0, 47, Rect2i(237, 8, 21, 22)), {}, "한 줄도 둘 데가 없으면 두지 않는다")

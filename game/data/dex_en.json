@@ -169,6 +169,48 @@
    "status": "Resident",
    "note": "(scarce)",
    "desc": "A round-headed owl with black eyes and no ear tufts. It sits still on a branch by day and hunts by ear at night, and the soft down on its wings lets it fly without a sound."
+  },
+  "anas_crecca": {
+   "length": "c. 38 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "The male has a chestnut head with a green band running back from the eye, and a yellow triangle under the tail. Males arriving in early autumn are still as brown as the females, and gain these colours by winter."
+  },
+  "aythya_ferina": {
+   "length": "c. 45 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "The male has a rusty head, a black breast and a pale grey body, and his forehead slopes straight into the bill. It is the most numerous diving duck wintering in Korea, and feeds on water plants and crustaceans."
+  },
+  "tachybaptus_ruficollis": {
+   "length": "c. 26 cm",
+   "status": "Resident",
+   "note": "(some also arrive for the winter)",
+   "desc": "A small, round water bird with yellow eyes and a fluffy rear end, chestnut on the cheeks and neck in summer and buff in winter. It builds a floating nest, and the chicks sometimes ride on a parent's back."
+  },
+  "yungipicus_kizuki": {
+   "length": "c. 15 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "A woodpecker no bigger than a sparrow, with white bars across a brown back and a white line behind the eye. It digs a new nest hole every year, and in autumn and winter it roams the woods with other small birds."
+  },
+  "picus_canus": {
+   "length": "c. 30 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "It has a grey head, a green back and a plain belly, and the male has a red forehead. It is usually alone, spiralling up tree trunks, and will come down to the ground for ants, its favourite food."
+  },
+  "cyanopica_cyanus": {
+   "length": "37 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "It has a black cap, pale blue wings and a long pale blue tail with a white tip. Outside the breeding season it lives in groups of five to ten, and young males may stay on to help their parents and brothers raise chicks."
+  },
+  "turdus_naumanni": {
+   "length": "23 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "It has an orange brow, and rusty spots cover its breast and flanks. It breeds in Siberia and spends October to April in Korea, feeding on insects and berries in woods, farmland and towns."
   }
  }
 }

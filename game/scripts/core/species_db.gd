@@ -4,6 +4,7 @@ extends RefCounted
 ## 그림 이름 규칙: <종ID>.png(앉은 자세), <종ID>_fly1.png·_fly2.png(날개 올림·내림, 크기가 같다), <종ID>_swim.png(헤엄, 있는 종만).
 ## 행동 그림은 <종ID>_<행동>1.png·2.png(두 장은 크기와 발 자리가 같다)이고 때와 차례는 data/life.json에 있다(load_life).
 ## 물 위와 뭍에서 모습이 다른 행동은 물 위 그림(<종ID>_<행동>_water1.png·2.png)이 따로 있다.
+## 놀라면 잠수하는 새는 잠수하는 그림(<종ID>_dive1.png·2.png)이 따로 있고 발끝 점은 life.json의 dive에 있다.
 ## 철마다 모습이 다른 새는 그림을 한 벌 더 둔다. 종ID 뒤에 '-모습'을 붙인다(<종ID>-winter.png, <종ID>-winter_fly1.png, <종ID>-winter_<행동>1.png).
 ## 어느 달에 그 모습인지는 data/life.json의 looks에 있고 dress()가 그달의 그림을 입힌다. 이름을 붙이지 않은 그림이 나머지 달의 모습이다.
 ## 수채 도판(assets/plates/<종ID>.webp)은 크기가 커서 경로만 적어 두고(sp["plate"], 없으면 "") 도감이 붙일 때 읽는다.
@@ -64,6 +65,7 @@ func load_text(path: String, lang := "ko") -> void:
 ## 물 위 그림이 따로 있는 행동은 그림과 발끝 점만 바꾼 것을 act["wet"]에 넣는다.
 ## 행동의 when에는 그 행동을 하는 시간대 이름과 달(1~12)을 함께 적는다. 시간대가 없으면 아무 시간대나, 달이 없으면 아무 달이나 한다.
 ## 종의 night_on은 밤에 앉는 횃대 종류들(없으면 앉던 데 다), alone은 혼자 지내서 같은 종이 둘 오지 않는 달들, looks는 철마다 다른 모습이다: {모습: {months: 그 모습인 달들, 발 자리, acts: 행동마다의 발끝 점}}.
+## 물에서 놀라면 날지 않고 잠수하는 새는 dive에 그 그림의 발끝 점(행동의 feet와 같은 뜻)이 있다. 두 장의 맨 아랫줄은 물결이다.
 ## 누가 오는지는 그 장소의 달(months_in)로 정하고, 도감의 열두 달 막대와 달이 바뀐 알림은 갈 수 있는 장소(places) 가운데 가장 큰 값 sp["months"]를 쓴다.
 func load_life(path: String, places := Places.open()) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -97,6 +99,8 @@ func load_life(path: String, places := Places.open()) -> void:
 				acts.append(act)
 		sp["acts"] = acts
 		sp["act_info"] = info
+		if d.has("dive"):
+			sp["dive"] = {"feet": d["dive"]["feet"], "tex": _pair(BIRD_DIR + sp["id"] + "_dive")}
 
 
 ## 장소마다의 달을 붙인다. at: {장소: 열두 달}. 적지 않은 장소에는 오지 않는다.
@@ -138,6 +142,9 @@ func dress(month: int) -> void:
 			if act.has("wet"):
 				act["wet"]["feet"] = a["water"]["feet"]
 				act["wet"]["tex"] = _pair(base + "_" + act["id"] + "_water")
+		if sp.has("dive"):
+			sp["dive"]["feet"] = at["dive"]["feet"]
+			sp["dive"]["tex"] = _pair(base + "_dive")
 
 
 ## 그달의 모습 이름 (기본 모습은 ""). 달만 정해지고 그림이 아직 없는 모습은 뺀다.
@@ -155,10 +162,12 @@ static func _feet_of(sp: Dictionary) -> Dictionary:
 		out["acts"][act["id"]] = {"feet": act["feet"]}
 		if act.has("wet"):
 			out["acts"][act["id"]]["water"] = {"feet": act["wet"]["feet"]}
+	if sp.has("dive"):
+		out["dive"] = {"feet": sp["dive"]["feet"]}
 	return out
 
 
-## 행동 그림의 왼쪽 위에서 발끝 점까지 (새 칸). feet_point와 같은 뜻이다.
+## 행동이나 잠수하는 그림의 왼쪽 위에서 발끝 점까지 (새 칸). feet_point와 같은 뜻이다.
 static func act_point(act: Dictionary, facing_left: bool) -> Vector2:
 	var w: float = act["tex"][0].get_width()
 	var x := float(act["feet"][0])

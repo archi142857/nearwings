@@ -1,5 +1,5 @@
 {
- "note": "들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], step 한 바퀴에 나아가는 칸, water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서). tools/life_import.py가 쓴다.",
+ "note": "들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], step 한 바퀴에 나아가는 칸, water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서). tools/life_import.py가 쓴다.",
  "species": {
   "pica_serica": {
    "months": {
@@ -1669,6 +1669,446 @@
     }
    ],
    "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  },
+  "anas_crecca": {
+   "months": {
+    "urban_river_park": [5, 5, 5, 3, 1, 0, 0, 0, 2, 4, 5, 5],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 2
+   },
+   "wary": 0.55,
+   "mark": {
+    "ko": "머리의 초록 띠(수컷)",
+    "en": "Green band on the head (male)"
+   },
+   "hint": {
+    "ko": "겨울에 낮이고 밤이고 얕은 물을 부리로 훑어 먹이를 걸러 먹는 새다. 수컷은 꼬리 밑에 노란 세모가 있다.",
+    "en": "A small duck that sifts shallow water for food in winter, by night as well as by day. The male has a yellow triangle under his tail."
+   },
+   "acts": [
+    {
+     "id": "sift",
+     "slot": "common",
+     "on": [],
+     "feet": [29, 16],
+     "seq": [[1, 120], [2, 120], [1, 120], [2, 120], [1, 120], [2, 120], [1, 120], [2, 120], [1, 120], [2, 120], [1, 120], [2, 120], [0, 600]],
+     "water": {
+      "feet": [29, 9]
+     },
+     "name": {
+      "ko": "물 걸러 먹기",
+      "en": "Sifting the water"
+     },
+     "desc": {
+      "ko": "얕은 물을 부리로 훑어 물풀 씨앗을 걸러 먹는다. 추울수록 먹는 시간이 길어지고, 물이 깊어지면 다른 곳으로 옮긴다.",
+      "en": "It sifts the seeds of water plants from the shallows with its bill. The colder it gets, the longer it feeds, and if the water gets deeper it moves on."
+     }
+    },
+    {
+     "id": "dance",
+     "slot": "special",
+     "on": [
+      "water"
+     ],
+     "feet": [19, 22],
+     "seq": [[1, 420], [2, 650], [1, 240], [0, 1500]],
+     "name": {
+      "ko": "구애춤 추기",
+      "en": "Courtship dance"
+     },
+     "desc": {
+      "ko": "수컷은 머리깃을 세운 다음, 몸을 홀쭉하게 움츠리며 꼬리와 날개를 든다. 순서는 늘 같고, 암컷에게 초록 깃과 꼬리 밑의 노란색이 잘 보인다.",
+      "en": "The male raises the feathers on his head, then draws himself in and lifts his tail and wings, always in that order. This shows the females his green and yellow feathers."
+     },
+     "when": [12, 1, 2, 3]
+    }
+   ],
+   "looks": {
+    "eclipse": {
+     "months": [9, 10],
+     "feet_row": 20,
+     "feet_x": 17,
+     "fly_feet_row": 32,
+     "acts": {
+      "sift": {
+       "feet": [29, 16],
+       "water": {
+        "feet": [29, 9]
+       }
+      },
+      "dance": {
+       "feet": [19, 22]
+      }
+     }
+    }
+   }
+  },
+  "aythya_ferina": {
+   "months": {
+    "urban_river_park": [4, 5, 3, 1, 0, 0, 0, 0, 0, 1, 3, 4],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 0
+   },
+   "wary": 0.4,
+   "mark": {
+    "ko": "붉은 머리, 검은 가슴(수컷)",
+    "en": "Rusty head, black breast (male)"
+   },
+   "hint": {
+    "ko": "겨울에 물에 떠서 부리를 등깃에 묻고 조는 새다. 먹이는 잠수해서 찾고, 수컷은 머리가 붉고 가슴이 검다.",
+    "en": "A winter bird that often dozes afloat with its bill tucked into its back, and dives for food. The male has a rusty head and black breast."
+   },
+   "acts": [
+    {
+     "id": "nap",
+     "slot": "common",
+     "on": [],
+     "feet": [13, 17],
+     "seq": [[1, 2800], [2, 500], [1, 2200], [2, 700]],
+     "name": {
+      "ko": "졸기",
+      "en": "Napping"
+     },
+     "desc": {
+      "ko": "부리를 등깃에 묻고 물에 뜬 채 존다. 겨울에 지켜본 새들은 자다가 가끔 눈을 떴는데, 세 번 가운데 두 번은 1초도 안 되어 다시 감았다.",
+      "en": "It sleeps afloat with its bill tucked into its back, opening an eye now and then. In one winter study, two of every three peeks lasted less than a second."
+     }
+    },
+    {
+     "id": "throw",
+     "slot": "special",
+     "on": [
+      "water"
+     ],
+     "feet": [19, 24],
+     "seq": [[1, 420], [2, 420], [1, 320], [0, 1800]],
+     "name": {
+      "ko": "고개 젖히기",
+      "en": "Tossing its head"
+     },
+     "desc": {
+      "ko": "수컷이 목을 부풀렸다가 머리를 등 쪽으로 젖히며 운다. 암컷에게 하는 구애 동작이고, 유럽에서는 3월 초에 가장 자주 한다.",
+      "en": "The male puffs out his neck, then throws his head back as he calls. It is part of courtship, which in Europe reaches its peak in early March."
+     },
+     "when": [1, 2, 3, 4]
+    }
+   ],
+   "dive": {
+    "feet": [23, 12]
+   }
+  },
+  "tachybaptus_ruficollis": {
+   "months": {
+    "urban_river_park": [4, 4, 3, 2, 1, 1, 1, 1, 1, 3, 4, 4],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.6,
+   "mark": {
+    "ko": "노란 눈, 둥근 뒷몸",
+    "en": "Yellow eyes, fluffy rear end"
+   },
+   "hint": {
+    "ko": "물 위에 동그랗게 떠서 머리만 담그고 물속을 살피는 작은 새다. 눈이 노랗고, 겨울에 더 자주 보인다.",
+    "en": "A small round bird that floats with only its head under water, looking for food. It has yellow eyes, and is easier to find in winter."
+   },
+   "acts": [
+    {
+     "id": "peer",
+     "slot": "common",
+     "on": [],
+     "feet": [18, 17],
+     "seq": [[1, 1100], [0, 260], [1, 900], [2, 700]],
+     "name": {
+      "ko": "물속 들여다보기",
+      "en": "Peering below"
+     },
+     "desc": {
+      "ko": "물이 맑은 곳에서는 물에 뜬 채 머리만 담그고 속을 살핀다. 먹이는 대개 잠수해서 잡고, 한 번 들어가면 10초에서 25초쯤 머문다.",
+      "en": "Where the water is clear it floats with only its head under, looking around below. It catches most of its food by diving, for 10 to 25 seconds at a time."
+     }
+    },
+    {
+     "id": "sun",
+     "slot": "special",
+     "on": [
+      "water"
+     ],
+     "feet": [14, 17],
+     "seq": [[1, 2400], [2, 1900]],
+     "name": {
+      "ko": "등에 햇볕 쬐기",
+      "en": "Sunning its back"
+     },
+     "desc": {
+      "ko": "해를 등지고 떠서 등깃을 세운다. 맑고 바람 없는 날에 자주 하고, 깃 밑의 살갗이 검어서 볕의 열을 잘 받아들이는 것으로 보인다.",
+      "en": "It floats facing away from the sun and fluffs up its back, most often in clear, still weather. The skin under the feathers is dark and probably soaks up the warmth."
+     },
+     "when": [
+      "day"
+     ]
+    }
+   ],
+   "dive": {
+    "feet": [18, 11]
+   },
+   "looks": {
+    "winter": {
+     "months": [11, 12, 1, 2, 3],
+     "feet_row": 17,
+     "feet_x": 14,
+     "fly_feet_row": 24,
+     "acts": {
+      "peer": {
+       "feet": [18, 17]
+      },
+      "sun": {
+       "feet": [14, 17]
+      }
+     },
+     "dive": {
+      "feet": [18, 11]
+     }
+    }
+   }
+  },
+  "yungipicus_kizuki": {
+   "months": {
+    "urban_river_park": [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2],
+    "mountain_forest": [4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.2,
+   "mark": {
+    "ko": "갈색 등에 흰 가로줄",
+    "en": "White bars on a brown back"
+   },
+   "hint": {
+    "ko": "나무줄기를 타고 오르는 참새만 한 새다. 갈색 등에 흰 가로줄이 있고, 겨울에는 다른 작은 새들과 섞여 다닌다.",
+    "en": "A bird the size of a sparrow that climbs tree trunks. It has white bars across a brown back, and in winter it joins other small birds."
+   },
+   "acts": [
+    {
+     "id": "tap",
+     "slot": "common",
+     "on": [],
+     "feet": [1, 9],
+     "seq": [[1, 90], [2, 140], [1, 90], [2, 140], [1, 90], [2, 140], [0, 420], [1, 90], [2, 140], [1, 90], [2, 140], [0, 900]],
+     "name": {
+      "ko": "나무 쪼기",
+      "en": "Pecking at wood"
+     },
+     "desc": {
+      "ko": "나무에 작은 구멍을 내고 속에 든 벌레를 꺼내 먹는다. 제 땅을 알릴 때는 0.4초에 열 번쯤 두드리는데, 소리가 작아 멀리까지 들리지 않는다.",
+      "en": "It makes small holes in wood to get at the insects inside. When it drums to claim its ground it beats about ten times in 0.4 seconds, too softly to carry far."
+     }
+    },
+    {
+     "id": "red",
+     "slot": "special",
+     "on": [
+      "trunk"
+     ],
+     "feet": [0, 12],
+     "seq": [[1, 160], [2, 800], [1, 160], [0, 360], [1, 140], [2, 600], [1, 160], [0, 700]],
+     "name": {
+      "ko": "붉은 깃 세우기",
+      "en": "Showing its red"
+     },
+     "desc": {
+      "ko": "수컷은 뒷머리 양옆에 붉은 깃이 몇 장 있다. 평소에는 잘 보이지 않다가, 흥분해서 머리깃을 세우면 드러난다.",
+      "en": "The male has a few red feathers on each side of the back of his head. They are usually hidden, and show when he is excited and raises his crest."
+     }
+    }
+   ]
+  },
+  "picus_canus": {
+   "months": {
+    "urban_river_park": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    "mountain_forest": [3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.55,
+   "mark": {
+    "ko": "녹색 등, 붉은 이마(수컷)",
+    "en": "Green, red forehead (male)"
+   },
+   "hint": {
+    "ko": "숲에서 나무줄기를 빙빙 돌며 오르는 녹색 새다. 크기는 비둘기만 하고 수컷은 이마가 붉으며, 놀라면 줄기 뒤로 숨는다.",
+    "en": "A pigeon-sized green bird that spirals up tree trunks. The male has a red forehead, and when alarmed it slips behind the trunk."
+   },
+   "acts": [
+    {
+     "id": "hide",
+     "slot": "common",
+     "on": [],
+     "feet": [0, 17],
+     "seq": [[0, 300], [1, 1200], [2, 2600], [1, 900], [2, 1600], [0, 500]],
+     "name": {
+      "ko": "줄기 뒤에 숨기",
+      "en": "Hiding from view"
+     },
+     "desc": {
+      "ko": "위험을 느끼면 줄기 반대쪽에 붙어 오랫동안 꼼짝하지 않는다. 이때도 빳빳한 꼬리깃을 줄기에 대고 버틴다.",
+      "en": "When it senses danger it clings to the far side of the trunk and keeps still for a long time. Its stiff tail feathers prop it upright against the bark."
+     }
+    },
+    {
+     "id": "lick",
+     "slot": "special",
+     "on": [
+      "trunk"
+     ],
+     "feet": [6, 14],
+     "seq": [[1, 180], [2, 420], [1, 140], [2, 380], [1, 180], [0, 700]],
+     "name": {
+      "ko": "혀로 개미 잡기",
+      "en": "Licking up ants"
+     },
+     "desc": {
+      "ko": "혀를 끈끈이처럼 써서 개미를 붙여 먹는다. 우리나라 숲에서 이 새의 겨울 똥을 살펴보니 개미가 먹이의 70%를 넘었다.",
+      "en": "It uses its tongue like a sticky rod to pick up ants. In a Korean study of winter droppings, more than 70 per cent of what it had eaten was ants."
+     }
+    }
+   ],
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  },
+  "cyanopica_cyanus": {
+   "months": {
+    "urban_river_park": [4, 4, 3, 2, 2, 2, 2, 2, 3, 3, 3, 4],
+    "mountain_forest": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.35,
+   "mark": {
+    "ko": "검은 머리, 하늘색 긴 꼬리",
+    "en": "Black cap, long pale blue tail"
+   },
+   "hint": {
+    "ko": "하늘색 긴 꼬리를 늘어뜨리고 무리 지어 다니는 새다. 머리가 검고, 겨울에는 땅에 내려와 떨어진 열매를 먹는다.",
+    "en": "A black-capped bird that lives in groups and has a long pale blue tail. In winter it comes down to the ground for fallen fruit."
+   },
+   "acts": [
+    {
+     "id": "tail",
+     "slot": "common",
+     "on": [],
+     "feet": [14, 25],
+     "seq": [[1, 240], [2, 700], [1, 200], [0, 500], [1, 200], [2, 500], [1, 240]],
+     "name": {
+      "ko": "꼬리 치켜들기",
+      "en": "Raising its tail"
+     },
+     "desc": {
+      "ko": "땅에서 낙엽을 뒤집으며 먹이를 찾을 때는 꼬리를 높이 들고 뛰어다닌다. 몸길이 37cm 가운데 21cm쯤이 꼬리이고, 이 꼬리로 균형을 잡는다.",
+      "en": "It holds its tail high as it hops about on the ground, flipping dead leaves. About 21 of its 37 centimetres are tail, which helps it keep its balance."
+     }
+    },
+    {
+     "id": "kaki",
+     "slot": "special",
+     "on": [
+      "ground",
+      "grass"
+     ],
+     "feet": [28, 20],
+     "seq": [[1, 200], [2, 260], [1, 200], [2, 300], [1, 200], [2, 900]],
+     "name": {
+      "ko": "떨어진 감 먹기",
+      "en": "Eating a persimmon"
+     },
+     "desc": {
+      "ko": "감이나 배 같은 과일을 잘 먹는다. 일본에서 지켜보니 1월에서 3월에는 열 번에 일곱 번 넘게 땅에서 먹었는데, 주로 떨어진 열매였다.",
+      "en": "It eats persimmons, pears and other fruit. In a Japanese study it fed on the ground over 70 per cent of the time from January to March, mostly on fallen fruit."
+     },
+     "when": [10, 11, 12, 1]
+    }
+   ]
+  },
+  "turdus_naumanni": {
+   "months": {
+    "urban_river_park": [3, 3, 3, 2, 0, 0, 0, 0, 0, 2, 3, 3],
+    "mountain_forest": [2, 2, 2, 1, 0, 0, 0, 0, 0, 2, 4, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.45,
+   "mark": {
+    "ko": "주황 눈썹선, 적갈색 가슴",
+    "en": "Orange brow, rusty breast"
+   },
+   "hint": {
+    "ko": "겨울에 땅에서 몇 걸음 뛰고는 멈춰 서는 새다. 가슴에 적갈색 얼룩이 빽빽하고, 낙엽을 들춰 먹이를 찾는다.",
+    "en": "A winter bird that hops a few steps, then stops. Rusty spots cover its breast, and it flicks dead leaves aside to find food."
+   },
+   "acts": [
+    {
+     "id": "pause",
+     "slot": "common",
+     "on": [],
+     "feet": [12, 23],
+     "seq": [[1, 900], [2, 650], [1, 700], [0, 450]],
+     "name": {
+      "ko": "멈춰 서기",
+      "en": "Standing tall"
+     },
+     "desc": {
+      "ko": "조금 걷거나 뛰고는 가슴을 펴고 멈춰 선다. 북아메리카의 친척은 실험에서 묻어 둔 벌레를 보지 않고 찾았는데, 소리를 들은 것으로 보인다.",
+      "en": "It walks or hops a short way, then stops with its breast out. In tests, a North American relative found buried worms without seeing them, probably by ear."
+     }
+    },
+    {
+     "id": "toss",
+     "slot": "special",
+     "on": [
+      "ground"
+     ],
+     "feet": [28, 14],
+     "seq": [[1, 200], [2, 220], [1, 200], [2, 260], [0, 800]],
+     "name": {
+      "ko": "낙엽 뒤집기",
+      "en": "Tossing leaves"
+     },
+     "desc": {
+      "ko": "부리로 낙엽을 던지고 그 밑의 벌레를 먹는다. 열매도 잘 먹어서, 중국 동북부의 한 숲에서는 당마가목 열매를 먹으러 가장 자주 온 새였다.",
+      "en": "It tosses dead leaves aside with its bill and eats the insects below. It likes berries too, and was the most frequent visitor to rowan fruit in one Chinese forest."
+     }
+    }
+   ]
   }
  }
 }

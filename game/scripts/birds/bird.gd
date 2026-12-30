@@ -8,11 +8,12 @@ extends Node2D
 ## 앉은 새는 가만히 있지 않는다: 작은 새는 가지 위에서 종종 자리를 옮기고, 땅의 새는 걷고, 물새는 떠다닌다(_wander).
 ## 마음(BirdMind)이 편하면 그 종의 행동(data/life.json)을 하고, 놀라면 머리 위에 표시를 띄우며 멈춘다(경계). 떠나기 바로
 ## 전에는 갈 쪽을 보고 몸을 낮춘다(GO_SEC). 공중에서 볼 행동이 있는 새(정지비행, 물 스치기)는 지나가면서 한다(pass_with_act).
+## 물에 떠 있다 놀라면 날지 않고 잠수하는 새(sp["dive"]: 흰죽지, 논병아리)는 잠수하는 그림 두 장을 보이고 물결(Ripple)만 남긴다.
 
-signal sounded(what: String)   # 소리 낼 때 (Sound.play_bird): in, land, out, pass, flush, alert, act:<행동>:<그림 번호>
+signal sounded(what: String)   # 소리 낼 때 (Sound.play_bird): in, land, out, pass, flush, dive, alert, act:<행동>:<그림 번호>
 signal acted(id: String)       # 행동을 시작했다
 
-enum State { ARRIVING, PERCHED, LEAVING, PASSING }
+enum State { ARRIVING, PERCHED, LEAVING, PASSING, DIVING }
 
 const SPEED := {"undulating": 58.0, "direct": 72.0, "slow": 40.0}  # 배경 칸/초
 const FLAP_HZ := {"undulating": 9.0, "direct": 6.0, "slow": 2.2}   # 1초에 날개를 치는 횟수. 잰 값이 따로 있는 새는 species.json의 flap_hz
@@ -21,6 +22,7 @@ const WING_IN_SEC := 1.0        # 날아드는 소리는 1초이고 끝이 앉�
 const WING_PASS_MID := 1.1      # 지나가는 소리는 2.2초이고 가운데가 가장 크다. 화면 가운데를 지날 때에 맞춘다
 const GO_SEC := 0.55            # 떠나기 전 몸을 낮추는 시간
 const FLUSH_SPEED := 1.45       # 놀라서 날아갈 때 빠르기
+const DIVE_SEC := [0.16, 0.24]  # 잠수하는 그림마다 보이는 시간 (몸을 꽂는 모습, 꼬리만 남은 모습)
 const SMALL_CM := 20.0          # 이보다 작은 새는 폴짝폴짝, 큰 새는 걷는다
 const HOP_SEC := 0.15           # 한 번 폴짝
 const HOP_UP := 2.4             # 그때 뜨는 높이 (배경 칸)
@@ -70,7 +72,7 @@ var swim_dir := 0.0
 var climb := 1.0                # 줄기를 오르는지(1), 뒷걸음으로 내려오는지(-1)
 var go_t := -1.0                # 떠나기 전 몸을 낮춘 시간 (-1이면 아직)
 var go_to := Vector2.ZERO
-var fled := false               # 놀라서 날아갔다
+var fled := false               # 놀라서 날아갔거나 잠수했다
 var air := {}                   # 지나가면서 할 행동: {"act", "from", "to"(경로 0~1), "hold"(거기서 멈춰 있을 초)}
 var visit_shots := 0            # 이번에 와서 놀라지 않은 채 찍힌 장수 (빙고 calm)
 var glint := false              # 도감에 없는 모습을 보이는 중이라는 표시 (main이 정한다)
@@ -121,7 +123,7 @@ func arrive(from: Vector2, to: Vector2, on: Dictionary) -> void:
 	_fly(State.ARRIVING, from, Vector2((from.x + to.x) * 0.5, minf(from.y, to.y) - rise), to)
 
 
-## 떠난다. 놀라서면(scared) 바로, 아니면 갈 쪽을 보고 몸을 낮춘 뒤에.
+## 떠난다. 놀라서면(scared) 바로 날거나 잠수하고, 아니면 갈 쪽을 보고 몸을 낮춘 뒤에 난다.
 func leave(to: Vector2, scared := false) -> void:
 	if state != State.PERCHED:
 		return
@@ -134,7 +136,13 @@ func leave(to: Vector2, scared := false) -> void:
 				facing_left = to.x < feet.x
 		return
 	fled = true
-	_take_off(to)
+	if kind == "water" and sp.has("dive"):
+		_stop()
+		state = State.DIVING
+		t = 0.0
+		sounded.emit("dive")
+	else:
+		_take_off(to)
 
 
 func _take_off(to: Vector2) -> void:
@@ -237,12 +245,17 @@ func perch_now(at_feet: Vector2, on: Dictionary) -> void:
 
 
 func is_flying() -> bool:
-	return state != State.PERCHED
+	return state in [State.ARRIVING, State.LEAVING, State.PASSING]
 
 
-## 자리를 옮기는 중인지: 날거나, 폴짝 뛰거나, 걷거나, 나아가는 행동을 한다. 그림만 바뀌는 행동과 물에 떠서 느리게 가는 것은 아니다.
+## 떠나는 중인지: 날아가거나 잠수한다.
+func is_leaving() -> bool:
+	return state in [State.LEAVING, State.DIVING]
+
+
+## 자리를 옮기는 중인지: 날거나, 잠수하거나, 폴짝 뛰거나, 걷거나, 나아가는 행동을 한다. 그림만 바뀌는 행동과 물에 떠서 느리게 가는 것은 아니다.
 func is_moving() -> bool:
-	return is_flying() or hop_t >= 0.0 or walk_to != INF or float(act.get("step", 0.0)) > 0.0
+	return is_flying() or state == State.DIVING or hop_t >= 0.0 or walk_to != INF or float(act.get("step", 0.0)) > 0.0
 
 
 ## 지금 보이는 행동 그림의 번호 (0이면 앉거나 나는 그림).
@@ -295,6 +308,11 @@ func _process(delta: float) -> void:
 	clock += delta
 	if state == State.PERCHED:
 		_perched(delta)
+	elif state == State.DIVING:
+		t += delta
+		if t >= DIVE_SEC[0] + DIVE_SEC[1]:
+			_go_under()
+			return
 	elif not _flying(delta):
 		queue_free()
 		return
@@ -595,6 +613,16 @@ func _flying(delta: float) -> bool:
 	return false
 
 
+## 물속으로 사라지고 그 자리에 물결을 남긴다.
+func _go_under() -> void:
+	var r := Ripple.new()
+	r.position = position
+	r.cell = bird_cell
+	r.wide = SpeciesDB.sprite_size(sp, "swim").x
+	add_sibling(r)
+	queue_free()
+
+
 # ---- 그리기 ----
 
 func _update() -> void:
@@ -611,6 +639,9 @@ func _update() -> void:
 	if n > 0:
 		tex = act["tex"][n - 1]
 		origin = SpeciesDB.act_point(act, facing_left)
+	elif state == State.DIVING:
+		tex = sp["dive"]["tex"][int(t >= DIVE_SEC[0])]
+		origin = SpeciesDB.act_point(sp["dive"], facing_left)
 	sprite.texture = tex
 	sprite.scale = Vector2(bird_cell, bird_cell)
 	sprite.flip_h = not facing_left

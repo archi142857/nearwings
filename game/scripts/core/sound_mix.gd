@@ -22,7 +22,9 @@ const ACT_SOUND := {
 	"dust": ["act_dust", 2, "loop"], "flap": ["act_flap", 2, "each"], "fluff": ["act_shake", 1, "once"], "split": ["sfx_land_reed", 1, "once"],
 	"upend": ["act_dip", 1, "once"], "strike": ["act_splash_big", 1, "loop"], "weed": ["act_splash_small", 1, "once"], "skim": ["act_splash_small", 1, "once"],
 	"husk": ["act_husk", 2, "each"], "seed": ["act_seed", 2, "each"], "rake": ["act_rake", 2, "each"], "whirr": ["act_whirr", 1, "loop"],
-	"pellet": ["act_pellet", 2, "loop"], "acorn": [["act_bury", 1, "loop"], ["act_leaf", 2, "each"]],   # acorn은 그림마다 소리가 다르다
+	"pellet": ["act_pellet", 2, "loop"], "acorn": [["act_bury", 1, "loop"], ["act_leaf", 2, "each"]],   # acorn과 peer는 그림마다 소리가 다르다
+	"sift": ["act_sift", 2, "each"], "peer": [["act_dunk", 1, "each"], ["act_drip", 2, "each"]], "tap": ["act_tap", 1, "each"],
+	"hide": ["act_claw", 1, "loop"], "kaki": ["act_fruit", 1, "each"], "toss": ["act_leaf", 2, "each"],
 }
 const FLOOR := 0.0001          # linear_to_db(0)은 -inf라 모든 소리가 꺼진다(Godot 이슈 #88133). −80dB에서 막는다
 const OPEN_HZ := 20000.0       # 가방을 닫았을 때 저역 통과(사실상 끔)

@@ -79,6 +79,7 @@ const T := {
 	"tip_bag": ["위로 밀면 가방이 열려요", "Swipe up to open the bag"],
 	"tip_alert": ["새가 눈치챘어요. 가만히 있으면 경계를 풀어요", "It has noticed you. Keep still and it will relax"],
 	"tip_flush": ["새가 놀라 날아갔어요. 천천히 다가가 보세요", "You startled it. Try moving more slowly"],
+	"tip_dive": ["새가 놀라 잠수했어요. 천천히 다가가 보세요", "You startled it and it dived. Try moving more slowly"],
 	"tip_lens": ["왼쪽 버튼으로 줌을 당기면 새가 크게 찍혀요", "Tap the button on the left to zoom in on the bird"],
 	"tip_focus": ["괄호가 빨갛게 조여들 때 찍으면 또렷해요", "Tap the shutter when the frame turns red for a sharp photo"],
 	"tip_print": ["사진이 나오면 눌러 보세요. 크게 볼 수 있어요", "When a photo pops up, tap it for a closer look"],
@@ -162,10 +163,10 @@ const HOW_TO := [
 			"Hold a bird in the ring to see its name. Drag or tap to look around. To get closer, spread two fingers or tap the button on the left. Watch what a bird does and your guide will name the behaviour."]],
 	[["카메라", "Camera"], ["새를 눌러 괄호에 담고 셔터로 찍어요. 또렷하게, 크게, 가운데에 담으면 별이 하나씩 붙어요. 괄호가 빨갛게 조여들 때 찍으면 또렷하고, 왼쪽 버튼으로 줌을 당기면 크게 찍혀요. 새 위가 반짝이면 아직 사진에 못 담은 모습이에요.",
 			"Tap a bird to frame it, then tap the shutter. A photo earns one star each for being sharp, big and centred. For a sharp photo, wait until the frame turns red. To get closer, zoom in with the button on the left. A sparkle marks a moment you have not photographed."]],
-	[["새", "Birds"], ["계절과 시간에 따라 오는 새가 달라요. 새가 눈치채면 가만히 있어 보세요. 서두르면 놀라 날아가요.",
-			"Different birds come at different times of day and year. If a bird notices you, keep still. If you rush, it will fly off."],
-			["장소, 계절, 시간에 따라 오는 새가 달라요. 장소는 가방을 열고 골라요. 새가 눈치채면 가만히 있어 보세요. 서두르면 놀라 날아가요.",
-			"Different birds come to each place, and they change with the season and the time of day. Open the bag to choose a place. If a bird notices you, keep still. If you rush, it will fly off."]],
+	[["새", "Birds"], ["계절과 시간에 따라 오는 새가 달라요. 새가 눈치채면 가만히 있어 보세요. 서두르면 놀라 달아나요.",
+			"Different birds come at different times of day and year. If a bird notices you, keep still. If you rush, you will scare it away."],
+			["장소, 계절, 시간에 따라 오는 새가 달라요. 장소는 가방을 열고 골라요. 새가 눈치채면 가만히 있어 보세요. 서두르면 놀라 달아나요.",
+			"Different birds come to each place, and they change with the season and the time of day. Open the bag to choose a place. If a bird notices you, keep still. If you rush, you will scare it away."]],
 	[["도감", "Field guide"], ["새마다 네 가지 모습을 사진으로 모아요. 빙고판과 스티커는 도감의 '목표'에 있어요.",
 			"Photograph all four moments of each bird. Your bingo card and stickers are under Goals in the guide."]],
 ]
@@ -188,7 +189,7 @@ const STICKERS := {
 	"camera": ["세 종 네 모습", "All moments × 3"], "film": ["열 종 네 모습", "All moments × 10"],
 	"snow": ["겨울 스무 종", "20 winter birds"], "blossom": ["봄 스무 종", "20 spring birds"],
 	"sun": ["여름 스무 종", "20 summer birds"], "maple": ["가을 스무 종", "20 autumn birds"],
-	"binoculars": ["스무 종 관찰", "20 birds seen"], "star": ["별 이백 개", "200 stars"], "bingo": ["빙고 백 줄", "100 bingo lines"],
+	"binoculars": ["25종 관찰", "25 birds seen"], "star": ["별 삼백 개", "300 stars"], "bingo": ["빙고 백 줄", "100 bingo lines"],
 	"wing": ["모든 새", "Every bird"],
 }
 const COVERS := {
