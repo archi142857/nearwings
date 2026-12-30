@@ -1,5 +1,5 @@
 {
- "version": "2026-12-30 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱)",
+ "version": "2026-12-31 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -2565,6 +2565,126 @@
    "added": "겨울 새 일곱"
   },
   {
+   "id": "act_ruffle",
+   "files": [
+    "sfx/act_ruffle_01.wav",
+    "sfx/act_ruffle_02.wav",
+    "sfx/act_ruffle_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.38,
+    0.289,
+    0.388
+   ],
+   "when": "몸 털기(원앙)",
+   "sync": "몸을 비튼 첫 그림이 나올 때 한 바퀴에 한 번. 그림 두 장이 0.09초마다 열두 번 바뀌는 1.08초에 맞췄다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.126,
+    1.107,
+    1.109
+   ],
+   "added": "겨울 새 둘째 일곱"
+  },
+  {
+   "id": "act_ruffle_water",
+   "files": [
+    "sfx/act_ruffle_water_01.wav",
+    "sfx/act_ruffle_water_02.wav",
+    "sfx/act_ruffle_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.288,
+    0.288,
+    0.377
+   ],
+   "when": "물에 떠서 몸 털기(원앙)",
+   "sync": "act_ruffle 과 같은 때. 물(water)에 떠 있으면 이것을 대신 튼다. 털린 물방울이 1.5초까지 떨어진다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.527,
+    1.432,
+    1.548
+   ],
+   "added": "겨울 새 둘째 일곱"
+  },
+  {
+   "id": "act_thorn",
+   "files": [
+    "sfx/act_thorn_01.wav",
+    "sfx/act_thorn_02.wav",
+    "sfx/act_thorn_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.003,
+    0.003,
+    0.004
+   ],
+   "when": "먹이 꽂아 두기(때까치)",
+   "sync": "먹이를 부리로 누르는 그림마다. 0.27초에 휘었던 가지가 되돌아간다(고개를 드는 그림)",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.406,
+    0.406,
+    0.41
+   ],
+   "added": "겨울 새 둘째 일곱"
+  },
+  {
+   "id": "sfx_flush_slow",
+   "files": [
+    "sfx/sfx_flush_slow_01.wav",
+    "sfx/sfx_flush_slow_02.wav",
+    "sfx/sfx_flush_slow_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.08,
+    0.072,
+    0.058
+   ],
+   "when": "날개를 느리게 치는(slow) 큰 새(30cm 부터)가 놀라 날아감",
+   "sync": "자리를 박차는 순간. 1초에 2.2번 치는 소리라 날갯짓 소리(sfx_wing_*)처럼 그 새의 빠르기로 튼다. 이때 sfx_wing_*_out 은 내지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    2.21,
+    2.21,
+    2.21
+   ],
+   "added": "겨울 새 둘째 일곱"
+  },
+  {
    "id": "sfx_star_1",
    "files": [
     "sfx/sfx_star_1.wav"
@@ -3459,6 +3579,31 @@
     "act_splash_small",
     1,
     "once"
+   ],
+   "shake": [
+    "act_ruffle",
+    1,
+    "loop"
+   ],
+   "down": [
+    "act_claw",
+    2,
+    "each"
+   ],
+   "wedge": [
+    "act_crack",
+    2,
+    "each"
+   ],
+   "impale": [
+    "act_thorn",
+    1,
+    "each"
+   ],
+   "elm": [
+    "act_seed",
+    2,
+    "each"
    ]
   },
   "flush": {
@@ -3472,7 +3617,9 @@
    "water_perches": [
     "water",
     "shallow"
-   ]
+   ],
+   "slow": "sfx_flush_slow",
+   "slow_on_water_too": "act_splash_small"
   },
   "dive": {
    "small": "sfx_dive_small",
@@ -3482,7 +3629,10 @@
    "note": "놀라면 날지 않고 잠수하는 새(흰죽지, 논병아리). 잠수 첫 그림이 나올 때 한 번 튼다. 그림은 0.16초, 0.24초, 물결 1초에 맞췄다. flush 소리는 내지 않는다"
   },
   "alert": "sfx_rustle",
-  "note": "acts 는 [소리, 그 그림이 나올 때(번호), 얼마나 자주]. each 나올 때마다, loop 한 바퀴에 한 번, once 그 행동에 한 번 (core/sound_mix.gd 의 ACT_SOUND 와 같은 꼴). 없는 행동은 조용하다"
+  "note": "acts 는 [소리, 그 그림이 나올 때(번호), 얼마나 자주]. each 나올 때마다, loop 한 바퀴에 한 번, once 그 행동에 한 번 (core/sound_mix.gd 의 ACT_SOUND 와 같은 꼴). 없는 행동은 조용하다",
+  "acts_on_water": {
+   "act_ruffle": "act_ruffle_water"
+  }
  },
  "places": {
   "field": "places",

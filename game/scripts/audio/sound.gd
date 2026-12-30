@@ -139,10 +139,16 @@ func play_bird(b: Bird, what: String) -> void:
 		return
 	elif what == "flush":
 		var big: bool = float(b.sp.get("length_cm", 0.0)) >= 30.0 and b.sp["id"] != "cyanopica_cyanus"   # 멧비둘기(33cm)부터 날개 부딪는 소리가 뚜렷하다. 물까치(37cm)는 반 넘게 꼬리라 몸이 작다
-		play("sfx_flush_water" if big and b.kind in ["water", "shallow"] else "sfx_flush_big" if big else "sfx_flush_small")
+		if big and b.sp["flight"] == "slow":   # 왜가리, 말똥가리: 한 번 한 번이 느리고 무겁다
+			play("sfx_flush_slow", 0.0, b.flap_speed())
+			if b.kind in ["water", "shallow"]:
+				play("act_splash_small")
+		else:
+			play("sfx_flush_water" if big and b.kind in ["water", "shallow"] else "sfx_flush_big" if big else "sfx_flush_small")
 	elif what.begins_with("act:"):
 		var part := what.split(":")
-		play(SoundMix.act_sound(part[1], int(part[2]), b.act_first, b.act_loop))
+		var id := SoundMix.act_sound(part[1], int(part[2]), b.act_first, b.act_loop)
+		play(id + "_water" if b.kind == "water" and bank.sounds.has(id + "_water") else id)   # 물에 떠서 몸을 털면 물방울도 튄다
 	else:
 		play("sfx_wing_%s_%s" % [bank.wing[b.sp["flight"]], what], 0.0, b.flap_speed())
 

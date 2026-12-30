@@ -283,7 +283,10 @@ func _fly(s: State, a: Vector2, c: Vector2, b: Vector2) -> void:
 			dur = maxf(dur, sec)   # 가까이서 날아와도 소리가 앉은 뒤까지 이어지지 않는다
 			wing_at = dur - sec
 		State.PASSING:
-			wing_at = maxf(0.0, dur * 0.5 - WING_PASS_MID / flap_speed())
+			var mid := WING_PASS_MID / flap_speed()
+			if air.get("wheel", Vector2.ZERO) != Vector2.ZERO:
+				mid *= 2.0   # 맴돌 때는 날개를 펴고만 있으니 그 전에 소리가 끝나게 한다
+			wing_at = maxf(0.0, dur * 0.5 - mid)
 		_:
 			wing_at = -1.0 if fled else 0.0   # 놀라서 날 때는 따로 소리가 난다
 	feet = a

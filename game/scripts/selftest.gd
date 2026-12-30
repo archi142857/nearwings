@@ -81,6 +81,18 @@ func run(main_node: Node) -> void:
 		main.sound.play_bird(owl, what)
 	_check(main.sound.played == heard, "큰소쩍새는 소리 없이 난다")
 	owl.free()
+	main.sound.played.clear()
+	for row: Array in [["ardea_cinerea", "shallow", "flush", ["sfx_flush_slow", "act_splash_small"], ["sfx_flush_big", "sfx_flush_water"]],
+			["buteo_japonicus", "branch", "flush", ["sfx_flush_slow"], ["sfx_flush_big", "act_splash_small"]],
+			["anas_zonorhyncha", "water", "flush", ["sfx_flush_water"], ["sfx_flush_slow", "act_splash_small"]],
+			["aix_galericulata", "water", "act:shake:1", ["act_ruffle_water"], ["act_ruffle"]],
+			["aix_galericulata", "branch", "act:shake:1", ["act_ruffle"], ["act_ruffle_water"]]]:
+		var one: Bird = main.spawner._make(main.db.by_id[row[0]])
+		one.kind = row[1]
+		main.sound.last_at.clear()   # 바로 앞에 낸 같은 소리는 겹치지 않게 막힌다 (SAME_SEC)
+		main.sound.play_bird(one, row[2])
+		_heard("%s, %s, %s" % [one.sp["ko"], row[1], row[2]], row[3], row[4])
+		one.free()
 	App.rng.state = dice   # 뒤의 시험이 늘 같은 새로 돌게
 	_check(with_loner == 0 and without > 0, "혼자 지내는 새가 와 있으면 같은 종은 또 안 온다 (%d번, 없을 때 %d번)" % [with_loner, without])
 

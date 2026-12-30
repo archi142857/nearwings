@@ -321,16 +321,16 @@ func test_sticker_needs() -> void:
 		var got := Stickers.earned(c)
 		var n := i + 1
 		eq(["bird" in got, "moon" in got, "camera" in got, "film" in got, "snow" in got, "binoculars" in got, "wing" in got],
-				[n >= 15, n >= 5, n >= 3, n >= 10, n >= 20, n >= 25, n == birds.size()], "%d종" % n)
+				[n >= 15, n >= 5, n >= 3, n >= 10, n >= 20, n >= 30, n == birds.size()], "%d종" % n)
 	check(not Stickers.earned(c).any(func(id: String) -> bool: return id in ["star", "bingo", "blossom", "sun", "maple"]), "별 %d개, 줄 0" % c.total_stars())
 	c.bingo["lines"] = 100
 	check("bingo" in Stickers.earned(c), "빙고 백 줄")
 	for id: String in birds:
 		for slot: String in Shot.SLOTS:
-			if c.total_stars() < 300:
+			if c.total_stars() < 350:
 				check(not "star" in Stickers.earned(c), "별 %d개" % c.total_stars())
 				c.add_shot(id, slot, 3, {})
-	check(c.total_stars() == 300 and "star" in Stickers.earned(c), "별 삼백 개 (%d)" % c.total_stars())
+	check(c.total_stars() == 351 and "star" in Stickers.earned(c), "별 350개 (%d)" % c.total_stars())   # 셋씩 는다
 
 
 func test_extras_round_trip() -> void:
