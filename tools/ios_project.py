@@ -185,7 +185,8 @@ def main() -> None:
             version=(ROOT / "VERSION").read_text(encoding="utf-8").strip(), paper=", ".join(map(str, PAPER))), encoding="utf-8")
         godot(game, "--import")   # 처음 들일 때는 아직 모르는 클래스가 있어 오류 줄이 나오고, 다 들인 뒤 편집기가 닫히다 멈추기도 한다. 결과는 내보낼 때 본다
         code, log = godot(game, f"--export-{kind}", "iOS", str(out / "nearwings.xcodeproj"))
-    bad = list(dict.fromkeys(s.strip() for s in log.splitlines() if re.match(r"\s*(ERROR|SCRIPT ERROR)", s)))
+    ours = re.compile(rf"\(macos\..*{PART}\.gdextension|(dynamic library not found|Error loading extension): 'res://{FILES}/{PART}\.gdextension'")   # 부품은 아이폰용뿐이라 맥의 편집기는 늘 이렇게 적는다
+    bad = list(dict.fromkeys(s.strip() for s in log.splitlines() if re.match(r"\s*(ERROR|SCRIPT ERROR)", s) and not ours.search(s)))
     broken = [s for s in bad if re.search(r"SCRIPT ERROR|Parse Error|Failed to load|Failed loading|Error importing|Cannot open file", s)]
     if code or broken or not (out / "nearwings.xcodeproj" / "project.pbxproj").is_file() or not (out / "nearwings.pck").is_file():
         sys.exit(f"Xcode 프로젝트를 제대로 만들지 못했다 (Godot {code})\n" + "\n".join((broken or bad)[:10] or log.splitlines()[-10:]))

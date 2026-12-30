@@ -1,4 +1,4 @@
-// 아이폰에서만 쓰는 부품: 사진첩에 저장하기, 공유 창 열기, 다른 앱이 소리를 내고 있는지 묻기.
+// 아이폰에서만 쓰는 부품: 사진첩에 저장하기, 공유 창 열기, 다른 앱이 소리를 내고 있는지 묻기, 켜지는 동안 실행 화면 덮어 두기.
 // 게임(GDScript)에서는 ClassDB.class_call_static("NearWingsIos", "save", 경로)처럼 부른다 (game/scripts/core/share.gd).
 // Godot의 C 인터페이스(GDExtension)만 쓴다: godot-cpp나 엔진 소스가 없어도 지을 수 있다. 짓는 것은 tools/ios_project.py가 한다(맥에서만).
 // gdextension_interface.h는 `godot --dump-gdextension-interface`가 적어 준 파일 그대로다. Godot 버전을 올리면 다시 뽑는다.
@@ -83,6 +83,40 @@ static BOOL send(NSString *path) {
 	return YES;
 }
 
+// ---- 켜지는 동안 ----
+
+static UIView *cover;     // 게임이 화면에 오를 때까지 한 겹 더 덮어 두는 실행 화면
+static BOOL opened = NO;  // 게임이 걷으라고 했다. 그 뒤에는 덮지 않는다
+
+/// Godot는 첫 프레임을 그리기 바로 전에 실행 화면을 걷어서, 첫 프레임이 늦으면 검은 화면이 보인다. 같은 화면을 위에 한 겹 더 덮어 둔다.
+/// 아직 창이 없으면 조금 뒤에 다시 해 본다. --nocover로 켜면 덮지 않는다(tools/ios_look.py가 견준다).
+static void put_cover(int tries) {
+	if (opened || cover != nil || [NSProcessInfo.processInfo.arguments containsObject:@"--nocover"] || [NSBundle.mainBundle pathForResource:@"Launch Screen" ofType:@"storyboardc"] == nil) {
+		return;
+	}
+	UIView *under = top_screen().view;
+	if (under == nil) {
+		if (tries > 0) {
+			dispatch_async(dispatch_get_main_queue(), ^{ put_cover(tries - 1); });
+		}
+		return;
+	}
+	cover = [[UIStoryboard storyboardWithName:@"Launch Screen" bundle:nil] instantiateInitialViewController].view;
+	cover.frame = under.bounds;
+	cover.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+	cover.userInteractionEnabled = NO;
+	[under addSubview:cover];
+}
+
+/// 덮어 둔 것을 걷는다. 답: 덮여 있었는지.
+static BOOL uncover(void) {
+	BOOL was = cover != nil;
+	opened = YES;
+	[cover removeFromSuperview];
+	cover = nil;
+	return was;
+}
+
 // ---- Godot와 잇기 ----
 
 static NSString *read_text(GDExtensionConstVariantPtr from) {
@@ -122,6 +156,10 @@ static void call_send(void *data, GDExtensionClassInstancePtr self, const GDExte
 
 static void call_others_playing(void *data, GDExtensionClassInstancePtr self, const GDExtensionConstVariantPtr *args, GDExtensionInt count, GDExtensionVariantPtr result, GDExtensionCallError *error) {
 	write_bool(result, AVAudioSession.sharedInstance.otherAudioPlaying);
+}
+
+static void call_uncover(void *data, GDExtensionClassInstancePtr self, const GDExtensionConstVariantPtr *args, GDExtensionInt count, GDExtensionVariantPtr result, GDExtensionCallError *error) {
+	write_bool(result, uncover());
 }
 
 /// 하나뿐인 인자(글)를 받거나 인자가 없는 정적 함수를 NearWingsIos에 더한다.
@@ -170,6 +208,8 @@ static void start(void *data, GDExtensionInitializationLevel level) {
 	add_method(add, &name, "saved", call_saved, NO, GDEXTENSION_VARIANT_TYPE_STRING);
 	add_method(add, &name, "send", call_send, YES, GDEXTENSION_VARIANT_TYPE_BOOL);
 	add_method(add, &name, "others_playing", call_others_playing, NO, GDEXTENSION_VARIANT_TYPE_BOOL);
+	add_method(add, &name, "uncover", call_uncover, NO, GDEXTENSION_VARIANT_TYPE_BOOL);
+	put_cover(20);
 }
 
 static void stop(void *data, GDExtensionInitializationLevel level) {
