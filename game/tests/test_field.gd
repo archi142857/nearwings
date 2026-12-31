@@ -196,7 +196,8 @@ func test_seasons() -> void:
 		for d in range(1, 29):
 			var a := Seasons.drift(2026, m, d, 9.0, Places.HOME)
 			eq(a, Seasons.drift(2026, m, d, 9.5, Places.HOME), "같은 때에는 같은 하늘")
-			eq(Seasons.drift(2026, m, d, 9.0, "farmland"), a if a == "snow" else "", "논에는 눈만 흩날린다 (%d월)" % m)
+			for place: String in ["farmland", "tidal_flat"]:
+				eq(Seasons.drift(2026, m, d, 9.0, place), a if a == "snow" else "", "%s에는 눈만 흩날린다 (%d월)" % [place, m])
 			if a != "":
 				kinds[a] = kinds.get(a, 0) + 1
 				check(not (a == "snow" and m in [4, 5, 6, 7, 8, 9, 10, 11]), "눈은 겨울에만 (%d월)" % m)
@@ -263,7 +264,8 @@ func test_bingo_cards() -> void:
 			eq(uniq.size(), 9, "%d판에 겹치는 칸이 없다" % n)
 			check(timed <= 1, "%d판에 때를 맞추는 칸은 하나까지" % n)
 		eq(elsewhere > 0, places.size() > 1, "다른 장소의 칸은 그곳에 갈 수 있을 때만 나온다 (%d번)" % elsewhere)
-	check(range(40).any(func(n: int) -> bool: return "wire" in Bingo.card(n, Places.ORDER)), "논밭에 갈 수 있으면 전깃줄 칸이 나온다")
+	check(["wire", "mud"].all(func(t: String) -> bool: return range(40).any(func(n: int) -> bool: return t in Bingo.card(n, Places.ORDER))), "논밭에 갈 수 있으면 전깃줄 칸이, 갯벌에 갈 수 있으면 갯벌 칸이 나온다")
+	eq(Bingo.card(4, Places.ORDER.slice(0, 3)), ["star3", "small", "two", "special3", "calm", "rock", "dawn", "fly", "lamp"], "0.4.1까지 세 곳에서 받은 판은 그때의 아홉 칸이다")
 	eq(Bingo.card(4, Places.ORDER.slice(0, 2)), Bingo.card(4, ["urban_river_park", "mountain_forest"]), "논밭이 없으면 그대로다")
 	eq(Bingo.card(3), Bingo.card(3), "같은 판은 늘 같다")
 	eq(Bingo.card(4, [Places.HOME]), ["nap", "small", "night", "special3", "black", "tele3", "bench", "fly3", "fly"], "0.2.7까지 받은 판은 그때의 아홉 칸이다")
@@ -277,7 +279,7 @@ func test_bingo_tasks_can_match() -> void:
 	for id in ["corvus_macrorhynchos", "poecile_palustris", "ardea_cinerea"]:
 		var len_cm := {"corvus_macrorhynchos": 57.0, "poecile_palustris": 12.5, "ardea_cinerea": 86.0}[id] as float
 		for slot in Shot.SLOTS:
-			for perch in ["branch", "lamp", "bench", "reed", "grass", "water", "bush", "rock", "log", "wire"]:
+			for perch in ["branch", "lamp", "bench", "reed", "grass", "water", "bush", "rock", "log", "wire", "mud"]:
 				for phase in ["day", "dawn", "evening", "night"]:
 					for act in ["", "nap", "peck"]:
 						shots.append({"id": id, "length_cm": len_cm, "slot": slot, "flying": slot == "fly", "act": act, "stars": 3, "lens": 2, "perch": perch,
@@ -293,6 +295,7 @@ func test_air_acts_count_as_flying() -> void:
 	eq(["fly", "fly3", "special", "special3", "branch", "ground", "water", "common"].map(func(t: String) -> bool: return Bingo.matches(t, soar)),
 			[true, true, true, true, false, false, false, false], "맴도는 말똥가리")
 	check(not Bingo.matches("fly3", soar.merged({"stars": 2}, true)), "별 둘이면 '날고 있는 새로 별 셋'은 아니다")
+	eq(Perches.KINDS.filter(func(k: String) -> bool: return Bingo.matches("ground", {"slot": "perch", "flying": false, "perch": k})), Perches.LAND, "땅에 내려온 새: 땅과 풀밭, 논바닥, 갯벌 바닥")
 	var sit := {"slot": "special", "flying": false, "act": "berry", "stars": 3, "perch": "branch"}
 	eq(["fly", "fly3", "special3", "branch"].map(func(t: String) -> bool: return Bingo.matches(t, sit)), [false, false, true, true], "앉아서 하는 행동은 나는 새가 아니다")
 

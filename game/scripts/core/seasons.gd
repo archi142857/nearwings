@@ -12,7 +12,7 @@ const DRIFTS := [
 	["snow", 1206, 1231, 0.45],   # 눈
 	["snow", 101, 228, 0.40],
 ]
-const DRIFTS_IN := {"farmland": ["snow"]}   # 흩날리는 것이 정해진 장소. 논에는 벚나무, 버드나무, 잎을 많이 떨구는 나무가 없다. 적지 않은 장소에는 다 흩날린다
+const DRIFTS_IN := {"farmland": ["snow"], "tidal_flat": ["snow"]}   # 흩날리는 것이 정해진 장소. 논과 갯벌에는 벚나무, 버드나무, 잎을 많이 떨구는 나무가 없다. 적지 않은 장소에는 다 흩날린다
 
 
 static func of_month(month: int) -> String:

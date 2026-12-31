@@ -31,6 +31,7 @@ const WALK := 7.0               # 걷는 빠르기 (배경 칸/초)
 const SWIM := 2.6               # 떠다니는 빠르기
 const TICK_SEC := 0.22          # 경계할 때 두리번거리는 간격의 최소
 const LONG_ACT_MS := 3000.0     # 한 바퀴가 이보다 길면(졸기, 쉬기) 끝까지 기다리지 않고 멈춘다
+const RISE_SEC := 2.4           # 내리꽂힌 새가 날갯짓하며 처음 높이로 다시 오르는 시간
 const WHEEL_TURNS := 1.5        # 맴도는 새가 도는 바퀴 수. 반 바퀴가 더 있어 온 쪽으로 돌아간다
 
 var sp: Dictionary
@@ -165,14 +166,14 @@ func pass_through(from: Vector2, to: Vector2) -> void:
 
 ## 지나가면서 공중에서 행동을 보인다. at: 행동이 나오는 곳(경로 가운데). hold초 동안 거기 멈춰 있고, 0이면 스쳐 지나간다.
 ## wheel이 있으면 멈춰 있는 대신 at을 맨 아래로 하는 납작한 타원을 돈다(반지름, 월드 칸). drop이 있으면 행동을 한 바퀴 하는 동안
-## 가던 빠르기 그대로 그만큼 내려간다(월드 칸).
+## 가던 빠르기 그대로 그만큼 내려간다(월드 칸). 행동에 rise가 있으면 at의 바로 아래에서 다 내려가고, 거기서 처음 높이로 다시 오른다.
 func pass_with_act(from: Vector2, at: Vector2, to: Vector2, a: Dictionary, hold: float, wheel := Vector2.ZERO, drop := 0.0) -> void:
 	air = {"act": a, "from": 0.5 if hold > 0.0 else 0.41, "to": 0.5 if hold > 0.0 else 0.59, "hold": hold, "sec": hold, "wheel": wheel, "drop": drop}
 	_fly(State.PASSING, from, at * 2.0 - (from + to) * 0.5, to)
 	if drop > 0.0:
-		var half := (SpeciesDB.loop_sec(a) - 0.04) * 0.5 / dur   # 조금 짧게 잡아 두 바퀴째의 첫 그림이 비치지 않게 한다
-		air["from"] = 0.5 - half
-		air["to"] = 0.5 + half
+		var span := (SpeciesDB.loop_sec(a) - 0.04) / dur   # 조금 짧게 잡아 두 바퀴째의 첫 그림이 비치지 않게 한다
+		air["to"] = 0.5 if a.has("rise") else 0.5 + span * 0.5
+		air["from"] = air["to"] - span
 
 
 ## 지금 그려진 그림이 차지하는 사각형 (월드 칸, 그림의 빈 둘레까지).
@@ -532,7 +533,7 @@ func _wander(delta: float) -> void:
 	elif r < 0.8 and mind.mood == BirdMind.Mood.CALM and kind != "water" and perch.get("shape", "") != "point":
 		if App.rng.randf() < 0.4:
 			_turn()
-		var low := kind in ["ground", "grass", "shallow", "paddy"]
+		var low := kind == "shallow" or kind in Perches.LAND
 		if SpeciesDB.hops(sp):
 			if low or float(sp["length_cm"]) < SpeciesDB.SMALL_CM:   # 큰 새는 가지에서 가만히 있는다
 				hops = App.rng.randi_range(1, 3)
@@ -616,7 +617,10 @@ func _flying(delta: float) -> bool:
 		u = 1.0 - cos(x * PI * 0.5)    # 날아오르며 빨라진다
 	var pos := _bezier(u)
 	if air.get("drop", 0.0) > 0.0:
-		pos.y += air["drop"] * smoothstep(air["from"], air["to"], x)
+		var down := smoothstep(air["from"], air["to"], x)
+		if air["act"].has("rise"):
+			down -= smoothstep(air["to"], minf(air["to"] + RISE_SEC / dur, 1.0), x)
+		pos.y += air["drop"] * down
 	if sp["flight"] == "undulating" and air.is_empty():   # 파도형: 날갯짓으로 오르고 날개를 접으며 내려온다
 		var fade := 1.0 - x if state == State.ARRIVING else 1.0
 		pos.y -= absf(sin(t * PI * 2.2)) * 2.5 * fade

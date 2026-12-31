@@ -24,7 +24,8 @@ const SPLIT := 10        # 그 왼쪽과 새 칸 사이
 const FADE := 0.35       # 고르지 않은 시간대의 하늘을 흐리는 정도
 const STEP := 4          # 장소 단추와 시간대 단추 사이
 const DOT := 4           # 그림이 없을 때 딱지 대신 찍는 점의 자리
-const TAB_WAYS := [["g9", "go", true], ["g7", "go", true], ["g7", "go", false], ["g7", "name", true], ["g7", "name", false], ["g7", "short", false]]   # 단추 줄에 글을 적는 법 (_tabs)
+const TAB_WAYS := [["g9", "go", true], ["g7", "go", true], ["g7", "go", false], ["g7", "name", true], ["g7", "name", false],
+		["g9", "short", true], ["g7", "short", true], ["g7", "short", false]]   # 단추 줄에 글을 적는 법 (_tabs)
 const SHADOW := Vector2i(2, 3)
 const SHADE := 0.28      # 그 그림자의 진하기
 
@@ -451,7 +452,7 @@ static func _phases(img: Image, at: Vector2i, w: int, counts: Array, chosen: Str
 
 ## 단추들을 at부터 폭 w칸에 나란히 놓는다. pic: 그림을 넣는다. 그림이 없으면 딱지는 점이 된다. 고른 것은 한 칸 눌린 채 붉은 밑줄이다.
 ## tabs의 "go"는 그 단추를 골랐을 때 이름 대신 적는 말이다. 한 번 더 누를 수 있으니 눌려 있지 않고, 이름 줄이 붉고 꺾쇠가 붙는다.
-## 글이 다 안 들어가면 TAB_WAYS의 앞에서부터 들어가는 것을 쓴다: 작은 글자로, 종 수를 빼고, 종 수를 두고 '산과 숲으로 가기'를 '산과 숲'으로 줄이고, 둘 다 하고, 이름까지 줄인다.
+## 글이 다 안 들어가면 TAB_WAYS의 앞에서부터 들어가는 것을 쓴다: 작은 글자로, 종 수를 빼고, 종 수를 두고 '산과 숲으로 가기'를 '산과 숲'으로 줄이고, 둘 다 하고, 이름까지 줄이고(종 수를 두고, 빼고).
 static func _tabs(img: Image, at: Vector2i, w: int, tabs: Array, pic: bool) -> Array[Rect2i]:
 	var h := _tab_h(pic)
 	var key := "g9"

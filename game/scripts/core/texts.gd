@@ -16,6 +16,7 @@ const T := {
 	"back_urban_river_park": ["‹ 하천 공원", "‹ River park"],
 	"back_mountain_forest": ["‹ 산과 숲", "‹ Wooded hills"],
 	"back_farmland": ["‹ 논밭", "‹ Rice fields"],
+	"back_tidal_flat": ["‹ 갯벌", "‹ Mudflats"],
 	"put_away": ["‹ 도구 넣기", "‹ Put away"],
 	"done_count": ["완성 %d", "%d complete"],
 	"unknown": ["???", "???"],
@@ -88,6 +89,7 @@ const T := {
 	"tip_here": ["가방을 열면 지금 오는 새를 볼 수 있어요", "Open the bag to see which birds are around"],
 	"tip_places": ["산과 숲에도 갈 수 있어요. 가방을 열고 골라 보세요", "Open the bag to visit the wooded hills"],
 	"tip_farmland": ["논밭에도 갈 수 있어요. 가방을 열고 골라 보세요", "Open the bag to visit the rice fields"],
+	"tip_tidal_flat": ["갯벌에도 갈 수 있어요. 가방을 열고 골라 보세요", "Open the bag to visit the mudflats"],
 	"bingo_cell": ["빙고: %s", "Bingo: %s"],
 	"bingo_first": ["빙고 칸을 채웠어요: %s. 빙고판은 도감의 '목표'에 있어요", "Bingo square filled: %s. Your card is under Goals in the guide"],
 	"bingo_line": ["빙고! 한 줄을 채웠어요", "Bingo! You filled a line"],
@@ -178,17 +180,19 @@ const PHASES := {"dawn": ["새벽", "Dawn"], "day": ["낮", "Day"], "evening": [
 const HERE_AT := {"dawn": ["새벽에 오는 새", "At dawn"], "day": ["낮에 오는 새", "By day"], "evening": ["해 질 녘에 오는 새", "At dusk"], "night": ["밤에 오는 새", "At night"]}
 const ACTIVE_AT := {"dawn": ["새벽에 활발한 새", "Active at dawn"], "evening": ["해 질 녘에 활발한 새", "Active at dusk"], "night": ["밤에 활발한 새", "Active at night"]}
 ## 장소(Places)의 이름과 짧은 이름, '지금 오는 새'에서 그곳으로 가는 단추, 여기에는 드물고 그곳에 많은 새에 적는 말.
-const PLACES := {"urban_river_park": ["하천 공원", "River park"], "mountain_forest": ["산과 숲", "Wooded hills"], "farmland": ["논밭", "Rice fields"]}
-const PLACES_SHORT := {"urban_river_park": ["하천", "River"], "mountain_forest": ["숲", "Hills"], "farmland": ["논밭", "Fields"]}   # 아주 좁은 창의 장소 단추
-const GO_TO := {"urban_river_park": ["하천 공원으로 가기", "Go to the river park"], "mountain_forest": ["산과 숲으로 가기", "Go to the wooded hills"], "farmland": ["논밭으로 가기", "Go to the rice fields"]}
-const TRY := {"urban_river_park": ["하천 공원에서 볼 수 있어요", "Try the river park"], "mountain_forest": ["산과 숲에서 볼 수 있어요", "Try the wooded hills"], "farmland": ["논밭에서 볼 수 있어요", "Try the rice fields"]}
+const PLACES := {"urban_river_park": ["하천 공원", "River park"], "mountain_forest": ["산과 숲", "Wooded hills"], "farmland": ["논밭", "Rice fields"], "tidal_flat": ["갯벌", "Mudflats"]}
+const PLACES_SHORT := {"urban_river_park": ["하천", "River"], "mountain_forest": ["숲", "Hills"], "farmland": ["논밭", "Fields"], "tidal_flat": ["갯벌", "Mud"]}   # 아주 좁은 창의 장소 단추
+const GO_TO := {"urban_river_park": ["하천 공원으로 가기", "Go to the river park"], "mountain_forest": ["산과 숲으로 가기", "Go to the wooded hills"], "farmland": ["논밭으로 가기", "Go to the rice fields"],
+		"tidal_flat": ["갯벌로 가기", "Go to the mudflats"]}
+const TRY := {"urban_river_park": ["하천 공원에서 볼 수 있어요", "Try the river park"], "mountain_forest": ["산과 숲에서 볼 수 있어요", "Try the wooded hills"], "farmland": ["논밭에서 볼 수 있어요", "Try the rice fields"],
+		"tidal_flat": ["갯벌에서 볼 수 있어요", "Try the mudflats"]}
 const SEASONS := {"spring": ["봄", "Spring"], "summer": ["여름", "Summer"], "autumn": ["가을", "Autumn"], "winter": ["겨울", "Winter"]}
 const PERCHES := {
 	"branch": ["나뭇가지", "branches"], "lamp": ["가로등", "lamp posts"], "bench": ["벤치", "benches"], "ground": ["땅", "the ground"],
 	"grass": ["풀밭", "grass"], "reed": ["갈대", "reeds"], "water": ["물 위", "open water"], "shallow": ["얕은 물", "the shallows"],
 	"trunk": ["나무줄기", "tree trunks"], "post": ["물가 말뚝", "waterside posts"],
 	"bush": ["덤불", "bushes"], "rock": ["바위", "rocks"], "log": ["통나무", "logs"],
-	"wire": ["전깃줄", "wires"], "pole": ["전봇대", "utility poles"], "paddy": ["논바닥", "the paddies"],
+	"wire": ["전깃줄", "wires"], "pole": ["전봇대", "utility poles"], "paddy": ["논바닥", "the paddies"], "mud": ["갯벌 바닥", "the mud"],
 }
 const STICKERS := {
 	"feather": ["첫 깃털", "First feather"], "bird": ["열다섯 종", "15 species"], "moon": ["밤의 새 다섯 종", "Five night birds"],

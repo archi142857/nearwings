@@ -10,7 +10,7 @@ const TASKS := {
 	"lamp": 1, "bench": 1, "reed": 1, "special": 1, "star3": 1, "big": 1, "black": 1, "feed": 1, "nap": 1,
 	"evening": 1, "night": 1, "calm": 1,
 	"tele3": 2, "fly3": 2, "dawn": 2, "two": 2, "special3": 2,
-	"bush": 1, "rock": 1, "log": 1, "wire": 1,   # 그 횃대가 있는 장소에 갈 수 있을 때만 나온다 (Perches.FIRST_IN)
+	"bush": 1, "rock": 1, "log": 1, "wire": 1, "mud": 1,   # 그 횃대가 있는 장소에 갈 수 있을 때만 나온다 (Perches.FIRST_IN)
 }
 const TIMES := ["dawn", "evening", "night"]   # 한 판에 하나만: 하루 중 정해진 때에만 채울 수 있다
 const FIRST := ["branch", "common", "small", "fly", "star2", "water", "ground", "id", "lamp"]   # 첫 판은 정해 둔다
@@ -72,10 +72,10 @@ static func matches(task: String, shot: Dictionary) -> bool:
 	var stars := int(shot.get("stars", 0))
 	var act := String(shot.get("act", ""))
 	match task:
-		"branch", "lamp", "bench", "reed", "bush", "rock", "log", "wire":
+		"branch", "lamp", "bench", "reed", "bush", "rock", "log", "wire", "mud":
 			return not flying and shot.get("perch", "") == task
 		"ground":
-			return not flying and shot.get("perch", "") in ["ground", "grass", "paddy"]
+			return not flying and shot.get("perch", "") in Perches.LAND
 		"water":
 			return not flying and shot.get("perch", "") in ["water", "shallow"]
 		"fly":

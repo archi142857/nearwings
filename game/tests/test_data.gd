@@ -32,7 +32,7 @@ func test_species_ids_and_sprites() -> void:
 func test_every_act_has_a_spot() -> void:
 	var db := _db()
 	db.load_life("res://data/life.json")
-	for place: String in Places.ORDER:
+	for place: String in Places.open():
 		for set_name in Layout.SET_NAMES:
 			var perches := _perches(place, set_name)
 			for p in perches.items:
@@ -48,8 +48,9 @@ func test_every_act_has_a_spot() -> void:
 						if not SpeciesDB.does_at(a.merged({"phases": []}, true), "day", month, place):
 							continue
 						var spots := can.filter(func(p: Dictionary) -> bool: return SpeciesDB.does_on(a, p))
-						if a["air"]:   # 하늘에서 하는 것은 어디서나 한다. 물을 스치는 것만 물이 있어야 한다
-							spots = perches.items.filter(func(p: Dictionary) -> bool: return a.has("hover") or a.has("drop") or p["kind"] == "water")
+						if a["air"]:   # 하늘에서 하는 것은 어디서나 한다. 물을 스치는 것은 물이, 내리꽂혔다 오르는 것은 그 횃대가 있어야 한다
+							var touches: Array = a["on"] if a.has("rise") else [] if a.has("hover") or a.has("drop") else ["water"]
+							spots = perches.items.filter(func(p: Dictionary) -> bool: return Perches.in_season(p, season) and (touches.is_empty() or p["kind"] in touches))
 						check(not spots.is_empty() and not (a["soil"] and spots.any(func(p: Dictionary) -> bool: return p["id"] in Perches.PAVED)),
 								"%s %s, %d월: %s의 %s을 할 자리" % [place, set_name, month, sp["ko"], a["id"]])
 
@@ -223,14 +224,20 @@ func test_seasonal_perches() -> void:
 	check(Perches.in_season({}, "summer"), "아직 앉지 않은 새의 횃대(빈 사전)는 계절을 타지 않는다")
 
 
-## 아직 갈 수 없는 장소에 처음 나오는 횃대는 도감의 '앉는 곳'에 적지 않는다.
+## 아직 갈 수 없는 장소에 처음 나오는 횃대는 도감의 '앉는 곳'과 행동을 볼 수 있는 자리에 적지 않는다.
 func test_perches_of_closed_places_are_left_out() -> void:
-	for places: Array in [[Places.HOME], Places.ORDER.slice(0, 2), Places.ORDER]:
+	for n in range(1, Places.ORDER.size() + 1):
+		var places: Array = Places.ORDER.slice(0, n)
 		var db := _db()
 		db.list[0]["perches"] = Perches.KINDS.duplicate()
 		db.load_life("res://data/life.json", places)
 		eq(db.list[0]["perches"], Perches.KINDS.filter(func(k: String) -> bool: return Perches.FIRST_IN.get(k, Places.HOME) in places), "갈 곳이 %d곳일 때" % places.size())
 		check(db.list.all(func(sp: Dictionary) -> bool: return not sp["perches"].is_empty() or sp["months"].max() == 0), "오는 새는 앉는 곳이 있다")
+		eq(db.by_id["pica_serica"]["act_info"]["special"]["on"], ["ground", "grass"] + (["mud"] if "tidal_flat" in places else []), "갈 곳이 %d곳일 때 까치가 뛰는 자리" % places.size())
+		for sp in db.list:
+			for a: Dictionary in sp["act_info"].values():
+				check(a["on"].all(func(k: String) -> bool: return Perches.open_in(k, places)) or a["on"].all(func(k: String) -> bool: return not Perches.open_in(k, places)),
+						"갈 곳이 %d곳일 때 %s의 %s: 못 가는 곳의 횃대가 섞여 있지 않다" % [places.size(), sp["ko"], a["id"]])
 
 
 func test_perches_inside_scene() -> void:

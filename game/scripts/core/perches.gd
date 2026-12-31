@@ -3,9 +3,10 @@ extends RefCounted
 ## 배경 한 벌의 횃대(새가 앉는 자리). 형식은 assets/habitats/<서식지>/<벌>/perches.json 참고.
 ## seasons를 적은 횃대는 그 계절(Seasons.ORDER)에만 있다: 봄에 물을 댄 논은 얕은 물이고, 거둔 뒤에는 논바닥이다. 적지 않으면 늘 있다.
 
-const KINDS := ["branch", "lamp", "bench", "reed", "wire", "pole", "roof", "water", "shallow", "ground", "grass", "paddy", "trunk", "post", "bush", "rock", "log"]
+const KINDS := ["branch", "lamp", "bench", "reed", "wire", "pole", "roof", "water", "shallow", "ground", "grass", "paddy", "mud", "trunk", "post", "bush", "rock", "log"]
 const FIRST_IN := {"bush": "mountain_forest", "rock": "mountain_forest", "log": "mountain_forest",   # 이 장소가 생기면서 들어온 횃대. 그곳에 갈 수 있어야 도감의 '앉는 곳'과 빙고 칸에 나온다
-		"wire": "farmland", "pole": "farmland", "paddy": "farmland"}
+		"wire": "farmland", "pole": "farmland", "paddy": "farmland", "mud": "tidal_flat"}
+const LAND := ["ground", "grass", "paddy", "mud"]   # 땅에 내려앉는 자리: 빙고의 '땅에 내려온 새'이고, 여기와 얕은 물에서 새가 걷거나 뛴다
 const PAVED := ["road", "path"]   # 포장된 땅 자리(id): 하천 공원의 자전거길과 산책로, 논밭의 농로. 산과 숲의 땅은 흙과 낙엽이다
 
 var items: Array[Dictionary] = []

@@ -373,6 +373,7 @@ func run(main_node: Node) -> void:
 	# 8-4. 하늘을 맴도는 새와 머리를 아래로 두고 줄기를 내려가는 새
 	await _circle()
 	await _tumble()
+	await _plunge()
 	_gaits()
 	if main.spawner.perches.items.any(func(p: Dictionary) -> bool: return p["kind"] == "trunk"):
 		await _head_down()
@@ -977,6 +978,44 @@ func _tumble() -> void:
 	main.sound.played.clear()
 
 
+## 내리꽂혔다가 다시 오르는 행동(rise): 그 행동의 횃대에 발끝이 닿을 때까지 떨어지고, 거기서 처음 높이로 다시 오른다. 여기 보이는 넓은 자리와 제비의 행동으로 해 본다.
+func _plunge() -> void:
+	var view: Rect2 = main.view_rect()
+	var inner: Rect2 = main.play_rect().grow(-BirdSpawner.MARGIN)
+	var seen: Array = main.spawner.perches.items.filter(func(p: Dictionary) -> bool: return p["shape"] == "area" and Perches.in_season(p, main.season) and inner.intersects(Perches.bounds(p)))
+	if seen.is_empty():
+		return
+	var sp: Dictionary = main.db.by_id["hirundo_rustica"].duplicate()
+	var dive: Dictionary = sp["acts"].filter(func(a: Dictionary) -> bool: return a["air"])[0].duplicate()
+	dive.merge({"phases": [], "months": [], "places": [], "on": [seen[0]["kind"]], "drop": 0.3, "rise": true, "seq": [[1, 700], [2, 500]]}, true)
+	sp["acts"] = [dive]
+	var b: Bird = main.spawner._spawn_passer(view, sp)
+	b.set_process(false)
+	var from := b.feet
+	var was := b.feet
+	var low := b.feet
+	var wrong := 0   # 행동하는 동안 오르거나, 그 밖의 때에 내려간 장
+	var frames := 0
+	var loops := 0
+	for i in 60 * 40:
+		if not b._flying(1.0 / 60.0):
+			break
+		var acting := not b.act.is_empty()
+		wrong += int(b.feet.y < was.y - 0.01 if acting else b.feet.y > was.y + 0.01)
+		frames += int(acting)
+		loops = maxi(loops, b.act_loop if acting else 0)
+		low = b.feet if b.feet.y > low.y else low
+		was = b.feet
+	var deep := minf(view.size.y * 0.3, low.y - main.spawner._high())
+	_check(inner.intersection(Perches.bounds(seen[0])).grow(1.0).has_point(low), "내리꽂히는 행동: 다 내려간 곳이 %s 위다 %s" % [seen[0]["id"], low])
+	_check(absf(low.y - from.y - deep) < 1.0 and wrong == 0, "내리꽂히는 행동: 하는 동안 내려가기만 하고 그 뒤에는 오르기만 한다 (%.1f칸, 바라는 것 %.1f칸, 거꾸로 %d장)" % [low.y - from.y, deep, wrong])
+	_check(absf(was.y - from.y) < 0.5 and from.y >= main.spawner._high() - 0.01, "내리꽂히는 행동: 처음 높이로 돌아온다 (%.1f → %.1f)" % [from.y, was.y])
+	_check(absf(frames / 60.0 - SpeciesDB.loop_sec(dive)) < 0.07 and loops == 0, "내리꽂히는 행동: 한 바퀴만 한다 (%.2f초, %d바퀴 더)" % [frames / 60.0, loops])
+	b.queue_free()
+	await _frames(2)
+	main.sound.played.clear()
+
+
 ## 동고비: 줄기의 위쪽에 앉아 머리를 아래로 두고 내려가기만 하고, 줄기가 끝나면 거기 머문다.
 func _head_down() -> void:
 	var b := _seat("sitta_europaea")
@@ -1399,6 +1438,7 @@ func _dex_pages(vs: Vector2) -> void:
 		await _frames(1)
 	var followed: float = dex.page_scroll.position.x
 	await _wait(0.2)
+	await _frames(Glide.STILL)   # 한 장면이 0.2초를 다 잡아먹어도 멈춘 채로 몇 장은 그린다
 	_press(hold_at + pull, false)
 	await _slid()
 	_check(absf(followed - pull.x - way * slip) < 2.0, "도감: 옆으로 끄는 동안 쪽이 손가락을 따라온다 (%.0f화소)" % followed)

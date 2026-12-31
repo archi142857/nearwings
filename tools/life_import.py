@@ -45,15 +45,15 @@ FIELD = ROOT / "game" / "assets" / "ui" / "field"
 HABITATS = ROOT / "game" / "assets" / "habitats"
 PLATE_QUALITY = 0.75   # 도판을 앱에 넣을 때의 손실 압축 품질. 무손실이면 앱에 한 장 0.9MB가 들고, 이러면 0.15MB다
 HOME = "urban_river_park"
-PLACES = {"공원": HOME, HOME: HOME, "mountain_forest": "mountain_forest", "farmland": "farmland"}   # 받는 폴더 이름 → 장소 (core/places.gd)
+PLACES = {"공원": HOME, HOME: HOME, "mountain_forest": "mountain_forest", "farmland": "farmland", "tidal_flat": "tidal_flat"}   # 받는 폴더 이름 → 장소 (core/places.gd)
 
 # 종 → (흔한 행동, 대표 행동, 대표 행동이 나오는 횃대, 나머지 값)
-# air: 지나가면서 공중에서 한다 / hover: 한자리에 떠 있다 / circle: 떠 있는 대신 그 자리에서 크게 맴돈다 / drop: 한 바퀴 하는 동안 화면 높이의 몇 배를 떨어진다
+# air: 지나가면서 공중에서 한다 / hover: 한자리에 떠 있다 / circle: 떠 있는 대신 그 자리에서 크게 맴돈다 / drop: 한 바퀴 하는 동안 화면 높이의 몇 배를 떨어진다 / rise: 셋째 칸의 횃대까지 떨어졌다가 처음 높이로 다시 오른다
 # places: 대표 행동을 하는 장소 (없으면 어디서나). 새가 오는 곳인데 할 자리가 없으면 적는다. 도감의 빈칸이 하는 곳을 알려 준다 (test_every_act_has_a_spot) / pass: 앉지 않고 지나가기만 하는 비율
 # flap_hz: 1초에 날갯짓하는 횟수 (없으면 비행 유형마다 정해진 값) / silent: 날개 소리 없이 난다
 # gait: 땅에서 "hop" 뛰거나 "walk" 걷는다 (없으면 20cm보다 작은 새만 뛴다). flap_hz, silent, gait는 species.json에 적는다
 ACTS = {
-    "pica_serica": ("preen", "hop", ["ground", "grass"], {}),
+    "pica_serica": ("preen", "hop", ["ground", "grass", "mud"], {}),
     "hypsipetes_amaurotis": ("crest", "berry", [], {}),
     "parus_cinereus": ("preen", "crack", ["branch", "bench"], {}),
     "passer_montanus": ("peck", "dust", ["ground", "grass"], {}),
@@ -96,7 +96,7 @@ ACTS = {
     "fringilla_montifringilla": ("crest", "elm", ["branch"], {}),
     "bubo_bubo": ("ears", "throat", ["branch", "rock"], {"flap_hz": 3.5, "silent": True}),
     "egretta_garzetta": ("dash", "stir", ["shallow"], {"flap_hz": 4}),
-    "motacilla_alba": ("wag", "leap", ["ground", "grass"], {}),
+    "motacilla_alba": ("wag", "leap", ["ground", "grass", "mud"], {}),
     "eophona_migratoria": ("stretch", "maple", ["branch"], {}),
     "oriolus_chinensis": ("sing", "larva", ["branch"], {}),
     "ninox_japonica": ("look", "wing", ["branch"], {"flap_hz": 5.5, "silent": True}),
@@ -174,7 +174,7 @@ def put_acts(sp: str, entry: dict, given: dict, art: Path) -> None:
         a.pop("soil", None)
         if act in SOIL:
             a["soil"] = True
-        for key in ("air", "hover", "circle", "drop", "places"):
+        for key in ("air", "hover", "circle", "drop", "rise", "places"):
             a.pop(key, None)
             if slot == "special" and extra.get(key):
                 a[key] = extra[key]
@@ -341,7 +341,7 @@ def main() -> None:
                     "looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. "
                     "dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. "
                     "acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), places 하는 장소(없으면 어디서나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], "
-                    "step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서, drop 화면 높이의 몇 배를 떨어지면서). tools/life_import.py가 쓴다.")
+                    "step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서, drop 화면 높이의 몇 배를 떨어지면서, rise 떨어졌다가 다시 오르면서). tools/life_import.py가 쓴다.")
     write(DATA / "life.json", {"note": life["note"], "species": {k: life["species"][k] for k in ACTS if k in life["species"]}})
     for lang, d in dex.items():
         write(DATA / f"dex_{lang}.json", d)

@@ -4,9 +4,9 @@ extends RefCounted
 ## 이름은 Texts.PLACES, 장소마다의 달은 data/life.json의 months, 배경과 횃대는 assets/habitats/<장소>에 있다. 상태가 없는 함수만 둔다.
 ## 배경이 아직 없는 장소는 없는 것으로 친다(open): 고르는 단추도, 그곳에 처음 나오는 횃대(Perches.FIRST_IN)와 그 빙고 칸도 나오지 않는다.
 
-const ORDER := ["urban_river_park", "mountain_forest", "farmland"]   # 고르는 단추의 차례
+const ORDER := ["urban_river_park", "mountain_forest", "farmland", "tidal_flat"]   # 고르는 단추의 차례
 const HOME := "urban_river_park"                         # 처음 켰을 때 있는 곳
-const TIPS := {"mountain_forest": "places", "farmland": "farmland"}   # 그곳에도 갈 수 있다는 첫 안내(Texts의 tip_). 이 차례로, 켤 때마다 하나씩 알린다
+const TIPS := {"mountain_forest": "places", "farmland": "farmland", "tidal_flat": "tidal_flat"}   # 그곳에도 갈 수 있다는 첫 안내(Texts의 tip_). 이 차례로, 켤 때마다 하나씩 알린다
 
 
 static var _open := []

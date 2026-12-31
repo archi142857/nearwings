@@ -67,7 +67,7 @@ func test_each_place_has_its_own_birds() -> void:
 ## 목록에 있는 새는 그때 정말 오고, 없는 새는 오지 않는다 (Arrivals의 무게와 같은 말을 한다).
 func test_list_matches_arrivals() -> void:
 	var list := _list()
-	for place: String in Places.ORDER:
+	for place: String in Places.open():
 		for month in range(1, 13):
 			for phase: String in Here.PHASES:
 				var what := "%s %d월 %s" % [place, month, phase]
@@ -86,7 +86,7 @@ func test_list_matches_arrivals() -> void:
 ## 새벽이나 해 질 녘이 밤과 섞이는 시각에도 목록에 없는 새는 오지 않는다. 섞인 무게로만 고르면 밤의 처음과 마지막 30분 남짓에 낮의 새가 온다.
 func test_only_listed_birds_come() -> void:
 	var list := _list()
-	for place: String in Places.ORDER:
+	for place: String in Places.open():
 		for month: int in [6, 12]:
 			for i in 56:
 				var hour := 4.45 + 0.1 * i if i < 26 else 17.0 + 0.1 * (i - 26)   # 색표의 시각에서 빛깔이 섞이는 두 때

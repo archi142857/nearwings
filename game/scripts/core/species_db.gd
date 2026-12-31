@@ -73,7 +73,7 @@ func load_text(path: String, lang := "ko") -> void:
 ## 종의 night_on은 밤에 앉는 횃대 종류들(없으면 앉던 데 다), alone은 혼자 지내서 같은 종이 둘 오지 않는 달들, looks는 철마다 다른 모습이다: {모습: {months: 그 모습인 달들, 발 자리, acts: 행동마다의 발끝 점}}.
 ## 물에서 놀라면 날지 않고 잠수하는 새는 dive에 그 그림의 발끝 점(행동의 feet와 같은 뜻)이 있다. 두 장의 맨 아랫줄은 물결이다.
 ## 누가 오는지는 그 장소의 달(months_in)로 정하고, 도감의 열두 달 막대와 달이 바뀐 알림은 갈 수 있는 장소(places) 가운데 가장 큰 값 sp["months"]를 쓴다.
-## 아직 갈 수 없는 장소의 횃대는 앉는 곳(perches)에서 뺀다.
+## 아직 갈 수 없는 장소의 횃대는 앉는 곳(perches)과 행동이 나오는 횃대(on)에서 뺀다.
 func load_life(path: String, places := Places.open()) -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var all: Dictionary = data["species"]
@@ -89,7 +89,10 @@ func load_life(path: String, places := Places.open()) -> void:
 		var info := {}
 		for a: Dictionary in d.get("acts", []):
 			var act := a.duplicate()
-			act["on"] = a.get("on", [])
+			var on: Array = a.get("on", [])
+			act["on"] = on.filter(func(k: String) -> bool: return Perches.open_in(k, places))
+			if act["on"].is_empty():   # 빈 칸은 '어디서나'라는 뜻이라, 못 가는 장소에서만 하는 행동은 그대로 둔다
+				act["on"] = on
 			act["soil"] = bool(a.get("soil", false))
 			var when: Array = a.get("when", [])
 			act["phases"] = when.filter(func(w: Variant) -> bool: return w is String)

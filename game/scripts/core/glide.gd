@@ -5,13 +5,15 @@ extends RefCounted
 ## 상태가 없는 함수만 둔다 (단위 시험 대상).
 
 const SPAN_MS := 90.0   # 놓을 때의 빠르기를 재는 마지막 동안
+const STILL := 3        # 손가락이 움직이지 않은 채 장면을 이만큼 그렸으면 멈춘 것이다
 
 
 ## 손가락이 지나온 자리들(닿은 뒤 지난 밀리초, x, y)에서 잰 마지막 빠르기 (화소/초). 멈췄다가 떼면 0이다.
 ## 화면이 느리면(frame_sec) 손가락 자리가 띄엄띄엄 온다. 그만큼 더 앞까지 보고, 적어도 바로 앞의 자리와는 견준다.
-static func speed(trail: Array[Vector3], now_ms: float, frame_sec := 0.0) -> Vector2:
+## still은 마지막 자리 뒤로 그린 장면 수다. 떼는 순간에만 화면이 막혔을 때, 벌써 멈춰 있던 손가락을 휙 민 것으로 치지 않게 한다.
+static func speed(trail: Array[Vector3], now_ms: float, frame_sec := 0.0, still := 0) -> Vector2:
 	var span := maxf(SPAN_MS, frame_sec * 2500.0)
-	if trail.size() < 2 or now_ms - trail[-1].x > span:
+	if trail.size() < 2 or now_ms - trail[-1].x > (SPAN_MS if still >= STILL else span):
 		return Vector2.ZERO
 	var i := trail.size() - 2
 	while i > 0 and now_ms - trail[i - 1].x <= span:

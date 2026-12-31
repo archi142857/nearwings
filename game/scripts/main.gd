@@ -82,6 +82,7 @@ var touch_tool := ""
 var touch_here := []                # 가방 위의 '지금 오는 새'에서 누른 것 (HereList.spot_at)
 var touch_reach := 0.0              # 누른 뒤 가장 멀리 움직인 거리 (화소)
 var touch_ms := 0                   # 누른 때
+var touch_frame := 0                # 손가락이 마지막으로 움직인 장면
 var touch_bird: Bird = null         # 손가락이 닿을 때 그 자리에 있던 새
 var touch_trail: Array[Vector3] = []   # 끄는 동안의 (누른 뒤 지난 밀리초, 화면 x, y): 손을 뗄 때의 빠르기를 잰다 (Glide)
 var touch_at := Vector2.ZERO        # 지금 손가락이 있는 자리
@@ -1095,6 +1096,7 @@ func _touch_down(p: Vector2, late := false) -> void:
 	touch_here = []
 	touch_reach = 0.0
 	touch_ms = Time.get_ticks_msec()
+	touch_frame = Engine.get_process_frames()
 	touch_bird = null
 	touch_trail.assign([Vector3(0.0, p.x, p.y)])
 	bino_slide = Vector2.ZERO
@@ -1155,6 +1157,7 @@ func _touch_move(p: Vector2, rel: Vector2) -> void:
 	var far := d.length() > UiStyle.dp(DRAG_DP, App.density())
 	touch_at = p
 	touch_reach = maxf(touch_reach, d.length())
+	touch_frame = Engine.get_process_frames()
 	touch_trail.append(Vector3(Time.get_ticks_msec() - touch_ms, p.x, p.y))
 	if touch_trail.size() > 32:
 		touch_trail.pop_front()
@@ -1219,7 +1222,7 @@ func _touch_move(p: Vector2, rel: Vector2) -> void:
 
 ## 손을 뗄 때의 빠르기 (dp/초). 멈췄다가 떼면 0이다.
 func _flick() -> Vector2:
-	return Glide.speed(touch_trail, Time.get_ticks_msec() - touch_ms, get_process_delta_time()) / App.density()
+	return Glide.speed(touch_trail, Time.get_ticks_msec() - touch_ms, get_process_delta_time(), Engine.get_process_frames() - touch_frame) / App.density()
 
 
 ## canceled: 폰이 손짓을 가져갔다(홈으로 가기 등). 가방은 밀기 전으로 돌아간다.

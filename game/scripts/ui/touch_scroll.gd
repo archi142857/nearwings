@@ -19,6 +19,7 @@ var at := 0.0            # 넘긴 자리 (scroll_vertical의 소수까지)
 var grip := Vector2.ZERO # 손가락이 닿은 자리
 var last_y := 0.0
 var touch_ms := 0
+var touch_frame := 0     # 손가락이 마지막으로 움직인 장면
 var trail: Array[Vector3] = []
 
 
@@ -55,11 +56,13 @@ func _grab(p: Vector2) -> void:
 	speed = 0.0
 	grip = p
 	touch_ms = Time.get_ticks_msec()
+	touch_frame = Engine.get_process_frames()
 	trail.assign([Vector3(0.0, p.x, p.y)])
 
 
 ## 문턱(SLIP_DP)을 넘으면 넘기기 시작한다. 옆으로 더 많이 끌었으면 앞뒤 새로 넘기는 손짓이라 두고 본다.
 func _pull(p: Vector2) -> void:
+	touch_frame = Engine.get_process_frames()
 	trail.append(Vector3(Time.get_ticks_msec() - touch_ms, p.x, p.y))
 	if trail.size() > 32:
 		trail.pop_front()
@@ -80,10 +83,15 @@ func _pull(p: Vector2) -> void:
 func _let_go(canceled: bool) -> void:
 	held = false
 	if moving and not canceled:
-		speed = -Glide.speed(trail, Time.get_ticks_msec() - touch_ms, get_process_delta_time()).y
+		speed = -flick().y
 		if absf(speed) < GO_DP * App.density():
 			speed = 0.0
 	moving = false
+
+
+## 손을 뗄 때의 빠르기 (화소/초). 멈췄다가 떼면 0이다.
+func flick() -> Vector2:
+	return Glide.speed(trail, Time.get_ticks_msec() - touch_ms, get_process_delta_time(), Engine.get_process_frames() - touch_frame)
 
 
 func _go(to: float) -> void:

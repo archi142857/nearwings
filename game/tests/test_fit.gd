@@ -155,11 +155,14 @@ func test_card_names() -> void:
 	eq(DexPages.card_name("Greater White-fronted Goose", 90), [["g9", "Greater"], ["g9", "White-fronted"], ["g9", "Goose"]], "세 줄을 넘는 이름은 작은 글자로")
 
 
-## 세 장소에 다 오는 새의 '만나는 곳'은 좁은 화면에서 두 줄이고, 장소 이름의 가운데에서 나뉘지 않는다.
-func test_three_places_line() -> void:
+## 모든 장소에 다 오는 새의 '만나는 곳'은 길어도 두 줄이고, 장소 이름의 가운데에서 나뉘지 않는다.
+func test_all_places_line() -> void:
 	var year := [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
 	var sp: Dictionary = db.list[0].duplicate()
-	SpeciesDB.put_months(sp, {"urban_river_park": year, "mountain_forest": year, "farmland": year}, Places.ORDER)
+	var at := {}
+	for p: String in Places.ORDER:
+		at[p] = year
+	SpeciesDB.put_months(sp, at, Places.ORDER)
 	_each_lang(func(lang: String) -> void:
 		for W: int in [200, 204, 226, 270]:
 			var what := "%s %d칸" % [lang, W]
@@ -169,7 +172,7 @@ func test_three_places_line() -> void:
 			var rows: Array = PixelArt.drawn.filter(func(r: Array) -> bool: return Texts.PLACES.values().any(func(n: Array) -> bool: return Texts.pick(n).to_lower() in String(r[0]).to_lower()))
 			PixelArt.drawn = null
 			eq(" ".join(rows.map(func(r: Array) -> String: return r[0])), Texts.found_in(sp), what + ": 빠진 글이 없다")
-			eq(rows.size(), 2 if lang == "en" and W < 270 else 1, what + ": 줄 수")
+			eq(rows.size(), 2 if lang == "en" or W < 226 else 1, what + ": 줄 수")
 			for r: Array in rows:
 				check(r[1].position.x >= PixelArt.margin(W) and r[1].end.x <= W - PixelArt.margin(W), "%s: '%s'가 쪽을 넘는다" % [what, r[0]])
 				check(r[1].end.y <= end, "%s: '%s'가 다음 글과 겹친다" % [what, r[0]]))

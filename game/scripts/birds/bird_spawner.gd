@@ -293,6 +293,9 @@ func _spawn_passer(view: Rect2, sp: Dictionary) -> Bird:
 			var drop := view.size.y * float(act.get("drop", 0.0))
 			var at := _air_point(sp, act, view, wheel)
 			if at != Vector2.INF:
+				if act.has("rise"):   # at은 다 내려가 닿는 곳이다
+					drop = minf(drop, at.y - high)
+					at.y -= drop
 				a.y = at.y if drop > 0.0 else maxf(high, at.y - App.rng.randf_range(10.0, 60.0))
 				b.y = at.y if drop > 0.0 else maxf(high, at.y - App.rng.randf_range(20.0, 90.0))
 				var hold := 0.0
@@ -316,7 +319,7 @@ func _wheel(act: Dictionary) -> Vector2:
 
 
 ## 공중 행동을 할 곳: 정지비행은 하늘 가운데쯤, 맴돌기도 거기(타원의 맨 아래), 떨어지기는 내려간 뒤에도 지나가는 새가 나는 높이인 데(떨어지기 전),
-## 물 스치기는 물 위(그림의 발끝 점이 물에 닿게). 없으면 INF.
+## 물 스치기는 물 위, 내리꽂혔다 다시 오르기(rise)는 그 행동의 횃대 위(그림의 발끝 점이 거기 닿게). 화면에 보이는 자리에서 고르고, 없으면 INF.
 func _air_point(sp: Dictionary, act: Dictionary, view: Rect2, wheel: Vector2) -> Vector2:
 	var inner: Rect2 = main.play_rect().grow(-MARGIN)
 	if not inner.has_area():
@@ -328,11 +331,13 @@ func _air_point(sp: Dictionary, act: Dictionary, view: Rect2, wheel: Vector2) ->
 		var x := App.rng.randf_range(inner.position.x + w, inner.end.x - w)
 		var rise: float = (float(act["feet"][1]) - SpeciesDB.used_rect(act["tex"][0]).get_center().y) * main.bird_cell()   # 그림의 가운데가 발끝 점보다 이만큼 위다
 		return Vector2(x, maxf(view.position.y + view.size.y * App.rng.randf_range(0.24, 0.42), _high() + rise + wheel.y * 2.0))
-	if act.has("drop"):
+	if act.has("drop") and not act.has("rise"):
 		return Vector2(view.get_center().x, App.rng.randf_range(_high(), maxf(_high(), view.position.y + view.size.y * (0.6 - float(act["drop"])))))
+	var over: Array = act["on"] if act.has("rise") else ["water"]
 	for p in perches.items:
-		if p["kind"] == "water" and Perches.in_season(p, main.season) and inner.intersects(Perches.bounds(p)):
-			return Perches.point_on(p, App.rng, 0.0)
+		if p["kind"] in over and Perches.in_season(p, main.season) and inner.intersects(Perches.bounds(p)):
+			var r := inner.intersection(Perches.bounds(p))
+			return Vector2(App.rng.randf_range(r.position.x, r.end.x), App.rng.randf_range(r.position.y, r.end.y))
 	return Vector2.INF
 
 

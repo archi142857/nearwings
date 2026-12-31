@@ -1216,7 +1216,7 @@ func _pull_page(d: Vector2) -> void:
 func _drop_page(d: Vector2, canceled: bool) -> void:
 	pulled = false
 	var step := -1 if d.x > 0.0 else 1
-	var v: float = Glide.speed(page_scroll.trail, Time.get_ticks_msec() - page_scroll.touch_ms, get_process_delta_time()).x / App.density()
+	var v: float = page_scroll.flick().x / App.density()
 	var fast := absf(v) > FLIP_FAST and signf(v) == signf(d.x)
 	if not canceled and (fast or absf(d.x) > UiStyle.dp(FLIP_DP, App.density())) and _neighbour(step) >= 0:
 		flip(step)

@@ -120,6 +120,10 @@
   "log": {
    "ko": "통나무에 앉은 새",
    "en": "A bird on a log"
+  },
+  "mud": {
+   "ko": "갯벌에 내려온 새",
+   "en": "A bird on the mud"
   }
  }
 }
