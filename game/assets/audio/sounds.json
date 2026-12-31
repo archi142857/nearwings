@@ -1,5 +1,5 @@
 {
- "version": "2026-12-31 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭)",
+ "version": "2026-12-31 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭, 논밭 새 일곱)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -3124,6 +3124,218 @@
    "added": "논밭"
   },
   {
+   "id": "act_graze",
+   "files": [
+    "sfx/act_graze_01.wav",
+    "sfx/act_graze_02.wav",
+    "sfx/act_graze_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.005,
+    0.004,
+    0.004
+   ],
+   "when": "낟알 줍기(쇠기러기)",
+   "sync": "부리를 발끝에 댄 그림마다. 0초와 0.18~0.2초에 두 번 줍는다. 한 바퀴에 여섯 번, 1초에 2.2번이다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.405,
+    0.389,
+    0.401
+   ],
+   "added": "논밭 새 일곱"
+  },
+  {
+   "id": "act_graze_water",
+   "files": [
+    "sfx/act_graze_water_01.wav",
+    "sfx/act_graze_water_02.wav",
+    "sfx/act_graze_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.005,
+    0.007,
+    0.004
+   ],
+   "when": "얕은 물에서 낟알 줍기(쇠기러기)",
+   "sync": "act_graze 와 같은 때. 물(water, shallow)에 있으면 이것을 대신 튼다. 0.3초부터 물방울이 두 번 떨어진다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.449,
+    0.465,
+    0.485
+   ],
+   "added": "논밭 새 일곱"
+  },
+  {
+   "id": "act_dig",
+   "files": [
+    "sfx/act_dig_01.wav",
+    "sfx/act_dig_02.wav",
+    "sfx/act_dig_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.01,
+    0.008,
+    0.009
+   ],
+   "when": "논바닥 쪼아 먹기(재두루미)",
+   "sync": "부리를 발끝에 꽂은 그림마다. 같은 자리에 세 번(0, 0.16, 0.32초쯤) 꽂는다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.485,
+    0.501,
+    0.491
+   ],
+   "added": "논밭 새 일곱"
+  },
+  {
+   "id": "act_dig_water",
+   "files": [
+    "sfx/act_dig_water_01.wav",
+    "sfx/act_dig_water_02.wav",
+    "sfx/act_dig_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.007,
+    0.005,
+    0.007
+   ],
+   "when": "얕은 물에서 바닥 쪼아 먹기(재두루미)",
+   "sync": "act_dig 와 같은 때. 물(water, shallow)에 있으면 이것을 대신 튼다. 두 번(0, 0.24초쯤) 꽂고, 고개를 든 뒤(0.48초부터) 물방울이 세 번 떨어진다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.72,
+    0.74,
+    0.76
+   ],
+   "added": "논밭 새 일곱"
+  },
+  {
+   "id": "act_prance",
+   "files": [
+    "sfx/act_prance_01.wav",
+    "sfx/act_prance_02.wav",
+    "sfx/act_prance_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.3,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    1.387,
+    1.039,
+    1.388
+   ],
+   "when": "날개 펴고 춤추기(재두루미)",
+   "sync": "웅크린 첫 그림이 나올 때 한 바퀴에 한 번. 0.32초와 1.0초에 뛰며 날개를 내려치고, 0.7초와 1.38초에 두 발이 닿고, 1.74초에 날개를 접는다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.978,
+    1.979,
+    1.98
+   ],
+   "added": "논밭 새 일곱"
+  },
+  {
+   "id": "act_prance_water",
+   "files": [
+    "sfx/act_prance_water_01.wav",
+    "sfx/act_prance_water_02.wav",
+    "sfx/act_prance_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.3,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.353,
+    0.349,
+    0.343
+   ],
+   "when": "얕은 물에서 춤추기(재두루미)",
+   "sync": "act_prance 와 같은 때. 물(water, shallow)에 있으면 이것을 대신 튼다. 닿을 때마다 물이 튄다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    2.145,
+    2.185,
+    2.201
+   ],
+   "added": "논밭 새 일곱"
+  },
+  {
+   "id": "act_whiffle",
+   "files": [
+    "sfx/act_whiffle_01.wav",
+    "sfx/act_whiffle_02.wav",
+    "sfx/act_whiffle_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.3,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.346,
+    0.423,
+    0.346
+   ],
+   "when": "몸을 뒤집으며 내려오기(쇠기러기)",
+   "sync": "몸이 기우는 첫 그림이 나올 때 한 번. 뒤집히는 0.3초와 0.98초에 '훅', 바로 도는 0.72초와 1.34초에 '쉭', 1.66초부터 다시 날갯짓하며 멀어진다(3초까지). 이때 sfx_wing_*_pass 는 내지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    3.003,
+    3.017,
+    3.002
+   ],
+   "added": "논밭 새 일곱"
+  },
+  {
    "id": "sfx_star_1",
    "files": [
     "sfx/sfx_star_1.wav"
@@ -4608,6 +4820,26 @@
      2,
      "each"
     ]
+   ],
+   "graze": [
+    "act_graze",
+    1,
+    "each"
+   ],
+   "dig": [
+    "act_dig",
+    1,
+    "each"
+   ],
+   "prance": [
+    "act_prance",
+    1,
+    "loop"
+   ],
+   "whiffle": [
+    "act_whiffle",
+    1,
+    "loop"
    ]
   },
   "flush": {
@@ -4635,8 +4867,18 @@
   "alert": "sfx_rustle",
   "note": "acts 는 [소리, 그 그림이 나올 때(번호), 얼마나 자주]. each 나올 때마다, loop 한 바퀴에 한 번, once 그 행동에 한 번 (core/sound_mix.gd 의 ACT_SOUND 와 같은 꼴). 없는 행동은 조용하다",
   "acts_on_water": {
-   "act_ruffle": "act_ruffle_water"
-  }
+   "act_ruffle": "act_ruffle_water",
+   "act_graze": "act_graze_water",
+   "act_dig": "act_dig_water",
+   "act_prance": "act_prance_water"
+  },
+  "acts_on_water_perches": [
+   "water",
+   "shallow"
+  ],
+  "acts_without_wing": [
+   "whiffle"
+  ]
  },
  "places": {
   "field": "places",

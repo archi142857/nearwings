@@ -31,9 +31,10 @@ func test_long_name_tags_match_design() -> void:
 			check(tag["img"].get_width() <= W - 8, "%s 이름표가 %d칸 화면에 들어간다 (%d칸)" % [sp["en"], W, tag["img"].get_width()])
 			if (tag["frame"] as Rect2i).size.y > 31:
 				two[W].append(sp["id"])
-	eq(two[270], ["suthora_webbiana", "dendrocopos_major", "nycticorax_nycticorax", "yungipicus_kizuki", "picus_canus"], "폰에서 두 줄인 종")
+	eq(two[270], ["suthora_webbiana", "dendrocopos_major", "nycticorax_nycticorax", "yungipicus_kizuki", "picus_canus", "anser_albifrons"], "폰에서 두 줄인 종")
 	eq(two[226], ["hypsipetes_amaurotis", "passer_montanus", "streptopelia_orientalis", "suthora_webbiana", "anas_zonorhyncha", "dendrocopos_major", "alcedo_atthis", "nycticorax_nycticorax", "otus_semitorques", "emberiza_elegans", "phasianus_colchicus",
-			"yungipicus_kizuki", "picus_canus", "cyanopica_cyanus", "turdus_naumanni", "mergus_merganser", "lanius_bucephalus", "bubo_bubo", "oriolus_chinensis", "ninox_japonica", "phylloscopus_inornatus", "turdus_hortulorum", "chloris_sinica", "spodiopsar_cineraceus"], "좁은 화면에서 두 줄인 종")
+			"yungipicus_kizuki", "picus_canus", "cyanopica_cyanus", "turdus_naumanni", "mergus_merganser", "lanius_bucephalus", "bubo_bubo", "oriolus_chinensis", "ninox_japonica", "phylloscopus_inornatus", "turdus_hortulorum", "chloris_sinica", "spodiopsar_cineraceus",
+			"anser_albifrons", "anser_serrirostris", "grus_japonensis", "antigone_vipio"], "좁은 화면에서 두 줄인 종")
 	eq(Array(PixelArt.name_lines("Vinous-throated Parrotbill", 40)), ["Vinous-throated", "Parrotbill"], "더 나눌 띄어쓰기가 없으면 그대로 둔다")
 	eq(PixelArt.name_lines("Eurasian Tree Sparrow", 60).size(), 3, "두 줄로도 넘치면 한 줄 더")
 	Texts.lang = ""

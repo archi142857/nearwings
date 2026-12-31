@@ -337,6 +337,48 @@
    "status": "Summer visitor",
    "note": "(some flocks also winter here)",
    "desc": "It has a black head with white cheeks, and an orange bill and legs. It nests in gaps in roofs and stone walls as well as in tree holes, and outside the breeding season hundreds may gather to roost."
+  },
+  "anser_albifrons": {
+   "length": "c. 75 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "It has a white band around its bill base and black blotches on its belly, both nearly absent in young birds. Pairs mate for life, and the young often follow them for two or three years."
+  },
+  "anser_serrirostris": {
+   "length": "78-89 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "It has an orange band near the tip of its black bill, and is slightly bigger than the White-fronted Goose, without the black belly marks. In winter it feeds on spilt rice, and often spends the night on the paddies too."
+  },
+  "grus_japonensis": {
+   "length": "c. 140 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "It is white with a black neck and bare red skin on its crown, and the drooping black plumes that look like a tail are really wing feathers. It is the crane on Korea's 500-won coin."
+  },
+  "antigone_vipio": {
+   "length": "c. 127 cm",
+   "status": "Winter visitor",
+   "note": "(some also pass through in spring and autumn)",
+   "desc": "A grey crane whose head and hindneck are white, with a broad patch of bare red skin round the eye. It is very wary, and at a signal from the bird on watch the whole flock raise their heads, ready to fly."
+  },
+  "aegypius_monachus": {
+   "length": "100-110 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "Dark brown all over and 2.5 to 3 metres across the wings, it is the largest bird of prey to visit Korea. Adults stay in Mongolia all year, and it is mostly young birds that come south for the winter."
+  },
+  "corvus_frugilegus": {
+   "length": "44-47 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "It is slightly smaller than the Large-billed Crow, and its much slimmer bill is greyish white at the base. In a British experiment, captive birds dropped stones into a tube of water until a floating worm came within reach."
+  },
+  "alauda_arvensis": {
+   "length": "c. 18 cm",
+   "status": "Resident",
+   "note": "(many also arrive for the winter)",
+   "desc": "Streaked brown and buff, with a short crest that it can raise. Its old Korean name is nogojiri, and it nests on the ground in barley fields and grassland, in a small cup of dry grass."
   }
  }
 }

@@ -295,7 +295,7 @@ func _fly(s: State, a: Vector2, c: Vector2, b: Vector2) -> void:
 			var mid := WING_PASS_MID / flap_speed()
 			if air.get("wheel", Vector2.ZERO) != Vector2.ZERO:
 				mid *= 2.0   # 맴돌 때는 날개를 펴고만 있으니 그 전에 소리가 끝나게 한다
-			wing_at = maxf(0.0, dur * 0.5 - mid)
+			wing_at = -1.0 if air.get("drop", 0.0) > 0.0 else maxf(0.0, dur * 0.5 - mid)   # 뒤집히며 떨어질 때는 날개를 치지 않는다. 그 뒤의 날갯짓은 행동 소리에 들어 있다
 		_:
 			wing_at = -1.0 if fled else 0.0   # 놀라서 날 때는 따로 소리가 난다
 	feet = a

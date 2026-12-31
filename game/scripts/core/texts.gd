@@ -195,7 +195,7 @@ const STICKERS := {
 	"camera": ["세 종 네 모습", "All moments × 3"], "film": ["열 종 네 모습", "All moments × 10"],
 	"snow": ["겨울 서른 종", "30 winter birds"], "blossom": ["봄 서른 종", "30 spring birds"],
 	"sun": ["여름 서른 종", "30 summer birds"], "maple": ["가을 서른 종", "30 autumn birds"],
-	"binoculars": ["30종 관찰", "30 birds seen"], "star": ["별 400개", "400 stars"], "bingo": ["빙고 백 줄", "100 bingo lines"],
+	"binoculars": ["35종 관찰", "35 birds seen"], "star": ["별 400개", "400 stars"], "bingo": ["빙고 백 줄", "100 bingo lines"],
 	"wing": ["모든 새", "Every bird"],
 }
 const COVERS := {

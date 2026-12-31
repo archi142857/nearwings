@@ -86,7 +86,9 @@ func run(main_node: Node) -> void:
 			["buteo_japonicus", "branch", "flush", ["sfx_flush_slow"], ["sfx_flush_big", "act_splash_small"]],
 			["anas_zonorhyncha", "water", "flush", ["sfx_flush_water"], ["sfx_flush_slow", "act_splash_small"]],
 			["aix_galericulata", "water", "act:shake:1", ["act_ruffle_water"], ["act_ruffle"]],
-			["aix_galericulata", "branch", "act:shake:1", ["act_ruffle"], ["act_ruffle_water"]]]:
+			["aix_galericulata", "branch", "act:shake:1", ["act_ruffle"], ["act_ruffle_water"]],
+			["antigone_vipio", "paddy", "act:dig:1", ["act_dig"], ["act_dig_water"]],
+			["antigone_vipio", "shallow", "act:prance:1", ["act_prance_water"], ["act_prance"]]]:
 		var one: Bird = main.spawner._make(main.db.by_id[row[0]])
 		one.kind = row[1]
 		main.sound.last_at.clear()   # 바로 앞에 낸 같은 소리는 겹치지 않게 막힌다 (SAME_SEC)
@@ -943,6 +945,7 @@ func _tumble() -> void:
 	fall.merge({"phases": [], "months": [], "drop": 0.25, "seq": [[1, 200], [2, 700], [1, 200], [2, 540]]}, true)
 	sp["acts"] = [fall]
 	var view: Rect2 = main.view_rect()
+	main.sound.played.clear()
 	var b: Bird = main.spawner._spawn_passer(view, sp)
 	b.set_process(false)
 	var from := b.feet
@@ -964,6 +967,7 @@ func _tumble() -> void:
 	var h := view.size.y * 0.25
 	_check(absf(moved[0] + moved[1] - h) < 0.5 and moved[1] > h * 0.98, "떨어지는 행동: 하는 동안만 화면 높이의 4분의 1을 내려간다 (%.1f칸, 나머지에서 %.1f칸, 바라는 것 %.1f칸)" % [moved[1], moved[0], h])
 	_check(absf(frames / 60.0 - SpeciesDB.loop_sec(fall)) < 0.07 and loops == 0, "떨어지는 행동: 한 바퀴만 한다 (%.2f초, %d바퀴 더)" % [frames / 60.0, loops])
+	_check(not main.sound.played.has("sfx_wing_%s_pass" % main.sound.bank.wing[sp["flight"]]), "떨어지는 행동: 날개를 멈추고 구르니 날갯짓 소리를 내지 않는다")
 	_check(paces.max() - paces.min() < 0.01, "떨어지는 행동: 앞으로 가는 빠르기는 그대로다 (한 장에 %.2f~%.2f칸)" % [paces.min(), paces.max()])
 	_check(from.y >= main.spawner._high() - 0.01 and was.y <= view.position.y + view.size.y * 0.6 + 0.01, "떨어지는 행동: 떨어지기 전과 뒤 모두 찍을 수 있는 높이다 (%.0f~%.0f)" % [from.y, was.y])
 	b.queue_free()
@@ -1283,6 +1287,8 @@ func _dex_pages(vs: Vector2) -> void:
 	await _dex_scroll()
 	await _open_page()
 	await _wait(0.9)   # 도장을 다 찍을 때까지
+	dex.page_scroll.scroll_vertical = 0   # 쪽이 긴 새는 새 도장이 보이게 스스로 내려가 있다
+	await _frames(2)
 	await _inside_safe_area("도감 쪽", dex.page_pic, dex.page_scroll, dex.page_pic)
 	for t: TextureRect in [dex.band, dex.page_band]:   # 폭이 칸으로 나누어떨어지지 않는 화면(아이폰 1179화소)에서도 끝까지 이어지게
 		_check(t.position.x == 0.0 and t.texture.get_width() > int(vs.x) / dex.u, "도감: 위 띠가 화면 오른쪽 끝까지 이어진다 (%d칸)" % t.texture.get_width())
@@ -1789,7 +1795,10 @@ func _perched_bird(centred := false) -> Bird:
 		for b in main.spawner.active_birds():
 			if b.state == Bird.State.PERCHED and b.go_t < 0.0 and main.play_rect().encloses(b.drawn_rect()) and (not centred or _can_centre(b)):
 				b.stay = 60.0
-				return b
+				await _frames(2)
+				if is_instance_valid(b) and b.go_t < 0.0:   # 셋째로 막 내려앉은 새는 바로 떠난다 (BirdRules.MAX_BIRDS)
+					return b
+				break
 		if tries >= 5:
 			main.spawner.waiting = {}
 			main.spawner._spawn(main.view_rect(), true)

@@ -25,6 +25,6 @@
   {"id": "dike_2", "kind": "grass", "max_w": 70, "rect": [240.0, 321.0, 372.0, 324.5], "shape": "area"},
   {"id": "front_dry", "kind": "paddy", "max_w": 80, "rect": [112.0, 340.0, 368.0, 362.0], "seasons": ["autumn", "winter"], "shape": "area"},
   {"id": "front_wet", "kind": "shallow", "max_w": 80, "rect": [112.0, 340.0, 368.0, 362.0], "seasons": ["spring"], "shape": "area"},
-  {"id": "back_dry", "kind": "paddy", "max_w": 80, "rect": [206.0, 247.0, 330.0, 262.0], "seasons": ["winter", "spring"], "shape": "area"}
+  {"id": "back_dry", "kind": "paddy", "max_w": 70, "rect": [210.0, 269.0, 272.0, 277.0], "seasons": ["winter", "spring"], "shape": "area"}
  ]
 }

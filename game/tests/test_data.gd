@@ -16,7 +16,7 @@ func _perches(place: String, set_name: String) -> Perches:
 
 func test_species_ids_and_sprites() -> void:
 	var db := _db()
-	eq(db.list.size(), 56, "56종")
+	eq(db.list.size(), 63, "63종")
 	var re := RegEx.create_from_string("^[a-z]+_[a-z]+$")
 	for sp in db.list:
 		var id: String = sp["id"]
@@ -307,7 +307,7 @@ func test_hoppers_and_walkers() -> void:
 	var db := _db()
 	for id: String in ["garrulus_glandarius", "cyanopica_cyanus", "turdus_naumanni", "turdus_hortulorum", "passer_montanus"]:
 		check(SpeciesDB.hops(db.by_id[id]), "%s: 뛴다" % id)
-	for id: String in ["pica_serica", "corvus_macrorhynchos", "motacilla_alba", "motacilla_grandis", "spodiopsar_cineraceus", "streptopelia_orientalis"]:
+	for id: String in ["pica_serica", "corvus_macrorhynchos", "motacilla_alba", "motacilla_grandis", "spodiopsar_cineraceus", "streptopelia_orientalis", "corvus_frugilegus", "alauda_arvensis"]:
 		check(not SpeciesDB.hops(db.by_id[id]), "%s: 걷는다" % id)
 	check(not SpeciesDB.hops({"length_cm": 18, "gait": "walk"}), "작아도 걷는다고 적은 새는 걷는다")
 	for sp in db.list:

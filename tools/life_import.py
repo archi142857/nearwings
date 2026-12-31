@@ -109,6 +109,13 @@ ACTS = {
     "spinus_spinus": ("threat", "alder", ["branch"], {}),
     "motacilla_grandis": ("wag", "dip", ["shallow"], {}),
     "spodiopsar_cineraceus": ("wipe", "probe", ["ground", "grass"], {"flap_hz": 9}),
+    "anser_albifrons": ("graze", "whiffle", [], {"air": True, "drop": 0.25, "pass": 0.4, "flap_hz": 4.5}),
+    "anser_serrirostris": ("guard", "chase", [], {"pass": 0.3, "flap_hz": 4.5}),
+    "grus_japonensis": ("tuck", "duet", [], {"pass": 0.15, "flap_hz": 3}),
+    "antigone_vipio": ("dig", "prance", [], {"pass": 0.15, "flap_hz": 3.3}),
+    "aegypius_monachus": ("huddle", "soar", [], {"air": True, "hover": True, "circle": True, "pass": 0.5}),
+    "corvus_frugilegus": ("caw", "probe", ["paddy"], {"pass": 0.3, "flap_hz": 4}),
+    "alauda_arvensis": ("crouch", "skysong", [], {"air": True, "hover": True, "pass": 0.35, "gait": "walk"}),
 }
 POSES = ("", "_fly1", "_fly2", "_swim")
 

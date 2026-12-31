@@ -28,15 +28,15 @@ OUT = ROOT / "build" / STORES[STORE][4]
 SAVE = "--save=user://store_save.json"
 FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea,suthora_webbiana,sittiparus_varius,garrulus_glandarius,aegithalos_caudatus"
 SEEN = "--seen=pica_serica,hypsipetes_amaurotis,parus_cinereus,streptopelia_orientalis,ardea_cinerea,suthora_webbiana,poecile_palustris,sittiparus_varius,garrulus_glandarius"
-# (키, 한국어 이름, 영어 이름, 게임 인자). 순서가 스토어에 올릴 순서다. 두 장소와 네 계절이 다 보이게 골랐다: 새는 그 달에 그곳에서 볼 수 있는 것만 쓴다(life.json 'months')
+# (키, 한국어 이름, 영어 이름, 게임 인자). 순서가 스토어에 올릴 순서다. 세 장소와 네 계절이 다 보이게 골랐다: 새는 그 달에 그곳에서 볼 수 있는 것만 쓴다(life.json 'months')
 # 새가 앉는 자리는 --seed가 정한다. 새를 앉히는 셈(bird_spawner.gd)이나 횃대를 고치면 자리가 바뀌니 씨앗을 다시 고른다
 # 앉은 새는 1.5초 뒤부터 돌아설 수 있어서(bird.gd) 그 전에 찍는다. 그래야 두 언어의 그림이 같다
 SCENES = [
     ("binoculars", "쌍안경으로 관찰", "Seen with binoculars",   # 벚꽃 핀 하천 공원의 아래쪽 나뭇가지 (도감 글이 '나무 위'라고 한다)
      ["--tool=binoculars", "--birds=hypsipetes_amaurotis", "--aim_at=0.3", "--at=1.4", "--fresh", SAVE, "--month=4", "--drift=petal", "--hour=10", "--seed=7"]),
-    ("camera", "카메라로 찍어 한 쪽 완성", "Camera photo",   # 단풍 든 숲의 위쪽 가지. 400mm라야 어치가 별 셋을 받는다
-     ["--place=mountain_forest", "--tool=camera", "--lens=1", "--birds=garrulus_glandarius", "--seen=garrulus_glandarius", "--shoot_at=0.4", "--at=1.4", "--fresh", SAVE,
-      "--month=10", "--drift=leaf", "--hour=11", "--seed=5"]),
+    ("camera", "카메라로 찍어 한 쪽 완성", "Camera photo",   # 벼를 벤 늦가을 논
+     ["--place=farmland", "--tool=camera", "--lens=0", "--birds=grus_japonensis", "--seen=grus_japonensis", "--shoot_at=0.4", "--at=1.4", "--fresh", SAVE,
+      "--month=11", "--drift=none", "--hour=11", "--seed=4"]),
     ("page", "도감 쪽", "Field guide page",
      ["--dex", "--detail=pica_serica", FOUND, SEEN, "--fresh", SAVE, "--month=5", "--at=1.6"]),
     ("plate", "수채 도판", "Watercolour plate",
@@ -50,8 +50,8 @@ SCENES = [
     ("night", "눈 온 밤 숲", "Woods on a snowy night",   # 밤에만 오는 새 한 마리 (두 마리는 드물고 앞 장면에 이미 둘이다)
      ["--place=mountain_forest", "--birds=strix_nivicolum", "--month=1", "--drift=snow", "--hour=22", "--at=1.0", "--seed=1"]),
 ]
-# 화면의 모양이 다르면 같은 씨앗이라도 새가 다른 데 앉는다: 그 기기에서만 바꾸는 인자 (장면 키마다)
-ONLY = {"iphone": {"camera": ["--seed=12"]}, "ipad": {"camera": ["--seed=11"]}}
+# 화면의 모양이 다르면 같은 씨앗이라도 새가 다른 데 앉을 수 있다: 그 기기에서만 바꾸는 인자. 보기: {"ipad": {"camera": ["--seed=11"]}}
+ONLY = {}
 
 
 def shoot(out: Path, lang: str, args: list[str]) -> list[str]:

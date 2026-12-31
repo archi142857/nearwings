@@ -148,7 +148,7 @@ func play_bird(b: Bird, what: String) -> void:
 	elif what.begins_with("act:"):
 		var part := what.split(":")
 		var id := SoundMix.act_sound(part[1], int(part[2]), b.act_first, b.act_loop)
-		play(id + "_water" if b.kind == "water" and bank.sounds.has(id + "_water") else id)   # 물에 떠서 몸을 털면 물방울도 튄다
+		play(id + "_water" if b.kind in ["water", "shallow"] and bank.sounds.has(id + "_water") else id)   # 물에서 몸을 털거나 부리를 박으면 물이 튄다
 	else:
 		play("sfx_wing_%s_%s" % [bank.wing[b.sp["flight"]], what], 0.0, b.flap_speed())
 

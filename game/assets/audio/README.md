@@ -1,6 +1,6 @@
 # 소리
 
-사운드 세션이 만든 소리 한 벌이다(2026-12-31). 143가지, 파일 326개(0.2.0 에서 카메라, 새의 행동, 놀라 날아가는 소리, 계절, 빙고를 더했고, 그 뒤에 산과 숲 22가지, 겨울 새 일곱 종의 7가지, 둘째 일곱 종의 4가지, 봄 새 일곱 종의 4가지, 겨울 새 셋째 일곱 종의 7가지, 논밭 16가지를 더했다. `sounds.json`의 `added`와 `places`). 원본(무손실)과 들어 보는 파일은 사용자 컴퓨터 `멀티 세션용 공유 폴더\0.2.0 발전\소리\`에 있다.
+사운드 세션이 만든 소리 한 벌이다(2026-12-31). 150가지, 파일 347개(0.2.0 에서 카메라, 새의 행동, 놀라 날아가는 소리, 계절, 빙고를 더했고, 그 뒤에 산과 숲 22가지, 겨울 새 일곱 종의 7가지, 둘째 일곱 종의 4가지, 봄 새 일곱 종의 4가지, 겨울 새 셋째 일곱 종의 7가지, 논밭 16가지, 논밭 새 일곱 종의 7가지를 더했다. `sounds.json`의 `added`와 `places`). 원본(무손실)과 들어 보는 파일은 사용자 컴퓨터 `멀티 세션용 공유 폴더\0.2.0 발전\소리\`에 있다.
 
 | 위치 | 내용 |
 |---|---|
@@ -31,5 +31,5 @@
 | [Sea and river wave sounds (VistulaShort)](https://opengameart.org/content/sea-and-river-wave-sounds) | RandomMind | 강물 |
 | [HyalessaFuscata KR (참매미)](https://commons.wikimedia.org/wiki/File:HyalessaFuscata_KR.flac) | 金旻秀 (kim.min.su) | 여름 매미 |
 | [20 Rustles of dry leaves](https://opengameart.org/content/20-rustles-dry-leaves) | qubodup | 마른 잎, 씨앗과 도토리, 볏짚과 마른 논바닥 |
-| [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | 나무 계단, 잔가지, 솔방울, 가시 |
-| [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds | 하천 공원과 논밭으로 가는 발소리, 마른 논바닥에 앉는 소리, 부리가 돌 틈과 흙과 얕은 물에 닿는 소리 |
+| [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck | 나무 계단, 잔가지, 솔방울, 가시, 볏짚 사이를 짚는 부리 |
+| [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds | 하천 공원과 논밭으로 가는 발소리, 마른 논바닥에 앉는 소리, 부리가 돌 틈과 흙과 얕은 물에 닿는 소리, 뛰며 춤추는 발소리 |

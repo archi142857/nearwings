@@ -3418,6 +3418,406 @@
     }
    ],
    "alone": [4, 5, 6, 7]
+  },
+  "anser_albifrons": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [5, 5, 3, 1, 0, 0, 0, 0, 1, 4, 5, 5]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 0
+   },
+   "wary": 0.65,
+   "mark": {
+    "ko": "부리 밑동의 흰 띠, 배 얼룩",
+    "en": "White bill band, blotched belly"
+   },
+   "hint": {
+    "ko": "가을부터 봄까지 논에 떼로 내려앉아 떨어진 벼를 먹는 새다. 부리가 분홍빛 도는 주황색이고, 배에 검은 얼룩이 있다.",
+    "en": "A bird that feeds on spilt rice in big flocks from autumn to spring. It has a pinkish orange bill, and black blotches on its belly."
+   },
+   "acts": [
+    {
+     "id": "graze",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "낟알 주워 먹기",
+      "en": "Picking up rice"
+     },
+     "desc": {
+      "ko": "벼를 벤 논에서 낟알과 그루터기, 풀뿌리를 먹는다. 일본 조사에서 새끼 없는 어른은 시간의 7%, 새끼가 셋인 부모는 48%를 망보는 데 썼다.",
+      "en": "It eats spilt rice, stubble and roots in harvested paddies. In Japan, adults without young spent 7 per cent of their time on watch, and parents of three 48 per cent."
+     },
+     "feet": [34, 24],
+     "seq": [[1, 420], [2, 300], [1, 360], [2, 300], [1, 500], [0, 900]]
+    },
+    {
+     "id": "whiffle",
+     "slot": "special",
+     "on": [],
+     "name": {
+      "ko": "낙엽처럼 내려오기",
+      "en": "Falling like a leaf"
+     },
+     "desc": {
+      "ko": "논에 내려앉을 때 날개를 편 채 좌우로 흔들리며 낙엽처럼 떨어진다. 영국의 기러기는 잠깐 뒤집히기도 하는데, 맹금을 피하는 방법으로 보인다.",
+      "en": "It drops to the paddies like a falling leaf, rocking from side to side. In Britain geese may even flip upside down for a moment, which is thought to foil birds of prey."
+     },
+     "air": true,
+     "drop": 0.25,
+     "feet": [34, 59],
+     "seq": [[1, 300], [2, 420], [1, 260], [2, 360], [1, 300]]
+    }
+   ],
+   "pass": 0.4
+  },
+  "anser_serrirostris": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [4, 4, 3, 1, 0, 0, 0, 0, 1, 4, 4, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 1
+   },
+   "wary": 0.7,
+   "mark": {
+    "ko": "검은 부리 끝의 주황 띠",
+    "en": "Orange band on a black bill"
+   },
+   "hint": {
+    "ko": "벤 논에서 떼 지어 겨울을 나는 묵직한 갈색 새다. 까만 부리에 주황색 띠가 있고, 몇 마리는 목을 세워 망을 본다.",
+    "en": "A big brown bird that spends the winter on cut paddies. Its black bill has one orange band, and a few keep watch with necks raised."
+   },
+   "acts": [
+    {
+     "id": "guard",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "목 세우고 망보기",
+      "en": "Standing guard"
+     },
+     "desc": {
+      "ko": "무리가 먹는 동안 한두 마리가 목을 세우고 주위를 살핀다. 중국에서 무리에게 선박 소음을 크게 들려주니, 망보는 새가 세 배로 늘었다.",
+      "en": "While the flock feeds, one or two birds stretch up their necks and look around. When loud ship noise was played to flocks in China, three times as many kept watch."
+     },
+     "feet": [22, 46],
+     "seq": [[1, 1100], [2, 900], [1, 800], [0, 900]]
+    },
+    {
+     "id": "chase",
+     "slot": "special",
+     "on": [],
+     "name": {
+      "ko": "목 뻗어 쫓아내기",
+      "en": "Driving a rival off"
+     },
+     "desc": {
+      "ko": "목을 낮게 뻗고 부리를 벌리며 다가가 다른 새를 쫓는다. 영국에서 쇠기러기를 지켜보니, 식구가 많은 가족이 적은 가족을 대개 이겼다.",
+      "en": "It stretches its neck low, opens its bill and advances on another bird to drive it off. Among White-fronted Geese in Britain, larger families usually beat smaller ones."
+     },
+     "feet": [37, 26],
+     "seq": [[1, 420], [2, 520], [1, 240], [2, 420], [0, 1100]]
+    }
+   ],
+   "pass": 0.3
+  },
+  "grus_japonensis": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [3, 3, 2, 0, 0, 0, 0, 0, 0, 1, 3, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.85,
+   "mark": {
+    "ko": "붉은 정수리, 검은 목",
+    "en": "Red crown, black neck"
+   },
+   "hint": {
+    "ko": "겨울 논에 서 있는 키가 아주 큰 흰 새다. 목이 검고 정수리가 붉으며, 부모와 새끼가 함께 다닌다.",
+    "en": "A very tall white bird of the winter paddies. It has a black neck and a scarlet patch on its head, and lives in family groups."
+   },
+   "acts": [
+    {
+     "id": "tuck",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "부리 묻고 쉬기",
+      "en": "Tucking in its bill"
+     },
+     "desc": {
+      "ko": "먹고 나면 한 다리로 서서 부리를 등깃에 묻고 쉰다. 일본에서 지켜보니 이때 눈은 대개 뜨고 있고, 정수리의 붉은 맨살은 작아지고 어두워진다.",
+      "en": "After feeding it rests on one leg with its bill tucked into its back. In a Japanese study its eyes were usually open, and the red skin on its crown shrank and darkened."
+     },
+     "feet": [19, 44],
+     "seq": [[1, 1600], [2, 1400], [1, 900], [2, 1800]]
+    },
+    {
+     "id": "duet",
+     "slot": "special",
+     "on": [],
+     "name": {
+      "ko": "부리 들고 울기",
+      "en": "Calling in a duet"
+     },
+     "desc": {
+      "ko": "2~3월에 암수가 마주 보고 부리를 하늘로 든 채 거듭 운다. 수컷이 한 번 울면 암컷이 바로 두세 번 받아서, 한 마리가 우는 것처럼 들린다.",
+      "en": "In February and March pairs call face to face with bills raised. The female answers each call with two or three short notes, so quickly that they sound like one bird."
+     },
+     "feet": [24, 75],
+     "seq": [[1, 300], [2, 260], [1, 160], [2, 260], [1, 160], [2, 700], [1, 900]],
+     "when": [2, 3]
+    }
+   ],
+   "pass": 0.15
+  },
+  "antigone_vipio": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 3, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.8,
+   "mark": {
+    "ko": "눈 주위의 붉은 맨살",
+    "en": "Bare red skin round the eye"
+   },
+   "hint": {
+    "ko": "겨우내 논을 천천히 걸으며 땅을 쪼는 키 큰 새다. 몸은 회색인데 뒷목이 하얗고, 눈 주위에 붉은 살이 넓다.",
+    "en": "A tall bird that walks slowly over winter paddies, pecking at the ground. It is grey with a pale hindneck, and red skin rings its eye."
+   },
+   "acts": [
+    {
+     "id": "dig",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "논바닥 쪼아 먹기",
+      "en": "Digging for roots"
+     },
+     "desc": {
+      "ko": "긴 부리로 낟알을 줍고 흙을 파서 풀뿌리도 먹는다. 우리나라 조사에서 두루미는 높은 논둑 곁에서 주로 먹었지만, 이 새는 높이를 가리지 않았다.",
+      "en": "It picks up fallen grain, and digs in the soil for roots. In a Korean study Red-crowned Cranes fed mostly beside high banks, but this crane used low ones as often."
+     },
+     "feet": [36, 36],
+     "seq": [[1, 500], [2, 240], [1, 460], [2, 700], [1, 600], [0, 900]]
+    },
+    {
+     "id": "prance",
+     "slot": "special",
+     "on": [],
+     "name": {
+      "ko": "날개 펴고 춤추기",
+      "en": "Dancing"
+     },
+     "desc": {
+      "ko": "날개를 치며 뛰고 절하듯 고개를 숙이며, 풀을 물어 던지기도 한다. 짝을 찾는 춤이지만 어린 새도 추고, 한번 맺은 짝은 대개 평생 간다.",
+      "en": "It leaps with beating wings, bows, and may toss grass into the air. The dance helps to win a mate, but young birds do it too, and most pairs stay together for life."
+     },
+     "feet": [38, 75],
+     "seq": [[1, 320], [2, 180, 5], [2, 200, 8], [1, 300], [2, 180, 5], [2, 200, 8], [1, 360], [0, 900]]
+    }
+   ],
+   "pass": 0.15
+  },
+  "aegypius_monachus": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 2, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 0,
+    "evening": 1,
+    "night": 0
+   },
+   "wary": 0.5,
+   "mark": {
+    "ko": "목을 두른 긴 깃, 검은 몸",
+    "en": "Shaggy neck ruff, all dark"
+   },
+   "hint": {
+    "ko": "겨울 한낮에 날갯짓도 없이 하늘을 도는 검고 거대한 새다. 날개 끝이 손가락처럼 갈라지고, 목둘레에 긴 깃이 있다.",
+    "en": "A huge dark bird circling at midday in winter, hardly beating its wings. Its wing tips spread like fingers, and a ruff rings its neck."
+   },
+   "acts": [
+    {
+     "id": "huddle",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "목 움츠리고 쉬기",
+      "en": "Huddling up"
+     },
+     "desc": {
+      "ko": "이름의 '독'은 대머리라는 뜻으로, 뒷머리와 목에 맨살이 있다. 유럽의 친척은 추울 때 이렇게 웅크려서 몸에서 나가는 열을 반까지 줄인다.",
+      "en": "Its Korean name starts with a word for 'bald', as its head and neck have bare skin. A European relative can halve its heat loss in the cold by hunching up like this."
+     },
+     "feet": [17, 39],
+     "seq": [[1, 1500], [2, 1200], [1, 1000], [2, 1600], [0, 800]]
+    },
+    {
+     "id": "soar",
+     "slot": "special",
+     "on": [],
+     "name": {
+      "ko": "날갯짓 없이 맴돌기",
+      "en": "Riding warm air"
+     },
+     "desc": {
+      "ko": "데워진 땅에서 오르는 바람을 타고 날갯짓 없이 높이 솟는다. 우리나라에서 위치를 추적하니 오전 11시에서 오후 3시 사이에 가장 많이 날았다.",
+      "en": "It climbs on warm air rising from the ground, hardly beating its wings. Birds tracked by GPS in Korea flew most between 11 in the morning and 3 in the afternoon."
+     },
+     "air": true,
+     "hover": true,
+     "circle": true,
+     "feet": [38, 33],
+     "seq": [[1, 1400], [2, 1400]],
+     "when": [
+      "day"
+     ]
+    }
+   ],
+   "pass": 0.5
+  },
+  "corvus_frugilegus": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [5, 5, 4, 1, 0, 0, 0, 0, 0, 2, 5, 5]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 2,
+    "evening": 3,
+    "night": 0
+   },
+   "wary": 0.35,
+   "mark": {
+    "ko": "밑동이 희끗한 뾰족한 부리",
+    "en": "Pointed bill, pale at the base"
+   },
+   "hint": {
+    "ko": "겨울이면 전깃줄에 줄지어 앉고 논에 무리로 내려앉아 먹이를 찾는 검은 새다. 부리가 가늘고 뾰족하며 밑동이 희끗하다.",
+    "en": "In winter this black bird sits in rows on wires, and feeds on the paddies in huge flocks. Its slim, pointed bill is pale at the base."
+   },
+   "acts": [
+    {
+     "id": "caw",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "꼬리 펴고 울기",
+      "en": "Cawing, tail fanned"
+     },
+     "desc": {
+      "ko": "몸을 앞으로 숙이고 날개를 조금 내리며, 꼬리를 부채처럼 펴고 운다. 영국에서는 가을과 이른 봄에 잦고, 제 짝에게도 이웃에게도 이렇게 운다.",
+      "en": "It tilts forward, droops its wings a little and fans its raised tail as it caws. In Britain it does so most in autumn and early spring, to mates and neighbours alike."
+     },
+     "feet": [26, 28],
+     "seq": [[1, 160], [2, 420], [1, 160], [2, 420], [1, 200], [0, 1100]]
+    },
+    {
+     "id": "probe",
+     "slot": "special",
+     "on": [
+      "paddy"
+     ],
+     "name": {
+      "ko": "논바닥 쑤시기",
+      "en": "Probing the paddy"
+     },
+     "desc": {
+      "ko": "논바닥을 걷다가 멈춰 뾰족한 부리로 흙을 쑤시고 판다. 일본에서 이 새가 겨울에 토해 낸 찌꺼기를 살펴보니, 대부분 논에 떨어진 벼였다.",
+      "en": "It walks over the paddies, stopping to push its pointed bill into the soil. In a Japanese study, the pellets it coughed up held mostly rice left after the harvest."
+     },
+     "feet": [24, 23],
+     "seq": [[2, 150], [0, 110], [2, 150], [0, 110], [1, 700], [0, 200], [1, 500], [0, 900]],
+     "step": 11
+    }
+   ],
+   "pass": 0.3
+  },
+  "alauda_arvensis": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.35,
+   "mark": {
+    "ko": "세로줄 무늬, 짧은 머리깃",
+    "en": "Streaky brown, short crest"
+   },
+   "hint": {
+    "ko": "봄에 논밭 위 하늘 높이 떠서 지저귀는 작은 갈색 새다. 땅에 있으면 깃 색이 흙과 비슷해 눈에 잘 띄지 않는다.",
+    "en": "A small brown bird that sings high above the fields in spring. On the ground it is hard to see, as its plumage is the colour of soil."
+   },
+   "acts": [
+    {
+     "id": "crouch",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "납작 엎드리기",
+      "en": "Lying low"
+     },
+     "desc": {
+      "ko": "땅에 납작 엎드리면 등의 줄무늬가 마른풀과 섞여 보인다. 뉴질랜드의 자갈길에서는 이렇게 버티다가 차가 다 와서야 날아오른다.",
+      "en": "When it lies flat, the streaks on its back blend with the dry grass. On gravel roads in New Zealand it crouches like this until a car is almost upon it, then flies."
+     },
+     "feet": [12, 10],
+     "seq": [[1, 240], [2, 1800], [1, 200], [0, 900]]
+    },
+    {
+     "id": "skysong",
+     "slot": "special",
+     "on": [],
+     "name": {
+      "ko": "하늘에서 노래하기",
+      "en": "Singing in the sky"
+     },
+     "desc": {
+      "ko": "수컷은 하늘 높이 올라가 제자리에 떠서 몇 분씩 쉬지 않고 지저귄다. 제 땅을 지키려는 행동이고, 내려올 때는 날개를 접고 돌처럼 떨어진다.",
+      "en": "The male climbs high, hovers in one spot and sings for minutes on end to defend his ground. When he has finished he closes his wings and drops like a stone."
+     },
+     "air": true,
+     "hover": true,
+     "feet": [14, 30],
+     "seq": [[1, 60], [2, 60]],
+     "when": [3, 4, 5, 6, 7]
+    }
+   ],
+   "pass": 0.35
   }
  }
 }
