@@ -19,7 +19,7 @@ const BLACK := ["corvus_macrorhynchos", "corvus_frugilegus", "phalacrocorax_carb
 const FEEDING := ["peck", "berry", "crack", "cache", "upend", "strike", "gulp", "catch", "weed", "skim", "hang", "rake", "seed", "husk", "acorn",
 		"sift", "tap", "lick", "kaki", "toss", "impale", "wedge", "elm",
 		"stir", "leap", "maple", "larva", "wing", "glean", "bundle",
-		"nook", "cone", "dandelion", "alder", "dip", "probe", "graze", "dig"]   # 새 행동이 생기면 여기나 SLEEPY에 넣을지 정한다 (test_field.gd test_every_act_is_sorted)
+		"nook", "cone", "dandelion", "alder", "dip", "probe", "graze", "dig", "under", "crush", "worm", "bud", "peel", "catkin", "pluck"]   # 새 행동이 생기면 여기나 SLEEPY에 넣을지 정한다 (test_field.gd test_every_act_is_sorted)
 const SLEEPY := ["nap", "hunch", "fluff", "sun", "tuck", "huddle"]
 
 

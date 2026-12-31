@@ -127,11 +127,15 @@ func prewarm() -> void:
 			for tries in 40:
 				waiting = db.by_id[id]
 				var bb := _spawn(view, true, act.get("on", []))
-				if bb != null:
-					bb.stay = 600.0
-					if not act.is_empty():
-						bb.keep_doing(act["id"])
-					break
+				if bb == null:
+					continue
+				if not act.is_empty() and not SpeciesDB.does_on(act, bb.perch):   # 포장된 길에 앉았다
+					bb.free()
+					continue
+				bb.stay = 600.0
+				if not act.is_empty():
+					bb.keep_doing(act["id"])
+				break
 		waiting = {}
 		for id in String(App.args.get("pass", "")).split(",", false):
 			_pass_midway(_spawn_passer(view, db.by_id[id]))

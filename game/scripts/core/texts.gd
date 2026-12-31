@@ -193,9 +193,9 @@ const PERCHES := {
 const STICKERS := {
 	"feather": ["첫 깃털", "First feather"], "bird": ["열다섯 종", "15 species"], "moon": ["밤의 새 다섯 종", "Five night birds"],
 	"camera": ["세 종 네 모습", "All moments × 3"], "film": ["열 종 네 모습", "All moments × 10"],
-	"snow": ["겨울 서른 종", "30 winter birds"], "blossom": ["봄 서른 종", "30 spring birds"],
-	"sun": ["여름 서른 종", "30 summer birds"], "maple": ["가을 서른 종", "30 autumn birds"],
-	"binoculars": ["35종 관찰", "35 birds seen"], "star": ["별 400개", "400 stars"], "bingo": ["빙고 백 줄", "100 bingo lines"],
+	"snow": ["겨울 서른다섯 종", "35 winter birds"], "blossom": ["봄 서른다섯 종", "35 spring birds"],
+	"sun": ["여름 서른다섯 종", "35 summer birds"], "maple": ["가을 서른다섯 종", "35 autumn birds"],
+	"binoculars": ["40종 관찰", "40 birds seen"], "star": ["별 450개", "450 stars"], "bingo": ["빙고 백 줄", "100 bingo lines"],
 	"wing": ["모든 새", "Every bird"],
 }
 const COVERS := {
@@ -428,11 +428,11 @@ static func in_months(list: Array, where := "") -> String:
 
 
 ## 지금은 안 하는 행동을 언제 하는지: '2~6월에' / 'Feb to Jun', '낮에' / 'By day', '해 질 녘부터 새벽까지' / 'Dusk to dawn'. 지금 있는
-## 곳(place)에서는 안 하는 것이면 하는 곳: '산과 숲에서' / 'In wooded hills'. 지금도 하면 "".
+## 곳(place)에서는 안 하는 것이면 하는 곳: '산과 숲에서' / 'In the wooded hills'. 지금도 하면 "".
 static func act_when(act: Dictionary, m: int, p: String, place := "") -> String:
 	var only: Array = act.get("places", [])
 	if place != "" and not only.is_empty() and not place in only:
-		return fmt("slot_where_in", pick(PLACES[only[0]]).to_lower())
+		return fmt("slot_where_in", pick(PLACES[only[0]]) if ko() else "the " + pick(PLACES[only[0]]).to_lower())
 	var ms: Array = act.get("months", [])
 	if not ms.is_empty() and not m in ms:
 		return in_months(ms)

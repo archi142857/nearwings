@@ -90,6 +90,7 @@ func load_life(path: String, places := Places.open()) -> void:
 		for a: Dictionary in d.get("acts", []):
 			var act := a.duplicate()
 			act["on"] = a.get("on", [])
+			act["soil"] = bool(a.get("soil", false))
 			var when: Array = a.get("when", [])
 			act["phases"] = when.filter(func(w: Variant) -> bool: return w is String)
 			act["places"] = a.get("places", [])
@@ -130,6 +131,11 @@ static func months_in(sp: Dictionary, place: String) -> Array:
 static func does_at(act: Dictionary, phase: String, month: int, place := "") -> bool:
 	return (act["phases"].is_empty() or phase in act["phases"]) and (act["months"].is_empty() or month in act["months"]) \
 			and (place == "" or act.get("places", []).is_empty() or place in act["places"])
+
+
+## 이 횃대에서 하는 행동인지. 흙이나 낙엽을 뒤지는 행동(soil)은 포장된 길에서 하지 않는다.
+static func does_on(act: Dictionary, p: Dictionary) -> bool:
+	return (act["on"].is_empty() or p["kind"] in act["on"]) and not (act["soil"] and p["id"] in Perches.PAVED)
 
 
 ## 옮겨 다닐 때 폴짝폴짝 뛰는 새인지 (아니면 걷는다).

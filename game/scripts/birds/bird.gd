@@ -372,7 +372,7 @@ func act_options() -> Array:
 	for a: Dictionary in sp.get("acts", []):
 		if a["step"] < 0.0 and _along(a["step"] * bird_cell) == feet:
 			continue
-		if not a["air"] and (a["on"].is_empty() or kind in a["on"]) and SpeciesDB.does_at(a, phase, month, place):
+		if not a["air"] and SpeciesDB.does_on(a, perch) and SpeciesDB.does_at(a, phase, month, place):
 			out.append({"id": a["id"], "special": a["slot"] == "special"})
 	return out
 

@@ -28,7 +28,7 @@ func _ids(birds: Array, want := "*") -> Array:
 func test_december_list() -> void:
 	var list := _list()
 	var day := Here.birds(list, 12, "day", PARK)
-	eq(day.size(), 48, "12월 낮 하천 공원에 올 수 있는 새")
+	eq(day.size(), 54, "12월 낮 하천 공원에 올 수 있는 새")
 	var by_month := _ids(day, "month")
 	by_month.sort()
 	eq(by_month, ["aix_galericulata", "anas_crecca", "anas_platyrhynchos", "aythya_ferina", "cyanopica_cyanus", "emberiza_elegans", "fringilla_montifringilla", "fulica_atra", "mergus_merganser",
@@ -50,7 +50,7 @@ func test_each_place_has_its_own_birds() -> void:
 	var list := _list()
 	var park := _ids(Here.birds(list, 12, "day", PARK))
 	var woods := _ids(Here.birds(list, 12, "day", WOODS))
-	eq(woods.size(), 30, "12월 낮 산과 숲에 올 수 있는 새")
+	eq(woods.size(), 37, "12월 낮 산과 숲에 올 수 있는 새")
 	check("anas_platyrhynchos" in park and not "anas_platyrhynchos" in woods, "청둥오리는 하천 공원에만 온다")
 	check("garrulus_glandarius" in woods and not "garrulus_glandarius" in park, "어치는 산과 숲에만 온다")
 	var fields := _ids(Here.birds(list, 12, "day", "farmland"))

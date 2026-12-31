@@ -246,7 +246,7 @@ static func slot_label(sp: Dictionary, slot: String, rec: Dictionary) -> String:
 ## 행동을 볼 수 있는 자리 한 줄. 하는 달이 정해져 있으면 달도 적는다. width(칸)를 넘으면 첫 곳만, 그래도 넘으면 달만 적는다.
 static func act_where(info: Dictionary, width := 1000) -> String:
 	var on: Array = info.get("on", [])
-	if not info.get("places", []).is_empty():   # 다른 장소에도 있는 횃대는 적지 않는다: 그곳에서는 아무리 봐도 안 나온다
+	if not info.get("places", []).is_empty() and not info.get("soil", false):   # 다른 장소에도 있는 횃대는 적지 않는다: 그곳에서는 아무리 봐도 안 나온다
 		on = on.slice(0, 1)
 	var says := []   # 자세한 것부터
 	if info.get("air", false):

@@ -49,7 +49,7 @@ PLACES = {"공원": HOME, HOME: HOME, "mountain_forest": "mountain_forest", "far
 
 # 종 → (흔한 행동, 대표 행동, 대표 행동이 나오는 횃대, 나머지 값)
 # air: 지나가면서 공중에서 한다 / hover: 한자리에 떠 있다 / circle: 떠 있는 대신 그 자리에서 크게 맴돈다 / drop: 한 바퀴 하는 동안 화면 높이의 몇 배를 떨어진다
-# places: 대표 행동을 하는 장소 (없으면 어디서나) / pass: 앉지 않고 지나가기만 하는 비율
+# places: 대표 행동을 하는 장소 (없으면 어디서나). 새가 오는 곳인데 할 자리가 없으면 적는다. 도감의 빈칸이 하는 곳을 알려 준다 (test_every_act_has_a_spot) / pass: 앉지 않고 지나가기만 하는 비율
 # flap_hz: 1초에 날갯짓하는 횟수 (없으면 비행 유형마다 정해진 값) / silent: 날개 소리 없이 난다
 # gait: 땅에서 "hop" 뛰거나 "walk" 걷는다 (없으면 20cm보다 작은 새만 뛴다). flap_hz, silent, gait는 species.json에 적는다
 ACTS = {
@@ -60,14 +60,14 @@ ACTS = {
     "streptopelia_orientalis": ("preen", "bow", [], {}),
     "corvus_macrorhynchos": ("preen", "wipe", ["lamp", "branch"], {"flap_hz": 4}),
     "poecile_palustris": ("peck", "cache", ["branch"], {}),
-    "anas_platyrhynchos": ("nap", "upend", ["water"], {}),
+    "anas_platyrhynchos": ("nap", "upend", ["water"], {"places": ["urban_river_park"]}),   # 논밭에는 깊은 물이 없다
     "ardea_cinerea": ("hunch", "strike", ["shallow"], {}),
-    "suthora_webbiana": ("fluff", "split", ["reed"], {}),
-    "anas_zonorhyncha": ("preen", "flap", ["water"], {}),
+    "suthora_webbiana": ("fluff", "split", ["reed"], {"places": ["urban_river_park", "farmland"]}),   # 산과 숲에는 갈대와 풀밭이 없다
+    "anas_zonorhyncha": ("preen", "flap", ["water"], {"places": ["urban_river_park"]}),
     "ardea_alba": ("preen", "gulp", ["shallow"], {}),
     "falco_tinnunculus": ("preen", "hover", [], {"air": True, "hover": True, "pass": 0.6}),
     "dendrocopos_major": ("climb", "drum", ["trunk"], {}),
-    "hirundo_rustica": ("preen", "skim", [], {"air": True, "pass": 0.6}),
+    "hirundo_rustica": ("preen", "skim", [], {"air": True, "pass": 0.6, "places": ["urban_river_park"]}),
     "alcedo_atthis": ("bob", "catch", [], {}),
     "larus_crassirostris": ("nap", "skyward", [], {"pass": 0.3, "flap_hz": 3.3}),
     "fulica_atra": ("preen", "weed", ["water"], {}),
@@ -81,13 +81,13 @@ ACTS = {
     "aegithalos_caudatus": ("hang", "feather", ["branch"], {}),
     "phasianus_colchicus": ("rake", "whirr", ["ground", "grass"], {}),
     "strix_nivicolum": ("stretch", "pellet", ["branch"], {"flap_hz": 4, "silent": True}),
-    "anas_crecca": ("sift", "dance", ["water"], {"flap_hz": 9}),
+    "anas_crecca": ("sift", "dance", ["water"], {"flap_hz": 9, "places": ["urban_river_park"]}),
     "aythya_ferina": ("nap", "throw", ["water"], {"flap_hz": 8.5}),
     "tachybaptus_ruficollis": ("peer", "sun", ["water"], {"flap_hz": 9}),
     "yungipicus_kizuki": ("tap", "red", ["trunk"], {}),
     "picus_canus": ("hide", "lick", ["trunk"], {}),
     "cyanopica_cyanus": ("tail", "kaki", ["ground", "grass"], {"flap_hz": 8, "gait": "hop"}),
-    "turdus_naumanni": ("pause", "toss", ["ground"], {"flap_hz": 9, "gait": "hop"}),
+    "turdus_naumanni": ("pause", "toss", ["ground", "grass"], {"flap_hz": 9, "gait": "hop"}),
     "aix_galericulata": ("shake", "sail", ["water"], {"flap_hz": 8.5}),
     "mergus_merganser": ("peer", "salute", ["water"], {"flap_hz": 7}),
     "buteo_japonicus": ("scan", "soar", [], {"air": True, "hover": True, "circle": True, "pass": 0.5, "flap_hz": 3.5}),
@@ -101,11 +101,11 @@ ACTS = {
     "oriolus_chinensis": ("sing", "larva", ["branch"], {}),
     "ninox_japonica": ("look", "wing", ["branch"], {"flap_hz": 5.5, "silent": True}),
     "phylloscopus_inornatus": ("flick", "glean", ["branch"], {}),
-    "turdus_hortulorum": ("pause", "bundle", ["ground"], {"flap_hz": 9, "gait": "hop"}),
+    "turdus_hortulorum": ("pause", "bundle", ["ground", "grass"], {"flap_hz": 9, "gait": "hop"}),
     "troglodytes_troglodytes": ("perk", "nook", ["rock", "ground"], {"flap_hz": 9, "places": ["mountain_forest"]}),   # 그림에 바위가 있어서 공원의 자전거길에는 어울리지 않는다
     "regulus_regulus": ("flutter", "crown", ["branch", "bush"], {}),
     "periparus_ater": ("crest", "cone", ["branch"], {}),
-    "chloris_sinica": ("sing", "dandelion", ["grass"], {}),
+    "chloris_sinica": ("sing", "dandelion", ["grass"], {"places": ["urban_river_park", "farmland"]}),
     "spinus_spinus": ("threat", "alder", ["branch"], {}),
     "motacilla_grandis": ("wag", "dip", ["shallow"], {}),
     "spodiopsar_cineraceus": ("wipe", "probe", ["ground", "grass"], {"flap_hz": 9}),
@@ -116,7 +116,16 @@ ACTS = {
     "aegypius_monachus": ("huddle", "soar", [], {"air": True, "hover": True, "circle": True, "pass": 0.5}),
     "corvus_frugilegus": ("caw", "probe", ["paddy"], {"pass": 0.3, "flap_hz": 4}),
     "alauda_arvensis": ("crouch", "skysong", [], {"air": True, "hover": True, "pass": 0.35, "gait": "walk"}),
+    "emberiza_rustica": ("crest", "under", ["ground", "grass", "paddy"], {}),
+    "coccothraustes_coccothraustes": ("look", "crush", ["branch", "ground"], {}),
+    "turdus_eunomus": ("tilt", "worm", ["grass"], {"flap_hz": 9, "gait": "hop", "places": ["urban_river_park", "farmland"]}),   # 탁 트인 잔디밭에서 하는 행동이다
+    "pyrrhula_pyrrhula": ("sing", "bud", ["branch"], {}),
+    "dendrocopos_leucotos": ("peel", "roll", ["trunk"], {}),
+    "tetrastes_bonasia": ("still", "catkin", ["branch"], {"flap_hz": 9}),
+    "astur_gentilis": ("aim", "pluck", ["ground", "paddy"], {"pass": 0.3, "flap_hz": 4.5, "places": ["mountain_forest", "farmland"]}),   # 하천 공원에는 이 새가 앉는 흙이 없다
 }
+# 땅을 헤치거나, 땅에 있는 흙과 낙엽, 마른풀, 뽑은 깃털을 함께 그린 행동. 포장된 길(core/perches.gd PAVED)에서는 하지 않는다
+SOIL = {"rake", "dust", "toss", "bundle", "probe", "under", "pluck"}
 POSES = ("", "_fly1", "_fly2", "_swim")
 
 
@@ -162,6 +171,9 @@ def put_acts(sp: str, entry: dict, given: dict, art: Path) -> None:
         a = old.get(act, {"id": act})
         a["slot"] = slot
         a["on"] = where if slot == "special" else []
+        a.pop("soil", None)
+        if act in SOIL:
+            a["soil"] = True
         for key in ("air", "hover", "circle", "drop", "places"):
             a.pop(key, None)
             if slot == "special" and extra.get(key):

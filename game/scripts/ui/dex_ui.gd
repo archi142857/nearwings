@@ -116,6 +116,7 @@ var view_failed := ""            # 방금 못 한 것 (save_failed, save_denied,
 var view_fail_left := 0.0
 var just := {}                   # 방금 찍었는데 칸에 안 남은 사진 {"slot", "rec", "photo"}: 크게 본 화면을 닫을 때까지만 들고 있는다
 var card_tex := {}               # 격자 칸 그림: 종 → [_card_key, Texture2D]
+var bare := {}                   # 아직 글과 도장을 안 그린 칸: 칸 → 종 (_dress_next)
 var plate_of := ""               # 지금 쪽의 수채 도판 파일
 var plate_tex: Texture2D = null  # 다 읽은 그 도판
 var plate_asked: Array[String] = []   # 다른 스레드에서 읽고 있는 도판들
@@ -506,13 +507,49 @@ func refresh() -> void:
 	# 칸
 	for c in grid.get_children():
 		c.queue_free()
+	bare.clear()
 	var card := _card_size()
 	grid.columns = card.z
 	grid.add_theme_constant_override("h_separation", GAP * u)
 	grid.add_theme_constant_override("v_separation", (GAP - 1) * u)   # 한 칸은 칸 그림의 그림자 줄이다
 	grid.fold = (ps[1].x - ps[0].x - ps[0].y - GAP) * u if ps.size() > 1 else 0
-	for sp in db.list:
-		grid.add_child(_card(sp, card.x, card.y))
+	# 화면에 보이는 칸만 그려서 바로 펼친다. 미리 못 그린(warm) 나머지는 펼친 채로 채운다
+	var row := (card.y + GAP) * u
+	var plain := PixelArt.texture(_card_base(card.x, card.y))
+	for i in db.list.size():
+		var sp: Dictionary = db.list[i]
+		var btn := _card(sp, card.x, card.y)
+		var y := i / card.z * row - scroll.scroll_vertical
+		if y < scroll.size.y and y + row > 0.0 or _card_ready(sp, card):
+			_dress(btn, sp)
+		else:
+			btn.texture_normal = plain
+			bare[btn] = sp
+		grid.add_child(btn)
+
+
+## 목록이 펼쳐져 있는 동안 한 프레임에 한 칸씩 마저 그린다. 넘겨서 화면에 들어온 칸이 먼저다.
+func _dress_next() -> void:
+	var inside := scroll.get_global_rect()
+	var pick: TextureButton = bare.keys()[0]
+	for btn: TextureButton in bare:
+		if inside.intersects(btn.get_global_rect()):
+			pick = btn
+			break
+	_dress(pick, bare[pick])
+	bare.erase(pick)
+
+
+## 칸에 이름과 도장이 있는 그림을 입힌다.
+func _dress(btn: TextureButton, sp: Dictionary) -> void:
+	var card := _card_size()
+	btn.texture_normal = _card_texture(sp, card.x, card.y)
+	btn.texture_pressed = card_tex[sp["id"]][2]
+
+
+## 그려 둔 칸 그림이 지금 것인지.
+func _card_ready(sp: Dictionary, card: Vector3i) -> bool:
+	return _card_key(sp, card.x, card.y) == card_tex.get(sp["id"], [[]])[0]
 
 
 ## 격자 칸의 폭과 높이(칸), 한 줄에 놓을 수 (x, y, z).
@@ -522,14 +559,14 @@ func _card_size() -> Vector3i:
 	return Vector3i(card.x, _card_height(card.x), card.y * ps.size())
 
 
-## 가방이 열려 있는 동안 한 프레임에 한 칸씩 미리 그려 둔다. 도감을 펼칠 때 모든 칸을 한꺼번에 그리면 멈칫한다.
+## 가방이 열려 있는 동안 한 프레임에 한 칸씩 미리 그려 둔다.
 func warm() -> void:
 	if visible:
 		return
 	u = main.ui_cell()
 	var card := _card_size()
 	for sp in db.list:
-		if _card_key(sp, card.x, card.y) != card_tex.get(sp["id"], [[]])[0]:
+		if not _card_ready(sp, card):
 			_card_texture(sp, card.x, card.y)
 			return
 
@@ -774,13 +811,19 @@ func _card_texture(sp: Dictionary, card_w: int, card_h: int) -> Texture2D:
 	return card_tex[sp["id"]][1]
 
 
-func _card_image(sp: Dictionary, card_w: int, card_h: int) -> Image:
-	var id: String = sp["id"]
-	var found := collection.is_found(id)
+## 글도 새도 없는 칸.
+func _card_base(card_w: int, card_h: int) -> Image:
 	var img := Image.create_empty(card_w, card_h + 1, false, Image.FORMAT_RGBA8)   # 맨 아랫줄은 그림자
 	img.fill_rect(Rect2i(0, 0, card_w, card_h), PixelArt.COL["crease"])
 	img.fill_rect(Rect2i(1, 1, card_w - 2, card_h - 2), PixelArt.COL["paper_lo"])
 	PixelArt.lip(img, Rect2i(0, 0, card_w, card_h))
+	return img
+
+
+func _card_image(sp: Dictionary, card_w: int, card_h: int) -> Image:
+	var id: String = sp["id"]
+	var found := collection.is_found(id)
+	var img := _card_base(card_w, card_h)
 	var y := _name_top(card_w)
 	for line: Array in _name_lines(sp, card_w):
 		var t := PixelArt.text(line[0], line[1], PixelArt.COL["ink"] if found else PixelArt.COL["ink_soft"])
@@ -813,8 +856,6 @@ func _card_image(sp: Dictionary, card_w: int, card_h: int) -> Image:
 
 func _card(sp: Dictionary, card_w: int, card_h: int) -> TextureButton:
 	var btn := TextureButton.new()
-	btn.texture_normal = _card_texture(sp, card_w, card_h)
-	btn.texture_pressed = card_tex[sp["id"]][2]
 	btn.ignore_texture_size = true
 	btn.stretch_mode = TextureButton.STRETCH_SCALE
 	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1005,6 +1046,8 @@ func close_page() -> void:
 
 func _process(delta: float) -> void:
 	_collect_plates()
+	if visible and not bare.is_empty():
+		_dress_next()
 	ad_rest = AD_REST if view_on else maxf(0.0, ad_rest - delta)
 	main.ads.show_banner(visible and ad_band.visible and ad_rest <= 0.0)
 	if sure_left > 0.0:

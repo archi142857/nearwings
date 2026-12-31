@@ -41,6 +41,7 @@ class Visitor:
 	var sp: Dictionary
 	var mind: BirdMind
 	var kind := ""        # 앉은 횃대 종류
+	var perch := {}       # 앉은 횃대
 	var act := {}         # 지금 하는 행동
 	var act_tail := 0.0   # 그만하기로 한 뒤 한 바퀴를 마저 하는 시간
 	var coming := 0.0     # 내려앉기까지
@@ -219,7 +220,8 @@ func _land(sp: Dictionary, now: bool) -> void:
 	if can.is_empty():
 		return
 	var b := _new(sp)
-	b.kind = can[rng.randi_range(0, can.size() - 1)]["kind"]
+	b.perch = can[rng.randi_range(0, can.size() - 1)]
+	b.kind = b.perch["kind"]
 	b.coming = 0.0 if now else rng.randf_range(60.0, 180.0) / _speed(sp)
 	b.stay = rng.randf_range(BirdRules.STAY_MIN, BirdRules.STAY_MAX)
 	b.mind.settle(rng)
@@ -285,7 +287,7 @@ func _options(b: Visitor) -> Array:
 	var out := []
 	if b.mind.act == "" and b.mind.rest <= STEP:   # 고를 때가 아니면 셈하지 않는다
 		for a: Dictionary in b.sp["acts"]:
-			if not a["air"] and (a["on"].is_empty() or b.kind in a["on"]) and SpeciesDB.does_at(a, phase, month, place):
+			if not a["air"] and SpeciesDB.does_on(a, b.perch) and SpeciesDB.does_at(a, phase, month, place):
 				out.append({"id": a["id"], "special": a["slot"] == "special"})
 	return out
 

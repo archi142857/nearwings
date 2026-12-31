@@ -299,8 +299,8 @@ func test_air_acts_count_as_flying() -> void:
 
 ## 새가 하는 행동은 빠짐없이 먹는 것, 쉬는 것, 그 밖의 것 가운데 하나다. 새 행동을 넣고 빙고 칸('먹고 마시는 새', '쉬는 새')에 빠뜨리지 않게 한다.
 func test_every_act_is_sorted() -> void:
-	var other := ["blink", "bob", "bow", "caw", "chase", "climb", "crest", "crouch", "crown", "dance", "dash", "down", "drum", "dry", "duet", "dust", "ears", "feather", "flap", "flick", "flutter", "guard", "hide", "hop", "hover", "look", "neck", "pause", "peer", "pellet", "perk", "prance", "preen",
-			"quiver", "red", "sail", "salute", "scan", "shake", "sing", "skysong", "skyward", "soar", "split", "stretch", "swing", "tail", "threat", "throat", "throw", "tilt", "turn", "wag", "whiffle", "whirr", "wipe"]
+	var other := ["aim", "blink", "bob", "bow", "caw", "chase", "climb", "crest", "crouch", "crown", "dance", "dash", "down", "drum", "dry", "duet", "dust", "ears", "feather", "flap", "flick", "flutter", "guard", "hide", "hop", "hover", "look", "neck", "pause", "peer", "pellet", "perk", "prance", "preen",
+			"quiver", "red", "roll", "sail", "salute", "scan", "shake", "sing", "skysong", "skyward", "soar", "split", "still", "stretch", "swing", "tail", "threat", "throat", "throw", "tilt", "turn", "wag", "whiffle", "whirr", "wipe"]
 	var db := SpeciesDB.new()
 	db.load_file("res://data/species.json")
 	db.load_life("res://data/life.json")
@@ -355,16 +355,16 @@ func test_sticker_needs() -> void:
 		var got := Stickers.earned(c)
 		var n := i + 1
 		eq(["bird" in got, "moon" in got, "camera" in got, "film" in got, "snow" in got, "binoculars" in got, "wing" in got],
-				[n >= 15, n >= 5, n >= 3, n >= 10, n >= 30, n >= 35, n == birds.size()], "%d종" % n)
+				[n >= 15, n >= 5, n >= 3, n >= 10, n >= 35, n >= 40, n == birds.size()], "%d종" % n)
 	check(not Stickers.earned(c).any(func(id: String) -> bool: return id in ["star", "bingo", "blossom", "sun", "maple"]), "별 %d개, 줄 0" % c.total_stars())
 	c.bingo["lines"] = 100
 	check("bingo" in Stickers.earned(c), "빙고 백 줄")
 	for id: String in birds:
 		for slot: String in Shot.SLOTS:
-			if c.total_stars() < 400:
+			if c.total_stars() < 450:
 				check(not "star" in Stickers.earned(c), "별 %d개" % c.total_stars())
 				c.add_shot(id, slot, 3, {})
-	check(c.total_stars() == 402 and "star" in Stickers.earned(c), "별 400개 (%d)" % c.total_stars())   # 셋씩 는다
+	check(c.total_stars() == 450 and "star" in Stickers.earned(c), "별 450개 (%d)" % c.total_stars())
 
 
 func test_extras_round_trip() -> void:
@@ -652,8 +652,12 @@ func test_unseen_act_says_when() -> void:
 		eq([Texts.act_when(drum, 3, "night"), Texts.act_when(sun, 12, "day"), Texts.act_when(throat, 12, "dawn"), Texts.act_when({}, 1, "day")], ["", "", "", ""], "지금 하는 행동")
 		var nook: Dictionary = db.by_id["troglodytes_troglodytes"]["act_info"]["special"]
 		eq([Texts.act_when(nook, 1, "day", Places.HOME), Texts.act_when(nook, 1, "day", "mountain_forest"), DexPages.act_where(nook)],
-				["산과 숲에서", "", "바위에서"] if lang == "ko" else ["In wooded hills", "", "On rocks"], "여기서는 안 하는 행동은 하는 곳을 적는다 (%s)" % lang)
-		check(PixelArt.ink_width("g7", Texts.act_when(nook, 1, "day", Places.HOME)) <= 81, "하는 곳이 사진 칸에 들어간다 (%s)" % lang)
+				["산과 숲에서", "", "바위에서"] if lang == "ko" else ["In the wooded hills", "", "On rocks"], "여기서는 안 하는 행동은 하는 곳을 적는다 (%s)" % lang)
+		for p: String in Places.ORDER:
+			check(PixelArt.ink_width("g7", Texts.act_when({"places": [p]}, 1, "day", "")) == 0 and PixelArt.ink_width("g7", Texts.act_when({"places": [p]}, 1, "day", "딴 곳")) <= 81, "하는 곳이 사진 칸에 들어간다 (%s, %s)" % [p, lang])
+		var pluck: Dictionary = db.by_id["astur_gentilis"]["act_info"]["special"]
+		eq([Texts.act_when(pluck, 1, "day", Places.HOME), Texts.act_when(pluck, 1, "day", "farmland"), DexPages.act_where(pluck)],
+				["산과 숲에서", "", "땅, 논바닥에서"] if lang == "ko" else ["In the wooded hills", "", "On the ground or the paddies"], "흙에서 하는 행동은 땅도 적는다 (%s)" % lang)
 		var watch := String(Texts.get_text("slot_watch"))
 		for sp: Dictionary in db.list:
 			for month: int in range(1, 13):

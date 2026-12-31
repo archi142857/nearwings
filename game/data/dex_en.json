@@ -379,6 +379,48 @@
    "status": "Resident",
    "note": "(many also arrive for the winter)",
    "desc": "Streaked brown and buff, with a short crest that it can raise. Its old Korean name is nogojiri, and it nests on the ground in barley fields and grassland, in a small cup of dry grass."
+  },
+  "emberiza_rustica": {
+   "length": "c. 15 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "It has a short crest and a chestnut band across its white breast, and the male's brown head turns black in spring. It is still common in Korea in winter, but its world population fell by 75 to 87 per cent in 30 years."
+  },
+  "coccothraustes_coccothraustes": {
+   "length": "c. 18 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "It has a massive bill, a thick neck and a short, white-tipped tail, and the bill turns from pale flesh in winter to dark lead-blue in spring. In winter it lives on the seeds of maples and other broadleaved trees."
+  },
+  "turdus_eunomus": {
+   "length": "23 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "It has a bold cream eyebrow above a dark cheek, and black spots on its white breast and flanks. In winter it is seen mostly in the south of Korea and Naumann's Thrush in the centre, and some look halfway between the two."
+  },
+  "pyrrhula_pyrrhula": {
+   "length": "15 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "Both sexes have a glossy black cap, and the male has rosy cheeks and throat. Numbers in Korea vary from winter to winter, and small groups spend most of their time up in the trees."
+  },
+  "dendrocopos_leucotos": {
+   "length": "25-28 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "Slightly larger than the Great Spotted Woodpecker, it has streaked sides and no big white shoulder patch, and its crown is red in males and black in females. It digs larvae out of dead wood in old broadleaved forests."
+  },
+  "tetrastes_bonasia": {
+   "length": "36 cm",
+   "status": "Resident",
+   "note": "",
+   "desc": "Much smaller than a pheasant, with a short tail and a small crest, and the male has a black throat. In countries with deep snow it spends most of the winter day in a chamber that it has dug inside the snow."
+  },
+  "astur_gentilis": {
+   "length": "50-56 cm",
+   "status": "Winter visitor",
+   "note": "(some live here all year)",
+   "desc": "It has a thick white eyebrow, fine dark bars across a white belly and a long tail. Koreans have long trained it to hunt pheasants, and a bird that is caught and trained in its first year is called a boramae."
   }
  }
 }

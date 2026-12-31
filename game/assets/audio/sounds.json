@@ -1,5 +1,5 @@
 {
- "version": "2026-12-31 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭, 논밭 새 일곱)",
+ "version": "2026-12-31 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭, 논밭 새 일곱, 산과 숲 겨울 새 일곱)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -3336,6 +3336,289 @@
    "added": "논밭 새 일곱"
   },
   {
+   "id": "act_roll",
+   "files": [
+    "sfx/act_roll_01.wav",
+    "sfx/act_roll_02.wav",
+    "sfx/act_roll_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.3,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.331,
+    0.275,
+    0.197
+   ],
+   "when": "길게 나무 두드리기(큰오색딱다구리)",
+   "sync": "고개를 뗀 첫 그림이 나올 때 한 바퀴에 한 번. 부리가 처음 닿는 0.06초부터 1.53초까지 29~32번 친다. 사이가 0.07초에서 0.045초쯤으로 짧아지면서 약해진다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.847,
+    1.832,
+    1.836
+   ],
+   "added": "산과 숲 겨울 새 일곱"
+  },
+  {
+   "id": "act_peel",
+   "files": [
+    "sfx/act_peel_01.wav",
+    "sfx/act_peel_02.wav",
+    "sfx/act_peel_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.24,
+    0.24,
+    0.239
+   ],
+   "when": "나무껍질 벗기기(큰오색딱다구리)",
+   "sync": "부리를 껍질 틈에 넣은 그림마다. 껍질은 0.236초, 곧 고개를 젖힌 그림이 나올 때(0.22~0.26초) 떨어진다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '202 More Sound Effects' OwlishMedia (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.456,
+    0.455,
+    0.46
+   ],
+   "added": "산과 숲 겨울 새 일곱"
+  },
+  {
+   "id": "act_crush",
+   "files": [
+    "sfx/act_crush_01.wav",
+    "sfx/act_crush_02.wav",
+    "sfx/act_crush_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.003,
+    0.004,
+    0.004
+   ],
+   "when": "단단한 씨 깨기(콩새)",
+   "sync": "씨가 갈라진 그림마다. 0초에 '딱' 갈라지고 껍데기 두 쪽이 0.17초와 0.23초쯤에 떨어진다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.254,
+    0.272,
+    0.285
+   ],
+   "added": "산과 숲 겨울 새 일곱"
+  },
+  {
+   "id": "act_under",
+   "files": [
+    "sfx/act_under_01.wav",
+    "sfx/act_under_02.wav",
+    "sfx/act_under_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.08,
+    0.082,
+    0.12
+   ],
+   "when": "마른풀 밑 뒤지기(쑥새): 머리를 밀어 넣고 헤집기",
+   "sync": "머리를 마른풀 밑에 넣은 그림마다. 0.18초까지 밀어 넣고 0.46초까지 두세 번 헤집는다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.492,
+    0.449,
+    0.486
+   ],
+   "added": "산과 숲 겨울 새 일곱"
+  },
+  {
+   "id": "act_under_out",
+   "files": [
+    "sfx/act_under_out_01.wav",
+    "sfx/act_under_out_02.wav",
+    "sfx/act_under_out_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.024,
+    0.043,
+    0.024
+   ],
+   "when": "마른풀 밑 뒤지기(쑥새): 머리를 빼고 씨 까기",
+   "sync": "고개를 든 그림마다. 들렸던 풀이 도로 눕고 0.27~0.3초에 작은 씨를 깐다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.36,
+    0.36,
+    0.345
+   ],
+   "added": "산과 숲 겨울 새 일곱"
+  },
+  {
+   "id": "act_worm",
+   "files": [
+    "sfx/act_worm_01.wav",
+    "sfx/act_worm_02.wav",
+    "sfx/act_worm_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.06,
+    0.062,
+    0.035
+   ],
+   "when": "지렁이 뽑기(개똥지빠귀)",
+   "sync": "몸을 뒤로 젖힌 그림마다. 0.3초 동안 당긴다. 아주 작다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.308,
+    0.3,
+    0.308
+   ],
+   "added": "산과 숲 겨울 새 일곱"
+  },
+  {
+   "id": "act_bud",
+   "files": [
+    "sfx/act_bud_01.wav",
+    "sfx/act_bud_02.wav",
+    "sfx/act_bud_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.003,
+    0.004,
+    0.003
+   ],
+   "when": "꽃눈 따 먹기(멋쟁이새)",
+   "sync": "고개를 당긴 그림마다. 0초에 꽃눈이 떨어지고 0.15초부터 0.47초까지 부리를 다섯 번 오물거린다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.481,
+    0.476,
+    0.482
+   ],
+   "added": "산과 숲 겨울 새 일곱"
+  },
+  {
+   "id": "act_catkin",
+   "files": [
+    "sfx/act_catkin_01.wav",
+    "sfx/act_catkin_02.wav",
+    "sfx/act_catkin_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.004,
+    0.004,
+    0.004
+   ],
+   "when": "꽃이삭 따 먹기(들꿩)",
+   "sync": "목을 당겨 세운 그림마다. 0초에 이삭이 끊기고 0.3초까지 놓인 가지가 흔들린다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '202 More Sound Effects' OwlishMedia (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.319,
+    0.301,
+    0.328
+   ],
+   "added": "산과 숲 겨울 새 일곱"
+  },
+  {
+   "id": "act_quill",
+   "files": [
+    "sfx/act_quill_01.wav",
+    "sfx/act_quill_02.wav",
+    "sfx/act_quill_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.004,
+    0.004,
+    0.004
+   ],
+   "when": "깃털 뽑기(참매)",
+   "sync": "고개를 들어 깃털을 뿌리는 그림마다. 0.04초 안에 뽑히고 0.25초까지 뿌리는 바람이 남는다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '202 More Sound Effects' OwlishMedia (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.272,
+    0.271,
+    0.272
+   ],
+   "added": "산과 숲 겨울 새 일곱"
+  },
+  {
    "id": "sfx_star_1",
    "files": [
     "sfx/sfx_star_1.wav"
@@ -4840,6 +5123,53 @@
     "act_whiffle",
     1,
     "loop"
+   ],
+   "roll": [
+    "act_roll",
+    1,
+    "loop"
+   ],
+   "peel": [
+    "act_peel",
+    1,
+    "each"
+   ],
+   "crush": [
+    "act_crush",
+    2,
+    "each"
+   ],
+   "worm": [
+    "act_worm",
+    2,
+    "each"
+   ],
+   "under": [
+    [
+     "act_under",
+     1,
+     "each"
+    ],
+    [
+     "act_under_out",
+     2,
+     "each"
+    ]
+   ],
+   "bud": [
+    "act_bud",
+    2,
+    "each"
+   ],
+   "catkin": [
+    "act_catkin",
+    2,
+    "each"
+   ],
+   "pluck": [
+    "act_quill",
+    2,
+    "each"
    ]
   },
   "flush": {

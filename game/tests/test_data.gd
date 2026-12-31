@@ -16,7 +16,7 @@ func _perches(place: String, set_name: String) -> Perches:
 
 func test_species_ids_and_sprites() -> void:
 	var db := _db()
-	eq(db.list.size(), 63, "63종")
+	eq(db.list.size(), 70, "70종")
 	var re := RegEx.create_from_string("^[a-z]+_[a-z]+$")
 	for sp in db.list:
 		var id: String = sp["id"]
@@ -25,6 +25,33 @@ func test_species_ids_and_sprites() -> void:
 		check(sp["tex"]["stand"] != null, "%s: 기본 자세 그림" % id)
 		check(sp["flight"] in SpeciesDB.FLIGHT_TYPES, "%s: 비행 유형" % id)
 	check(db.list.filter(func(sp: Dictionary) -> bool: return sp["plate"] != "").size() >= 10, "수채 도판은 처음 열 종에 있다")
+
+
+## 새가 오는 달에 그곳에서 하는 행동은 할 자리도 있다. 없으면 도감의 빈칸이 '쌍안경으로 지켜보기'라고 해서 헛되이 기다린다
+## (하는 장소를 tools/life_import.py ACTS의 places에 적는다). 땅을 헤치는 행동(soil)은 포장된 길에서 하지 않는다.
+func test_every_act_has_a_spot() -> void:
+	var db := _db()
+	db.load_life("res://data/life.json")
+	for place: String in Places.ORDER:
+		for set_name in Layout.SET_NAMES:
+			var perches := _perches(place, set_name)
+			for p in perches.items:
+				if p["kind"] == "ground":
+					eq(p["id"] in Perches.PAVED, place != "mountain_forest", "%s %s의 %s: 숲의 땅만 흙이다" % [place, set_name, p["id"]])
+			for sp in db.list:
+				for month in range(1, 13):
+					if sp["months_at"][place][month - 1] == 0:
+						continue
+					var season := Seasons.of_month(month)
+					var can := perches.for_species(sp, SpeciesDB.sprite_size(sp, "stand").x, season)
+					for a: Dictionary in sp["acts"]:
+						if not SpeciesDB.does_at(a.merged({"phases": []}, true), "day", month, place):
+							continue
+						var spots := can.filter(func(p: Dictionary) -> bool: return SpeciesDB.does_on(a, p))
+						if a["air"]:   # 하늘에서 하는 것은 어디서나 한다. 물을 스치는 것만 물이 있어야 한다
+							spots = perches.items.filter(func(p: Dictionary) -> bool: return a.has("hover") or a.has("drop") or p["kind"] == "water")
+						check(not spots.is_empty() and not (a["soil"] and spots.any(func(p: Dictionary) -> bool: return p["id"] in Perches.PAVED)),
+								"%s %s, %d월: %s의 %s을 할 자리" % [place, set_name, month, sp["ko"], a["id"]])
 
 
 ## 철마다 모습이 다른 새는 모습마다 한 번씩 본다: body(종, 종 이름과 모습).

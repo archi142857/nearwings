@@ -88,7 +88,9 @@ func run(main_node: Node) -> void:
 			["aix_galericulata", "water", "act:shake:1", ["act_ruffle_water"], ["act_ruffle"]],
 			["aix_galericulata", "branch", "act:shake:1", ["act_ruffle"], ["act_ruffle_water"]],
 			["antigone_vipio", "paddy", "act:dig:1", ["act_dig"], ["act_dig_water"]],
-			["antigone_vipio", "shallow", "act:prance:1", ["act_prance_water"], ["act_prance"]]]:
+			["antigone_vipio", "shallow", "act:prance:1", ["act_prance_water"], ["act_prance"]],
+			["dendrocopos_leucotos", "trunk", "act:roll:1", ["act_roll"], ["act_drum"]],
+			["astur_gentilis", "ground", "act:pluck:2", ["act_quill"], ["act_pluck"]]]:
 		var one: Bird = main.spawner._make(main.db.by_id[row[0]])
 		one.kind = row[1]
 		main.sound.last_at.clear()   # 바로 앞에 낸 같은 소리는 겹치지 않게 막힌다 (SAME_SEC)
@@ -942,7 +944,7 @@ func _circle() -> void:
 func _tumble() -> void:
 	var sp: Dictionary = main.db.by_id["hirundo_rustica"].duplicate()
 	var fall: Dictionary = sp["acts"].filter(func(a: Dictionary) -> bool: return a["air"])[0].duplicate()
-	fall.merge({"phases": [], "months": [], "drop": 0.25, "seq": [[1, 200], [2, 700], [1, 200], [2, 540]]}, true)
+	fall.merge({"phases": [], "months": [], "places": [], "drop": 0.25, "seq": [[1, 200], [2, 700], [1, 200], [2, 540]]}, true)
 	sp["acts"] = [fall]
 	var view: Rect2 = main.view_rect()
 	main.sound.played.clear()
@@ -1280,9 +1282,35 @@ func _inside_safe_area(what: String, first: Control, scroll: ScrollContainer, la
 	await _frames(2)
 
 
+## 그려 둔 칸이 하나도 없어도 화면에 보이는 칸만 그리고 바로 펼친다. 나머지는 한 프레임에 하나씩 채우고, 넘겨서 보이게 된 칸이 먼저다.
+func _dex_opens_at_once() -> void:
+	var dex: CanvasLayer = main.dex_ui
+	var cards: int = dex.grid.get_child_count()
+	dex.card_tex.clear()
+	var began := Time.get_ticks_usec()
+	dex.refresh()
+	var took := (Time.get_ticks_usec() - began) / 1000.0
+	var drawn: int = dex.card_tex.size()
+	await _frames(2)
+	var inside: Rect2 = dex.scroll.get_global_rect()
+	var seen := func(list: Array) -> int: return list.filter(func(c: Control) -> bool: return inside.intersects(c.get_global_rect())).size()
+	var blank := func() -> int: return seen.call(dex.bare.keys())
+	var shown: int = seen.call(dex.grid.get_children())
+	_check(blank.call() == 0 and drawn >= shown and drawn <= shown + dex.grid.columns, "도감: 화면에 보이는 칸만 그리고 바로 펼친다 (%d칸 가운데 %d칸, %.0f밀리초)" % [cards, drawn, took])
+	dex.scroll.scroll_vertical = 100000
+	await _frames(2)
+	var left: int = blank.call()
+	await _frames(left + 1)
+	_check(blank.call() == 0, "도감: 끝까지 넘기면 거기 칸부터 채운다 (%d칸 남아 있었다)" % left)
+	dex.scroll.scroll_vertical = 0
+	await _frames(cards)
+	_check(dex.bare.is_empty() and dex.grid.get_children().all(func(c: TextureButton) -> bool: return c.texture_pressed != null), "도감: 나머지 칸도 곧 다 채운다")
+
+
 ## 도감의 새 쪽: 사진 쪽과 크게 보기, 못 찾은 새의 단서 쪽, 목표 쪽 (격자에서 시작해 격자로 돌아온다).
 func _dex_pages(vs: Vector2) -> void:
 	var dex: CanvasLayer = main.dex_ui
+	await _dex_opens_at_once()
 	await _inside_safe_area("도감 격자", dex.band, dex.scroll, dex.grid.get_child(-1))
 	await _dex_scroll()
 	await _open_page()

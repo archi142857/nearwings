@@ -225,7 +225,8 @@
       "grass"
      ],
      "feet": [16, 16],
-     "seq": [[1, 480], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 640]]
+     "seq": [[1, 480], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 640]],
+     "soil": true
     }
    ],
    "looks": {
@@ -466,7 +467,10 @@
       "water"
      ],
      "feet": [15, 24],
-     "seq": [[1, 260], [2, 260]]
+     "seq": [[1, 260], [2, 260]],
+     "places": [
+      "urban_river_park"
+     ]
     }
    ],
    "looks": {
@@ -594,7 +598,11 @@
       "reed"
      ],
      "feet": [1, 11],
-     "seq": [[1, 900], [2, 700], [1, 600], [2, 900]]
+     "seq": [[1, 900], [2, 700], [1, 600], [2, 900]],
+     "places": [
+      "urban_river_park",
+      "farmland"
+     ]
     }
    ]
   },
@@ -650,7 +658,10 @@
       "en": "After a bath it rears up and beats its wings to throw off the water. Then it is time to oil and tidy its feathers."
      },
      "feet": [34, 46],
-     "seq": [[1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 160], [0, 900]]
+     "seq": [[1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 160], [0, 900]],
+     "places": [
+      "urban_river_park"
+     ]
     }
    ]
   },
@@ -908,7 +919,10 @@
      },
      "feet": [6, 28],
      "seq": [[1, 90], [2, 90]],
-     "air": true
+     "air": true,
+     "places": [
+      "urban_river_park"
+     ]
     }
    ],
    "pass": 0.6
@@ -1617,7 +1631,8 @@
      "desc": {
       "ko": "부리로 땅을 헤쳐 씨앗과 열매, 벌레를 찾아 먹는다. 주로 이른 아침과 저녁에 먹는다.",
       "en": "It digs into the ground with its bill for seeds, berries and insects, mostly in the early morning and evening."
-     }
+     },
+     "soil": true
     },
     {
      "id": "whirr",
@@ -1754,6 +1769,9 @@
       "ko": "수컷은 머리깃을 세운 다음, 몸을 홀쭉하게 움츠리며 꼬리와 날개를 든다. 순서는 늘 같고, 암컷에게 초록 깃과 꼬리 밑의 노란색이 잘 보인다.",
       "en": "The male raises the feathers on his head, then draws himself in and lifts his tail and wings, always in that order. This shows the females his green and yellow feathers."
      },
+     "places": [
+      "urban_river_park"
+     ],
      "when": [12, 1, 2, 3]
     }
    ],
@@ -2130,7 +2148,8 @@
      "id": "toss",
      "slot": "special",
      "on": [
-      "ground"
+      "ground",
+      "grass"
      ],
      "feet": [28, 14],
      "seq": [[1, 200], [2, 220], [1, 200], [2, 260], [0, 800]],
@@ -2141,7 +2160,8 @@
      "desc": {
       "ko": "부리로 낙엽을 던지고 그 밑의 벌레를 먹는다. 열매도 잘 먹어서, 중국 동북부의 한 숲에서는 당마가목 열매를 먹으러 가장 자주 온 새였다.",
       "en": "It tosses dead leaves aside with its bill and eats the insects below. It likes berries too, and was the most frequent visitor to rowan fruit in one Chinese forest."
-     }
+     },
+     "soil": true
     }
    ]
   },
@@ -2997,7 +3017,8 @@
      "id": "bundle",
      "slot": "special",
      "on": [
-      "ground"
+      "ground",
+      "grass"
      ],
      "feet": [32, 24],
      "seq": [[1, 360], [2, 700], [1, 300], [2, 1600]],
@@ -3009,6 +3030,7 @@
       "ko": "새끼를 키우는 철에는 지렁이와 애벌레를 부리에 여러 마리 문다. 벌레뿐 아니라 층층나무 같은 나무의 열매도 먹는다.",
       "en": "In the breeding season it gathers several worms and caterpillars in its bill at once. As well as insects, it eats the berries of dogwoods and other trees."
      },
+     "soil": true,
      "when": [5, 6, 7]
     }
    ],
@@ -3242,6 +3264,10 @@
       "ko": "반쯤 벌어진 민들레 송이에서 갓털 달린 씨를 뽑아 먹는다. 먹이의 57%가 풀씨이고, 곡식이 27%로 그다음이다.",
       "en": "It pulls seeds with their white tufts from half-open dandelion heads. Weed seeds make up 57 per cent of its food, and grain comes next with 27 per cent."
      },
+     "places": [
+      "urban_river_park",
+      "farmland"
+     ],
      "when": [4, 5]
     }
    ],
@@ -3414,7 +3440,8 @@
      "desc": {
       "ko": "두 발을 번갈아 디디며 걷다가 부리를 흙에 꽂아 벌레를 찾는다. 감이나 포도도 먹지만, 설탕 성분을 좋아하지 않아 감귤은 거의 먹지 않는다.",
       "en": "It walks along, pushing its bill into the soil for insects and worms. It likes grapes and persimmons too, but dislikes sucrose and hardly ever eats citrus fruit."
-     }
+     },
+     "soil": true
     }
    ],
    "alone": [4, 5, 6, 7]
@@ -3468,10 +3495,10 @@
       "ko": "논에 내려앉을 때 날개를 편 채 좌우로 흔들리며 낙엽처럼 떨어진다. 영국의 기러기는 잠깐 뒤집히기도 하는데, 맹금을 피하는 방법으로 보인다.",
       "en": "It drops to the paddies like a falling leaf, rocking from side to side. In Britain geese may even flip upside down for a moment, which is thought to foil birds of prey."
      },
-     "air": true,
-     "drop": 0.25,
      "feet": [34, 59],
-     "seq": [[1, 300], [2, 420], [1, 260], [2, 360], [1, 300]]
+     "seq": [[1, 300], [2, 420], [1, 260], [2, 360], [1, 300]],
+     "air": true,
+     "drop": 0.25
     }
    ],
    "pass": 0.4
@@ -3691,11 +3718,11 @@
       "ko": "데워진 땅에서 오르는 바람을 타고 날갯짓 없이 높이 솟는다. 우리나라에서 위치를 추적하니 오전 11시에서 오후 3시 사이에 가장 많이 날았다.",
       "en": "It climbs on warm air rising from the ground, hardly beating its wings. Birds tracked by GPS in Korea flew most between 11 in the morning and 3 in the afternoon."
      },
+     "feet": [38, 33],
+     "seq": [[1, 1400], [2, 1400]],
      "air": true,
      "hover": true,
      "circle": true,
-     "feet": [38, 33],
-     "seq": [[1, 1400], [2, 1400]],
      "when": [
       "day"
      ]
@@ -3756,7 +3783,8 @@
      },
      "feet": [24, 23],
      "seq": [[2, 150], [0, 110], [2, 150], [0, 110], [1, 700], [0, 200], [1, 500], [0, 900]],
-     "step": 11
+     "step": 11,
+     "soil": true
     }
    ],
    "pass": 0.3
@@ -3810,14 +3838,460 @@
       "ko": "수컷은 하늘 높이 올라가 제자리에 떠서 몇 분씩 쉬지 않고 지저귄다. 제 땅을 지키려는 행동이고, 내려올 때는 날개를 접고 돌처럼 떨어진다.",
       "en": "The male climbs high, hovers in one spot and sings for minutes on end to defend his ground. When he has finished he closes his wings and drops like a stone."
      },
-     "air": true,
-     "hover": true,
      "feet": [14, 30],
      "seq": [[1, 60], [2, 60]],
+     "air": true,
+     "hover": true,
      "when": [3, 4, 5, 6, 7]
     }
    ],
    "pass": 0.35
+  },
+  "emberiza_rustica": {
+   "months": {
+    "urban_river_park": [2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2],
+    "mountain_forest": [3, 3, 3, 2, 0, 0, 0, 0, 0, 1, 3, 3],
+    "farmland": [4, 4, 4, 2, 0, 0, 0, 0, 0, 1, 4, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.4,
+   "mark": {
+    "ko": "가슴의 밤색 띠, 짧은 머리깃",
+    "en": "Chestnut breast band, crest"
+   },
+   "hint": {
+    "ko": "겨울에 떼 지어 마른풀밭에서 씨를 찾는 참새만 한 새다. 흰 가슴에 밤색 띠를 둘렀고, 놀라면 짧은 머리깃을 세운다.",
+    "en": "A sparrow-sized bird whose winter flocks look for seeds in dry grass. It has a chestnut breast band, and raises its crest in alarm."
+   },
+   "acts": [
+    {
+     "id": "crest",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "머리깃 세우기",
+      "en": "Raising its crest"
+     },
+     "desc": {
+      "ko": "놀라거나 주위를 살필 때 정수리의 짧은 깃을 세우고, 경계가 풀리면 눕힌다. 일본 이름은 이렇게 선 머리깃에서 나왔다.",
+      "en": "It raises the short feathers on its crown when alert or alarmed, and lets them lie flat when it relaxes. Its Japanese name comes from this raised crest."
+     },
+     "feet": [11, 20],
+     "seq": [[1, 160], [2, 900], [1, 160], [0, 320], [1, 140], [2, 600], [1, 160]]
+    },
+    {
+     "id": "under",
+     "slot": "special",
+     "on": [
+      "ground",
+      "grass",
+      "paddy"
+     ],
+     "name": {
+      "ko": "마른풀 밑 뒤지기",
+      "en": "Under fallen grass"
+     },
+     "desc": {
+      "ko": "쓰러진 풀과 갈대 밑에서 여뀌나 피 같은 풀의 씨를 찾는다. 일본에서는 낮에 논에서 먹고, 해 지기 한 시간쯤 전부터 산비탈로 자러 갔다.",
+      "en": "It searches under fallen grass and reeds for the seeds of knotweed and other weeds. In Japan it left the paddies for hillside roosts about an hour before sunset."
+     },
+     "soil": true,
+     "feet": [28, 15],
+     "seq": [[1, 620], [2, 420], [1, 480], [2, 1000]]
+    }
+   ],
+   "looks": {
+    "summer": {
+     "months": [4],
+     "feet_row": 17,
+     "feet_x": 11,
+     "fly_feet_row": 23,
+     "acts": {
+      "crest": {
+       "feet": [11, 20]
+      },
+      "under": {
+       "feet": [28, 15]
+      }
+     }
+    }
+   }
+  },
+  "coccothraustes_coccothraustes": {
+   "months": {
+    "urban_river_park": [2, 2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2],
+    "mountain_forest": [3, 3, 3, 2, 1, 0, 0, 0, 0, 1, 2, 3],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.5,
+   "mark": {
+    "ko": "아주 두꺼운 부리, 짧은 꼬리",
+    "en": "Massive bill, short tail"
+   },
+   "hint": {
+    "ko": "겨울에 높은 나무 꼭대기에서 자주 보이는 목 굵은 새다. 부리가 유난히 크고, 날아갈 때 검은 날개에 흰 띠가 보인다.",
+    "en": "A thick-necked bird often seen at the top of tall trees in winter. Its bill is huge, and in flight a white band shows on each wing."
+   },
+   "acts": [
+    {
+     "id": "look",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "두리번거리기",
+      "en": "Looking around"
+     },
+     "desc": {
+      "ko": "놀라면 나무 꼭대기로 날아올랐다가, 주위를 살피며 가지를 하나씩 내려온다. 일본에서는 겨울에 나무 열매가 떨어지면 땅에도 내려온다.",
+      "en": "When disturbed it flies to a treetop, then comes slowly down from branch to branch, looking around. In Japan it also feeds on the ground in winter, once seeds fall."
+     },
+     "feet": [12, 23],
+     "seq": [[1, 900], [0, 240], [2, 1000], [0, 700]]
+    },
+    {
+     "id": "crush",
+     "slot": "special",
+     "on": [
+      "branch",
+      "ground"
+     ],
+     "name": {
+      "ko": "단단한 씨 깨기",
+      "en": "Crushing a seed"
+     },
+     "desc": {
+      "ko": "몸무게는 50g쯤인데 부리로 누르는 힘은 50kg에 가깝다. 사람이 손가락으로 깰 수 없는 때죽나무 씨도 발로 잡지 않고 부리로 바로 깬다.",
+      "en": "It weighs about 50 grams, but its bill presses with a force of nearly 50 kilograms. It cracks snowbell seeds, too hard for human fingers, without using its feet."
+     },
+     "feet": [15, 20],
+     "seq": [[1, 700], [2, 260], [1, 460], [2, 420], [0, 1000]]
+    }
+   ],
+   "looks": {
+    "summer": {
+     "months": [4, 5],
+     "feet_row": 20,
+     "feet_x": 13,
+     "fly_feet_row": 28,
+     "acts": {
+      "look": {
+       "feet": [12, 23]
+      },
+      "crush": {
+       "feet": [15, 20]
+      }
+     }
+    }
+   }
+  },
+  "turdus_eunomus": {
+   "months": {
+    "urban_river_park": [2, 2, 3, 3, 0, 0, 0, 0, 0, 1, 2, 2],
+    "mountain_forest": [2, 2, 2, 2, 0, 0, 0, 0, 0, 1, 2, 2],
+    "farmland": [2, 2, 3, 3, 0, 0, 0, 0, 0, 1, 2, 2]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.45,
+   "mark": {
+    "ko": "흰 눈썹선, 가슴의 검은 점",
+    "en": "Pale brow, black-spotted chest"
+   },
+   "hint": {
+    "ko": "땅에서 가슴을 펴고 곧게 서 있는 겨울새다. 뺨이 거뭇하고 눈 위에 옅은 줄이 있으며, 흰 가슴에 까만 점이 촘촘하다.",
+    "en": "A winter bird that stands upright on the ground with its chest out. It has a dark cheek, a pale eyebrow and a black-spotted breast."
+   },
+   "acts": [
+    {
+     "id": "tilt",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "고개 갸웃하기",
+      "en": "Tilting its head"
+     },
+     "desc": {
+      "ko": "두 발을 모아 몇 걸음 뛰다가 멈춰 고개를 조금 기울인다. 일본의 한 조류학자는 땅속에서 지렁이가 내는 소리를 듣는 것으로 보았다.",
+      "en": "It hops a few steps with both feet together, stops and tilts its head a little. One Japanese ornithologist believes that it is listening for earthworms under the ground."
+     },
+     "feet": [13, 26],
+     "seq": [[1, 700], [0, 160], [2, 800], [0, 500]]
+    },
+    {
+     "id": "worm",
+     "slot": "special",
+     "on": [
+      "grass"
+     ],
+     "name": {
+      "ko": "지렁이 뽑기",
+      "en": "Pulling up a worm"
+     },
+     "desc": {
+      "ko": "봄에 날이 풀려 지렁이가 얕은 흙으로 올라오면, 트인 잔디밭에서 끌어내 먹는다. 가을과 겨울에는 나무 열매를 통째로 삼켜 씨를 퍼뜨린다.",
+      "en": "When spring warmth brings earthworms near the surface, it pulls them out on open turf. In autumn and winter it swallows berries whole and spreads their seeds."
+     },
+     "places": [
+      "urban_river_park",
+      "farmland"
+     ],
+     "feet": [18, 17],
+     "seq": [[1, 300], [2, 420], [1, 240], [2, 520], [1, 220], [2, 1100], [0, 800]],
+     "when": [3, 4]
+    }
+   ]
+  },
+  "pyrrhula_pyrrhula": {
+   "months": {
+    "urban_river_park": [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    "mountain_forest": [2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.3,
+   "mark": {
+    "ko": "검은 머리, 장밋빛 뺨(수컷)",
+    "en": "Black cap, rosy cheeks (male)"
+   },
+   "hint": {
+    "ko": "겨울에 나뭇가지에 앉아 꽃눈을 따 먹는 둥근 새다. 부리가 짧고 볼록하며, 정수리가 까맣고 수컷은 뺨이 장밋빛이다.",
+    "en": "A round bird that sits in the branches in winter and nips off buds. It has a stubby bill and a black cap, and the male's cheeks are rosy."
+   },
+   "acts": [
+    {
+     "id": "sing",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "휘파람 불기",
+      "en": "Whistling softly"
+     },
+     "desc": {
+      "ko": "사람의 휘파람과 꼭 닮은 낮고 부드러운 소리로 운다. 독일에서 사람이 키운 새들은 음이 20~50개인 민요를 배워 사람과 번갈아 불렀다.",
+      "en": "Its low, soft call sounds just like a person whistling. In Germany, hand-raised birds learned folk tunes of 20 to 50 notes and whistled them in turn with a person."
+     },
+     "feet": [11, 18],
+     "seq": [[1, 420], [2, 900], [1, 420], [2, 1300]]
+    },
+    {
+     "id": "bud",
+     "slot": "special",
+     "on": [
+      "branch"
+     ],
+     "name": {
+      "ko": "꽃눈 따 먹기",
+      "en": "Eating flower buds"
+     },
+     "desc": {
+      "ko": "겨울부터 이른 봄까지 꽃눈을 따 먹는다. 일본에서 벚나무 다섯 그루의 가지를 살펴보니, 석 달 사이에 꽃눈은 60%, 잎눈은 14%를 먹었다.",
+      "en": "It eats flower buds from winter to early spring. In Japan, branches on five cherry trees lost 60 per cent of them in three months, but only 14 per cent of leaf buds."
+     },
+     "feet": [26, 20],
+     "seq": [[1, 300], [2, 520], [1, 260], [2, 620], [1, 240], [2, 1100]],
+     "when": [12, 1, 2, 3]
+    }
+   ]
+  },
+  "dendrocopos_leucotos": {
+   "months": {
+    "urban_river_park": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1],
+    "mountain_forest": [3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.45,
+   "mark": {
+    "ko": "가슴 옆의 검은 줄무늬",
+    "en": "Dark streaks down its sides"
+   },
+   "hint": {
+    "ko": "죽은 나무의 껍질을 벗기며 벌레를 찾는 새다. 검은 날개에 흰 줄이 층층이 있고, 가슴 양옆에 검은 줄이 나 있다.",
+    "en": "A bird that strips bark from dead trees to find insects. Rows of pale bars cross its black wings, and dark streaks run down its sides."
+   },
+   "acts": [
+    {
+     "id": "peel",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "나무껍질 벗기기",
+      "en": "Stripping off bark"
+     },
+     "desc": {
+      "ko": "죽은 나무의 껍질을 쪼아 벗기고 그 밑의 벌레를 꺼낸다. 폴란드의 한 숲에서는 먹이를 찾은 자리의 72~85%가 죽은 나무나 죽은 가지였다.",
+      "en": "It chips the bark off dead trees to reach the insects beneath. In a Polish forest, 72 to 85 per cent of its feeding places were dead trees or dead branches."
+     },
+     "feet": [3, 17],
+     "seq": [[1, 240], [2, 200], [1, 220], [2, 200], [1, 260], [2, 520], [0, 700]]
+    },
+    {
+     "id": "roll",
+     "slot": "special",
+     "on": [
+      "trunk"
+     ],
+     "name": {
+      "ko": "길게 나무 두드리기",
+      "en": "A long drum roll"
+     },
+     "desc": {
+      "ko": "한겨울부터 나무를 길게 두드려 제 땅을 알린다. 서른 번쯤을 1.6초 동안 점점 빠르게 치는데, 오색딱다구리의 소리보다 두 배 넘게 길다.",
+      "en": "From midwinter it drums on wood to claim its ground. One roll is about 30 quickening beats in 1.6 seconds, over twice as long as a Great Spotted Woodpecker's."
+     },
+     "feet": [1, 15],
+     "seq": [[1, 60], [2, 50], [1, 60], [2, 50], [1, 55], [2, 50], [1, 55], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 45], [1, 50], [2, 45], [1, 45], [2, 45], [1, 45], [2, 45], [1, 45], [2, 40], [1, 45], [2, 40], [1, 40], [2, 40], [1, 40], [2, 40], [1, 40], [2, 40], [1, 40], [2, 40], [1, 40], [2, 40], [0, 1600]],
+     "when": [12, 1, 2, 3, 4]
+    }
+   ],
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  },
+  "tetrastes_bonasia": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.65,
+   "mark": {
+    "ko": "검은 멱의 흰 테(수컷)",
+    "en": "Black throat, white edge (male)"
+   },
+   "hint": {
+    "ko": "숲속 나무에 올라 겨울눈과 꽃이삭을 따 먹는 통통한 새다. 비둘기보다 조금 크고 꼬리가 짧으며, 온몸이 얼룩무늬다.",
+    "en": "A plump forest bird that eats buds and catkins up in the trees in winter. It is mottled and short-tailed, a little bigger than a pigeon."
+   },
+   "acts": [
+    {
+     "id": "still",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "꼼짝 않기",
+      "en": "Keeping still"
+     },
+     "desc": {
+      "ko": "놀라면 푸드덕 날아 가까운 나무에 올라앉고, 고개만 조금씩 돌리며 꼼짝하지 않는다. 유럽에서는 대개 100m 안쪽에서 5~7m 높이에 앉는다.",
+      "en": "When startled it bursts up into a tree and sits still, turning only its head. In Europe it usually flies less than 100 metres and settles 5 to 7 metres up."
+     },
+     "feet": [16, 30],
+     "seq": [[1, 2600], [2, 700], [1, 2200], [2, 900]]
+    },
+    {
+     "id": "catkin",
+     "slot": "special",
+     "on": [
+      "branch"
+     ],
+     "name": {
+      "ko": "꽃이삭 따 먹기",
+      "en": "Eating catkins"
+     },
+     "desc": {
+      "ko": "겨울에는 버드나무, 자작나무, 오리나무의 겨울눈과 꽃이삭을 주로 먹는다. 우리나라 숲에서는 암수가 섞여 네 마리 안팎으로 모여 겨울을 났다.",
+      "en": "In winter it lives mainly on the buds and catkins of willows, birches and alders. Winter flocks in a Korean forest had about four birds, males and females together."
+     },
+     "feet": [29, 26],
+     "seq": [[1, 320], [2, 360], [1, 300], [2, 700], [1, 300], [2, 1200]],
+     "when": [11, 12, 1, 2, 3, 4]
+    }
+   ],
+   "alone": [4, 5, 6, 7]
+  },
+  "astur_gentilis": {
+   "months": {
+    "urban_river_park": [2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2],
+    "mountain_forest": [2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2, 2],
+    "farmland": [2, 2, 2, 1, 0, 0, 0, 0, 1, 2, 2, 2]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.75,
+   "mark": {
+    "ko": "굵은 흰 눈썹선, 긴 꼬리",
+    "en": "Thick white eyebrow, long tail"
+   },
+   "hint": {
+    "ko": "가지에서 노리다가 낮고 빠르게 날아 비둘기나 오리를 덮치는 까마귀만 한 새다. 눈 위의 흰 줄이 굵고 꼬리가 길다.",
+    "en": "A crow-sized hunter that waits on a branch, then flies low and fast at pigeons and ducks. It has a broad white brow and a long tail."
+   },
+   "acts": [
+    {
+     "id": "aim",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "몸 낮춰 노리기",
+      "en": "Ready to strike"
+     },
+     "desc": {
+      "ko": "가지에 앉아 먹이를 노리다가 짧게 날아 덮친다. 영국에서 네 마리를 따라가 보니 3~4분마다 옮겨 앉았고, 사냥은 백 번에 여섯 번 성공했다.",
+      "en": "It watches from a perch, then strikes in a short, fast flight. Four birds followed in England moved every 3 to 4 minutes, and 6 per cent of their attacks succeeded."
+     },
+     "feet": [32, 42],
+     "seq": [[1, 1200], [0, 300], [2, 1400], [0, 700]]
+    },
+    {
+     "id": "pluck",
+     "slot": "special",
+     "on": [
+      "ground",
+      "paddy"
+     ],
+     "name": {
+      "ko": "깃털 뽑기",
+      "en": "Plucking feathers"
+     },
+     "desc": {
+      "ko": "새를 잡으면 큰 깃털부터 뽑고 나서 먹는다. 꿩, 비둘기, 오리 같은 새를 주로 잡고, 때로는 다람쥐와 청설모, 토끼도 먹는다.",
+      "en": "After catching a bird it pulls out the larger feathers before eating. It hunts mostly pheasants, pigeons and ducks, and also takes hares, squirrels and chipmunks."
+     },
+     "soil": true,
+     "places": [
+      "mountain_forest",
+      "farmland"
+     ],
+     "feet": [36, 41],
+     "seq": [[1, 340], [2, 260], [1, 300], [2, 260], [1, 340], [2, 900]]
+    }
+   ],
+   "pass": 0.3,
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   }
  }
 }

@@ -6,11 +6,11 @@ extends RefCounted
 const ALL := 0   # 도감의 모든 종. 종을 더하면 따라 는다
 
 ## [id, 무엇을 세는지, 몇]. 붙기 쉬운 것부터. 첫 장은 첫 새에 붙고, 나머지는 며칠에서 석 달, 계절 것은 한 해를 두고 모인다
-## (새가 35종, 42종으로 늘 때 쌍안경과 별을, 49종으로 늘 때 계절 넷과 별을, 56종으로 늘 때 별을, 63종으로 늘 때 쌍안경을 올렸다. 하루 10분씩 하는 사람이 며칠째에 받는지는 tools/play_days.py로 잰다). 앞의 조건으로 붙은 것은 떼지 않는다.
+## (새가 35종, 42종으로 늘 때 쌍안경과 별을, 49종으로 늘 때 계절 넷과 별을, 56종으로 늘 때 별을, 63종으로 늘 때 쌍안경을, 70종으로 늘 때 계절 넷과 쌍안경과 별을 올렸다. 하루 10분씩 하는 사람이 며칠째에 받는지는 tools/play_days.py로 잰다). 앞의 조건으로 붙은 것은 떼지 않는다.
 const LIST := [
 	["feather", "found", 1], ["bird", "found", 15], ["moon", "night", 5], ["camera", "full", 3], ["film", "full", 10],
-	["snow", "winter", 30], ["blossom", "spring", 30], ["sun", "summer", 30], ["maple", "autumn", 30],
-	["binoculars", "seen", 35], ["star", "stars", 400], ["bingo", "lines", 100], ["wing", "found", ALL],
+	["snow", "winter", 35], ["blossom", "spring", 35], ["sun", "summer", 35], ["maple", "autumn", 35],
+	["binoculars", "seen", 40], ["star", "stars", 450], ["bingo", "lines", 100], ["wing", "found", ALL],
 ]
 ## 표지 그림(67×89칸) 안에서 붙는 자리의 왼쪽 위 칸, 붙이는 차례대로 (디자인 원본 배치값). 제목과 웃는 도장을 가리지 않는다.
 const AT := {

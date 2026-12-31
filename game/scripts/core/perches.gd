@@ -6,6 +6,7 @@ extends RefCounted
 const KINDS := ["branch", "lamp", "bench", "reed", "wire", "pole", "roof", "water", "shallow", "ground", "grass", "paddy", "trunk", "post", "bush", "rock", "log"]
 const FIRST_IN := {"bush": "mountain_forest", "rock": "mountain_forest", "log": "mountain_forest",   # 이 장소가 생기면서 들어온 횃대. 그곳에 갈 수 있어야 도감의 '앉는 곳'과 빙고 칸에 나온다
 		"wire": "farmland", "pole": "farmland", "paddy": "farmland"}
+const PAVED := ["road", "path"]   # 포장된 땅 자리(id): 하천 공원의 자전거길과 산책로, 논밭의 농로. 산과 숲의 땅은 흙과 낙엽이다
 
 var items: Array[Dictionary] = []
 
