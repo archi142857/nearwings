@@ -104,13 +104,13 @@ func tick(delta: float, rng: RandomNumberGenerator, options: Array) -> void:
 		start_act(pick(rng, options), rng)
 
 
-## 다음 행동 고르기: 대표 행동은 SPECIAL_CHANCE, 나머지는 흔한 행동. 할 수 있는 것이 없으면 "".
+## 다음 행동 고르기: 대표 행동은 SPECIAL_CHANCE, 나머지는 흔한 행동. 흔한 행동을 못 하는 자리면 그만큼은 쉰다("").
 static func pick(rng: RandomNumberGenerator, options: Array) -> String:
 	var common := []
 	var special := []
 	for o: Dictionary in options:
 		(special if o["special"] else common).append(String(o["id"]))
-	if not special.is_empty() and (common.is_empty() or rng.randf() < SPECIAL_CHANCE):
+	if not special.is_empty() and rng.randf() < SPECIAL_CHANCE:
 		return special[rng.randi_range(0, special.size() - 1)]
 	return common[rng.randi_range(0, common.size() - 1)] if not common.is_empty() else ""
 

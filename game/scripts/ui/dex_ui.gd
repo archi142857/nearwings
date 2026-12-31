@@ -23,6 +23,7 @@ const PLATE_IN_SEC := 0.12       # 붙을 때와 뗄 때 알파
 const PLATE_OUT_SEC := 0.25
 const TABS_Y := 41               # 격자의 탭 (칸)
 const LIST_Y := 66               # 격자와 목표가 시작하는 줄 (칸)
+const WARM_LOOK := 8             # 가방이 열려 있는 동안 한 프레임에 이만큼의 칸만 다시 그릴 것인지 본다
 const FLIP_DP := 40.0             # 쪽을 이만큼 넘게 옆으로 밀면 앞뒤 새의 쪽으로 넘어간다
 const FLIP_FAST := 300.0         # 그보다 짧아도 1초에 이만큼(dp)보다 빠르게 밀고 놓으면 넘어간다
 const FLIP_END := 0.3            # 더 넘길 쪽이 없으면 손가락의 이만큼만 따라온다
@@ -116,6 +117,9 @@ var view_failed := ""            # 방금 못 한 것 (save_failed, save_denied,
 var view_fail_left := 0.0
 var just := {}                   # 방금 찍었는데 칸에 안 남은 사진 {"slot", "rec", "photo"}: 크게 본 화면을 닫을 때까지만 들고 있는다
 var card_tex := {}               # 격자 칸 그림: 종 → [_card_key, Texture2D]
+var card_fit := []               # 잰 칸 크기: [무엇으로 쟀는지, 크기] (_card_size)
+var warm_i := 0                  # 다음에 볼 칸 (warm)
+var biggest := Vector2.ZERO      # 가장 큰 새의 폭과 높이 (새 그림의 칸, _card_scale)
 var bare := {}                   # 아직 글과 도장을 안 그린 칸: 칸 → 종 (_dress_next)
 var plate_of := ""               # 지금 쪽의 수채 도판 파일
 var plate_tex: Texture2D = null  # 다 읽은 그 도판
@@ -552,20 +556,28 @@ func _card_ready(sp: Dictionary, card: Vector3i) -> bool:
 	return _card_key(sp, card.x, card.y) == card_tex.get(sp["id"], [[]])[0]
 
 
-## 격자 칸의 폭과 높이(칸), 한 줄에 놓을 수 (x, y, z).
+## 격자 칸의 폭과 높이(칸), 한 줄에 놓을 수 (x, y, z). 모든 새의 이름과 그림을 재서 정하므로, 폭이나 말, 찾은 새, 달이 바뀔 때만
+## 다시 잰다 (철마다 모습이 다른 새는 달이 바뀌면 그림의 크기도 다르다).
 func _card_size() -> Vector3i:
-	var ps := PixelArt.pages(_cells().x)
-	var card := DexPages.cards(ps[0].y)
-	return Vector3i(card.x, _card_height(card.x), card.y * ps.size())
+	var by := [_cells().x, Texts.current(), main.month, collection.species.keys()]
+	if card_fit.is_empty() or card_fit[0] != by:
+		biggest = Vector2.ZERO
+		var ps := PixelArt.pages(by[0])
+		var card := DexPages.cards(ps[0].y)
+		card_fit = [by, Vector3i(card.x, _card_height(card.x), card.y * ps.size())]
+	return card_fit[1]
 
 
-## 가방이 열려 있는 동안 한 프레임에 한 칸씩 미리 그려 둔다.
+## 가방이 열려 있는 동안 한 프레임에 한 칸씩 미리 그려 둔다. 다시 그릴 칸이 있는지도 한 번에 몇 칸씩만 돌아가며 본다.
 func warm() -> void:
 	if visible:
+		warm_i = 0   # 덮은 다음에는 맨 위 칸부터 본다
 		return
 	u = main.ui_cell()
 	var card := _card_size()
-	for sp in db.list:
+	for i in WARM_LOOK:
+		var sp: Dictionary = db.list[warm_i]
+		warm_i = (warm_i + 1) % db.list.size()
 		if not _card_ready(sp, card):
 			_card_texture(sp, card.x, card.y)
 			return
@@ -781,9 +793,9 @@ func _name_top(card_w: int) -> int:
 ## 그래서 작은 새도 잘 보이면서 큰 새·작은 새의 크기 차이가 어느 정도 남는다.
 func _card_scale(sp: Dictionary, card_w: int) -> float:
 	var area := Vector2(card_w - 12, CARD_LINE - 8)
-	var biggest := Vector2.ZERO
-	for s in db.list:
-		biggest = biggest.max(Vector2(SpeciesDB.sprite_size(s, "stand").x, SpeciesDB.feet_row(s) + 1))
+	if biggest == Vector2.ZERO:
+		for s in db.list:
+			biggest = biggest.max(Vector2(SpeciesDB.sprite_size(s, "stand").x, SpeciesDB.feet_row(s) + 1))
 	var shared := minf(area.x / biggest.x, area.y / biggest.y)
 	var size := Vector2(SpeciesDB.sprite_size(sp, "stand").x, SpeciesDB.feet_row(sp) + 1)
 	return minf(minf(area.x / size.x, area.y / size.y), shared * 2.0)
