@@ -302,8 +302,8 @@ func test_air_acts_count_as_flying() -> void:
 
 ## 새가 하는 행동은 빠짐없이 먹는 것, 쉬는 것, 그 밖의 것 가운데 하나다. 새 행동을 넣고 빙고 칸('먹고 마시는 새', '쉬는 새')에 빠뜨리지 않게 한다.
 func test_every_act_is_sorted() -> void:
-	var other := ["aim", "blink", "bob", "bow", "caw", "chase", "climb", "crest", "crouch", "crown", "dance", "dash", "down", "drum", "dry", "duet", "dust", "ears", "feather", "flap", "flick", "flutter", "guard", "hide", "hop", "hover", "look", "neck", "pause", "peer", "pellet", "perk", "prance", "preen",
-			"quiver", "red", "roll", "sail", "salute", "scan", "shake", "sing", "skysong", "skyward", "soar", "split", "still", "stretch", "swing", "tail", "threat", "throat", "throw", "tilt", "turn", "wag", "whiffle", "whirr", "wipe"]
+	var other := ["aim", "blink", "bob", "bow", "call", "caw", "chase", "climb", "crest", "crouch", "crown", "dance", "dash", "down", "drum", "dry", "duet", "dust", "ears", "feather", "flap", "flick", "flutter", "guard", "hide", "hop", "hover", "look", "neck", "pause", "peer", "pellet", "perk", "pipe", "prance", "preen",
+			"pump", "quiver", "red", "roll", "sail", "salute", "scan", "shake", "sing", "skysong", "skyward", "soar", "split", "still", "stretch", "swing", "tail", "threat", "throat", "throw", "tilt", "turn", "wag", "whiffle", "whirr", "wipe"]
 	var db := SpeciesDB.new()
 	db.load_file("res://data/species.json")
 	db.load_life("res://data/life.json")

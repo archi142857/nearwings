@@ -123,6 +123,13 @@ ACTS = {
     "dendrocopos_leucotos": ("peel", "roll", ["trunk"], {}),
     "tetrastes_bonasia": ("still", "catkin", ["branch"], {"flap_hz": 9}),
     "astur_gentilis": ("aim", "pluck", ["ground", "paddy"], {"pass": 0.3, "flap_hz": 4.5, "places": ["mountain_forest", "farmland"]}),   # 하천 공원에는 이 새가 앉는 흙이 없다
+    "tadorna_tadorna": ("sweep", "pump", [], {"pass": 0.3, "flap_hz": 5}),
+    "haematopus_ostralegus": ("pipe", "pry", ["mud"], {"flap_hz": 6.5}),
+    "pluvialis_squatarola": ("pause", "rinse", ["shallow"], {"flap_hz": 7.5}),
+    "numenius_arquata": ("poke", "crab", [], {"flap_hz": 5.5}),
+    "calidris_alpina": ("stitch", "nap", [], {"flap_hz": 9, "gait": "walk"}),
+    "saundersilarus_saundersi": ("preen", "swoop", ["mud"], {"air": True, "drop": 0.3, "rise": True, "pass": 0.6, "flap_hz": 3.8}),
+    "chroicocephalus_ridibundus": ("call", "paddle", ["mud", "shallow"], {"pass": 0.3, "flap_hz": 3.5}),
 }
 # 땅을 헤치거나, 땅에 있는 흙과 낙엽, 마른풀, 뽑은 깃털을 함께 그린 행동. 포장된 길(core/perches.gd PAVED)에서는 하지 않는다
 SOIL = {"rake", "dust", "toss", "bundle", "probe", "under", "pluck"}
