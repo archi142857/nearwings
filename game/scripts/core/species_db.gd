@@ -12,6 +12,7 @@ extends RefCounted
 const BIRD_DIR := "res://assets/birds/"
 const PLATE_DIR := "res://assets/plates/"
 const FLIGHT_TYPES := ["undulating", "direct", "slow"]
+const SMALL_CM := 20.0          # 이보다 작은 새는 폴짝폴짝 뛰고, 큰 새는 걷는다. 다르게 다니는 새는 species.json의 gait
 const FEET_KEYS := ["feet_row", "feet_x", "fly_feet_row"]   # 모습마다 다를 수 있는 발 자리 (species.json, life.json의 looks)
 
 var list: Array[Dictionary] = []
@@ -129,6 +130,11 @@ static func months_in(sp: Dictionary, place: String) -> Array:
 static func does_at(act: Dictionary, phase: String, month: int, place := "") -> bool:
 	return (act["phases"].is_empty() or phase in act["phases"]) and (act["months"].is_empty() or month in act["months"]) \
 			and (place == "" or act.get("places", []).is_empty() or place in act["places"])
+
+
+## 옮겨 다닐 때 폴짝폴짝 뛰는 새인지 (아니면 걷는다).
+static func hops(sp: Dictionary) -> bool:
+	return sp["gait"] == "hop" if sp.has("gait") else float(sp["length_cm"]) < SMALL_CM
 
 
 ## 그달의 모습을 입힌다 (철마다 모습이 다른 새만). 켤 때와 달이 바뀔 때 부른다. 와 있는 새와 도감도 같은 사전을 보니 함께 바뀐다.

@@ -53,7 +53,8 @@ func test_each_place_has_its_own_birds() -> void:
 	eq(woods.size(), 30, "12월 낮 산과 숲에 올 수 있는 새")
 	check("anas_platyrhynchos" in park and not "anas_platyrhynchos" in woods, "청둥오리는 하천 공원에만 온다")
 	check("garrulus_glandarius" in woods and not "garrulus_glandarius" in park, "어치는 산과 숲에만 온다")
-	check(Here.birds(list, 12, "day").size() == list.filter(func(sp: Dictionary) -> bool: return sp["id"] in park or sp["id"] in woods).size(), "장소를 안 정하면 둘을 합친 것이다")
+	var fields := _ids(Here.birds(list, 12, "day", "farmland"))
+	check(Here.birds(list, 12, "day").size() == list.filter(func(sp: Dictionary) -> bool: return sp["id"] in park or sp["id"] in woods or sp["id"] in fields).size(), "장소를 안 정하면 셋을 합친 것이다")
 	for month in range(1, 13):
 		var night := _ids(Here.birds(list, month, "night", WOODS))
 		night.sort()

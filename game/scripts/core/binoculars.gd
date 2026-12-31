@@ -48,13 +48,18 @@ static func pick_centered(aim: Vector2, rects: Array, margin := CENTER_MARGIN) -
 	var best_d := INF
 	for i in rects.size():
 		var r: Rect2 = rects[i]
-		if r.size.x <= 0.0 or not r.grow(margin).has_point(aim):
+		if not covers(aim, r, margin):
 			continue
 		var d := r.get_center().distance_squared_to(aim)
 		if d < best_d:
 			best_d = d
 			best = i
 	return best
+
+
+## 새 그림 r(둘레 margin칸 넉넉하게)이 겨눈 점을 덮는지.
+static func covers(aim: Vector2, r: Rect2, margin := CENTER_MARGIN) -> bool:
+	return r.size.x > 0.0 and r.grow(margin).has_point(aim)
 
 
 ## 화면에 그릴 두 원: {"left": 왼쪽 원 가운데, "right": 오른쪽 원 가운데, "radius": 반지름} (화면 화소).

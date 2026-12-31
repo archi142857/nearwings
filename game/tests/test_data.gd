@@ -302,6 +302,18 @@ func test_acts_in_their_time() -> void:
 				check(k in can, "%s: %s(%d칸)가 %s에 앉을 수 있다" % [set_name, name, int(width), k]))
 
 
+## 땅에서 어치와 지빠귀 무리는 커도 뛰고, 까치와 할미새와 찌르레기는 걷는다 (근거.md '걷는 새와 뛰는 새')
+func test_hoppers_and_walkers() -> void:
+	var db := _db()
+	for id: String in ["garrulus_glandarius", "cyanopica_cyanus", "turdus_naumanni", "turdus_hortulorum", "passer_montanus"]:
+		check(SpeciesDB.hops(db.by_id[id]), "%s: 뛴다" % id)
+	for id: String in ["pica_serica", "corvus_macrorhynchos", "motacilla_alba", "motacilla_grandis", "spodiopsar_cineraceus", "streptopelia_orientalis"]:
+		check(not SpeciesDB.hops(db.by_id[id]), "%s: 걷는다" % id)
+	check(not SpeciesDB.hops({"length_cm": 18, "gait": "walk"}), "작아도 걷는다고 적은 새는 걷는다")
+	for sp in db.list:
+		check(String(sp.get("gait", "hop")) in ["hop", "walk"], "%s: gait는 hop이나 walk (%s)" % [sp["id"], sp.get("gait", "")])
+
+
 func test_dex_text_for_every_species() -> void:
 	# 도감 글(`05_도감 글.md` → data/dex_ko.json): 종마다 몸길이·상태·설명이 있고, 설명은 두 문장 100자 안팎
 	# 영어(`05_도감 글.md` → data/dex_en.json)도 종마다 몸길이·상태·두 문장 설명이 있다

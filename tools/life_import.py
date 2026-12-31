@@ -50,7 +50,8 @@ PLACES = {"공원": HOME, HOME: HOME, "mountain_forest": "mountain_forest", "far
 # 종 → (흔한 행동, 대표 행동, 대표 행동이 나오는 횃대, 나머지 값)
 # air: 지나가면서 공중에서 한다 / hover: 한자리에 떠 있다 / circle: 떠 있는 대신 그 자리에서 크게 맴돈다 / drop: 한 바퀴 하는 동안 화면 높이의 몇 배를 떨어진다
 # places: 대표 행동을 하는 장소 (없으면 어디서나) / pass: 앉지 않고 지나가기만 하는 비율
-# flap_hz: 1초에 날갯짓하는 횟수 (없으면 비행 유형마다 정해진 값) / silent: 날개 소리 없이 난다. 이 둘은 species.json에 적는다
+# flap_hz: 1초에 날갯짓하는 횟수 (없으면 비행 유형마다 정해진 값) / silent: 날개 소리 없이 난다
+# gait: 땅에서 "hop" 뛰거나 "walk" 걷는다 (없으면 20cm보다 작은 새만 뛴다). flap_hz, silent, gait는 species.json에 적는다
 ACTS = {
     "pica_serica": ("preen", "hop", ["ground", "grass"], {}),
     "hypsipetes_amaurotis": ("crest", "berry", [], {}),
@@ -76,7 +77,7 @@ ACTS = {
     "otus_semitorques": ("blink", "turn", ["branch"], {"silent": True}),
     "sittiparus_varius": ("tilt", "husk", ["branch"], {}),
     "emberiza_elegans": ("crest", "seed", ["ground", "grass"], {}),
-    "garrulus_glandarius": ("preen", "acorn", ["ground"], {"flap_hz": 6.5}),
+    "garrulus_glandarius": ("preen", "acorn", ["ground"], {"flap_hz": 6.5, "gait": "hop"}),
     "aegithalos_caudatus": ("hang", "feather", ["branch"], {}),
     "phasianus_colchicus": ("rake", "whirr", ["ground", "grass"], {}),
     "strix_nivicolum": ("stretch", "pellet", ["branch"], {"flap_hz": 4, "silent": True}),
@@ -85,8 +86,8 @@ ACTS = {
     "tachybaptus_ruficollis": ("peer", "sun", ["water"], {"flap_hz": 9}),
     "yungipicus_kizuki": ("tap", "red", ["trunk"], {}),
     "picus_canus": ("hide", "lick", ["trunk"], {}),
-    "cyanopica_cyanus": ("tail", "kaki", ["ground", "grass"], {"flap_hz": 8}),
-    "turdus_naumanni": ("pause", "toss", ["ground"], {"flap_hz": 9}),
+    "cyanopica_cyanus": ("tail", "kaki", ["ground", "grass"], {"flap_hz": 8, "gait": "hop"}),
+    "turdus_naumanni": ("pause", "toss", ["ground"], {"flap_hz": 9, "gait": "hop"}),
     "aix_galericulata": ("shake", "sail", ["water"], {"flap_hz": 8.5}),
     "mergus_merganser": ("peer", "salute", ["water"], {"flap_hz": 7}),
     "buteo_japonicus": ("scan", "soar", [], {"air": True, "hover": True, "circle": True, "pass": 0.5, "flap_hz": 3.5}),
@@ -100,7 +101,7 @@ ACTS = {
     "oriolus_chinensis": ("sing", "larva", ["branch"], {}),
     "ninox_japonica": ("look", "wing", ["branch"], {"flap_hz": 5.5, "silent": True}),
     "phylloscopus_inornatus": ("flick", "glean", ["branch"], {}),
-    "turdus_hortulorum": ("pause", "bundle", ["ground"], {"flap_hz": 9}),
+    "turdus_hortulorum": ("pause", "bundle", ["ground"], {"flap_hz": 9, "gait": "hop"}),
     "troglodytes_troglodytes": ("perk", "nook", ["rock", "ground"], {"flap_hz": 9, "places": ["mountain_forest"]}),   # 그림에 바위가 있어서 공원의 자전거길에는 어울리지 않는다
     "regulus_regulus": ("flutter", "crown", ["branch", "bush"], {}),
     "periparus_ater": ("crest", "cone", ["branch"], {}),
@@ -293,7 +294,7 @@ def main() -> None:
             if w.get("base", {}).get(key):
                 row[key] = w["base"][key]
         row["perches"] += [p for p in lives.get(sp, {}).get("add_perches", []) if p not in row["perches"]]
-        for key in ("flap_hz", "silent"):
+        for key in ("flap_hz", "silent", "gait"):
             if key in ACTS[sp][3]:
                 row[key] = ACTS[sp][3][key]
             else:

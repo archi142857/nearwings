@@ -1436,6 +1436,7 @@ func bino_ready() -> bool:
 ## 쌍안경: 겨눈 곳(고리)에 새를 두면 고리가 12시부터 1초 동안 차고, 다 차면 알아본다(관찰, 이름표).
 ## 다 차기 전에 새가 벗어나면 0.15초 동안 빠지고, 0.25초 안에 돌아오면 이어서 찬다(배치값 '고리').
 ## 알아본 새는 이번에 머무는 동안 다시 세지 않고, 고리 안에 있는 동안 고리를 다 찬 채로 두고 이름표를 띄운다.
+## 고리 안의 새는 겨눈 점을 덮고 있는 동안 그대로다(물에 뜬 새는 가운데에서 조금씩 벗어난다). 알아본 뒤에는 나란히 앉은 새 가운데 가까운 쪽으로 바뀐다.
 func _tick_binoculars(delta: float) -> void:
 	if not bino_ready() or not bag.is_closed():
 		_lose_target()
@@ -1447,6 +1448,11 @@ func _tick_binoculars(delta: float) -> void:
 	for b in birds:
 		rects.append(b.seen_rect())
 	var i := Binoculars.pick_centered(bino_aim, rects)
+	var now := birds.find(bino_target) if is_instance_valid(bino_target) else -1
+	if now >= 0 and i != now and Binoculars.covers(bino_aim, rects[now]):
+		var both_sit := not birds[now].is_flying() and not birds[i].is_flying()
+		if not both_sit or not birds[now].has_meta("seen"):   # 겨눈 새 앞을 다른 새가 지나가도 고리와 이름표는 그 새의 것이다
+			i = now
 	var target: Bird = birds[i] if i >= 0 else null
 	if target != bino_target:
 		if bino_target != null and is_instance_valid(bino_target) and not bino_target.has_meta("seen"):

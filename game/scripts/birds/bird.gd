@@ -23,9 +23,10 @@ const WING_PASS_MID := 1.1      # 지나가는 소리는 2.2초이고 가운데�
 const GO_SEC := 0.55            # 떠나기 전 몸을 낮추는 시간
 const FLUSH_SPEED := 1.45       # 놀라서 날아갈 때 빠르기
 const DIVE_SEC := [0.16, 0.24]  # 잠수하는 그림마다 보이는 시간 (몸을 꽂는 모습, 꼬리만 남은 모습)
-const SMALL_CM := 20.0          # 이보다 작은 새는 폴짝폴짝, 큰 새는 걷는다
 const HOP_SEC := 0.15           # 한 번 폴짝
 const HOP_UP := 2.4             # 그때 뜨는 높이 (배경 칸)
+const HOP_FAR := [3.0, 5.0]     # 그때 가는 거리 (배경 칸)
+const HOP_BIG := 1.6            # 어치처럼 큰 새는 몸길이만큼 더 멀리 뛴다. 많아야 이 배
 const WALK := 7.0               # 걷는 빠르기 (배경 칸/초)
 const SWIM := 2.6               # 떠다니는 빠르기
 const TICK_SEC := 0.22          # 경계할 때 두리번거리는 간격의 최소
@@ -67,6 +68,7 @@ var act_over := false           # 그만하려는 중: 한 바퀴를 마저 하�
 var lift := 0.0                 # 그림을 이만큼 띄워 그린다 (폴짝, 새 칸이 아니라 배경 칸)
 var hops := 0                   # 이어서 폴짝할 남은 횟수
 var hop_t := -1.0
+var hop_big := 1.0              # 작은 새의 몇 배로 뛰는지
 var hop_from := Vector2.ZERO
 var hop_to := Vector2.ZERO
 var walk_to := INF              # 걸어갈 x (INF면 서 있다)
@@ -85,6 +87,7 @@ var clock := 0.0
 func setup(species: Dictionary, mat: ShaderMaterial) -> void:
 	sp = species
 	mind = BirdMind.new(float(sp.get("wary", 0.4)))
+	hop_big = clampf(float(sp["length_cm"]) / SpeciesDB.SMALL_CM, 1.0, HOP_BIG)
 	sprite = Sprite2D.new()
 	sprite.centered = false
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -493,9 +496,9 @@ func _advance(delta: float) -> void:
 func _wander(delta: float) -> void:
 	if hop_t >= 0.0:
 		hop_t += delta
-		var x := clampf(hop_t / HOP_SEC, 0.0, 1.0)
+		var x := clampf(hop_t / (HOP_SEC * sqrt(hop_big)), 0.0, 1.0)   # 멀리 뛸수록 오래, 높이 뜬다
 		feet = hop_from.lerp(hop_to, x)
-		lift = sin(x * PI) * HOP_UP
+		lift = sin(x * PI) * HOP_UP * sqrt(hop_big)
 		if x >= 1.0:
 			hop_t = -1.0
 			lift = 0.0
@@ -529,10 +532,12 @@ func _wander(delta: float) -> void:
 	elif r < 0.8 and mind.mood == BirdMind.Mood.CALM and kind != "water" and perch.get("shape", "") != "point":
 		if App.rng.randf() < 0.4:
 			_turn()
-		if float(sp.get("length_cm", 0.0)) < SMALL_CM:
-			hops = App.rng.randi_range(1, 3)
-			_hop()
-		elif kind in ["ground", "grass", "shallow", "paddy"]:
+		var low := kind in ["ground", "grass", "shallow", "paddy"]
+		if SpeciesDB.hops(sp):
+			if low or float(sp["length_cm"]) < SpeciesDB.SMALL_CM:   # 큰 새는 가지에서 가만히 있는다
+				hops = App.rng.randi_range(1, 3)
+				_hop()
+		elif low:
 			walk_to = feet.x + App.rng.randf_range(6.0, 18.0) * (-1.0 if facing_left else 1.0)
 
 
@@ -542,7 +547,7 @@ func _turn() -> void:
 
 
 func _hop() -> void:
-	var to := _along(App.rng.randf_range(3.0, 5.0) * (-1.0 if facing_left else 1.0))
+	var to := _along(App.rng.randf_range(HOP_FAR[0], HOP_FAR[1]) * hop_big * (-1.0 if facing_left else 1.0))
 	if to == feet:
 		hops = 0
 		_turn()

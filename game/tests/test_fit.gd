@@ -152,6 +152,7 @@ func test_card_names() -> void:
 				var lines := DexPages.card_name(Texts.name(sp), card_w)
 				check(lines.size() <= 3 and lines.all(func(l: Array) -> bool: return PixelArt.ink_width(l[0], l[1]) <= card_w - 4), "%s %d칸: %s" % [lang, card_w, lines])
 				eq("".join(lines.map(func(l: Array) -> String: return l[1])).replace(" ", ""), Texts.name(sp).replace(" ", ""), "%s %d칸: 빠진 글자가 없다" % [lang, card_w]))
+	eq(DexPages.card_name("Greater White-fronted Goose", 90), [["g9", "Greater"], ["g9", "White-fronted"], ["g9", "Goose"]], "세 줄을 넘는 이름은 작은 글자로")
 
 
 ## 세 장소에 다 오는 새의 '만나는 곳'은 좁은 화면에서 두 줄이고, 장소 이름의 가운데에서 나뉘지 않는다.

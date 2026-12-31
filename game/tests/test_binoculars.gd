@@ -30,6 +30,7 @@ func test_pick_centered_prefers_nearest() -> void:
 	eq(Binoculars.pick_centered(aim, [away]), -1, "겨눈 곳에 새가 없으면 -1")
 	eq(Binoculars.pick_centered(Vector2(93.5, 200), [near_bird]), 0, "그림 둘레 2칸까지는 넉넉하게 본다")
 	eq(Binoculars.pick_centered(Vector2(92.5, 200), [near_bird]), -1, "그보다 멀면 아니다")
+	check(Binoculars.covers(aim, far_bird) and not Binoculars.covers(aim, away) and not Binoculars.covers(aim, Rect2(aim, Vector2.ZERO)), "겨눈 점을 덮는 그림")
 
 
 func test_view_circles() -> void:

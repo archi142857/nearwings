@@ -216,9 +216,14 @@ static func cards(inner: int) -> Vector2i:
 
 
 ## 도감 칸에 적는 이름의 줄들: [[글꼴, 글], …]. 칸보다 넓은 낱말은 붙임표 뒤에서 나누고, 그래도 넓은 줄은 작은 글자로 적는다.
+## 세 줄을 넘는 이름은 처음부터 작은 글자로 나눈다.
 static func card_name(s: String, card_w: int) -> Array:
-	return Array(PixelArt.wrap_lines("b11", s, card_w - 8, card_w - 4)).map(func(line: String) -> Array:
-		return ["b11" if PixelArt.ink_width("b11", line) <= card_w - 4 else "g9", line])
+	var key := "b11"
+	var lines := PixelArt.wrap_lines(key, s, card_w - 8, card_w - 4)
+	if lines.size() > 3:
+		key = "g9"
+		lines = PixelArt.wrap_lines(key, s, card_w - 8, card_w - 4)
+	return Array(lines).map(func(line: String) -> Array: return [key if PixelArt.ink_width(key, line) <= card_w - 4 else "g9", line])
 
 
 ## 아직 못 찾은 새의 칸에 적는 한마디의 줄들: [[글꼴, 글], …]. 한 줄에 안 들어가면 작은 글자로, 그래도 넓으면 두 줄로 나눈다.

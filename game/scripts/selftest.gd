@@ -369,6 +369,7 @@ func run(main_node: Node) -> void:
 	# 8-4. 하늘을 맴도는 새와 머리를 아래로 두고 줄기를 내려가는 새
 	await _circle()
 	await _tumble()
+	_gaits()
 	if main.spawner.perches.items.any(func(p: Dictionary) -> bool: return p["kind"] == "trunk"):
 		await _head_down()
 
@@ -583,9 +584,19 @@ func run(main_node: Node) -> void:
 		_check(_feet_on_perch(bird), "앉은 %s의 발이 앉은 점에 있다" % bird.sp["ko"])
 		var photographed: bool = main.collection.has_photo(bird.sp["id"])
 		main.sound.played.clear()
-		main.bino_aim = bird.seen_rect().get_center()
+		main.bino_aim = bird.seen_rect().get_center() + Vector2(1.0, 0.0)
 		await _wait(Binoculars.HOLD_SEC * 0.5)
 		_check(not main.collection.has_seen(bird.sp["id"]), "쌍안경: 겨누자마자는 알아보지 않는다")
+		main.spawner.set_process(false)   # 셋이 되어 먼저 온 새를 보내는 일이 없게
+		var by: Bird = main.spawner._make(main.db.by_id["pica_serica"])   # 그 새 앞을 다른 새가 지나간다: 겨눈 점에 더 가깝다
+		by.set_process(false)
+		by.pass_through(main.bino_aim, main.bino_aim + Vector2(100.0, 0.0))
+		by.feet += main.bino_aim - by.seen_rect().get_center()
+		by._update()
+		await _frames(2)
+		_check(main.bino_target == bird and main.bino_hold > Binoculars.HOLD_SEC * 0.4, "쌍안경: 겨눈 새 앞을 다른 새가 지나가도 고리가 이어서 찬다 (%.2f초)" % main.bino_hold)
+		by.queue_free()
+		main.spawner.set_process(true)
 		await _wait(Binoculars.HOLD_SEC * 0.8)
 		_check(main.collection.has_seen(bird.sp["id"]), "쌍안경: %s를 1초쯤 겨누면 '관찰'%s" % [bird.sp["ko"], _aim_note(bird)])
 		await _wait(0.2)
@@ -1800,6 +1811,26 @@ func _seat(id: String) -> Bird:
 ## 지금까지 찍힌 횟수. main.shutter_left로 보면, 화면이 느릴 때는 들여다보기 전에 벌써 0이 되어 있다.
 func _shots() -> int:
 	return int(App.buzzed.get("shot", 0))
+
+
+## 땅에 앉은 새가 자리를 옮길 때: 어치는 커도 폴짝폴짝 뛰고 까치는 걷는다. 새가 오가는 것을 멈춰 둔 동안(_birds(false)) 부른다.
+func _gaits() -> void:
+	for id: String in ["garrulus_glandarius", "pica_serica"]:
+		main.spawner.waiting = main.db.by_id[id]
+		var b: Bird = main.spawner._spawn(main.view_rect(), true, ["ground", "grass"])
+		if b == null:
+			_check(false, "%s이(가) 앉을 땅이 있다" % id)
+			continue
+		b.set_process(false)
+		b.mind.mood = BirdMind.Mood.CALM
+		for i in 200:   # 가만히 있거나 돌아설 때도 있다
+			b.idle_left = 0.0
+			b._wander(0.0)
+			if b.hop_t >= 0.0 or b.walk_to != INF:
+				break
+		var hopped: bool = b.hop_t >= 0.0
+		_check(hopped == (id == "garrulus_glandarius") and hopped != (b.walk_to != INF), "땅에서 %s: %s" % [b.sp["ko"], "뛴다" if hopped else "걷는다"])
+		b.queue_free()
 
 
 ## 새를 가만히 앉혀 둔다: 하던 것을 그치고, 시험하는 동안 다른 행동을 하거나 폴짝 뛰거나 돌아서지 않는다 (물에 뜬 새는 천천히 떠다닌다).
