@@ -208,7 +208,7 @@ func test_seasons() -> void:
 		for d in range(1, 29):
 			var a := Seasons.drift(2026, m, d, 9.0, Places.HOME)
 			eq(a, Seasons.drift(2026, m, d, 9.5, Places.HOME), "같은 때에는 같은 하늘")
-			for place: String in ["farmland", "tidal_flat"]:
+			for place: String in ["farmland", "tidal_flat", "sea"]:
 				eq(Seasons.drift(2026, m, d, 9.0, place), a if a == "snow" else "", "%s에는 눈만 흩날린다 (%d월)" % [place, m])
 			if a != "":
 				kinds[a] = kinds.get(a, 0) + 1
@@ -280,7 +280,7 @@ func test_bingo_cards() -> void:
 		var stuck := range(300).filter(func(n: int) -> bool: return not Bingo.has_free_line(Bingo.card(n, Places.ORDER.slice(0, k))))
 		eq(stuck, [], "장소 %d곳: 어느 판에나 하천 공원에서 아무 때나 채울 수 있는 줄이 있다" % k)
 	check(not Bingo.has_free_line(["lamp", "dawn", "fly", "water", "log", "two", "mud", "tele3", "bush"]), "갯벌, 통나무, 덤불, 새벽이 줄마다 낀 판")
-	check(["wire", "mud"].all(func(t: String) -> bool: return range(40).any(func(n: int) -> bool: return t in Bingo.card(n, Places.ORDER))), "논밭에 갈 수 있으면 전깃줄 칸이, 갯벌에 갈 수 있으면 갯벌 칸이 나온다")
+	check(["wire", "mud", "breakwater"].all(func(t: String) -> bool: return range(40).any(func(n: int) -> bool: return t in Bingo.card(n, Places.ORDER))), "논밭에 갈 수 있으면 전깃줄 칸이, 갯벌은 갯벌 칸이, 바다는 방파제 칸이 나온다")
 	eq(Bingo.card(4, Places.ORDER.slice(0, 3)), ["star3", "small", "two", "special3", "calm", "rock", "dawn", "fly", "lamp"], "0.4.1까지 세 곳에서 받은 판은 그때의 아홉 칸이다")
 	eq(Bingo.card(4, Places.ORDER.slice(0, 2)), Bingo.card(4, ["urban_river_park", "mountain_forest"]), "논밭이 없으면 그대로다")
 	eq(Bingo.card(3), Bingo.card(3), "같은 판은 늘 같다")
@@ -295,7 +295,7 @@ func test_bingo_tasks_can_match() -> void:
 	for id in ["corvus_macrorhynchos", "poecile_palustris", "ardea_cinerea"]:
 		var len_cm := {"corvus_macrorhynchos": 57.0, "poecile_palustris": 12.5, "ardea_cinerea": 86.0}[id] as float
 		for slot in Shot.SLOTS:
-			for perch in ["branch", "lamp", "bench", "reed", "grass", "water", "bush", "rock", "log", "wire", "mud"]:
+			for perch in ["branch", "lamp", "bench", "reed", "grass", "water", "bush", "rock", "log", "wire", "mud", "breakwater"]:
 				for phase in ["day", "dawn", "evening", "night"]:
 					for act in ["", "nap", "peck"]:
 						shots.append({"id": id, "length_cm": len_cm, "slot": slot, "flying": slot == "fly", "act": act, "stars": 3, "lens": 2, "perch": perch,
@@ -311,15 +311,15 @@ func test_air_acts_count_as_flying() -> void:
 	eq(["fly", "fly3", "special", "special3", "branch", "ground", "water", "common"].map(func(t: String) -> bool: return Bingo.matches(t, soar)),
 			[true, true, true, true, false, false, false, false], "맴도는 말똥가리")
 	check(not Bingo.matches("fly3", soar.merged({"stars": 2}, true)), "별 둘이면 '날고 있는 새로 별 셋'은 아니다")
-	eq(Perches.KINDS.filter(func(k: String) -> bool: return Bingo.matches("ground", {"slot": "perch", "flying": false, "perch": k})), Perches.LAND, "땅에 내려온 새: 땅과 풀밭, 논바닥, 갯벌 바닥")
+	eq(Perches.KINDS.filter(func(k: String) -> bool: return Bingo.matches("ground", {"slot": "perch", "flying": false, "perch": k})), Perches.LAND, "땅에 내려온 새: 땅과 풀밭, 논바닥, 갯벌 바닥, 모래밭")
 	var sit := {"slot": "special", "flying": false, "act": "berry", "stars": 3, "perch": "branch"}
 	eq(["fly", "fly3", "special3", "branch"].map(func(t: String) -> bool: return Bingo.matches(t, sit)), [false, false, true, true], "앉아서 하는 행동은 나는 새가 아니다")
 
 
 ## 새가 하는 행동은 빠짐없이 먹는 것, 쉬는 것, 그 밖의 것 가운데 하나다. 새 행동을 넣고 빙고 칸('먹고 마시는 새', '쉬는 새')에 빠뜨리지 않게 한다.
 func test_every_act_is_sorted() -> void:
-	var other := ["aim", "blink", "bob", "bow", "call", "caw", "chase", "climb", "crest", "crouch", "crown", "dance", "dash", "down", "drum", "dry", "duet", "dust", "ears", "feather", "flap", "flick", "flutter", "guard", "hide", "hop", "hover", "look", "neck", "pause", "peer", "pellet", "perk", "pipe", "prance", "preen",
-			"pump", "quiver", "red", "roll", "sail", "salute", "scan", "shake", "sing", "skysong", "skyward", "soar", "split", "still", "stretch", "swing", "tail", "threat", "throat", "throw", "tilt", "turn", "wag", "whiffle", "whirr", "wipe"]
+	var other := ["aim", "blink", "bob", "bow", "call", "caw", "chase", "climb", "crest", "crouch", "crown", "curtsy", "dance", "dash", "down", "drum", "dry", "duet", "dust", "ears", "feather", "flap", "flick", "flutter", "guard", "hide", "hop", "hover", "look", "neck", "nod", "pause", "peer", "pellet", "perk", "pipe", "prance", "preen",
+			"pump", "quiver", "red", "roll", "sail", "salt", "salute", "scan", "shake", "side", "sing", "skysong", "skyward", "soar", "split", "still", "stretch", "swing", "tail", "threat", "throat", "throw", "tilt", "turn", "wag", "whiffle", "whirr", "wipe"]
 	var db := SpeciesDB.new()
 	db.load_file("res://data/species.json")
 	db.load_life("res://data/life.json")

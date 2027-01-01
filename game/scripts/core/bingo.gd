@@ -10,17 +10,17 @@ const TASKS := {
 	"lamp": 1, "bench": 1, "reed": 1, "special": 1, "star3": 1, "big": 1, "black": 1, "feed": 1, "nap": 1,
 	"evening": 1, "night": 1, "calm": 1,
 	"tele3": 2, "fly3": 2, "dawn": 2, "two": 2, "special3": 2,
-	"bush": 1, "rock": 1, "log": 1, "wire": 1, "mud": 1,   # 그 횃대가 있는 장소에 갈 수 있을 때만 나온다 (Perches.FIRST_IN)
+	"bush": 1, "rock": 1, "log": 1, "wire": 1, "mud": 1, "breakwater": 1,   # 그 횃대가 있는 장소에 갈 수 있을 때만 나온다 (Perches.FIRST_IN)
 }
 const TIMES := ["dawn", "evening", "night"]   # 한 판에 하나만: 하루 중 정해진 때에만 채울 수 있다
 const FIRST := ["branch", "common", "small", "fly", "star2", "water", "ground", "id", "lamp"]   # 첫 판은 정해 둔다
 const LINES := [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]]
-const BLACK := ["corvus_macrorhynchos", "corvus_frugilegus", "phalacrocorax_carbo", "fulica_atra"]
+const BLACK := ["corvus_macrorhynchos", "corvus_frugilegus", "phalacrocorax_carbo", "urile_pelagicus", "fulica_atra"]
 const FEEDING := ["peck", "berry", "crack", "cache", "upend", "strike", "gulp", "catch", "weed", "skim", "hang", "rake", "seed", "husk", "acorn",
 		"sift", "tap", "lick", "kaki", "toss", "impale", "wedge", "elm",
 		"stir", "leap", "maple", "larva", "wing", "glean", "bundle",
 		"nook", "cone", "dandelion", "alder", "dip", "probe", "graze", "dig", "under", "crush", "worm", "bud", "peel", "catkin", "pluck",
-		"sweep", "pry", "rinse", "poke", "crab", "stitch", "swoop", "paddle"]   # 새 행동이 생기면 여기나 SLEEPY에 넣을지 정한다 (test_field.gd test_every_act_is_sorted)
+		"sweep", "pry", "rinse", "poke", "crab", "stitch", "swoop", "paddle", "shell", "bash", "stoop"]   # 새 행동이 생기면 여기나 SLEEPY에 넣을지 정한다 (test_field.gd test_every_act_is_sorted)
 const SLEEPY := ["nap", "hunch", "fluff", "sun", "tuck", "huddle"]
 
 
@@ -82,7 +82,7 @@ static func matches(task: String, shot: Dictionary) -> bool:
 	var stars := int(shot.get("stars", 0))
 	var act := String(shot.get("act", ""))
 	match task:
-		"branch", "lamp", "bench", "reed", "bush", "rock", "log", "wire", "mud":
+		"branch", "lamp", "bench", "reed", "bush", "rock", "log", "wire", "mud", "breakwater":
 			return not flying and shot.get("perch", "") == task
 		"ground":
 			return not flying and shot.get("perch", "") in Perches.LAND

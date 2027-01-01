@@ -35,7 +35,7 @@ PLANS = [
     ("열심인 사람", {**BASE, "person": "keen", "days": 30}),
     ("판을 다 채워야 넘기는 사람", {**BASE, "days": 60, "whole": True}),
     ("하루 한 번만", {**BASE, "minutes": 4}),
-    ("네 장소를 하루씩", {**BASE, "places": ["urban_river_park", "mountain_forest", "farmland", "tidal_flat"]}),
+    ("다섯 장소를 하루씩", {**BASE, "places": ["urban_river_park", "mountain_forest", "farmland", "tidal_flat", "sea"]}),
     ("봄에 시작", {**BASE, "days": 5, "start": [3, 1]}),
     ("여름에 시작", {**BASE, "days": 5, "start": [6, 1]}),
     ("가을에 시작", {**BASE, "days": 5, "start": [9, 1]}),

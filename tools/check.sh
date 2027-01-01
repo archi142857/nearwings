@@ -21,8 +21,8 @@ py tools/play_days.py check
 # 태블릿은 세로로 시작해 가로로 돌려 본다(벌이 바뀌고 앉은 새를 다시 앉힌다)
 # 폰은 로딩 화면을 띄운 채 시작해서 눌러 넘기기부터 해 본다. 노치와 홈 막대가 있는 폰으로 친다
 # 소리는 기본으로 켜져 있고, 태블릿 세로는 소리를 끈 채 해 본다. 광고는 가짜로 해 본다(--ads)
-# 폴더블은 논밭에서, 태블릿 세로는 갯벌에서, 태블릿 가로는 산과 숲에서 시작한다. 어디서 시작하든 도중에 다른 장소에 다 다녀온다
-DEVS=("1080x2400 2.625 portrait --splash_live --safe=59,34" "2400x2160 2.625 square --place=farmland" "1600x2560 2.0 portrait --rotate --sound=0 --place=tidal_flat" "2560x1600 2.0 landscape --place=mountain_forest")
+# 폴더블은 바다에서, 태블릿 세로는 갯벌에서, 태블릿 가로는 산과 숲에서 시작한다. 어디서 시작하든 도중에 다른 장소에 다 다녀온다
+DEVS=("1080x2400 2.625 portrait --splash_live --safe=59,34" "2400x2160 2.625 square --place=sea" "1600x2560 2.0 portrait --rotate --sound=0 --place=tidal_flat" "2560x1600 2.0 landscape --place=mountain_forest")
 LOGS="$(mktemp -d)"
 trap 'rm -rf "$LOGS"' EXIT
 for i in "${!DEVS[@]}"; do

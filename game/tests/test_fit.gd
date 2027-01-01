@@ -13,14 +13,20 @@ func test_prints() -> void:
 				_fits("인화지 %s %s" % [lang, sp["ko"]], func() -> Variant: return FieldArt.print_card(Texts.nth_photo(12), Texts.name(sp), n), paper))
 
 
+## 이름표는 도장이 둘 다 있어도 가장 좁은 화면부터 안에 들어간다. 긴 이름과 구별 포인트, 행동 이름은 줄을 나누고 빠지는 글이 없다.
 func test_binocular_tags() -> void:
 	_each_lang(func(lang: String) -> void:
+		var stamps := [PixelArt.stamp("seen"), PixelArt.stamp("photo")]
 		for sp in db.list:
-			for slot in Shot.SLOTS:
-				var small := Texts.fmt("new_act", Texts.slot_name(sp, slot))
-				for W in [226, 270]:
-					var tag := PixelArt.tag(Texts.name(sp), small, [], W - 8)
-					check(tag["img"].get_width() <= W - 8, "이름표 %s %s '%s' %d칸이 %d칸 화면을 넘는다" % [lang, sp["ko"], small, tag["img"].get_width(), W]))
+			for small: String in Shot.SLOTS.map(func(slot: String) -> String: return Texts.fmt("new_act", Texts.slot_name(sp, slot))) + [Texts.mark(sp), String(Texts.get_text("complete_line"))]:
+				for W in [200, 226, 270]:
+					PixelArt.drawn = []
+					var tag := PixelArt.tag(Texts.name(sp), small, stamps, W - 8)
+					var says: Array = PixelArt.drawn.map(func(t: Array) -> String: return t[0])
+					PixelArt.drawn = null
+					var what := "이름표 %s %s '%s'" % [lang, sp["ko"], small]
+					check(tag["img"].get_width() <= (W - 8 if W > 200 else W - 4), "%s %d칸이 %d칸 화면을 넘는다" % [what, tag["img"].get_width(), W])   # Oystercatcher는 나눌 데가 없다
+					eq("".join(says).replace(" ", ""), (small + Texts.name(sp)).replace(" ", ""), "%s %d칸: 빠진 글이 없다" % [what, W]))
 
 
 func test_pages() -> void:
@@ -172,7 +178,7 @@ func test_all_places_line() -> void:
 			var rows: Array = PixelArt.drawn.filter(func(r: Array) -> bool: return Texts.PLACES.values().any(func(n: Array) -> bool: return Texts.pick(n).to_lower() in String(r[0]).to_lower()))
 			PixelArt.drawn = null
 			eq(" ".join(rows.map(func(r: Array) -> String: return r[0])), Texts.found_in(sp), what + ": 빠진 글이 없다")
-			eq(rows.size(), 2 if lang == "en" or W < 226 else 1, what + ": 줄 수")
+			eq(rows.size(), 2 if lang == "en" or W < 270 else 1, what + ": 줄 수")
 			for r: Array in rows:
 				check(r[1].position.x >= PixelArt.margin(W) and r[1].end.x <= W - PixelArt.margin(W), "%s: '%s'가 쪽을 넘는다" % [what, r[0]])
 				check(r[1].end.y <= end, "%s: '%s'가 다음 글과 겹친다" % [what, r[0]]))

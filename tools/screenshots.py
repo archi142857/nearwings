@@ -139,6 +139,15 @@ VARIANTS = [
     ("mud_here_phone", "phone_1080x2400", ["--place=tidal_flat", "--bag=1", "--month=12", FOUND, SEEN]),
     ("mud_here_en_cover", "cover_904x2316", ["--place=tidal_flat", "--lang=en", "--bag=1", "--month=5", "--hour=22", FOUND, SEEN]),
     ("mud_label_phone", "phone_1080x2400", ["--place=tidal_flat", "--label", "--month=12", "--hour=17"]),
+    # 바다: 해당화와 해국, 바위 밑의 해조류가 철마다 다르다. 봄은 해가 물에서 뜨는 새벽. 밤, 그곳의 목록과 이름표
+    ("sea_phone", "phone_1080x2400", ["--place=sea"]),
+    ("sea_spring_tablet_land", "tablet_2560x1600", ["--place=sea", "--month=4", "--hour=6"]),
+    ("sea_autumn_fold", "fold_2160x2400", ["--place=sea", "--month=10"]),
+    ("sea_winter_cover", "cover_904x2316", ["--place=sea", "--month=1", "--drift=snow", "--hour=9"]),
+    ("sea_night_phone", "phone_1080x2400", ["--place=sea", "--month=10", "--hour=22"]),
+    ("sea_here_phone", "phone_1080x2400", ["--place=sea", "--bag=1", "--month=12", FOUND, SEEN]),
+    ("sea_here_en_cover", "cover_904x2316", ["--place=sea", "--lang=en", "--bag=1", "--month=5", "--hour=22", FOUND, SEEN]),
+    ("sea_label_phone", "phone_1080x2400", ["--place=sea", "--label", "--month=12", "--hour=17"]),
     # 설정: 가방 위 톱니를 눌러 여는 쪽(소리 크기, 진동, 링크), 출처와 라이선스. 시험용 표시(fps, 설정 버튼)는 --ui=1일 때만
     ("settings_phone", "phone_1080x2400", ["--bag=1", "--settings", "--prefs=music:0.6,ambience:0"]),
     ("settings_en_cover", "cover_904x2316", ["--lang=en", "--bag=1", "--settings", "--prefs=sfx:0,haptics:false,debug:true"]),

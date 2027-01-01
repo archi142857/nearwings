@@ -38,7 +38,7 @@ func test_december_list() -> void:
 	var night := Here.birds(list, 12, "night", PARK)
 	var active := _ids(night, "phase")
 	active.sort()
-	eq(night.size(), 7, "12월 밤에 올 수 있는 새")
+	eq(night.size(), 8, "12월 밤에 올 수 있는 새")
 	eq(active, ["bubo_bubo", "nycticorax_nycticorax", "otus_semitorques"], "밤에 활발한 새")
 	eq(_ids(night, "month"), ["anas_platyrhynchos", "anas_crecca"], "밤에도 12월에 자주 보이는 새")
 	eq(_ids(night).slice(active.size(), active.size() + 2), _ids(night, "month"), "시간대 표시, 달 표시, 나머지 차례다")
@@ -61,7 +61,9 @@ func test_each_place_has_its_own_birds() -> void:
 	for id: String in ["haematopus_ostralegus", "pluvialis_squatarola", "numenius_arquata", "calidris_alpina"]:
 		eq(all.get(id), ["tidal_flat"], "%s: 갯벌에만 온다" % id)
 		check(range(1, 13).all(func(m: int) -> bool: return id in _ids(Here.birds(list, m, "night", "tidal_flat"))), "%s: 밤에도 펄에 있다" % id)
-	eq(all.get("chroicocephalus_ridibundus"), [PARK, "tidal_flat"], "붉은부리갈매기는 강에도 온다")
+	eq(all.get("chroicocephalus_ridibundus"), [PARK, "tidal_flat", "sea"], "붉은부리갈매기는 강에도 온다")
+	for id: String in ["histrionicus_histrionicus", "mergus_serrator", "urile_pelagicus", "gavia_arctica", "monticola_solitarius"]:
+		eq(all.get(id), ["sea"], "%s: 바다에만 온다" % id)
 	for month in range(1, 13):
 		var night := _ids(Here.birds(list, month, "night", WOODS))
 		night.sort()
@@ -399,23 +401,24 @@ func test_place_buttons() -> void:
 						for j in i:
 							check(texts[j][2] != texts[i][2] or not texts[i][1].intersects(texts[j][1]), "%s: '%s'와 '%s'가 겹친다" % [what, texts[i][0], texts[j][0]])
 			for k in Places.ORDER.size():
-				var what := "%s %d×%d (노치 %d), 지금 %s %s" % [lang, v[0], v[1], v[2], Places.ORDER[k], Here.PHASES[k]]
+				var phase: String = Here.PHASES[k % Here.PHASES.size()]
+				var what := "%s %d×%d (노치 %d), 지금 %s %s" % [lang, v[0], v[1], v[2], Places.ORDER[k], phase]
 				PixelArt.drawn = []
-				var s := HereSheet.sheet(Places.ORDER[k], list, c, 12, Here.PHASES[k], Here.PHASES[k], TimeOfDay.sun_times(12, 15), look, Places.ORDER[k])
+				var s := HereSheet.sheet(Places.ORDER[k], list, c, 12, phase, phase, TimeOfDay.sun_times(12, 15), look, Places.ORDER[k])
 				var texts: Array = PixelArt.drawn
 				PixelArt.drawn = null
 				var up := HereSheet.spot(s["paper"].size, look, Vector2i(v[0], v[1]), _bottom(v))
 				eq((s["places"] + s["phases"]).map(func(r: Rect2i) -> Rect2i: return Rect2i(r.position + up, r.size)), buttons, what + ": 단추가 제자리에 있다")
 				var wide: Array = s["places"].map(func(r: Rect2i) -> int: return r.size.x)
 				check(wide.min() >= 0.6 * wide.max(), "%s: 홀쭉한 단추가 있다 %s" % [what, wide])
-				for i in s["places"].size() if v[0] >= 213 else 0:
-					var n := str(Here.birds(list, 12, Here.PHASES[k], Places.ORDER[i]).size())
+				for i in s["places"].size() if s["paper"].size.x - 2 * HereSheet.PAD >= (149 if lang == "ko" else 185) else 0:   # 더 좁은 종이에는 이름만 적는다
+					var n := str(Here.birds(list, 12, phase, Places.ORDER[i]).size())
 					check(texts.any(func(t: Array) -> bool: return t[0] == n and s["places"][i].encloses(t[1])), "%s: %d번 단추에 종 수가 있다" % [what, i])
 	Texts.lang = ""
 	eq(HereSheet.fit(list, 12, Vector2i(270, 110), 0, 47, Rect2i(237, 8, 21, 22), Places.ORDER), {}, "한 줄도 둘 데가 없으면 두지 않는다")
 
 
-## 보고 있는 다른 장소의 단추만 붉고 '산과 숲으로 가기'가 된다. 좁은 폰에서는 '산과 숲'에 꺾쇠만 붙는다. 제목도 거기 있지 않으니 '지금 오는 새'라고 하지 않는다.
+## 보고 있는 다른 장소의 단추만 붉고, 종 수 대신 꺾쇠가 붙는다. 제목도 거기 있지 않으니 '지금 오는 새'라고 하지 않는다.
 func test_go_button() -> void:
 	var list := _list()
 	Texts.lang = "ko"
@@ -425,12 +428,11 @@ func test_go_button() -> void:
 			PixelArt.drawn = []
 			var s := HereSheet.sheet(place, list, Collection.new(), 12, "day", "day", TimeOfDay.sun_times(12, 15), look, PARK)
 			var says: Array = PixelArt.drawn.map(func(t: Array) -> String: return t[0])
+			var on_tab: Array = PixelArt.drawn.filter(func(t: Array) -> bool: return s["places"][Places.ORDER.find(place)].encloses(t[1]) and t[1].size.x > 0).map(func(t: Array) -> String: return t[0])
 			PixelArt.drawn = null
 			var what := "%d×%d %s" % [v[0], v[1], place]
 			var red: Array = s["places"].map(func(r: Rect2i) -> bool: return s["img"].get_pixel(r.position.x + 2, r.end.y - 5).is_equal_approx(HereSheet._c("seal")))
 			eq(red, Places.ORDER.map(func(p: String) -> bool: return p == place and p != PARK), what + ": 붉은 단추")
-			eq("산과 숲으로 가기" in says, place == WOODS and v[0] == 360, what + ": 가기 단추")
-			check("산과 숲" in says or "산과 숲으로 가기" in says, what + ": 산과 숲 단추")
-			check(not "하천 공원으로 가기" in says, what + ": 지금 있는 곳으로 가는 단추는 없다")
+			eq(on_tab, [Texts.pick(Texts.PLACES[place])] if place != PARK else ["여기", "하천 공원", str(Here.birds(list, 12, "day", PARK).size())], what + ": 누른 단추의 글")
 			eq("지금 오는 새" in says, place == PARK, what + ": 제목")
 	Texts.lang = ""

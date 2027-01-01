@@ -22,7 +22,7 @@ func _perches(place: String, set_name: String) -> Perches:
 
 func test_species_ids_and_sprites() -> void:
 	var db := _db()
-	eq(db.list.size(), 77, "77종")
+	eq(db.list.size(), 84, "84종")
 	var re := RegEx.create_from_string("^[a-z]+_[a-z]+$")
 	for sp in db.list:
 		var id: String = sp["id"]
@@ -136,7 +136,7 @@ func test_dive_sprites() -> void:
 			eq(int(sp["dive"]["feet"][1]), int(s.y) - 2, "%s: 맨 아랫줄은 물결이다" % id)
 			check(sp["tex"]["swim"] != null and sp["perches"] == ["water"], "%s: 물에만 앉는다" % id))
 	divers.sort()
-	eq(divers, ["aythya_ferina", "tachybaptus_ruficollis", "tachybaptus_ruficollis-winter"], "잠수하는 새")
+	eq(divers, ["aythya_ferina", "gavia_arctica", "tachybaptus_ruficollis", "tachybaptus_ruficollis-winter"], "잠수하는 새")
 
 
 ## 철마다 다른 모습(looks)에는 그림 한 벌과 그 모습인 달이 다 있고 달이 겹치지 않는다. 갈아입었다가 돌아오면 처음 그대로다.
@@ -239,7 +239,7 @@ func test_perches_of_closed_places_are_left_out() -> void:
 		db.load_life("res://data/life.json", places)
 		eq(db.list[0]["perches"], Perches.KINDS.filter(func(k: String) -> bool: return Perches.FIRST_IN.get(k, Places.HOME) in places), "갈 곳이 %d곳일 때" % places.size())
 		check(db.list.all(func(sp: Dictionary) -> bool: return not sp["perches"].is_empty() or sp["months"].max() == 0), "오는 새는 앉는 곳이 있다")
-		eq(db.by_id["pica_serica"]["act_info"]["special"]["on"], ["ground", "grass"] + (["mud"] if "tidal_flat" in places else []), "갈 곳이 %d곳일 때 까치가 뛰는 자리" % places.size())
+		eq(db.by_id["pica_serica"]["act_info"]["special"]["on"], ["ground", "grass"] + (["mud"] if "tidal_flat" in places else []) + (["sand"] if "sea" in places else []), "갈 곳이 %d곳일 때 까치가 뛰는 자리" % places.size())
 		for sp in db.list:
 			for a: Dictionary in sp["act_info"].values():
 				check(a["on"].all(func(k: String) -> bool: return Perches.open_in(k, places)) or a["on"].all(func(k: String) -> bool: return not Perches.open_in(k, places)),
