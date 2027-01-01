@@ -141,6 +141,11 @@ static func does_on(act: Dictionary, p: Dictionary) -> bool:
 	return (act["on"].is_empty() or p["kind"] in act["on"]) and not (act["soil"] and p["id"] in Perches.PAVED)
 
 
+## 이 횃대에 앉아 흔한 행동을 할 수 있는지. 땅을 헤치는 꿩은 포장된 길에서는 서 있기만 한다.
+static func feels_home_on(sp: Dictionary, p: Dictionary) -> bool:
+	return sp.get("acts", []).any(func(a: Dictionary) -> bool: return a["slot"] == "common" and does_on(a, p))
+
+
 ## 옮겨 다닐 때 폴짝폴짝 뛰는 새인지 (아니면 걷는다).
 static func hops(sp: Dictionary) -> bool:
 	return sp["gait"] == "hop" if sp.has("gait") else float(sp["length_cm"]) < SMALL_CM

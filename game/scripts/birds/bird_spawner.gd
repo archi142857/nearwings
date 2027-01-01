@@ -92,8 +92,10 @@ func find_spot(sp: Dictionary, inner: Rect2, only: Array = [], tries := 40) -> D
 	var downward: bool = sp.get("acts", []).any(func(a: Dictionary) -> bool: return a["step"] < 0.0)
 	# 땅과 물 자리는 그림 가운데를 놓아도 앞에 선 나무나 가로등과 안 겹치게 잡은 것이라, 발이 벗어난 만큼 양 끝을 줄인다
 	var inset := absf(SpeciesDB.feet_ahead(sp)) * cell
+	var home := cands.filter(func(p: Dictionary) -> bool: return SpeciesDB.feels_home_on(sp, p))
 	for i in tries:
-		var p: Dictionary = cands[App.rng.randi_range(0, cands.size() - 1)]
+		var from := home if i < tries / 2 and not home.is_empty() else cands   # 할 일이 있는 자리부터 보고, 거기가 찼으면 다른 데도 본다
+		var p: Dictionary = from[App.rng.randi_range(0, from.size() - 1)]
 		var at := Perches.point_on(p, App.rng, inset)
 		if not p.has("face"):
 			at.y += 0.6   # 발이 가지 윗면에 살짝 걸치게

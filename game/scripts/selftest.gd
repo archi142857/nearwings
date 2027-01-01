@@ -375,6 +375,7 @@ func run(main_node: Node) -> void:
 	await _tumble()
 	await _plunge()
 	_gaits()
+	_off_the_road()
 	if main.spawner.perches.items.any(func(p: Dictionary) -> bool: return p["kind"] == "trunk"):
 		await _head_down()
 
@@ -1344,6 +1345,13 @@ func _dex_opens_at_once() -> void:
 	dex.scroll.scroll_vertical = 0
 	await _frames(cards)
 	_check(dex.bare.is_empty() and dex.grid.get_children().all(func(c: TextureButton) -> bool: return c.texture_pressed != null), "도감: 나머지 칸도 곧 다 채운다")
+	var again := INF
+	for i in 3:   # 시험하는 컴퓨터가 잠깐 바빠도 셋 가운데 하나는 제 빠르기다
+		began = Time.get_ticks_usec()
+		dex.refresh()
+		again = minf(again, (Time.get_ticks_usec() - began) / 1000.0)
+		await _frames(2)
+	_check(dex.bare.is_empty() and again < 300.0, "도감: 다 그려 두었으면 목록으로 돌아올 때 멈추지 않는다 (%.0f밀리초)" % again)
 
 
 ## 도감의 새 쪽: 사진 쪽과 크게 보기, 못 찾은 새의 단서 쪽, 목표 쪽 (격자에서 시작해 격자로 돌아온다).
@@ -1908,6 +1916,19 @@ func _gaits() -> void:
 		var hopped: bool = b.hop_t >= 0.0
 		_check(hopped == (id == "garrulus_glandarius") and hopped != (b.walk_to != INF), "땅에서 %s: %s" % [b.sp["ko"], "뛴다" if hopped else "걷는다"])
 		b.queue_free()
+
+
+## 꿩: 땅을 헤칠 자리가 보이면 포장된 길에는 거의 내려앉지 않는다. 길에서는 흔한 행동을 못 한다.
+func _off_the_road() -> void:
+	var sp: Dictionary = main.db.by_id["phasianus_colchicus"]
+	var paved := 0
+	var soil := 0
+	for i in 40:
+		var s: Dictionary = main.spawner.find_spot(sp, main.play_rect().grow(-main.spawner.MARGIN))
+		if not s.is_empty():
+			paved += int(s["perch"]["id"] in Perches.PAVED)
+			soil += int(SpeciesDB.feels_home_on(sp, s["perch"]))
+	_check(paved + soil > 0 and (soil == 0 or paved <= 4), "꿩: 흔한 행동을 할 수 있는 자리부터 내려앉는다 (흙과 풀밭 %d번, 포장된 길 %d번)" % [soil, paved])
 
 
 ## 새를 가만히 앉혀 둔다: 하던 것을 그치고, 시험하는 동안 다른 행동을 하거나 폴짝 뛰거나 돌아서지 않는다 (물에 뜬 새는 천천히 떠다닌다).

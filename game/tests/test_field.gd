@@ -32,6 +32,18 @@ func test_calm_bird_acts() -> void:
 	check(seen_special > 130 and seen_special < 190, "대표 행동을 본 새 %d/200 (늘 나오지는 않는다)" % seen_special)
 
 
+## 흔한 행동을 못 하는 자리(포장된 길의 꿩)에서도 대표 행동만 이어서 하지는 않는다. 그동안은 쉰다.
+func test_special_act_stays_special() -> void:
+	var rng := _rng()
+	var hops := 0
+	for i in 1000:
+		var id := BirdMind.pick(rng, [ACTS[1]])
+		check(id in ["hop", ""], "할 수 있는 것만 고른다 (%s)" % id)
+		hops += int(id == "hop")
+	check(absf(hops / 1000.0 - BirdMind.SPECIAL_CHANCE) < 0.06, "대표 행동만 할 수 있는 자리에서 1000번에 %d번 했다" % hops)
+	eq(BirdMind.pick(rng, []), "", "할 수 있는 것이 없으면 쉰다")
+
+
 func test_first_shot_never_flushes() -> void:
 	# 가장 예민한 새도 막 앉았을 때 한 번 찍었다고 바로 날아가지 않는다
 	var rng := _rng()
