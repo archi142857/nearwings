@@ -470,7 +470,7 @@ static func in_months(list: Array, where := "") -> String:
 static func act_when(act: Dictionary, m: int, p: String, place := "") -> String:
 	var only: Array = act.get("places", [])
 	if place != "" and not only.is_empty() and not place in only:
-		return fmt("slot_where_in", pick(PLACES[only[0]]) if ko() else "the " + pick(PLACES[only[0]]).to_lower())
+		return fmt("slot_where" if only[0] in ["tidal_flat", "sea"] else "slot_where_in", pick(PLACES[only[0]]) if ko() else "the " + pick(PLACES[only[0]]).to_lower())   # 영어로 갯벌과 바닷가는 'On the'
 	var ms: Array = act.get("months", [])
 	if not ms.is_empty() and not m in ms:
 		return in_months(ms)

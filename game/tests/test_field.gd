@@ -674,6 +674,8 @@ func test_unseen_act_says_when() -> void:
 				["산과 숲에서", "", "바위에서"] if lang == "ko" else ["In the wooded hills", "", "On rocks"], "여기서는 안 하는 행동은 하는 곳을 적는다 (%s)" % lang)
 		for p: String in Places.ORDER:
 			check(PixelArt.ink_width("g7", Texts.act_when({"places": [p]}, 1, "day", "")) == 0 and PixelArt.ink_width("g7", Texts.act_when({"places": [p]}, 1, "day", "딴 곳")) <= 81, "하는 곳이 사진 칸에 들어간다 (%s, %s)" % [p, lang])
+		eq(Places.ORDER.map(func(p: String) -> String: return Texts.act_when({"places": [p]}, 1, "day", "딴 곳")),
+				["하천 공원에서", "산과 숲에서", "논밭에서", "갯벌에서", "바다에서"] if lang == "ko" else ["In the river park", "In the wooded hills", "In the rice fields", "On the mudflats", "On the coast"], "하는 곳을 적는 말 (%s)" % lang)
 		var pluck: Dictionary = db.by_id["astur_gentilis"]["act_info"]["special"]
 		eq([Texts.act_when(pluck, 1, "day", Places.HOME), Texts.act_when(pluck, 1, "day", "farmland"), DexPages.act_where(pluck)],
 				["산과 숲에서", "", "땅, 논바닥에서"] if lang == "ko" else ["In the wooded hills", "", "On the ground or the paddies"], "흙에서 하는 행동은 땅도 적는다 (%s)" % lang)
