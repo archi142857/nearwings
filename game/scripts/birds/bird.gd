@@ -30,7 +30,7 @@ const HOP_BIG := 1.6            # 어치처럼 큰 새는 몸길이만큼 더 �
 const WALK := 7.0               # 걷는 빠르기 (배경 칸/초)
 const SWIM := 2.6               # 떠다니는 빠르기
 const TICK_SEC := 0.22          # 경계할 때 두리번거리는 간격의 최소
-const LONG_ACT_MS := 3000.0     # 한 바퀴가 이보다 길면(졸기, 쉬기) 끝까지 기다리지 않고 멈춘다
+const LONG_ACT_MS := 3200.0     # 한 바퀴가 이보다 길면(졸기, 쉬기) 끝까지 기다리지 않고 멈춘다. 한 바퀴 내내 소리가 이어지는 행동(pry, roll, whirr)은 이보다 짧아서 소리만 남지 않는다
 const RISE_SEC := 2.4           # 내리꽂힌 새가 날갯짓하며 처음 높이로 다시 오르는 시간
 const WHEEL_TURNS := 1.5        # 맴도는 새가 도는 바퀴 수. 반 바퀴가 더 있어 온 쪽으로 돌아간다
 
@@ -66,6 +66,7 @@ var act_step := -1              # 지금 보이는 seq 번호
 var act_loop := 0               # 몇 바퀴째인지
 var act_first := true           # 지금 그림이 이 바퀴에서 처음 나왔는지 (소리를 한 번만 낼 때)
 var act_over := false           # 그만하려는 중: 한 바퀴를 마저 하고 멈춘다
+var act_sound := ""             # 행동하며 마지막으로 낸 소리 (Sound.play_bird가 적는다. 놀라면 그 소리도 멎는다)
 var lift := 0.0                 # 그림을 이만큼 띄워 그린다 (폴짝, 새 칸이 아니라 배경 칸)
 var hops := 0                   # 이어서 폴짝할 남은 횟수
 var hop_t := -1.0

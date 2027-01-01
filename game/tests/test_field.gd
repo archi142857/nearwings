@@ -276,6 +276,10 @@ func test_bingo_cards() -> void:
 			eq(uniq.size(), 9, "%d판에 겹치는 칸이 없다" % n)
 			check(timed <= 1, "%d판에 때를 맞추는 칸은 하나까지" % n)
 		eq(elsewhere > 0, places.size() > 1, "다른 장소의 칸은 그곳에 갈 수 있을 때만 나온다 (%d번)" % elsewhere)
+	for k in range(1, Places.ORDER.size() + 1):
+		var stuck := range(300).filter(func(n: int) -> bool: return not Bingo.has_free_line(Bingo.card(n, Places.ORDER.slice(0, k))))
+		eq(stuck, [], "장소 %d곳: 어느 판에나 하천 공원에서 아무 때나 채울 수 있는 줄이 있다" % k)
+	check(not Bingo.has_free_line(["lamp", "dawn", "fly", "water", "log", "two", "mud", "tele3", "bush"]), "갯벌, 통나무, 덤불, 새벽이 줄마다 낀 판")
 	check(["wire", "mud"].all(func(t: String) -> bool: return range(40).any(func(n: int) -> bool: return t in Bingo.card(n, Places.ORDER))), "논밭에 갈 수 있으면 전깃줄 칸이, 갯벌에 갈 수 있으면 갯벌 칸이 나온다")
 	eq(Bingo.card(4, Places.ORDER.slice(0, 3)), ["star3", "small", "two", "special3", "calm", "rock", "dawn", "fly", "lamp"], "0.4.1까지 세 곳에서 받은 판은 그때의 아홉 칸이다")
 	eq(Bingo.card(4, Places.ORDER.slice(0, 2)), Bingo.card(4, ["urban_river_park", "mountain_forest"]), "논밭이 없으면 그대로다")

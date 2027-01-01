@@ -10,6 +10,7 @@ extends Node
 const MINOR := ["sfx_photo_again", "sfx_photo_empty"]   # 앞 징글이 울리는 동안에는 겹쳐 내지 않는다
 const SAME_SEC := 0.03     # 이 안에 겹친 같은 소리는 하나만 낸다 (두 마리를 찍어 도장이 같이 닿을 때)
 const POLYPHONY := 3
+const HUSH_SEC := 0.12     # 새가 놀라면 하던 행동의 소리를 이만큼에 걸쳐 줄인다
 const OTHERS := "OTHER_MUSIC"   # 앱을 켜거나 돌아온 때에 다른 앱의 음악이 나오고 있으면 "1"인 값의 이름 (_others_playing)
 
 var main: Node
@@ -129,6 +130,9 @@ func play(id: String, after := 0.0, speed := 1.0) -> void:
 ## 새가 내는 소리: in(앉기 1초 전), land(앉음), out(날아감), pass(지나감), alert(경계), flush(놀라 날아감), dive(놀라 잠수함), act:<행동>:<그림>.
 ## 행동 소리는 부리로 쪼거나 물이 튀는 소리이고 울음이 아니다(결정 기록 2026-10-23). 소리 없이 나는 새(silent, 올빼미 무리)는 날개 소리를 내지 않는다.
 func play_bird(b: Bird, what: String) -> void:
+	if what in ["alert", "flush", "dive"] and b.act_sound != "":   # 놀라면 하던 행동의 소리도 멎는다
+		fade_out(b.act_sound, HUSH_SEC)
+		b.act_sound = ""
 	if what == "land":
 		play(bank.land_sound(main.place, b.kind))
 	elif what == "alert":
@@ -148,7 +152,11 @@ func play_bird(b: Bird, what: String) -> void:
 	elif what.begins_with("act:"):
 		var part := what.split(":")
 		var id := SoundMix.act_sound(part[1], int(part[2]), b.act_first, b.act_loop)
-		play(id + "_water" if b.kind in ["water", "shallow"] and bank.sounds.has(id + "_water") else id)   # 물에서 몸을 털거나 부리를 박으면 물이 튄다
+		if b.kind in ["water", "shallow"] and bank.sounds.has(id + "_water"):   # 물에서 몸을 털거나 부리를 박으면 물이 튄다
+			id += "_water"
+		if id != "":
+			b.act_sound = id
+		play(id)
 	else:
 		play("sfx_wing_%s_%s" % [bank.wing[b.sp["flight"]], what], 0.0, b.flap_speed())
 

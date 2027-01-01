@@ -26,6 +26,7 @@ const SLEEPY := ["nap", "hunch", "fluff", "sun", "tuck", "huddle"]
 
 ## n번째 판(0부터)의 아홉 목표. 누구에게나 같다. 뒤로 갈수록 어려운 칸이 늘어난다.
 ## places: 갈 수 있는 장소들. 장소가 늘면 칸도 늘어 그때부터 새로 받는 판이 달라진다. 받아 둔 판은 목표를 적어 두어 그대로다(Collection).
+## 어느 판에나 하천 공원에서 아무 때나 채울 수 있는 줄이 하나는 있다: 없으면 칸은 그대로 두고 자리만 다시 섞는다.
 static func card(n: int, places := Places.open()) -> Array:
 	if n <= 0:
 		return FIRST.duplicate()
@@ -53,7 +54,15 @@ static func card(n: int, places := Places.open()) -> Array:
 			out.append(t)
 			want[level] -= 1
 	_shuffle(out, r)
+	while not has_free_line(out):   # 때가 정해진 칸과 다른 장소의 칸은 많아야 다섯이라 늘 자리가 난다
+		_shuffle(out, r)
 	return out
+
+
+## 때가 정해진 칸(TIMES)과 다른 장소에만 있는 횃대(Perches.FIRST_IN)가 하나도 없는 줄이 있는지.
+## 그런 줄이 없으면 공원에만 있거나 늘 같은 때에 켜는 사람은 그 판에서 넘어가지 못한다.
+static func has_free_line(tasks: Array) -> bool:
+	return LINES.any(func(l: Array) -> bool: return l.all(func(i: int) -> bool: return not tasks[i] in TIMES and not Perches.FIRST_IN.has(tasks[i])))
 
 
 static func _shuffle(a: Array, r: RandomNumberGenerator) -> void:

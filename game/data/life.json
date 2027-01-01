@@ -5,7 +5,8 @@
    "months": {
     "urban_river_park": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
     "mountain_forest": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
-    "farmland": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+    "farmland": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+    "tidal_flat": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
    },
    "active": {
     "day": 3,
@@ -64,7 +65,8 @@
    "months": {
     "urban_river_park": [4, 4, 4, 4, 3, 3, 3, 3, 4, 4, 4, 4],
     "mountain_forest": [5, 5, 5, 5, 4, 4, 4, 4, 5, 5, 5, 5],
-    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3]
+    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -119,7 +121,8 @@
    "months": {
     "urban_river_park": [5, 5, 5, 5, 5, 4, 4, 4, 5, 5, 5, 5],
     "mountain_forest": [5, 5, 5, 5, 5, 4, 5, 5, 5, 5, 5, 5],
-    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3]
+    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -177,7 +180,8 @@
    "months": {
     "urban_river_park": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+    "farmland": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -251,7 +255,8 @@
    "months": {
     "urban_river_park": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
     "mountain_forest": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
-    "farmland": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+    "farmland": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -306,7 +311,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2, 2],
     "mountain_forest": [3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3],
-    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3]
+    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -363,7 +369,8 @@
    "months": {
     "urban_river_park": [4, 4, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4],
     "mountain_forest": [4, 4, 4, 4, 4, 3, 3, 3, 3, 4, 4, 4],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -420,7 +427,8 @@
    "months": {
     "urban_river_park": [5, 5, 5, 3, 1, 1, 1, 1, 1, 4, 5, 5],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [4, 4, 2, 1, 0, 0, 0, 0, 0, 3, 4, 4]
+    "farmland": [4, 4, 2, 1, 0, 0, 0, 0, 0, 3, 4, 4],
+    "tidal_flat": [4, 4, 4, 1, 0, 0, 0, 0, 1, 3, 4, 4]
    },
    "active": {
     "day": 3,
@@ -495,7 +503,8 @@
    "months": {
     "urban_river_park": [3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [1, 1, 1, 4, 4, 4, 3, 2, 2, 2, 2, 2]
+    "farmland": [1, 1, 1, 4, 4, 4, 3, 2, 2, 2, 2, 2],
+    "tidal_flat": [3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 3, 3]
    },
    "active": {
     "day": 3,
@@ -551,7 +560,8 @@
    "months": {
     "urban_river_park": [5, 5, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5],
     "mountain_forest": [4, 4, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4],
-    "farmland": [4, 4, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4]
+    "farmland": [4, 4, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4],
+    "tidal_flat": [3, 3, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3]
    },
    "active": {
     "day": 3,
@@ -611,7 +621,8 @@
    "months": {
     "urban_river_park": [5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [3, 3, 3, 3, 4, 4, 3, 2, 2, 4, 4, 4]
+    "farmland": [3, 3, 3, 3, 4, 4, 3, 2, 2, 4, 4, 4],
+    "tidal_flat": [4, 4, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4]
    },
    "active": {
     "day": 3,
@@ -670,7 +681,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 3, 4, 5, 5, 5, 4, 3, 2, 2],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [1, 1, 1, 4, 5, 5, 4, 3, 2, 2, 2, 2]
+    "farmland": [1, 1, 1, 4, 5, 5, 4, 3, 2, 2, 2, 2],
+    "tidal_flat": [2, 2, 2, 3, 3, 3, 4, 4, 4, 3, 2, 2]
    },
    "active": {
     "day": 3,
@@ -756,7 +768,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2],
     "mountain_forest": [1, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1],
-    "farmland": [3, 3, 3, 1, 1, 1, 1, 1, 2, 3, 3, 3]
+    "farmland": [3, 3, 3, 1, 1, 1, 1, 1, 2, 3, 3, 3],
+    "tidal_flat": [2, 2, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2]
    },
    "active": {
     "day": 3,
@@ -814,7 +827,8 @@
    "months": {
     "urban_river_park": [2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
     "mountain_forest": [4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -873,7 +887,8 @@
    "months": {
     "urban_river_park": [0, 0, 1, 4, 5, 5, 5, 5, 4, 1, 0, 0],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [0, 0, 1, 4, 5, 5, 5, 5, 4, 1, 0, 0]
+    "farmland": [0, 0, 1, 4, 5, 5, 5, 5, 4, 1, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -932,7 +947,8 @@
    "months": {
     "urban_river_park": [1, 1, 1, 3, 4, 4, 4, 4, 4, 3, 1, 1],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1]
+    "farmland": [1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -987,7 +1003,8 @@
    "months": {
     "urban_river_park": [3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [3, 3, 3, 3, 3, 3, 4, 4, 5, 4, 4, 3]
    },
    "active": {
     "day": 3,
@@ -1070,7 +1087,8 @@
    "months": {
     "urban_river_park": [4, 4, 4, 3, 1, 1, 1, 1, 1, 3, 4, 4],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -1126,7 +1144,8 @@
    "months": {
     "urban_river_park": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2]
    },
    "active": {
     "day": 3,
@@ -1186,7 +1205,8 @@
    "months": {
     "urban_river_park": [3, 3, 3, 2, 2, 2, 1, 1, 2, 3, 3, 3],
     "mountain_forest": [3, 3, 3, 3, 3, 3, 2, 2, 3, 3, 3, 3],
-    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3]
+    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -1257,7 +1277,8 @@
    "months": {
     "urban_river_park": [1, 1, 2, 3, 4, 4, 4, 4, 3, 2, 1, 1],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [0, 0, 0, 1, 2, 3, 2, 2, 3, 1, 0, 0]
+    "farmland": [0, 0, 0, 1, 2, 3, 2, 2, 3, 1, 0, 0],
+    "tidal_flat": [0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0]
    },
    "active": {
     "day": 2,
@@ -1314,7 +1335,8 @@
    "months": {
     "urban_river_park": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     "mountain_forest": [3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3, 3],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 0,
@@ -1371,7 +1393,8 @@
    "months": {
     "urban_river_park": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     "mountain_forest": [4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 4],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -1428,7 +1451,8 @@
    "months": {
     "urban_river_park": [3, 3, 2, 0, 0, 0, 0, 0, 0, 3, 3, 4],
     "mountain_forest": [5, 5, 3, 2, 2, 2, 2, 2, 2, 4, 5, 5],
-    "farmland": [4, 4, 3, 1, 1, 1, 1, 1, 1, 3, 4, 4]
+    "farmland": [4, 4, 3, 1, 1, 1, 1, 1, 1, 3, 4, 4],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -1487,7 +1511,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "mountain_forest": [3, 3, 3, 2, 2, 2, 2, 2, 3, 4, 3, 3],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -1544,7 +1569,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
     "mountain_forest": [4, 4, 3, 3, 3, 3, 2, 2, 2, 3, 3, 4],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -1601,7 +1627,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
     "mountain_forest": [3, 3, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3],
-    "farmland": [3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3]
+    "farmland": [3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 2,
@@ -1661,7 +1688,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "mountain_forest": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 0,
@@ -1718,7 +1746,8 @@
    "months": {
     "urban_river_park": [5, 5, 5, 3, 1, 0, 0, 0, 2, 4, 5, 5],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [2, 2, 2, 2, 0, 0, 0, 0, 1, 2, 2, 2]
+    "farmland": [2, 2, 2, 2, 0, 0, 0, 0, 1, 2, 2, 2],
+    "tidal_flat": [3, 3, 3, 2, 0, 0, 0, 1, 2, 3, 3, 3]
    },
    "active": {
     "day": 3,
@@ -1800,7 +1829,8 @@
    "months": {
     "urban_river_park": [4, 5, 3, 1, 0, 0, 0, 0, 0, 1, 3, 4],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -1860,7 +1890,8 @@
    "months": {
     "urban_river_park": [4, 4, 3, 2, 1, 1, 1, 1, 1, 3, 4, 4],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -1941,7 +1972,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2],
     "mountain_forest": [4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -1997,7 +2029,8 @@
    "months": {
     "urban_river_park": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     "mountain_forest": [3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 3],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -2054,7 +2087,8 @@
    "months": {
     "urban_river_park": [4, 4, 3, 2, 2, 2, 2, 2, 3, 3, 3, 4],
     "mountain_forest": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3]
+    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -2112,7 +2146,8 @@
    "months": {
     "urban_river_park": [3, 3, 3, 2, 0, 0, 0, 0, 0, 2, 3, 3],
     "mountain_forest": [2, 2, 2, 1, 0, 0, 0, 0, 0, 2, 4, 3],
-    "farmland": [3, 3, 3, 2, 0, 0, 0, 0, 0, 2, 3, 3]
+    "farmland": [3, 3, 3, 2, 0, 0, 0, 0, 0, 2, 3, 3],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -2170,7 +2205,8 @@
    "months": {
     "urban_river_park": [4, 4, 3, 2, 2, 2, 2, 2, 2, 3, 3, 4],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -2249,7 +2285,8 @@
    "months": {
     "urban_river_park": [4, 4, 3, 2, 0, 0, 0, 0, 0, 1, 4, 4],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -2306,7 +2343,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2],
     "mountain_forest": [1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1],
-    "farmland": [3, 3, 2, 1, 0, 0, 0, 0, 0, 2, 3, 3]
+    "farmland": [3, 3, 2, 1, 0, 0, 0, 0, 0, 2, 3, 3],
+    "tidal_flat": [1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1]
    },
    "active": {
     "day": 3,
@@ -2368,7 +2406,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 2, 1, 1, 2, 2, 3, 3, 3, 2],
     "mountain_forest": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 3, 4, 4, 3]
+    "farmland": [3, 3, 3, 2, 2, 2, 2, 2, 3, 4, 4, 3],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -2427,7 +2466,8 @@
    "months": {
     "urban_river_park": [1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1],
     "mountain_forest": [4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -2485,7 +2525,8 @@
    "months": {
     "urban_river_park": [4, 4, 3, 2, 1, 0, 0, 0, 0, 2, 3, 4],
     "mountain_forest": [4, 4, 3, 3, 1, 0, 0, 0, 0, 3, 4, 4],
-    "farmland": [4, 4, 3, 2, 0, 0, 0, 0, 0, 2, 4, 4]
+    "farmland": [4, 4, 3, 2, 0, 0, 0, 0, 0, 2, 4, 4],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -2558,7 +2599,8 @@
    "months": {
     "urban_river_park": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     "mountain_forest": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
-    "farmland": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    "farmland": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 1,
@@ -2621,7 +2663,8 @@
    "months": {
     "urban_river_park": [3, 3, 2, 2, 2, 3, 4, 4, 3, 3, 3, 3],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [0, 0, 0, 2, 3, 5, 5, 4, 3, 2, 1, 0]
+    "farmland": [0, 0, 0, 2, 3, 5, 5, 4, 3, 2, 1, 0],
+    "tidal_flat": [1, 1, 1, 2, 2, 2, 3, 3, 3, 2, 1, 1]
    },
    "active": {
     "day": 3,
@@ -2694,7 +2737,8 @@
    "months": {
     "urban_river_park": [1, 1, 4, 3, 3, 2, 2, 2, 3, 4, 2, 1],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1]
+    "farmland": [1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1],
+    "tidal_flat": [1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1]
    },
    "active": {
     "day": 3,
@@ -2754,7 +2798,8 @@
    "months": {
     "urban_river_park": [3, 3, 3, 3, 2, 2, 2, 2, 3, 3, 3, 3],
     "mountain_forest": [2, 2, 3, 3, 3, 3, 2, 2, 3, 3, 2, 2],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -2812,7 +2857,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 1, 3, 2, 3, 3, 2, 0, 0, 0],
     "mountain_forest": [0, 0, 0, 1, 4, 4, 4, 3, 3, 0, 0, 0],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -2869,7 +2915,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 1, 2, 2, 2, 2, 1, 1, 0, 0],
     "mountain_forest": [0, 0, 0, 1, 3, 3, 3, 3, 2, 1, 0, 0],
-    "farmland": [0, 0, 0, 1, 2, 2, 2, 2, 1, 0, 0, 0]
+    "farmland": [0, 0, 0, 1, 2, 2, 2, 2, 1, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 0,
@@ -2925,7 +2972,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 1, 2, 0, 0, 0, 1, 2, 1, 0],
     "mountain_forest": [0, 0, 0, 2, 4, 0, 0, 0, 2, 4, 1, 0],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -2982,7 +3030,8 @@
    "months": {
     "urban_river_park": [0, 0, 1, 3, 3, 3, 3, 2, 2, 3, 1, 0],
     "mountain_forest": [0, 0, 1, 3, 4, 4, 4, 3, 3, 4, 1, 0],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3042,7 +3091,8 @@
    "months": {
     "urban_river_park": [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1],
     "mountain_forest": [3, 3, 3, 2, 2, 1, 1, 1, 1, 2, 3, 3],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3103,7 +3153,8 @@
    "months": {
     "urban_river_park": [1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1],
     "mountain_forest": [3, 3, 3, 1, 0, 0, 0, 0, 0, 2, 3, 3],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3160,7 +3211,8 @@
    "months": {
     "urban_river_park": [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1],
     "mountain_forest": [4, 4, 4, 4, 3, 2, 2, 3, 3, 3, 3, 4],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3217,7 +3269,8 @@
    "months": {
     "urban_river_park": [2, 2, 3, 3, 3, 2, 2, 1, 1, 2, 2, 2],
     "mountain_forest": [1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1],
-    "farmland": [4, 4, 3, 2, 1, 1, 1, 1, 2, 3, 4, 4]
+    "farmland": [4, 4, 3, 2, 1, 1, 1, 1, 2, 3, 4, 4],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3279,7 +3332,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2],
     "mountain_forest": [4, 4, 3, 2, 0, 0, 0, 0, 0, 2, 3, 4],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3336,7 +3390,8 @@
    "months": {
     "urban_river_park": [2, 3, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3392,7 +3447,8 @@
    "months": {
     "urban_river_park": [1, 1, 2, 3, 3, 3, 3, 2, 2, 2, 1, 1],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [1, 1, 3, 4, 4, 4, 3, 3, 2, 2, 2, 1]
+    "farmland": [1, 1, 3, 4, 4, 4, 3, 3, 2, 2, 2, 1],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3452,7 +3508,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [5, 5, 3, 1, 0, 0, 0, 0, 1, 4, 5, 5]
+    "farmland": [5, 5, 3, 1, 0, 0, 0, 0, 1, 4, 5, 5],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3509,7 +3566,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [4, 4, 3, 1, 0, 0, 0, 0, 1, 4, 4, 4]
+    "farmland": [4, 4, 3, 1, 0, 0, 0, 0, 1, 4, 4, 4],
+    "tidal_flat": [2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2]
    },
    "active": {
     "day": 3,
@@ -3564,7 +3622,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [3, 3, 2, 0, 0, 0, 0, 0, 0, 1, 3, 3]
+    "farmland": [3, 3, 2, 0, 0, 0, 0, 0, 0, 1, 3, 3],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3620,7 +3679,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 3, 3]
+    "farmland": [3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 3, 3],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3675,7 +3735,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 2, 3]
+    "farmland": [3, 3, 3, 1, 0, 0, 0, 0, 0, 0, 2, 3],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3736,7 +3797,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [5, 5, 4, 1, 0, 0, 0, 0, 0, 2, 5, 5]
+    "farmland": [5, 5, 4, 1, 0, 0, 0, 0, 0, 2, 5, 5],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3795,7 +3857,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    "farmland": [2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2]
+    "farmland": [2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3853,7 +3916,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2],
     "mountain_forest": [3, 3, 3, 2, 0, 0, 0, 0, 0, 1, 3, 3],
-    "farmland": [4, 4, 4, 2, 0, 0, 0, 0, 0, 1, 4, 4]
+    "farmland": [4, 4, 4, 2, 0, 0, 0, 0, 0, 1, 4, 4],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -3928,7 +3992,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2],
     "mountain_forest": [3, 3, 3, 2, 1, 0, 0, 0, 0, 1, 2, 3],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -4001,7 +4066,8 @@
    "months": {
     "urban_river_park": [2, 2, 3, 3, 0, 0, 0, 0, 0, 1, 2, 2],
     "mountain_forest": [2, 2, 2, 2, 0, 0, 0, 0, 0, 1, 2, 2],
-    "farmland": [2, 2, 3, 3, 0, 0, 0, 0, 0, 1, 2, 2]
+    "farmland": [2, 2, 3, 3, 0, 0, 0, 0, 0, 1, 2, 2],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -4062,7 +4128,8 @@
    "months": {
     "urban_river_park": [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
     "mountain_forest": [2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -4119,7 +4186,8 @@
    "months": {
     "urban_river_park": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1],
     "mountain_forest": [3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -4177,7 +4245,8 @@
    "months": {
     "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     "mountain_forest": [2, 2, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2],
-    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -4235,7 +4304,8 @@
    "months": {
     "urban_river_park": [2, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2],
     "mountain_forest": [2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2, 2],
-    "farmland": [2, 2, 2, 1, 0, 0, 0, 0, 1, 2, 2, 2]
+    "farmland": [2, 2, 2, 1, 0, 0, 0, 0, 1, 2, 2, 2],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
    },
    "active": {
     "day": 3,
@@ -4294,6 +4364,410 @@
    ],
    "pass": 0.3,
    "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  },
+  "tadorna_tadorna": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [4, 4, 4, 1, 0, 0, 0, 0, 0, 1, 3, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 1
+   },
+   "wary": 0.65,
+   "mark": {
+    "ko": "적갈색 가슴 띠, 붉은 부리",
+    "en": "Chestnut breast band, red bill"
+   },
+   "hint": {
+    "ko": "겨울 갯벌에서 머리를 좌우로 저으며 먹이를 찾는 큰 물새다. 흰 몸에 적갈색 띠를 둘렀고, 머리는 짙은 녹색이다.",
+    "en": "A large waterbird that swings its head from side to side, feeding on winter mudflats. It is white with a chestnut band and a dark head."
+   },
+   "acts": [
+    {
+     "id": "sweep",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "펄 훑어 먹기",
+      "en": "Sweeping the mud"
+     },
+     "desc": {
+      "ko": "위로 휜 부리를 펄에 대고 걸으면서 머리를 좌우로 저어 먹이를 거른다. 유럽에서는 겨울이면 하루에 14시간까지 먹이를 찾는다.",
+      "en": "It walks with its upturned bill on the mud and swings its head from side to side to sift out food. In Europe it may feed for up to 14 hours a day in winter."
+     },
+     "feet": [34, 27],
+     "seq": [[1, 380], [2, 380], [1, 380], [2, 380], [1, 380], [2, 380], [0, 900]]
+    },
+    {
+     "id": "pump",
+     "slot": "special",
+     "on": [],
+     "name": {
+      "ko": "목 빼고 구애하기",
+      "en": "Pumping its neck"
+     },
+     "desc": {
+      "ko": "수컷이 목을 곧게 세우고 머리와 목을 돌리며 펌프질하듯 움직인다. 한 조사에서는 한 해에 헤어지는 짝이 2.4%뿐이었다.",
+      "en": "The male stretches his neck straight up, then rolls and pumps his head and neck. In one study only 2.4 per cent of pairs parted in a year."
+     },
+     "feet": [24, 44],
+     "seq": [[1, 260], [2, 240], [1, 260], [2, 240], [1, 260], [2, 240], [1, 900], [0, 700]],
+     "when": [1, 2, 3]
+    }
+   ],
+   "pass": 0.3
+  },
+  "haematopus_ostralegus": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [3, 3, 3, 2, 2, 2, 2, 2, 3, 3, 3, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 2
+   },
+   "wary": 0.55,
+   "mark": {
+    "ko": "길고 곧은 붉은 부리",
+    "en": "Long, straight red bill"
+   },
+   "hint": {
+    "ko": "갯벌과 바닷가 바위에서 조개를 여는, 까마귀보다 조금 작은 새다. 등은 까맣고 배는 하야며, 길고 곧은 부리가 붉다.",
+    "en": "A bird nearly the size of a crow that opens shellfish on mud and rocky shores. It is black above and white below, with a long red bill."
+   },
+   "acts": [
+    {
+     "id": "pipe",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "부리 내리고 울기",
+      "en": "Piping, bill down"
+     },
+     "desc": {
+      "ko": "부리를 내려 조금 벌리고 피리 같은 소리를 낸다. 서열을 가릴 때 이렇게 울고, 우리나라에서는 암수가 먹이터에 다가온 새를 이 소리로 쫓아냈다.",
+      "en": "It lowers its bill, opens it slightly and gives a shrill piping call, which settles who ranks higher. In Korea, pairs piped as they drove others from their feeding spot."
+     },
+     "feet": [19, 24],
+     "seq": [[1, 200], [2, 160], [1, 180], [2, 140], [1, 150], [2, 120], [1, 150], [2, 120], [1, 180], [2, 160], [0, 1400]]
+    },
+    {
+     "id": "pry",
+     "slot": "special",
+     "on": [
+      "mud"
+     ],
+     "name": {
+      "ko": "조개 벌리기",
+      "en": "Opening a shell"
+     },
+     "desc": {
+      "ko": "조개의 벌어진 틈에 부리 끝을 밀어 넣고 비틀어 벌린다. 유럽에서는 홍합 하나를 10~15초면 비우고, 여는 방법은 부모에게서 배운다.",
+      "en": "It pushes its bill between the shells and twists them apart. In Europe it empties a mussel in 10 to 15 seconds, using a method that it has learned from its parents."
+     },
+     "feet": [19, 23],
+     "seq": [[1, 520], [2, 240], [1, 420], [2, 300], [1, 360], [2, 1300]]
+    }
+   ]
+  },
+  "pluvialis_squatarola": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [2, 2, 3, 4, 4, 1, 2, 4, 4, 3, 2, 2]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 2
+   },
+   "wary": 0.6,
+   "mark": {
+    "ko": "짧은 부리, 흰 점 박힌 등",
+    "en": "Short bill, white-spotted back"
+   },
+   "hint": {
+    "ko": "갯벌에서 몇 걸음 달리다 멈춰 서서 먹이를 찾는 새다. 눈이 크고 부리가 짧으며, 날면 날개 밑의 검은 점이 보인다.",
+    "en": "A shorebird that runs a few steps, then stops and scans the mud. It has big eyes, and a black patch shows under each wing in flight."
+   },
+   "acts": [
+    {
+     "id": "pause",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "달리다 멈추기",
+      "en": "Stopping to look"
+     },
+     "desc": {
+      "ko": "꼼짝 않고 서서 펄을 보다가 먹이가 보이면 달려가 쫀다. 영국에서는 겨울에 제 먹이터를 지키는 새가 있었고, 밤에도 같은 자리를 지켰다.",
+      "en": "It stands still and watches the mud, then runs to peck at what it sees. In England some birds defended a feeding ground in winter, both day and night."
+     },
+     "feet": [15, 26],
+     "seq": [[1, 1900], [2, 420], [1, 1500], [2, 700], [0, 300]]
+    },
+    {
+     "id": "rinse",
+     "slot": "special",
+     "on": [
+      "shallow"
+     ],
+     "name": {
+      "ko": "먹이 씻어 먹기",
+      "en": "Rinsing its food"
+     },
+     "desc": {
+      "ko": "먹이를 물에 씻고 나서 먹을 때가 많다. 갯지렁이, 조개, 게 같은 먹이를 눈으로 찾고, 조개와 게는 껍데기에서 꺼내 먹는다.",
+      "en": "It often washes its catch in water before eating it. It finds worms, shellfish and crabs by sight, and picks the shellfish and crabs out of their shells."
+     },
+     "feet": [17, 24],
+     "seq": [[1, 260], [2, 240], [1, 260], [2, 240], [1, 300], [2, 1100], [0, 700]]
+    }
+   ]
+  },
+  "numenius_arquata": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [3, 3, 4, 4, 2, 1, 3, 4, 4, 4, 4, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 2
+   },
+   "wary": 0.8,
+   "mark": {
+    "ko": "아래로 굽은 아주 긴 부리",
+    "en": "Very long, downcurved bill"
+   },
+   "hint": {
+    "ko": "갯벌을 느리게 걸으며 펄 속의 게를 잡는 큰 새다. 부리가 활처럼 아래로 굽었고, 날면 하얀 허리와 날개 밑이 보인다.",
+    "en": "A big bird that walks slowly on the mud, pulling out crabs. Its bill curves down like a bow, and its rump and underwings are white."
+   },
+   "acts": [
+    {
+     "id": "poke",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "부리 깊이 찌르기",
+      "en": "Probing deep"
+     },
+     "desc": {
+      "ko": "걸으며 펄을 얕게 찔러 보다가 먹이가 걸리면 깊이 찌른다. 영국에서 부리가 긴 새는 대부분 겨우내 갯벌에 남았고, 짧은 새는 풀밭에서도 먹었다.",
+      "en": "It jabs lightly as it walks, then probes deep on finding prey. In England most long-billed birds stayed on the mud all winter, but short-billed ones often fed in fields."
+     },
+     "feet": [19, 29],
+     "seq": [[1, 420], [2, 900], [1, 300], [2, 1100], [0, 800]]
+    },
+    {
+     "id": "crab",
+     "slot": "special",
+     "on": [],
+     "name": {
+      "ko": "게 다리 떼기",
+      "en": "Breaking up a crab"
+     },
+     "desc": {
+      "ko": "게를 세게 흔들고 땅에 던져 다리를 뗀다. 우리나라에서 이 새와 알락꼬리마도요가 토한 덩어리 72개에 칠게 집게발 조각이 600개 넘게 있었다.",
+      "en": "It shakes a crab hard and throws it down to break off the legs. In Korea, 72 pellets coughed up by this bird and the Far Eastern Curlew held over 600 bits of crab claw."
+     },
+     "feet": [36, 40],
+     "seq": [[1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 700], [0, 600]]
+    }
+   ]
+  },
+  "calidris_alpina": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [3, 3, 4, 5, 5, 1, 2, 3, 4, 4, 4, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 2
+   },
+   "wary": 0.35,
+   "mark": {
+    "ko": "끝이 처진 검은 부리",
+    "en": "Black bill, drooping at the tip"
+   },
+   "hint": {
+    "ko": "떼 지어 종종거리며 펄을 쉴 새 없이 쪼는, 참새보다 조금 큰 새다. 부리는 까맣고, 끝이 아래로 조금 처졌다.",
+    "en": "A bird a little bigger than a sparrow that hurries over the mud in flocks, pecking nonstop. Its black bill droops slightly at the tip."
+   },
+   "acts": [
+    {
+     "id": "stitch",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "콕콕 쪼기",
+      "en": "Stitching the mud"
+     },
+     "desc": {
+      "ko": "걷거나 달리면서 재봉틀 바늘처럼 빠르게 펄을 쪼고 찌른다. 조개와 갯지렁이, 작은 갑각류를 먹고 밤에도 낮처럼 먹이를 찾는다.",
+      "en": "It pecks and probes the mud like a sewing-machine needle as it walks or runs. It eats small shellfish, worms and crustaceans, and feeds both by day and by night."
+     },
+     "feet": [11, 12],
+     "seq": [[1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [0, 500]]
+    },
+    {
+     "id": "nap",
+     "slot": "special",
+     "on": [],
+     "name": {
+      "ko": "한 발로 졸기",
+      "en": "Napping on one leg"
+     },
+     "desc": {
+      "ko": "한 발은 배의 깃 속에 넣고 부리는 등깃에 묻는다. 스페인의 실험에서는 23~26도일 때 이렇게 가장 오래 쉬었고 추우면 더 많이 움직였다.",
+      "en": "It tucks one leg into its belly feathers and its bill into its back. In a Spanish experiment it rested like this most at 23-26 °C and moved about more in the cold."
+     },
+     "feet": [8, 15],
+     "seq": [[1, 2600], [2, 500], [1, 1800], [2, 900]]
+    }
+   ]
+  },
+  "saundersilarus_saundersi": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 3, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.4,
+   "mark": {
+    "ko": "짧고 두툼한 검은 부리",
+    "en": "Short, stout black bill"
+   },
+   "hint": {
+    "ko": "갯벌 위를 낮게 날다 내리꽂혀 게를 잡는, 비둘기만 한 새다. 짧은 부리가 까맣고, 날개 끝에 흰 점이 줄지어 있다.",
+    "en": "A pale, pigeon-sized bird that flies low over the mud, then drops on a crab. Its short bill is black, and white dots line its wingtips."
+   },
+   "acts": [
+    {
+     "id": "preen",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "깃 다듬기",
+      "en": "Preening"
+     },
+     "desc": {
+      "ko": "부리로 깃을 물어 하나씩 고른다. 홍콩에서는 쉴 때 자기들끼리 모이지 않고 붉은부리갈매기 무리 사이에 드문드문 섞인다.",
+      "en": "It draws its feathers through its bill one by one. In Hong Kong, resting birds stay scattered among the flocks of Black-headed Gulls."
+     },
+     "feet": [12, 19],
+     "seq": [[1, 420], [2, 420], [1, 420], [2, 700], [0, 900]]
+    },
+    {
+     "id": "swoop",
+     "slot": "special",
+     "on": [
+      "mud"
+     ],
+     "name": {
+      "ko": "내리꽂기",
+      "en": "Swooping down"
+     },
+     "desc": {
+      "ko": "갯벌 바로 위를 천천히 날며 살피다가 게나 갯지렁이가 보이면 내리꽂힌다. 저마다 따로 먹이를 찾고, 걸어 다니며 잡기도 한다.",
+      "en": "It flies low and slow over the mud, then drops suddenly on a crab or a worm. Each bird hunts by itself, and some prey is caught on foot."
+     },
+     "air": true,
+     "drop": 0.3,
+     "rise": true,
+     "feet": [14, 36],
+     "seq": [[1, 700], [2, 500]]
+    }
+   ],
+   "pass": 0.6
+  },
+  "chroicocephalus_ridibundus": {
+   "months": {
+    "urban_river_park": [2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [3, 3, 4, 3, 1, 0, 0, 1, 1, 2, 3, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.3,
+   "mark": {
+    "ko": "가늘고 붉은 부리, 붉은 다리",
+    "en": "Slim red bill, red legs"
+   },
+   "hint": {
+    "ko": "겨울 바닷가와 강에 떼로 모여 시끄럽게 우는, 비둘기보다 조금 큰 흰 새다. 귀 뒤에 검은 점이 있고 다리가 빨갛다.",
+    "en": "A white bird a little bigger than a pigeon that gathers in noisy flocks on winter coasts and rivers. It has a dark ear spot and red legs."
+   },
+   "acts": [
+    {
+     "id": "call",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "부리 벌려 울기",
+      "en": "Calling loudly"
+     },
+     "desc": {
+      "ko": "목을 뻗고 부리를 크게 벌려 시끄럽게 운다. 울음소리가 비웃는 웃음처럼 들려서, 학명에 웃는다는 뜻의 라틴어가 들어 있다.",
+      "en": "It stretches out its neck, opens its bill wide and gives a harsh call. The sound recalls mocking laughter, and its scientific name includes the Latin for 'laughing'."
+     },
+     "feet": [22, 30],
+     "seq": [[1, 520], [2, 420], [1, 420], [2, 420], [0, 900]],
+     "water": {
+      "feet": [22, 25]
+     }
+    },
+    {
+     "id": "paddle",
+     "slot": "special",
+     "on": [
+      "mud",
+      "shallow"
+     ],
+     "name": {
+      "ko": "발 구르기",
+      "en": "Foot-paddling"
+     },
+     "desc": {
+      "ko": "얕은 물이나 펄에서 두 발을 번갈아 빠르게 굴러 숨은 먹이를 떠오르게 한다. 알에서 깬 지 12일 된 새끼도 하는 타고난 버릇이다.",
+      "en": "It treads quickly on wet mud or in shallow water to bring hidden prey to the surface. The habit is inborn, and chicks have done it at only 12 days old."
+     },
+     "feet": [16, 21],
+     "seq": [[1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [0, 600]]
+    }
+   ],
+   "pass": 0.3
   }
  }
 }

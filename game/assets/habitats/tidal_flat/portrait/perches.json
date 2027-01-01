@@ -1,0 +1,18 @@
+{
+ "habitat": "tidal_flat",
+ "set": "portrait",
+ "size": [240, 480],
+ "note": "디자인 세션 원본(2026-12-31). 단위는 이 벌의 배경 칸. y는 새 발끝이 닿는 면. max_w는 앉을 수 있는 새 그림의 가장 큰 너비(새 칸). 네 계절이 같은 자리다. mud 는 물 빠진 펄, shallow 는 갯골의 얕은 가장자리, water 는 갯골 가운데, post 는 굵은 말뚝 꼭대기, rock 은 굴 붙은 바위, reed 는 물가의 갈대다. 펄은 새가 앞에 있는 말뚝·바위·갈대·칠면초와 겹치지 않는 자리만 잡았다.",
+ "perches": [
+  {"a": [152.5, 228.0], "id": "post", "kind": "post", "max_w": 64, "shape": "point"},
+  {"a": [185.5, 326.0], "id": "rock", "kind": "rock", "max_w": 48, "shape": "point"},
+  {"a": [49.5, 306.0], "id": "reed_1", "kind": "reed", "max_w": 30, "shape": "point"},
+  {"a": [57.5, 299.0], "id": "reed_2", "kind": "reed", "max_w": 30, "shape": "point"},
+  {"a": [65.5, 305.0], "id": "reed_3", "kind": "reed", "max_w": 30, "shape": "point"},
+  {"id": "mud_front", "kind": "mud", "max_w": 80, "rect": [75.0, 350.0, 172.0, 364.0], "shape": "area"},
+  {"id": "mud_back", "kind": "mud", "max_w": 50, "rect": [92.0, 265.0, 120.0, 271.0], "shape": "area"},
+  {"id": "shallow_far", "kind": "shallow", "max_w": 70, "rect": [80.0, 289.0, 106.0, 291.0], "shape": "area"},
+  {"id": "shallow_near", "kind": "shallow", "max_w": 70, "rect": [112.0, 321.0, 131.0, 324.0], "shape": "area"},
+  {"id": "creek", "kind": "water", "max_w": 60, "rect": [91.0, 299.0, 138.0, 305.0], "shape": "area"}
+ ]
+}

@@ -2,7 +2,7 @@ class_name HereSheet
 extends RefCounted
 ## 가방 위의 땅에 놓인 '지금 오는 새' 종이와 공원 이름표의 그림 (띄우고 누르기를 받는 것은 here_list.gd, here_label.gd).
 ## 그 장소에 그 달 그 시간대에 올 수 있는 새를 모두(Here.birds) 찾은 새는 색으로, 못 찾은 새는 그림자로 보인다. 이름은 적지 않는다.
-## 한 장에 다 들어가지 않으면 여러 장으로 나눈다. 새 칸 마지막 줄의 끝이 넘기는 단추고, 남은 장과 넘긴 장이 종이 밑으로 조금씩 비어져 나온다(pile).
+## 한꺼번에 다 들어가지 않으면 새를 여러 쪽으로 나눈다. 새 칸 마지막 줄의 끝이 넘기는 단추고, 넘기면 종이와 글은 그대로 있고 새 칸과 몇째 쪽인지만 바뀐다(결정 기록 2027-01-01).
 ## 갈 수 있는 장소가 둘 이상이면 시간대 단추 위에 장소 단추가 있고, 지금 있는 곳이 아닌 장소를 고르면 그 단추가 그곳으로 가는 단추로 바뀐다.
 ## PixelArt처럼 UI 칸(1칸 = 1화소) Image로 그린다. 상태가 없는 함수만 둔다 (단위 시험 대상).
 ## 그림: assets/ui/field/sky_<때>.png (128×16, 가운데를 잘라 쓴다), mark_<때나 계절>.png (디자인 원본 '1228 지금 오는 새·빙고판'),
@@ -12,12 +12,10 @@ const EDGE := 11         # 화면 옆에서 종이까지. 가방보다 조금 �
 const PAD := 6           # 종이 테두리에서 내용까지
 const MAX_W := 300       # 종이의 폭은 도감 쪽보다 넓지 않다 (옆으로 나눈 모양은 빼고)
 const CELL_MAX := 32     # 새 한 칸
-const CELL_OK := 24      # 이보다 작게 하지 않는다. 다 못 들어가면 장을 나눈다
+const CELL_OK := 24      # 이보다 작게 하지 않는다. 다 못 들어가면 쪽을 나눈다
 const ROW_COST := 5      # 새 칸의 줄이 하나 느는 것을 칸이 이만큼 작아지는 것과 같게 친다
-const LEAST := [18, 18, 12, 12, 12]   # 여러 장으로 나눌 때 SHAPES의 묶음마다 한 장에 새가 이만큼은 있어야 한다. 그림은 새를 더 보이려고 빼도, 글은 웬만하면 지킨다
-const KNOBS := 3         # 여러 장이면 마지막 줄의 끝 세 칸은 새가 아니라 넘기는 단추다: ‹ 1/2 ›
-const LEAF := Vector2i(3, 1)   # 밑에 깔린 장이 한 장마다 비어져 나오는 만큼
-const LEAVES := 2        # 한쪽에 이만큼까지만 비어져 나온다
+const LEAST := [18, 18, 12, 12, 12]   # 여러 쪽으로 나눌 때 SHAPES의 묶음마다 한 쪽에 새가 이만큼은 있어야 한다. 그림은 새를 더 보이려고 빼도, 글은 웬만하면 지킨다
+const KNOBS := 3         # 여러 쪽이면 마지막 줄의 끝 세 칸은 새가 아니라 넘기는 단추다: ‹ 1/2 ›
 const SKY_H := 16        # 시간대 단추의 하늘 그림, 장소 단추의 풍경 그림
 const LEFT_W := 214      # 옆으로 나눈 모양의 왼쪽 (제목, 표시 풀이, 시간대 단추)
 const SPLIT := 10        # 그 왼쪽과 새 칸 사이
@@ -26,8 +24,9 @@ const STEP := 4          # 장소 단추와 시간대 단추 사이
 const DOT := 4           # 그림이 없을 때 딱지 대신 찍는 점의 자리
 const TAB_WAYS := [["g9", "go", true], ["g7", "go", true], ["g7", "go", false], ["g7", "name", true], ["g7", "name", false],
 		["g9", "short", true], ["g7", "short", true], ["g7", "short", false]]   # 단추 줄에 글을 적는 법 (_tabs)
-const SHADOW := Vector2i(2, 3)
+const SHADOW := Vector2i(2, 3)   # 종이가 땅에 드리운 그림자가 비켜난 만큼
 const SHADE := 0.28      # 그 그림자의 진하기
+const MARK_UP := 3       # 새 칸의 표시가 칸 위로 나온 만큼
 
 ## 화면이 좁거나 낮으면 앞 묶음부터, 들어가는 모양을 쓴다(fit). 한 묶음은 빠진 것이 같다. sky: 시간대 단추의 하늘 그림, view: 장소 단추의 풍경 그림, sub: 제목 아래 줄,
 ## key: 표시 풀이의 글꼴(빈 글이면 적지 않는다), split: 새 칸을 오른쪽에 둔다(가로로 긴 화면).
@@ -55,7 +54,7 @@ static func _c(name: String) -> Color:
 
 # ---- 자리 ----
 
-## 종이의 모양을 화면에 맞춘다 (칸): {"cols" 한 줄에 놓는 새, "side" 새 한 칸, "lines" 한 장에 놓는 가장 많은 줄 수, "shape" SHAPES의 하나, "rows" 표시 풀이의 줄 수,
+## 종이의 모양을 화면에 맞춘다 (칸): {"cols" 한 줄에 놓는 새, "side" 새 한 칸, "lines" 한 쪽에 놓는 가장 많은 줄 수, "shape" SHAPES의 하나, "rows" 표시 풀이의 줄 수,
 ## "left" 가운데가 아니라 왼쪽에 붙인다, "places" 고를 장소들}. 한 줄도 둘 데가 없으면 {}.
 ## 장소와 시간대를 바꿔 봐도 단추와 칸이 그대로이게 모든 장소의 네 시간대가 다 들어가는 모양을 고른다.
 ## list·month: Here.birds와 같다. view: 화면 크기, top: 노치 아래 첫 줄, bottom: 종이의 아래끝, gear: 톱니 이름표가 보이는 자리.
@@ -75,7 +74,6 @@ static func fit(list: Array, month: int, view: Vector2i, top: int, bottom: int, 
 	var free := gear.position.x - 5   # 톱니의 왼쪽으로 비켜난 오른쪽 끝
 	var beside := bottom - top - 5
 	var under := Vector2i(view.x - 2 * EDGE, bottom - gear.end.y - 3)   # 톱니 아래
-	var out := LEAF.x * LEAVES   # 여러 장이면 톱니 옆에서는 밑에 깔린 장이 나올 만큼을 비워 둔다. 톱니 아래에서는 화면 옆의 틈에 들어간다
 	for i in SHAPES.size():
 		var shapes: Array = SHAPES[i]
 		for shape: Dictionary in shapes:
@@ -87,16 +85,16 @@ static func fit(list: Array, month: int, view: Vector2i, top: int, bottom: int, 
 			var f := _try(shape, words, most, 0, Vector2i(free - EDGE, beside), places)
 			if not f.is_empty():
 				return f.merged({"left": true}, true)
-		var best := {}   # 한 장에 다 들어가지 않으면 그림과 글을 빼기 전에 장을 나눈다. 장 수가 가장 적은 모양을 쓴다
+		var best := {}   # 한꺼번에 다 들어가지 않으면 그림과 글을 빼기 전에 쪽을 나눈다. 쪽 수가 가장 적은 모양을 쓴다
 		for shape: Dictionary in shapes:
-			for area: Vector2i in [under, Vector2i(2 * (free - out) - view.x, beside), Vector2i(free - out - EDGE, beside)]:
+			for area: Vector2i in [under, Vector2i(2 * free - view.x, beside), Vector2i(free - EDGE, beside)]:
 				var f := _try(shape, words, most, LEAST[i], area, places)
 				if not f.is_empty() and (best.is_empty() or pages(most, f) < pages(most, best)):
-					best = f.merged({"left": area.x == free - out - EDGE}, true)
+					best = f.merged({"left": area.x == free - EDGE}, true)
 		if not best.is_empty():
 			return best
 	# 화면을 나눈 창처럼 아주 작은 곳: 들어가는 만큼씩 넘겨 본다. 한 줄도 안 들어가면 시간대 단추를 뺀다(장소를 고르는 데는 여기뿐이다)
-	var cols := (mini(free - out - EDGE, MAX_W) - 2 * PAD + 1) / (CELL_OK + 1)
+	var cols := (mini(free - EDGE, MAX_W) - 2 * PAD + 1) / (CELL_OK + 1)
 	var bare: Dictionary = SHAPES[-1][-1]
 	for tiny: Dictionary in [bare] + ([bare.merged({"times": false})] if places.size() > 1 else []):
 		var lines := (beside - _head(tiny) - _foot(tiny, 0) - _place_row(tiny, places)) / (CELL_OK + 3)
@@ -105,7 +103,7 @@ static func fit(list: Array, month: int, view: Vector2i, top: int, bottom: int, 
 	return {}
 
 
-## 이 모양이 area(폭, 높이)에 들어가면 fit의 결과, 아니면 {}. part: 여러 장으로 나눌 때 한 장에 있어야 하는 새의 수. 0이면 나누지 않는다.
+## 이 모양이 area(폭, 높이)에 들어가면 fit의 결과, 아니면 {}. part: 여러 쪽으로 나눌 때 한 쪽에 있어야 하는 새의 수. 0이면 나누지 않는다.
 static func _try(shape: Dictionary, words: Dictionary, most: int, part: int, area: Vector2i, places: Array) -> Dictionary:
 	for rows: int in ([1, 2] if shape["key"] != "" else [0]):
 		var around := _head(shape) + _foot(shape, rows) + _place_row(shape, places)
@@ -127,7 +125,7 @@ static func _try(shape: Dictionary, words: Dictionary, most: int, part: int, are
 	return {}
 
 
-## w×h칸에 새 n마리를 한 장으로 놓는 법: {"cols", "side", "lines"}. 칸이 클수록 좋지만, 한 줄이 늘 때마다 ROW_COST칸만큼 손해로 친다.
+## w×h칸에 새 n마리를 한꺼번에 놓는 법: {"cols", "side", "lines"}. 칸이 클수록 좋지만, 한 줄이 늘 때마다 ROW_COST칸만큼 손해로 친다.
 ## 한 줄의 폭은 least 이상이다. 칸이 CELL_OK보다 작아지면 {}.
 static func fit_cells(n: int, w: int, h: int, least := 0) -> Dictionary:
 	var best := {}
@@ -141,7 +139,7 @@ static func fit_cells(n: int, w: int, h: int, least := 0) -> Dictionary:
 	return best
 
 
-## 여러 장으로 놓는 법. 장 수가 적은 것, 칸이 큰 것, 한 장에 많이 드는 것 차례로 좋다. 한 장에 part마리도 안 들어가면 {}.
+## 여러 쪽으로 놓는 법. 쪽 수가 적은 것, 칸이 큰 것, 한 쪽에 많이 드는 것 차례로 좋다. 한 쪽에 part마리도 안 들어가면 {}.
 static func fit_pages(n: int, w: int, h: int, least: int, part: int) -> Dictionary:
 	var best := {}
 	var top_score := []
@@ -155,18 +153,18 @@ static func fit_pages(n: int, w: int, h: int, least: int, part: int) -> Dictiona
 	return best
 
 
-## 새가 n마리면 몇 장인지.
+## 새가 n마리면 몇 쪽인지.
 static func pages(n: int, look: Dictionary) -> int:
 	return ceili(float(maxi(1, n)) / per_page(n, look))
 
 
-## 새가 n마리일 때 한 장에 드는 수. 여러 장이면 끝의 몇 칸을 넘기는 단추에 내준다.
+## 새가 n마리일 때 한 쪽에 드는 수. 여러 쪽이면 끝의 몇 칸을 넘기는 단추에 내준다.
 static func per_page(n: int, look: Dictionary) -> int:
 	var cells: int = look["cols"] * look["lines"]
 	return cells if n <= cells else cells - _knobs(look)
 
 
-## 넘기는 단추가 차지하는 칸. 몇 칸 안 되는 작은 창에서는 몇째 장인지를 적지 않는다.
+## 넘기는 단추가 차지하는 칸. 몇 칸 안 되는 작은 창에서는 몇째 쪽인지를 적지 않는다.
 static func _knobs(look: Dictionary) -> int:
 	return KNOBS if look["cols"] * look["lines"] >= 8 else 2
 
@@ -197,10 +195,11 @@ static func _place_row(shape: Dictionary, places: Array) -> int:
 
 # ---- 종이 ----
 
-## 종이 그림. place: 보고 있는 장소, c: 도감 기록, now: 지금 시간대, sun: TimeOfDay.sun_times, look: fit의 결과, here: 지금 있는 장소(""이면 place), page: 몇째 장(0부터).
-## 결과: img, paper(종이의 자리), list([새] 모든 장의 것), page, pages(장 수), first(이 장의 첫 새가 list의 몇째인지), birds([이 장에 있는 새의 칸]),
-## knobs([앞 장, 다음 장 단추]. 한 장뿐이면 [], 더 넘길 장이 없는 쪽은 빈 사각형), phases([단추 자리], Here.PHASES 차례. 자리가 없으면 []), places([단추 자리], look["places"] 차례).
-## 장을 넘겨도 종이의 크기와 단추 자리는 그대로다. 땅의 그림자는 pile이 그린다.
+## 종이 그림. place: 보고 있는 장소, c: 도감 기록, now: 지금 시간대, sun: TimeOfDay.sun_times, look: fit의 결과, here: 지금 있는 장소(""이면 place), page: 몇째 쪽(0부터).
+## 결과: img, paper(종이의 자리), list([새] 모든 쪽의 것), page, pages(쪽 수), first(이 쪽의 첫 새가 list의 몇째인지), birds([이 쪽에 있는 새의 칸]),
+## knobs([앞 쪽, 다음 쪽 단추]. 한 쪽뿐이면 [], 더 넘길 쪽이 없으면 빈 사각형), phases([단추 자리], Here.PHASES 차례. 자리가 없으면 []), places([단추 자리], look["places"] 차례).
+## 여러 쪽이면 넘기는 동안 따로 움직이게 img를 둘로 나눈 것도 준다: bare(새 칸이 빈 종이), cells(새 칸만. 나머지는 투명하다), windows(_windows).
+## 쪽을 넘겨도 종이의 크기, 글, 단추 자리는 그대로다.
 static func sheet(place: String, list: Array, c: Collection, month: int, phase: String, now: String, sun: Vector2, look: Dictionary, here := "", page := 0) -> Dictionary:
 	var birds := Here.birds(list, month, phase, place)
 	var away := here != "" and here != place
@@ -223,7 +222,8 @@ static func sheet(place: String, list: Array, c: Collection, month: int, phase: 
 				_head(shape) + _foot(shape, look["rows"]) + _place_row(shape, look["places"])))
 	# 위를 뜯어 쓰는 수첩 한 장
 	var img := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	_leaf(img, Rect2i(Vector2i.ZERO, size))
+	img.fill(_c("crease"))
+	img.fill_rect(Rect2i(Vector2i.ZERO, size).grow(-1), _c("paper"))
 	var holes := (size.x - 14) / 12
 	for i in holes + 1:
 		img.fill_rect(Rect2i((size.x - holes * 12 - 3) / 2 + i * 12, 3, 3, 3), _c("paper").lerp(_c("ink"), 0.55))
@@ -239,14 +239,12 @@ static func sheet(place: String, list: Array, c: Collection, month: int, phase: 
 	if shape["sub"]:
 		var line := Texts.here_line(place, month, phase, TimeOfDay.phase_span(phase, sun))
 		PixelArt.put_text(img, PixelArt.text("g9" if PixelArt.ink_width("g9", line) <= left else "g7", line, _c("ink_soft")), PAD, 23)
-	var rects := _birds(img, part, c, month, phase, at, look)
 	var knobs: Array[Rect2i] = []
 	if many > 1:
 		knobs = _turners(img, at, look, page, many)
 	var y := size.y - foot
 	if not legend.is_empty():
-		var on_leaf := _legend(part, month, phase)
-		_write_legend(img, on_leaf, shape["key"], y, left)
+		_write_legend(img, legend, shape["key"], y, left)
 		y += 14 * _legend_rows(legend, left, shape["key"]) + 3
 	var place_rects: Array[Rect2i] = []
 	if look["places"].size() > 1:
@@ -254,47 +252,31 @@ static func sheet(place: String, list: Array, c: Collection, month: int, phase: 
 		place_rects = _places(img, Vector2i(PAD, y), left, look["places"], in_each, place, here if away else place, shape["view"], month)
 		y += _place_row(shape, look["places"])
 	var counts := Here.PHASES.map(func(p: String) -> int: return Here.birds(list, month, p, place).size())
-	return {"img": img, "paper": Rect2i(Vector2i.ZERO, size), "birds": rects, "list": birds.map(func(b: Dictionary) -> Dictionary: return b["sp"]),
+	var out := {"img": img, "paper": Rect2i(Vector2i.ZERO, size), "list": birds.map(func(b: Dictionary) -> Dictionary: return b["sp"]),
 			"page": page, "pages": many, "first": page * per, "knobs": knobs,
 			"places": place_rects, "phases": _phases(img, Vector2i(PAD, y), left, counts, phase, now, shape["sky"]) if shape.get("times", true) else []}
+	if many == 1:
+		out["birds"] = _birds(img, part, c, month, phase, at, look)
+		return out
+	var cells := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	out["birds"] = _birds(cells, part, c, month, phase, at, look)
+	out.merge({"bare": img.duplicate(), "cells": cells, "windows": _windows(size, at, look)})
+	img.blend_rect(cells, out["paper"], Vector2i.ZERO)
+	return out
 
 
-## 빈 종이 한 장.
-static func _leaf(img: Image, r: Rect2i) -> void:
-	img.fill_rect(r, _c("crease"))
-	img.fill_rect(r.grow(-1), _c("paper"))
+## 쪽을 넘기는 동안 새 칸이 지나가는 창 둘: 마지막 줄 위까지는 종이의 왼쪽 끝(옆으로 나눈 모양이면 금)에서 오른쪽 끝까지, 마지막 줄은 넘기는 단추 앞까지다.
+## 옆 쪽의 새 칸은 첫째 창의 폭만큼 떨어져 있어서, 제자리에 있으면 옆 쪽이 하나도 보이지 않는다.
+static func _windows(size: Vector2i, at: Vector2i, look: Dictionary) -> Array[Rect2i]:
+	var x := at.x - SPLIT / 2 if look["shape"]["split"] else 1
+	var knob := _cell(at, look, look["cols"] * look["lines"] - _knobs(look))
+	var cut := knob.position.y - MARK_UP + 1   # 윗줄 칸의 그림자 줄까지가 첫째 창이다
+	return [Rect2i(x, at.y - MARK_UP, size.x - 1 - x, cut - at.y + MARK_UP), Rect2i(x, cut, knob.position.x - x, knob.end.y + 1 - cut)]
 
 
-## 종이 밑의 것: 땅의 그림자와, 여러 장이면 밑에 깔린 장들. 남은 장은 오른쪽으로, 넘긴 장은 왼쪽으로 LEAF만큼씩 비어져 나온다.
-## size: 종이의 크기. 결과: {"img", "at" 종이의 왼쪽 위에서 잰 그림의 왼쪽 위}.
-static func pile(size: Vector2i, page := 0, many := 1) -> Dictionary:
-	var before := mini(page, LEAVES)
-	var after := mini(many - 1 - page, LEAVES)
-	var o := Vector2i(LEAF.x * before, 0)
-	var under: Array[Rect2i] = []   # 아래에 있는 것부터
-	for i in range(LEAVES, 0, -1):
-		if i <= after:
-			under.append(Rect2i(o + LEAF * i, size))
-		if i <= before:
-			under.append(Rect2i(o + Vector2i(-LEAF.x, LEAF.y) * i, size))
-	var img := Image.create_empty(o.x + size.x + LEAF.x * after + SHADOW.x, size.y + LEAF.y * maxi(before, after) + SHADOW.y, false, Image.FORMAT_RGBA8)
-	for r: Rect2i in under + ([Rect2i(o, size)] as Array[Rect2i]):
-		img.fill_rect(Rect2i(r.position + SHADOW, r.size), Color(_c("ink"), SHADE))
-	for r in under:
-		_leaf(img, r)
-	if not under.is_empty():   # 맨 위의 장이 아랫장에 드리운 그림자
-		for strip: Rect2i in [Rect2i(o.x + size.x, SHADOW.y, SHADOW.x, size.y), Rect2i(o.x + SHADOW.x, size.y, size.x - SHADOW.x, SHADOW.y)]:
-			for y in range(strip.position.y, mini(strip.end.y, img.get_height())):
-				for x in range(strip.position.x, mini(strip.end.x, img.get_width())):
-					var c := img.get_pixel(x, y)
-					if c.a == 1.0:
-						img.set_pixel(x, y, c.lerp(_c("ink"), SHADE))
-	return {"img": img, "at": -o}
-
-
-## 넘어가는 장이 오른쪽에 드리운 그림자의 한 줄.
-static func cast() -> Image:
-	var img := Image.create_empty(SHADOW.x, 1, false, Image.FORMAT_RGBA8)
+## 땅의 그림자의 한 칸 (종이 크기로 늘여 쓴다).
+static func shadow() -> Image:
+	var img := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
 	img.fill(Color(_c("ink"), SHADE))
 	return img
 
@@ -313,17 +295,17 @@ static func _birds(img: Image, birds: Array, c: Collection, month: int, phase: S
 	for i in birds.size():   # 표시는 옆 칸 위로 조금 넘어가서, 새를 다 그린 뒤에 붙인다
 		if birds[i]["mark"] != "":
 			var m := _mark(birds[i]["mark"], month, phase)
-			PixelArt.put(img, m, Vector2i(rects[i].end.x - m.get_width() + 2, rects[i].position.y - 3))
+			PixelArt.put(img, m, Vector2i(rects[i].end.x - m.get_width() + 2, rects[i].position.y - MARK_UP))
 	return rects
 
 
-## 한 장의 i번째 칸.
+## 한 쪽의 i번째 칸.
 static func _cell(at: Vector2i, look: Dictionary, i: int) -> Rect2i:
 	var side: int = look["side"]
 	return Rect2i(at + Vector2i(i % int(look["cols"]) * (side + 1), i / int(look["cols"]) * (side + 3)), Vector2i(side, side))
 
 
-## 넘기는 단추: 새 칸 마지막 줄의 끝에 앞 장, 몇째 장인지, 다음 장. 어느 장에서나 그 자리다.
+## 넘기는 단추: 새 칸 마지막 줄의 끝에 앞 쪽, 몇째 쪽인지, 다음 쪽. 어느 쪽에서나 그 자리다.
 static func _turners(img: Image, at: Vector2i, look: Dictionary, page: int, many: int) -> Array[Rect2i]:
 	var last: int = look["cols"] * look["lines"] - 1
 	var out: Array[Rect2i] = []
@@ -339,7 +321,7 @@ static func _turners(img: Image, at: Vector2i, look: Dictionary, page: int, many
 	if _knobs(look) == KNOBS:
 		var mid := _cell(at, look, last - 1)
 		var says := "%d / %d" % [page + 1, many]
-		if PixelArt.ink_width("g9", says) > mid.size.x - 6:   # 단추와 세 칸은 떨어지게: 붙여 적고, 그래도 넓으면(열 장부터) 작은 글꼴로
+		if PixelArt.ink_width("g9", says) > mid.size.x - 6:   # 단추와 세 칸은 떨어지게: 붙여 적고, 그래도 넓으면(열 쪽부터) 작은 글꼴로
 			says = says.replace(" ", "")
 		var t := PixelArt.text("g9" if PixelArt.ink_width("g9", says) <= mid.size.x - 6 else "g7", says, _c("ink_soft"))
 		PixelArt.put_text(img, t, mid.position.x + (mid.size.x - int(t["w"])) / 2, mid.get_center().y - 5)
@@ -388,7 +370,7 @@ static func _view(place: String, month: int) -> String:
 	return "place_%s_%s" % [place, Seasons.of_month(month)]
 
 
-## 표시 풀이: [[그림, 글]]. 종이에 붙은 표시만 적는다.
+## 표시 풀이: [[그림, 글]]. 목록에 붙은 표시만 적는다.
 static func _legend(birds: Array, month: int, phase: String) -> Array:
 	var out := []
 	for m: String in ["phase", "month"]:

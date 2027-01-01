@@ -101,6 +101,7 @@ VARIANTS = [
     # 가방 위의 '지금 오는 새' 목록(다른 시간대를 고른 것, 두 단으로 줄어드는 좁은 화면, 옆에 자리가 많은 화면, 나눈 창)과 공원 이름표
     ("here_phone", "phone_1080x2400", ["--bag=1", "--month=12", "--here=evening", FOUND, SEEN]),
     ("here_night_phone", "phone_1080x2400", ["--bag=1", "--month=12", "--hour=22", FOUND, SEEN]),
+    ("here_turning_phone", "phone_1080x2400", ["--bag=1", "--month=12", "--here_slid=0.45", FOUND, SEEN]),   # 쪽을 넘기는 도중: 새 칸만 움직인다
     ("here_en_cover", "cover_904x2316", ["--lang=en", "--bag=1", "--month=5", "--hour=19", FOUND, SEEN]),
     ("here_fold_land", "fold_2400x2160", ["--bag=1", "--month=5", FOUND, SEEN]),
     ("here_tablet_land", "tablet_2560x1600", ["--bag=1", "--month=10", FOUND, SEEN]),
@@ -125,6 +126,15 @@ VARIANTS = [
     ("farm_here_phone", "phone_1080x2400", ["--place=farmland", "--bag=1", "--month=12", FOUND, SEEN]),
     ("farm_here_en_cover", "cover_904x2316", ["--place=farmland", "--lang=en", "--bag=1", "--month=5", "--hour=22", FOUND, SEEN]),
     ("farm_label_phone", "phone_1080x2400", ["--place=farmland", "--label", "--month=12", "--hour=17"]),
+    # 갯벌: 칠면초가 철마다 다르다(어린 싹의 봄, 자란 여름, 진홍색 가을, 줄기만 남은 겨울). 밤, 그곳의 목록과 이름표
+    ("mud_phone", "phone_1080x2400", ["--place=tidal_flat"]),
+    ("mud_spring_tablet_land", "tablet_2560x1600", ["--place=tidal_flat", "--month=4", "--hour=18.5"]),
+    ("mud_autumn_fold", "fold_2160x2400", ["--place=tidal_flat", "--month=10"]),
+    ("mud_winter_cover", "cover_904x2316", ["--place=tidal_flat", "--month=1", "--drift=snow", "--hour=9"]),
+    ("mud_night_phone", "phone_1080x2400", ["--place=tidal_flat", "--month=10", "--hour=22"]),
+    ("mud_here_phone", "phone_1080x2400", ["--place=tidal_flat", "--bag=1", "--month=12", FOUND, SEEN]),
+    ("mud_here_en_cover", "cover_904x2316", ["--place=tidal_flat", "--lang=en", "--bag=1", "--month=5", "--hour=22", FOUND, SEEN]),
+    ("mud_label_phone", "phone_1080x2400", ["--place=tidal_flat", "--label", "--month=12", "--hour=17"]),
     # 설정: 가방 위 톱니를 눌러 여는 쪽(소리 크기, 진동, 링크), 출처와 라이선스. 시험용 표시(fps, 설정 버튼)는 --ui=1일 때만
     ("settings_phone", "phone_1080x2400", ["--bag=1", "--settings", "--prefs=music:0.6,ambience:0"]),
     ("settings_en_cover", "cover_904x2316", ["--lang=en", "--bag=1", "--settings", "--prefs=sfx:0,haptics:false,debug:true"]),

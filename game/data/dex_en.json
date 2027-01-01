@@ -421,6 +421,48 @@
    "status": "Winter visitor",
    "note": "(some live here all year)",
    "desc": "It has a thick white eyebrow, fine dark bars across a white belly and a long tail. Koreans have long trained it to hunt pheasants, and a bird that is caught and trained in its first year is called a boramae."
+  },
+  "tadorna_tadorna": {
+   "length": "c. 61 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "It is white with a chestnut band round its body and a dark green head, and in spring a knob swells at the base of the male's red bill. In Europe it nests in holes in the ground, and often chooses a burrow dug by rabbits."
+  },
+  "haematopus_ostralegus": {
+   "length": "45 cm",
+   "status": "Resident",
+   "note": "(many more arrive for the winter)",
+   "desc": "It has a black head and back, a white belly, red eyes and a long, straight red bill. About half of the whole East Asian population spends the winter on Korean mudflats."
+  },
+  "pluvialis_squatarola": {
+   "length": "29.5 cm",
+   "status": "Passage migrant",
+   "note": "(some also winter here)",
+   "desc": "This plover has white spots all over its back, and turns black from face to belly in summer. It breeds on Arctic tundra and winters on the coasts of every continent except Antarctica."
+  },
+  "numenius_arquata": {
+   "length": "50-60 cm",
+   "status": "Passage migrant",
+   "note": "(some also winter here)",
+   "desc": "Its downcurved bill is about three times as long as its head is wide, and longer in females. On a winter shore in England it flew from people on foot at 340 metres on average, the wariest of ten species tested."
+  },
+  "calidris_alpina": {
+   "length": "17-21 cm",
+   "status": "Passage migrant",
+   "note": "(some flocks also winter here)",
+   "desc": "In winter it is grey above and white below, but in spring its back turns chestnut and a large black patch covers its belly. It is the most numerous shorebird on Korean mudflats, with 198,000 counted in an average year."
+  },
+  "saundersilarus_saundersi": {
+   "length": "29-32 cm",
+   "status": "Winter visitor",
+   "note": "(some also breed here in summer)",
+   "desc": "Its head is jet black only from March to July, and in winter it is white, with only a dark spot behind the eye. Breeding in Korea was first confirmed in 1998, and every colony found here has been on reclaimed land."
+  },
+  "chroicocephalus_ridibundus": {
+   "length": "c. 40 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "It has a red bill and legs, and its face turns from white in winter to chocolate brown in spring. In Europe it follows ploughing tractors to eat the earthworms that they turn up."
   }
  }
 }

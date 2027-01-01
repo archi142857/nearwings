@@ -8,6 +8,7 @@
 계절에만 있는 횃대(perches.json의 seasons)가 있는 장소는 계절마다 그때 오는 새로 따로 본다. 횃대가 같은 계절은 한꺼번에 본다.
 
 사용법: python3 tools/perch_check.py [서식지 ...] [--draw 그림.png]   (하나라도 빠지면 종료 코드 1)
+  서식지: 장소 이름(tidal_flat)이나 그 폴더. 적지 않으면 있는 곳을 다 본다. 색표(palettes.json)가 없는 곳을 적으면 멈춘다
   --draw: 벌마다 늘 보이는 새 놓을 곳(빨간 테두리)과 횃대(파랑)를 배경 위에 그린 그림을 만든다. 횃대가 계절마다 다르면 계절마다 한 줄씩 (디자인 세션용)
 """
 import json
@@ -308,7 +309,11 @@ def main() -> None:
         i = sys.argv.index("--draw")
         picture = Path(sys.argv[i + 1])
         del sys.argv[i:i + 2]
-    habitats = [Path(a) for a in sys.argv[1:]] or sorted((GAME / "assets" / "habitats").iterdir())
+    homes = GAME / "assets" / "habitats"
+    habitats = [homes / a if (homes / a / "palettes.json").exists() else Path(a) for a in sys.argv[1:]] or sorted(homes.iterdir())
+    missing = [str(h) for h in habitats if len(sys.argv) > 1 and not (h / "palettes.json").exists()]
+    if missing:   # 아무것도 안 보고 통과했다고 하지 않는다
+        sys.exit(f"앉을 자리 검사: 볼 장소가 없다: {', '.join(missing)}")
     jobs = []   # 장소와, 횃대가 다른 계절마다 하나
     for h in habitats:
         if (h / "palettes.json").exists():

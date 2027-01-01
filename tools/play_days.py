@@ -26,7 +26,7 @@ JOBS = int(os.environ.get("NEARWINGS_JOBS", "3"))
 LIMIT = 5400        # 시험 장면이 이만큼(초) 안 끝나면 멈춘 것으로 친다
 WINTER = [12, 28]
 ANY = [8, 23]       # 하루 중 켜는 때
-BASE = {"person": "normal", "players": 12, "days": 90, "minutes": 10, "start": WINTER, "hours": ANY}
+BASE = {"person": "normal", "players": 12, "days": 90, "minutes": 8, "start": WINTER, "hours": ANY}   # 한 번에 4분씩 두 번 켜는 사람을 8분 이어서 하는 것으로 친다 (재미 시험의 답이 한 번에 3~5분)
 PLANS = [
     ("보통", BASE),
     ("낮에만", {**BASE, "hours": [9, 16]}),
@@ -34,7 +34,8 @@ PLANS = [
     ("느긋한 사람", {**BASE, "person": "slow", "days": 30}),
     ("열심인 사람", {**BASE, "person": "keen", "days": 30}),
     ("판을 다 채워야 넘기는 사람", {**BASE, "days": 60, "whole": True}),
-    ("세 장소를 하루씩", {**BASE, "places": ["urban_river_park", "mountain_forest", "farmland"]}),
+    ("하루 한 번만", {**BASE, "minutes": 4}),
+    ("네 장소를 하루씩", {**BASE, "places": ["urban_river_park", "mountain_forest", "farmland", "tidal_flat"]}),
     ("봄에 시작", {**BASE, "days": 5, "start": [3, 1]}),
     ("여름에 시작", {**BASE, "days": 5, "start": [6, 1]}),
     ("가을에 시작", {**BASE, "days": 5, "start": [9, 1]}),

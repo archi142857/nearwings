@@ -28,7 +28,7 @@ OUT = ROOT / "build" / STORES[STORE][4]
 SAVE = "--save=user://store_save.json"
 FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea,suthora_webbiana,sittiparus_varius,garrulus_glandarius,aegithalos_caudatus"
 SEEN = "--seen=pica_serica,hypsipetes_amaurotis,parus_cinereus,streptopelia_orientalis,ardea_cinerea,suthora_webbiana,poecile_palustris,sittiparus_varius,garrulus_glandarius"
-# (키, 한국어 이름, 영어 이름, 게임 인자). 순서가 스토어에 올릴 순서다. 세 장소와 네 계절이 다 보이게 골랐다: 새는 그 달에 그곳에서 볼 수 있는 것만 쓴다(life.json 'months')
+# (키, 한국어 이름, 영어 이름, 게임 인자). 순서가 스토어에 올릴 순서다. 네 장소와 네 계절이 다 보이게 골랐다: 새는 그 달에 그곳에서 볼 수 있는 것만 쓴다(life.json 'months')
 # 새가 앉는 자리는 --seed가 정한다. 새를 앉히는 셈(bird_spawner.gd)이나 횃대를 고치면 자리가 바뀌니 씨앗을 다시 고른다
 # 앉은 새는 1.5초 뒤부터 돌아설 수 있어서(bird.gd) 그 전에 찍는다. 그래야 두 언어의 그림이 같다
 SCENES = [
@@ -45,8 +45,8 @@ SCENES = [
      ["--dex", FOUND, SEEN, "--fresh", SAVE, "--month=5", "--at=1.0"]),
     ("here", "지금 오는 새", "Here now",   # 가방과 그 위의 목록. 찾은 새가 있어야 색이 보인다
      ["--bag=1", FOUND, SEEN, "--fresh", SAVE, "--month=5", "--hour=11", "--at=1.0"]),
-    ("dusk", "해 질 녘 공원", "Park at dusk",
-     ["--birds=ardea_cinerea", "--pass=anas_zonorhyncha", "--month=7", "--drift=none", "--hour=18.6", "--at=0.8", "--seed=3"]),
+    ("dusk", "해 질 녘 갯벌", "Mudflats at dusk",   # 칠면초가 분홍으로 물든 늦여름. 마도요가 펄에 서 있고 왜가리가 지나간다
+     ["--place=tidal_flat", "--birds=numenius_arquata", "--pass=ardea_cinerea", "--month=8", "--drift=none", "--hour=18.7", "--at=0.8", "--seed=1"]),
     ("night", "눈 온 밤 숲", "Woods on a snowy night",   # 밤에만 오는 새 한 마리 (두 마리는 드물고 앞 장면에 이미 둘이다)
      ["--place=mountain_forest", "--birds=strix_nivicolum", "--month=1", "--drift=snow", "--hour=22", "--at=1.0", "--seed=1"]),
 ]
