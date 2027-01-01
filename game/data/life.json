@@ -20,7 +20,7 @@
     "en": "White shoulders, long tail"
    },
    "hint": {
-    "ko": "풀밭을 걸어 다니는 흑백의 새다. 꼬리가 몸만큼 길고, 어느 계절이든 낮이면 볼 수 있다.",
+    "ko": "흑백의 몸으로 풀밭을 걸어 다닌다. 꼬리가 몸만큼 길고 어느 계절이든 낮이면 볼 수 있다.",
     "en": "A black and white bird that strolls across the grass, with a tail as long as its body. Look by day, in any season."
    },
    "acts": [
@@ -83,7 +83,7 @@
     "en": "Chestnut patch over the ear"
    },
    "hint": {
-    "ko": "나무 위에서 지내는 잿빛 새다. 땅에는 거의 내려오지 않으니 어느 계절이든 나뭇가지를 올려다보면 된다.",
+    "ko": "땅에는 거의 내려오지 않는 잿빛 새다. 어느 계절이든 나뭇가지를 올려다보면 된다.",
     "en": "A slim grey bird that hardly ever comes down to the ground. Look up into the branches, in any season."
    },
    "acts": [
@@ -142,7 +142,7 @@
     "en": "Black tie down the belly"
    },
    "hint": {
-    "ko": "검은 머리에 뺨이 하얀 작은 새다. 어느 계절에나 나뭇가지와 벤치를 바쁘게 오간다.",
+    "ko": "어느 계절에나 나뭇가지와 벤치를 바쁘게 오간다. 검은 머리에 뺨이 하얀 작은 새를 찾으면 된다.",
     "en": "Small and busy, with white cheeks on a jet-black head. Look around branches and benches, in any season."
    },
    "acts": [
@@ -204,8 +204,8 @@
     "en": "Black spot on a white cheek"
    },
    "hint": {
-    "ko": "땅에서 통통 뛰며 콕콕 쪼는 작은 갈색 새다. 사람이 있는 곳이면 어느 계절에나 있다.",
-    "en": "A small brown bird that hops and pecks along the ground. Wherever there are people, it is there all year."
+    "ko": "땅에서 통통 뛰며 콕콕 쫀다. 사람이 있는 곳이면 어느 계절에나 있는 작은 갈색 새다.",
+    "en": "It hops and pecks along the ground. Wherever there are people, this small brown bird is there all year."
    },
    "acts": [
     {
@@ -283,8 +283,8 @@
     "en": "Striped patch on the neck"
    },
    "hint": {
-    "ko": "땅을 천천히 걸으며 먹이를 줍는 통통한 새다. 날개가 비늘처럼 얼룩지고, 어느 계절에나 볼 수 있다.",
-    "en": "A plump bird that walks slowly along the ground, picking up food. Its wings look scaly, and it is here all year."
+    "ko": "통통한 몸으로 땅을 천천히 걸으며 먹이를 줍는다. 날개가 비늘처럼 얼룩졌고 어느 계절에나 볼 수 있다.",
+    "en": "Look for a plump bird walking slowly along the ground, picking up food. Its wings look scaly, and it is here all year."
    },
    "acts": [
     {
@@ -342,8 +342,8 @@
     "en": "Heavy bill, steep forehead"
    },
    "hint": {
-    "ko": "가로등 꼭대기나 높은 가지에서 아래를 내려다보는 새까만 새다. 겨울에 조금 더 자주 보인다.",
-    "en": "A jet-black bird that looks down from lamp posts and high branches. It is a little easier to find in winter."
+    "ko": "가로등 꼭대기나 높은 가지에서 아래를 내려다본다. 온몸이 새까맣고 겨울에 조금 더 자주 보인다.",
+    "en": "It looks down from lamp posts and high branches, jet black all over. It is a little easier to find in winter."
    },
    "acts": [
     {
@@ -369,7 +369,7 @@
       "en": "Wiping its bill"
      },
      "desc": {
-      "ko": "먹고 나면 가지에 부리를 쓱쓱 문질러 닦는다. 부리는 평생 자라는데, 이렇게 문지르면 모양도 다듬어진다.",
+      "ko": "먹고 나면 가지에 부리를 쓱쓱 문질러 닦는다. 부리는 평생 자라는데 이렇게 문지르면 모양도 다듬어진다.",
       "en": "After a meal it wipes its bill clean on a branch. A bill never stops growing, so the rubbing helps keep it in shape too."
      },
      "on": [
@@ -403,7 +403,7 @@
     "en": "Black cap, no tie on the belly"
    },
    "hint": {
-    "ko": "검은 모자를 눌러쓴 아주 작은 새다. 나뭇가지에서 볼 수 있고, 가을과 겨울에 조금 더 자주 보인다.",
+    "ko": "검은 모자를 눌러쓴 아주 작은 새다. 나뭇가지에서 볼 수 있고 가을과 겨울에 조금 더 자주 보인다.",
     "en": "A tiny bird in a neat black cap. Look among the branches, where it is a little easier to find in autumn and winter."
    },
    "acts": [
@@ -464,7 +464,7 @@
     "en": "Green head, white ring (male)"
    },
    "hint": {
-    "ko": "겨울 물 위에 떠 있는 새다. 수컷은 머리가 초록빛으로 빛나고, 밤에도 깨어 움직인다.",
+    "ko": "겨울 물 위를 보면 된다. 밤에도 깨어 움직이고 수컷은 머리가 초록빛으로 빛난다.",
     "en": "Look on the water in winter, even at night. The male has a shining green head."
    },
    "acts": [
@@ -550,7 +550,7 @@
     "en": "Black brow stripe and crest"
    },
    "hint": {
-    "ko": "얕은 물에 꼼짝 않고 서 있는 키 큰 잿빛 새다. 어느 계절에나 있고, 해 질 녘과 밤에도 물가를 지킨다.",
+    "ko": "키 큰 잿빛 새가 얕은 물에 꼼짝 않고 서 있다. 어느 계절에나 있고 해 질 녘과 밤에도 물가를 지킨다.",
     "en": "A tall grey bird standing motionless in shallow water. It is here in every season, at dusk and after dark too."
    },
    "acts": [
@@ -610,7 +610,7 @@
     "en": "Rusty head and stubby bill"
    },
    "hint": {
-    "ko": "갈대 사이를 부지런히 옮겨 다니는 동그란 갈색 새다. 추운 계절에 더 잘 보인다.",
+    "ko": "동그란 갈색 몸으로 갈대 사이를 부지런히 옮겨 다닌다. 추운 계절에 더 잘 보인다.",
     "en": "A round little brown bird, always on the move among the reeds. It is easier to see in the cold months."
    },
    "acts": [
@@ -674,7 +674,7 @@
     "en": "Black bill with a yellow tip"
    },
    "hint": {
-    "ko": "어느 계절에나 물 위를 떠다니는 짙은 갈색 새다. 검은 부리의 끝만 노랗고, 밤에도 볼 수 있다.",
+    "ko": "어느 계절에나 물 위를 떠다니고 밤에도 볼 수 있다. 몸은 짙은 갈색이고 검은 부리의 끝만 노랗다.",
     "en": "A dark brown bird on the water all year, by night as well as by day. Only the tip of its black bill is yellow."
    },
    "acts": [
@@ -738,7 +738,7 @@
     "en": "Long kinked neck, all white"
    },
    "hint": {
-    "ko": "여름날 얕은 물을 천천히 걷는 새하얀 새다. 긴 목이 꺾인 듯 굽어 있고, 겨울에는 수가 적다.",
+    "ko": "여름날 얕은 물을 천천히 걷는 새하얀 새다. 긴 목이 꺾인 듯 굽어 있고 겨울에는 수가 적다.",
     "en": "A pure white bird wading slowly through summer shallows. Its long neck has a kink in it, and it is less common in winter."
    },
    "acts": [
@@ -830,7 +830,7 @@
     "en": "Dark stripe below the eye"
    },
    "hint": {
-    "ko": "하늘 한곳에 멈춘 듯 떠 있는 새다. 낮에 볼 수 있고, 여름보다 겨울에 더 자주 보인다.",
+    "ko": "낮에 하늘 한곳에 멈춘 듯 떠 있다. 여름보다 겨울에 더 자주 보인다.",
     "en": "If a bird seems to hang still in the sky, that is the one. Look up by day, more often in winter than in summer."
    },
    "acts": [
@@ -892,8 +892,8 @@
     "en": "Red lower belly, white shoulders"
    },
    "hint": {
-    "ko": "나무줄기에 세로로 붙어 다니는 흑백의 새다. 아랫배가 붉고, 봄에는 나무를 빠르게 두드리는 소리가 난다.",
-    "en": "A black and white bird that clings upright to tree trunks. It is red under the tail, and in spring you may hear it drumming on wood."
+    "ko": "나무줄기에 세로로 붙어 다닌다. 몸은 흑백이고 아랫배가 붉다. 봄에는 나무를 빠르게 두드리는 소리가 난다.",
+    "en": "It clings upright to tree trunks, black and white with red under the tail. In spring you may hear it drumming on wood."
    },
    "acts": [
     {
@@ -955,7 +955,7 @@
     "en": "Red throat, deeply forked tail"
    },
    "hint": {
-    "ko": "봄에 와서 가을에 떠나는 새다. 꼬리가 두 갈래로 길게 갈라졌고, 물 위를 낮게 스쳐 난다.",
+    "ko": "봄에 와서 가을에 떠난다. 꼬리가 두 갈래로 길게 갈라졌고 물 위를 낮게 스쳐 난다.",
     "en": "It comes in spring and leaves in autumn. Look for a deeply forked tail skimming low over the water."
    },
    "acts": [
@@ -1018,7 +1018,7 @@
     "en": "Blue back, orange belly"
    },
    "hint": {
-    "ko": "말뚝이나 갈대에 앉아 물속을 내려다보는 작고 파란 새다. 따뜻한 계절에 오고, 물 위를 낮고 빠르게 난다.",
+    "ko": "따뜻한 계절에 와서 말뚝이나 갈대에 앉아 물속을 내려다본다. 작고 파란 몸으로 물 위를 낮고 빠르게 난다.",
     "en": "A small, brilliant blue bird that watches the water from a post or a reed. It comes in the warm months and flies low and fast."
    },
    "acts": [
@@ -1077,7 +1077,7 @@
     "en": "Yellow bill, black and red tip"
    },
    "hint": {
-    "ko": "물 위나 말뚝에서 쉬는 크고 흰 새다. 등은 짙은 잿빛이고, 늦여름부터 이른 봄까지 더 자주 보인다.",
+    "ko": "물 위나 말뚝에서 쉬는 크고 흰 새다. 등은 짙은 잿빛이고 늦여름부터 이른 봄까지 더 자주 보인다.",
     "en": "A big white bird with a dark grey back, resting on the water or on a post. It is easier to find from late summer to early spring."
    },
    "acts": [
@@ -1108,7 +1108,7 @@
       "en": "Calling to the sky"
      },
      "desc": {
-      "ko": "고개를 푹 숙였다가 하늘로 젖히며 길게 운다. 제 땅에서 울면 낯선 갈매기는 대개 물러나고, 짝은 똑같은 울음으로 대답한다.",
+      "ko": "고개를 푹 숙였다가 하늘로 젖히며 길게 운다. 제 땅에서 울면 낯선 갈매기는 대개 물러나고 짝은 똑같은 울음으로 대답한다.",
       "en": "It ducks its head low, then throws it back and calls at the sky. When it calls on its own ground, strangers usually back away, while its mate answers with the same call."
      },
      "feet": [24, 40],
@@ -1167,8 +1167,8 @@
     "en": "Black, with a white forehead"
    },
    "hint": {
-    "ko": "겨울 물 위에 떠 있는 검은 새다. 부리와 이마가 하얘서 멀리서도 눈에 띈다.",
-    "en": "A black bird on the winter water. Its white bill and forehead stand out even from far away."
+    "ko": "겨울 물 위에 검은 몸으로 떠 있다. 부리와 이마가 하얘서 멀리서도 눈에 띈다.",
+    "en": "Black on the winter water, with a white bill and forehead that stand out even from far away."
    },
    "acts": [
     {
@@ -1180,7 +1180,7 @@
       "en": "Preening"
      },
      "desc": {
-      "ko": "몸이 코르크처럼 물에 잘 뜬다. 잠수할 때는 폴짝 뛰어올랐다가 물속으로 들어가고, 금세 다시 떠오른다.",
+      "ko": "몸이 코르크처럼 물에 잘 뜬다. 잠수할 때는 폴짝 뛰어올랐다가 물속으로 들어가고 금세 다시 떠오른다.",
       "en": "It floats like a cork. It starts each dive with a little jump, and it soon bobs back up to the surface."
      },
      "feet": [10, 15],
@@ -1228,8 +1228,8 @@
     "en": "Long bill with a hooked tip"
    },
    "hint": {
-    "ko": "물가 말뚝이나 가로등에서 날개를 활짝 펴고 선 크고 검은 새다. 어느 계절에나 볼 수 있다.",
-    "en": "A big dark bird that stands on a post with its wings held wide open. It is here in every season."
+    "ko": "물가 말뚝이나 가로등에서 날개를 활짝 펴고 서 있다. 크고 검은 새로 어느 계절에나 볼 수 있다.",
+    "en": "It stands on a post with its wings held wide open. This big dark bird is here in every season."
    },
    "acts": [
     {
@@ -1241,7 +1241,7 @@
       "en": "Preening"
      },
      "desc": {
-      "ko": "가까이에서 보면 온통 검지는 않다. 등 아래쪽과 날개에 구릿빛이 돌고, 깃이 비늘처럼 겹쳐 보인다.",
+      "ko": "가까이에서 보면 온통 검지는 않다. 등 아래쪽과 날개에 구릿빛이 돌고 깃이 비늘처럼 겹쳐 보인다.",
       "en": "Seen up close it is not simply black. Its wings and lower back have a bronze sheen, and the feathers overlap like scales."
      },
      "feet": [12, 44],
@@ -1293,8 +1293,8 @@
     "en": "White wing spot, orange tail"
    },
    "hint": {
-    "ko": "벤치나 낮은 가지에 앉아 꼬리를 파르르 떠는 작은 새다. 날개에 흰 점이 있고, 추운 계절에 더 자주 보인다.",
-    "en": "A small bird that sits on benches and low branches with a trembling tail. Look for a white spot on the wing, mostly in the cold months."
+    "ko": "벤치나 낮은 가지에 앉아 꼬리를 파르르 떤다. 날개에 흰 점이 있는 작은 새로 추운 계절에 더 자주 보인다.",
+    "en": "It sits on benches and low branches with a trembling tail. This small bird has a white spot on the wing. Look in the cold months."
    },
    "acts": [
     {
@@ -1369,7 +1369,7 @@
     "en": "Black cap, white plumes"
    },
    "hint": {
-    "ko": "여름밤 얕은 물가에 서 있는 땅딸막한 새다. 낮에는 나뭇가지나 말뚝에 웅크리고 앉아 존다.",
+    "ko": "여름밤이면 땅딸막한 몸으로 얕은 물가에 서 있다. 낮에는 나뭇가지나 말뚝에 웅크리고 앉아 존다.",
     "en": "A stocky bird at the water's edge on summer nights. By day it dozes, hunched on a branch or a post."
    },
    "acts": [
@@ -1430,7 +1430,7 @@
     "en": "Tall ear tufts, orange-red eyes"
    },
    "hint": {
-    "ko": "밤에 나뭇가지에 꼿꼿이 앉아 있는 통통한 새다. 귀처럼 솟은 깃이 있고, 추운 계절에 조금 더 자주 보인다.",
+    "ko": "밤에 나뭇가지에 꼿꼿이 앉아 있는 통통한 새다. 귀처럼 솟은 깃이 있고 추운 계절에 조금 더 자주 보인다.",
     "en": "A plump bird that sits bolt upright on a branch at night. It has tufts like ears, and is a little easier to find in the cold months."
    },
    "acts": [
@@ -1443,7 +1443,7 @@
       "en": "Blinking"
      },
      "desc": {
-      "ko": "대부분의 새는 아래쪽 눈꺼풀을 올려 눈을 감는데, 올빼미과 새는 사람처럼 위쪽을 내려 깜빡인다. 얇은 막이 하나 더 있어서 눈을 닦아 준다.",
+      "ko": "대부분의 새는 아래쪽 눈꺼풀을 올려 눈을 감는데 올빼미과 새는 사람처럼 위쪽을 내려 깜빡인다. 얇은 막이 하나 더 있어서 눈을 닦아 준다.",
       "en": "Most birds shut their eyes by raising the lower lid, but an owl blinks with the upper one, as we do. A third, thin lid sweeps across to wipe the eye clean."
      },
      "feet": [8, 23],
@@ -1491,7 +1491,7 @@
     "en": "Cream cheeks, chestnut belly"
    },
    "hint": {
-    "ko": "숲에서 나뭇가지를 옮겨 다니는 작은 새다. 배가 밤색이고 사람을 잘 피하지 않으며, 겨울에 조금 더 자주 보인다.",
+    "ko": "숲에서 나뭇가지를 옮겨 다니고 사람을 잘 피하지 않는다. 배가 밤색인 작은 새로 겨울에 조금 더 자주 보인다.",
     "en": "A small bird with a chestnut belly that moves through the trees in the woods. It is not very shy, and a little easier to see in winter."
    },
    "acts": [
@@ -1523,7 +1523,7 @@
       "en": "Peeling a fruit"
      },
      "desc": {
-      "ko": "때죽나무 열매는 껍질에 독이 있어서, 껍질을 벗겨 버리고 씨앗만 먹거나 숨긴다. 껍질을 벗긴 씨앗은 통째로 떨어진 열매보다 싹이 훨씬 잘 튼다.",
+      "ko": "때죽나무 열매는 껍질에 독이 있어서 껍질을 벗겨 버리고 씨앗만 먹거나 숨긴다. 껍질을 벗긴 씨앗은 통째로 떨어진 열매보다 싹이 훨씬 잘 튼다.",
       "en": "The skin of a snowbell fruit is toxic, so it peels that off and eats or hides only the seed. Peeled seeds sprout far better than fruits that fall to the ground whole."
      },
      "when": [8, 9, 10]
@@ -1552,8 +1552,8 @@
     "en": "Yellow throat, pointed crest"
    },
    "hint": {
-    "ko": "덤불과 그 아래 땅을 오가는 작은 갈색 새다. 머리깃이 뾰족하게 서고, 겨울에 가장 자주 보인다.",
-    "en": "A small brown bird that moves between bushes and the ground below. Its crest stands in a point, and winter is the best time to look."
+    "ko": "덤불과 그 아래 땅을 오간다. 몸은 작고 갈색이며 머리깃이 뾰족하게 선다. 겨울에 가장 자주 보인다.",
+    "en": "It moves between bushes and the ground below. This small brown bird has a crest that stands in a point, and is seen most in winter."
    },
    "acts": [
     {
@@ -1585,7 +1585,7 @@
       "en": "Husking a seed"
      },
      "desc": {
-      "ko": "씨앗을 부리에 물고 굴리면서 살살 눌러 껍질을 깐다. 여름에는 주로 벌레를 먹고, 겨울에는 땅에 내려와 씨앗을 찾는다.",
+      "ko": "씨앗을 부리에 물고 굴리면서 살살 눌러 껍질을 깐다. 여름에는 주로 벌레를 먹고 겨울에는 땅에 내려와 씨앗을 찾는다.",
       "en": "It rolls a seed in its bill and squeezes gently until the husk comes off. In summer it eats mostly insects, and in winter it comes down to the ground for seeds."
      },
      "when": [10, 11, 12, 1, 2, 3]
@@ -1615,7 +1615,7 @@
     "en": "Blue wing patch, white rump"
    },
    "hint": {
-    "ko": "숲의 높은 가지에 앉는 비둘기만 한 새다. 날개에 파란 무늬가 있고, 가을이면 땅에 내려와 도토리를 묻는다.",
+    "ko": "숲의 높은 가지에 앉는 비둘기만 한 새다. 날개에 파란 무늬가 있고 가을이면 땅에 내려와 도토리를 묻는다.",
     "en": "A bird the size of a pigeon, high in the trees of the forest. It has blue on its wings, and in autumn it comes down to bury acorns."
    },
    "acts": [
@@ -1630,7 +1630,7 @@
       "en": "Preening"
      },
      "desc": {
-      "ko": "날개의 파란색은 색소에서 나온 색이 아니다. 깃 속의 아주 작은 구조가 파란빛을 반사하고, 그 구조가 조금 더 크면 하얗게 보인다.",
+      "ko": "날개의 파란색은 색소에서 나온 색이 아니다. 깃 속의 아주 작은 구조가 파란빛을 반사하고 그 구조가 조금 더 크면 하얗게 보인다.",
       "en": "There is no blue pigment in its wings. Tiny structures inside the feathers reflect blue light, and where they grow a little larger the feather looks white."
      }
     },
@@ -1647,7 +1647,7 @@
       "en": "Burying an acorn"
      },
      "desc": {
-      "ko": "도토리를 한 알씩 땅에 묻고 마른 잎을 덮어 둔다. 겨울에 다 찾아 먹지는 못해서, 남은 도토리에서 새 참나무가 자란다.",
+      "ko": "도토리를 한 알씩 땅에 묻고 마른 잎을 덮어 둔다. 겨울에 다 찾아 먹지는 못해서 남은 도토리에서 새 참나무가 자란다.",
       "en": "It buries acorns one at a time and covers each with a dead leaf. It does not find them all again in winter, and some of those left behind grow into oaks."
      },
      "when": [9, 10, 11]
@@ -1676,7 +1676,7 @@
     "en": "Long tail, thick black brow"
    },
    "hint": {
-    "ko": "가는 가지를 쉴 새 없이 옮겨 다니는 아주 작은 새다. 꼬리가 몸통보다 길고, 추운 계절에 더 자주 보인다.",
+    "ko": "꼬리가 몸통보다 긴 아주 작은 새다. 가는 가지를 쉴 새 없이 옮겨 다니고 추운 계절에 더 자주 보인다.",
     "en": "A tiny round bird that never stays long on one twig. Its tail is longer than its body, and it is easier to find in the cold months."
    },
    "acts": [
@@ -1708,7 +1708,7 @@
       "en": "Carrying a feather"
      },
      "desc": {
-      "ko": "둥지 하나에 깃털을 460장에서 2,900장까지 깐다. 일본에서 조사한 둥지에는 꿩 무리의 깃이 가장 많았는데, 매가 먹고 남긴 것으로 보인다.",
+      "ko": "둥지 하나에 깃털을 460장에서 2,900장까지 깐다. 일본에서 조사한 둥지에는 꿩 무리의 깃이 가장 많았는데 매가 먹고 남긴 것으로 보인다.",
       "en": "It lines one nest with 460 to 2,900 feathers. In a Japanese study more came from pheasants than from any other bird, probably left where a hawk had fed."
      },
      "when": [3, 4]
@@ -1737,7 +1737,7 @@
     "en": "White collar, long tail (male)"
    },
    "hint": {
-    "ko": "덤불 가까운 땅을 걷는 닭만 한 새다. 꼬리가 길고, 놀라면 뛰어서 달아나거나 큰 소리를 내며 날아오른다.",
+    "ko": "닭만 한 몸으로 덤불 가까운 땅을 걷는다. 꼬리가 길고 놀라면 뛰어서 달아나거나 큰 소리를 내며 날아오른다.",
     "en": "A chicken-sized bird that walks the ground near bushes. It has a long tail, and when startled it runs off or bursts up with a loud call."
    },
    "acts": [
@@ -1801,8 +1801,8 @@
     "en": "Round head, black eyes"
    },
    "hint": {
-    "ko": "밤에 나뭇가지에 곧게 앉아 있는 새다. 까마귀보다 조금 작고, 귀깃이 없으며 머리가 둥글다.",
-    "en": "A bird a little smaller than a crow that sits upright on a branch at night. Its head is round, with no ear tufts."
+    "ko": "밤에 나뭇가지에 곧게 앉아 있다. 까마귀보다 조금 작고 귀깃이 없으며 머리가 둥글다.",
+    "en": "It sits upright on a branch at night, a little smaller than a crow. Its head is round, with no ear tufts."
    },
    "acts": [
     {
@@ -1833,7 +1833,7 @@
       "en": "Casting a pellet"
      },
      "desc": {
-      "ko": "쥐나 새를 통째로 삼키고, 소화하지 못한 뼈와 털은 뭉쳐서 토한다. 덩어리를 풀어 보면 무엇을 먹었는지 알 수 있다.",
+      "ko": "쥐나 새를 통째로 삼키고 소화하지 못한 뼈와 털은 뭉쳐서 토한다. 덩어리를 풀어 보면 무엇을 먹었는지 알 수 있다.",
       "en": "It swallows prey whole, then brings up the bones and fur it cannot digest as a pellet. Pull one apart and you can see what it ate."
      }
     }
@@ -1862,8 +1862,8 @@
     "en": "Green band on the head (male)"
    },
    "hint": {
-    "ko": "겨울에 낮이고 밤이고 얕은 물을 부리로 훑어 먹이를 걸러 먹는 새다. 수컷은 꼬리 밑에 노란 세모가 있다.",
-    "en": "A small duck that sifts shallow water for food in winter, by night as well as by day. The male has a yellow triangle under his tail."
+    "ko": "겨울에 낮이고 밤이고 얕은 물을 부리로 훑어 먹이를 걸러 먹는다. 수컷은 꼬리 밑에 노란 세모가 있다.",
+    "en": "This small duck sifts shallow water for food in winter, by night as well as by day. The male has a yellow triangle under his tail."
    },
    "acts": [
     {
@@ -1880,7 +1880,7 @@
       "en": "Sifting the water"
      },
      "desc": {
-      "ko": "얕은 물을 부리로 훑어 물풀 씨앗을 걸러 먹는다. 추울수록 먹는 시간이 길어지고, 물이 깊어지면 다른 곳으로 옮긴다.",
+      "ko": "얕은 물을 부리로 훑어 물풀 씨앗을 걸러 먹는다. 추울수록 먹는 시간이 길어지고 물이 깊어지면 다른 곳으로 옮긴다.",
       "en": "It sifts the seeds of water plants from the shallows with its bill. The colder it gets, the longer it feeds, and if the water gets deeper it moves on."
      }
     },
@@ -1897,7 +1897,7 @@
       "en": "Courtship dance"
      },
      "desc": {
-      "ko": "수컷은 머리깃을 세운 다음, 몸을 홀쭉하게 움츠리며 꼬리와 날개를 든다. 순서는 늘 같고, 암컷에게 초록 깃과 꼬리 밑의 노란색이 잘 보인다.",
+      "ko": "수컷은 머리깃을 세운 다음 몸을 홀쭉하게 움츠리며 꼬리와 날개를 든다. 순서는 늘 같고 암컷에게 초록 깃과 꼬리 밑의 노란색이 잘 보인다.",
       "en": "The male raises the feathers on his head, then draws himself in and lifts his tail and wings, always in that order. This shows the females his green and yellow feathers."
      },
      "places": [
@@ -1955,8 +1955,8 @@
     "en": "Rusty head, black breast (male)"
    },
    "hint": {
-    "ko": "겨울에 물에 떠서 부리를 등깃에 묻고 조는 새다. 먹이는 잠수해서 찾고, 수컷은 머리가 붉고 가슴이 검다.",
-    "en": "A winter bird that often dozes afloat with its bill tucked into its back, and dives for food. The male has a rusty head and black breast."
+    "ko": "겨울에 물에 떠서 부리를 등깃에 묻고 존다. 먹이는 잠수해서 찾고 수컷은 머리가 붉고 가슴이 검다.",
+    "en": "In winter it often dozes afloat with its bill tucked into its back, and dives for food. The male has a rusty head and black breast."
    },
    "acts": [
     {
@@ -1970,7 +1970,7 @@
       "en": "Napping"
      },
      "desc": {
-      "ko": "부리를 등깃에 묻고 물에 뜬 채 존다. 겨울에 지켜본 새들은 자다가 가끔 눈을 떴는데, 세 번 가운데 두 번은 1초도 안 되어 다시 감았다.",
+      "ko": "부리를 등깃에 묻고 물에 뜬 채 존다. 겨울에 지켜본 새들은 자다가 가끔 눈을 떴는데 세 번 가운데 두 번은 1초도 안 되어 다시 감았다.",
       "en": "It sleeps afloat with its bill tucked into its back, opening an eye now and then. In one winter study, two of every three peeks lasted less than a second."
      }
     },
@@ -1987,7 +1987,7 @@
       "en": "Tossing its head"
      },
      "desc": {
-      "ko": "수컷이 목을 부풀렸다가 머리를 등 쪽으로 젖히며 운다. 암컷에게 하는 구애 동작이고, 유럽에서는 3월 초에 가장 자주 한다.",
+      "ko": "수컷이 목을 부풀렸다가 머리를 등 쪽으로 젖히며 운다. 암컷에게 하는 구애 동작이고 유럽에서는 3월 초에 가장 자주 한다.",
       "en": "The male puffs out his neck, then throws his head back as he calls. It is part of courtship, which in Europe reaches its peak in early March."
      },
      "when": [1, 2, 3, 4]
@@ -2020,8 +2020,8 @@
     "en": "Yellow eyes, fluffy rear end"
    },
    "hint": {
-    "ko": "물 위에 동그랗게 떠서 머리만 담그고 물속을 살피는 작은 새다. 눈이 노랗고, 겨울에 더 자주 보인다.",
-    "en": "A small round bird that floats with only its head under water, looking for food. It has yellow eyes, and is easier to find in winter."
+    "ko": "물 위에 동그랗게 떠서 머리만 담그고 물속을 살핀다. 눈이 노란 작은 새로 겨울에 더 자주 보인다.",
+    "en": "It floats with only its head under water, looking for food. This small round bird has yellow eyes, and is easier to find in winter."
    },
    "acts": [
     {
@@ -2035,7 +2035,7 @@
       "en": "Peering below"
      },
      "desc": {
-      "ko": "물이 맑은 곳에서는 물에 뜬 채 머리만 담그고 속을 살핀다. 먹이는 대개 잠수해서 잡고, 한 번 들어가면 10초에서 25초쯤 머문다.",
+      "ko": "물이 맑은 곳에서는 물에 뜬 채 머리만 담그고 속을 살핀다. 먹이는 대개 잠수해서 잡고 한 번 들어가면 10초에서 25초쯤 머문다.",
       "en": "Where the water is clear it floats with only its head under, looking around below. It catches most of its food by diving, for 10 to 25 seconds at a time."
      }
     },
@@ -2052,7 +2052,7 @@
       "en": "Sunning its back"
      },
      "desc": {
-      "ko": "해를 등지고 떠서 등깃을 세운다. 맑고 바람 없는 날에 자주 하고, 깃 밑의 살갗이 검어서 볕의 열을 잘 받아들이는 것으로 보인다.",
+      "ko": "해를 등지고 떠서 등깃을 세운다. 맑고 바람 없는 날에 자주 하고 깃 밑의 살갗이 검어서 볕의 열을 잘 받아들이는 것으로 보인다.",
       "en": "It floats facing away from the sun and fluffs up its back, most often in clear, still weather. The skin under the feathers is dark and probably soaks up the warmth."
      },
      "when": [
@@ -2108,8 +2108,8 @@
     "en": "White bars on a brown back"
    },
    "hint": {
-    "ko": "나무줄기를 타고 오르는 참새만 한 새다. 갈색 등에 흰 가로줄이 있고, 겨울에는 다른 작은 새들과 섞여 다닌다.",
-    "en": "A bird the size of a sparrow that climbs tree trunks. It has white bars across a brown back, and in winter it joins other small birds."
+    "ko": "참새만 한 새가 나무줄기를 타고 오른다. 갈색 등에 흰 가로줄이 있고 겨울에는 다른 작은 새들과 섞여 다닌다.",
+    "en": "No bigger than a sparrow, it climbs tree trunks. It has white bars across a brown back, and in winter it joins other small birds."
    },
    "acts": [
     {
@@ -2123,7 +2123,7 @@
       "en": "Pecking at wood"
      },
      "desc": {
-      "ko": "나무에 작은 구멍을 내고 속에 든 벌레를 꺼내 먹는다. 제 땅을 알릴 때는 0.4초에 열 번쯤 두드리는데, 소리가 작아 멀리까지 들리지 않는다.",
+      "ko": "나무에 작은 구멍을 내고 속에 든 벌레를 꺼내 먹는다. 제 땅을 알릴 때는 0.4초에 열 번쯤 두드리는데 소리가 작아 멀리까지 들리지 않는다.",
       "en": "It makes small holes in wood to get at the insects inside. When it drums to claim its ground it beats about ten times in 0.4 seconds, too softly to carry far."
      }
     },
@@ -2168,8 +2168,8 @@
     "en": "Green, red forehead (male)"
    },
    "hint": {
-    "ko": "숲에서 나무줄기를 빙빙 돌며 오르는 녹색 새다. 크기는 비둘기만 하고 수컷은 이마가 붉으며, 놀라면 줄기 뒤로 숨는다.",
-    "en": "A pigeon-sized green bird that spirals up tree trunks. The male has a red forehead, and when alarmed it slips behind the trunk."
+    "ko": "숲에서 나무줄기를 빙빙 돌며 오른다. 비둘기만 한 녹색 새로 놀라면 줄기 뒤로 숨고 수컷은 이마가 붉다.",
+    "en": "Green and the size of a pigeon, it spirals up tree trunks. The male has a red forehead, and when alarmed it slips behind the trunk."
    },
    "acts": [
     {
@@ -2229,7 +2229,7 @@
     "en": "Black cap, long pale blue tail"
    },
    "hint": {
-    "ko": "하늘색 긴 꼬리를 늘어뜨리고 무리 지어 다니는 새다. 머리가 검고, 겨울에는 땅에 내려와 떨어진 열매를 먹는다.",
+    "ko": "하늘색 긴 꼬리를 늘어뜨리고 무리 지어 다닌다. 머리가 검고 겨울에는 땅에 내려와 떨어진 열매를 먹는다.",
     "en": "A black-capped bird that lives in groups and has a long pale blue tail. In winter it comes down to the ground for fallen fruit."
    },
    "acts": [
@@ -2244,7 +2244,7 @@
       "en": "Raising its tail"
      },
      "desc": {
-      "ko": "땅에서 낙엽을 뒤집으며 먹이를 찾을 때는 꼬리를 높이 들고 뛰어다닌다. 몸길이 37cm 가운데 21cm쯤이 꼬리이고, 이 꼬리로 균형을 잡는다.",
+      "ko": "땅에서 낙엽을 뒤집으며 먹이를 찾을 때는 꼬리를 높이 들고 뛰어다닌다. 몸길이 37cm 가운데 21cm쯤이 꼬리이고 이 꼬리로 균형을 잡는다.",
       "en": "It holds its tail high as it hops about on the ground, flipping dead leaves. About 21 of its 37 centimetres are tail, which helps it keep its balance."
      }
     },
@@ -2262,7 +2262,7 @@
       "en": "Eating a persimmon"
      },
      "desc": {
-      "ko": "감이나 배 같은 과일을 잘 먹는다. 일본에서 지켜보니 1월에서 3월에는 열 번에 일곱 번 넘게 땅에서 먹었는데, 주로 떨어진 열매였다.",
+      "ko": "감이나 배 같은 과일을 잘 먹는다. 일본에서 지켜보니 1월에서 3월에는 열 번에 일곱 번 넘게 땅에서 먹었는데 주로 떨어진 열매였다.",
       "en": "It eats persimmons, pears and other fruit. In a Japanese study it fed on the ground over 70 per cent of the time from January to March, mostly on fallen fruit."
      },
      "when": [10, 11, 12, 1]
@@ -2291,7 +2291,7 @@
     "en": "Orange brow, rusty breast"
    },
    "hint": {
-    "ko": "겨울에 땅에서 몇 걸음 뛰고는 멈춰 서는 새다. 가슴에 적갈색 얼룩이 빽빽하고, 낙엽을 들춰 먹이를 찾는다.",
+    "ko": "겨울에 땅에서 몇 걸음 뛰고는 멈춰 선다. 가슴에 적갈색 얼룩이 빽빽하고 낙엽을 들춰 먹이를 찾는다.",
     "en": "A winter bird that hops a few steps, then stops. Rusty spots cover its breast, and it flicks dead leaves aside to find food."
    },
    "acts": [
@@ -2306,7 +2306,7 @@
       "en": "Standing tall"
      },
      "desc": {
-      "ko": "조금 걷거나 뛰고는 가슴을 펴고 멈춰 선다. 북아메리카의 친척은 실험에서 묻어 둔 벌레를 보지 않고 찾았는데, 소리를 들은 것으로 보인다.",
+      "ko": "조금 걷거나 뛰고는 가슴을 펴고 멈춰 선다. 북아메리카의 친척은 실험에서 묻어 둔 벌레를 보지 않고 찾았는데 소리를 들은 것으로 보인다.",
       "en": "It walks or hops a short way, then stops with its breast out. In tests, a North American relative found buried worms without seeing them, probably by ear."
      }
     },
@@ -2324,7 +2324,7 @@
       "en": "Tossing leaves"
      },
      "desc": {
-      "ko": "부리로 낙엽을 던지고 그 밑의 벌레를 먹는다. 열매도 잘 먹어서, 중국 동북부의 한 숲에서는 당마가목 열매를 먹으러 가장 자주 온 새였다.",
+      "ko": "부리로 낙엽을 던지고 그 밑의 벌레를 먹는다. 열매도 잘 먹어서 중국 동북부의 한 숲에서는 당마가목 열매를 먹으러 가장 자주 온 새였다.",
       "en": "It tosses dead leaves aside with its bill and eats the insects below. It likes berries too, and was the most frequent visitor to rowan fruit in one Chinese forest."
      },
      "soil": true
@@ -2388,7 +2388,7 @@
       "en": "Touching its sail"
      },
      "desc": {
-      "ko": "수컷은 부리를 물에 댔다가 곧바로 등의 돛깃 뒤에 댄다. 깃을 다듬는 시늉을 하는 구애 동작이고, 암컷이 없을 때 수컷끼리도 한다.",
+      "ko": "수컷은 부리를 물에 댔다가 곧바로 등의 돛깃 뒤에 댄다. 깃을 다듬는 시늉을 하는 구애 동작이고 암컷이 없을 때 수컷끼리도 한다.",
       "en": "The male dips his bill in the water, then at once puts it behind the sail on his back, as if to preen. It is part of courtship, but males also do it among themselves."
      },
      "when": [10, 11, 12, 1, 2, 3]
@@ -2443,8 +2443,8 @@
     "en": "Long, thin red bill"
    },
    "hint": {
-    "ko": "겨울에 강과 호수에서 잠수해 물고기를 잡는 큰 새다. 붉은 부리가 가늘고 길며, 수컷은 몸이 희고 머리가 검다.",
-    "en": "A large winter bird that dives for fish on rivers and lakes. It has a long, thin red bill, and the male is white with a dark head."
+    "ko": "겨울에 강과 호수에서 잠수해 물고기를 잡는다. 붉은 부리가 가늘고 길며 수컷은 몸이 희고 머리가 검다.",
+    "en": "In winter it dives for fish on rivers and lakes. This large bird has a long, thin red bill, and the male is white with a dark head."
    },
    "acts": [
     {
@@ -2505,8 +2505,8 @@
     "en": "Dark brown patch on each flank"
    },
    "hint": {
-    "ko": "겨울 하늘에서 날개를 편 채 둥글게 맴도는 새다. 날개가 넓고 꼬리가 짧으며, 앉으면 배 옆의 짙은 얼룩이 보인다.",
-    "en": "A winter bird that circles in the sky on motionless wings. It has a short tail, and a dark patch shows on each flank."
+    "ko": "겨울 하늘에서 날개를 편 채 둥글게 맴돈다. 날개가 넓고 꼬리가 짧으며 앉으면 배 옆의 짙은 얼룩이 보인다.",
+    "en": "It circles in the winter sky on motionless wings. It has a short tail, and a dark patch shows on each flank."
    },
    "acts": [
     {
@@ -2535,7 +2535,7 @@
       "en": "Soaring in circles"
      },
      "desc": {
-      "ko": "상승 기류를 타고, 날개를 얕은 V 자로 편 채 맴돈다. 편 날개의 폭은 1.3m쯤이고, 아래에서 보면 날개가 꺾이는 곳에 검은 얼룩이 있다.",
+      "ko": "상승 기류를 타고 날개를 얕은 V 자로 편 채 맴돈다. 편 날개의 폭은 1.3m쯤이고 아래에서 보면 날개가 꺾이는 곳에 검은 얼룩이 있다.",
       "en": "It rides rising air in circles, holding its wings in a shallow V. They span about 1.3 metres, and from below a dark patch shows at each wrist."
      },
      "air": true,
@@ -2571,8 +2571,8 @@
     "en": "Black mask, hooked bill (male)"
    },
    "hint": {
-    "ko": "트인 곳에 혼자 앉아 긴 꼬리를 빙빙 돌리는 새다. 부리 끝이 매처럼 굽었고, 잡은 먹이를 가시에 꽂아 두기도 한다.",
-    "en": "A bird with a hooked bill that sits alone in the open, swinging its long tail round and round. It may leave its prey stuck on a thorn."
+    "ko": "트인 곳에 혼자 앉아 긴 꼬리를 빙빙 돌린다. 부리 끝이 매처럼 굽었고 잡은 먹이를 가시에 꽂아 두기도 한다.",
+    "en": "It sits alone in the open, swinging its long tail round and round. It has a hooked bill, and may leave its prey stuck on a thorn."
    },
    "acts": [
     {
@@ -2604,7 +2604,7 @@
       "en": "Storing its prey"
      },
      "desc": {
-      "ko": "잡은 벌레나 개구리를 가시나 잔가지에 꽂아 둔다. 일본에서는 수컷이 이 먹이를 주로 1월에 먹었고, 많이 먹을수록 번식기에 노래가 빨랐다.",
+      "ko": "잡은 벌레나 개구리를 가시나 잔가지에 꽂아 둔다. 일본에서는 수컷이 이 먹이를 주로 1월에 먹었고 많이 먹을수록 번식기에 노래가 빨랐다.",
       "en": "It sticks insects and frogs on thorns and twigs. In Japan the males ate most of these stores in January, and those that ate more sang faster in the breeding season."
      },
      "when": [10, 11, 12, 1]
@@ -2634,8 +2634,8 @@
     "en": "Bold black line through the eye"
    },
    "hint": {
-    "ko": "숲에서 나무줄기를 머리부터 거꾸로 내려오는 작은 새다. 등이 청회색이고, 굵은 검은 줄이 눈을 지난다.",
-    "en": "A small bird that comes down tree trunks head first. It is blue-grey above, with a thick black line through the eye."
+    "ko": "숲에서 나무줄기를 머리부터 거꾸로 내려온다. 작은 몸에 등이 청회색이고 굵은 검은 줄이 눈을 지난다.",
+    "en": "It comes down tree trunks head first. This small bird is blue-grey above, with a thick black line through the eye."
    },
    "acts": [
     {
@@ -2696,7 +2696,7 @@
     "en": "Orange breast and shoulders"
    },
    "hint": {
-    "ko": "겨울에 무리 지어 와서 씨앗을 먹는 작은 새다. 가슴이 주황색이고, 날아갈 때 허리가 하얗게 보인다.",
+    "ko": "겨울에 무리 지어 와서 씨앗을 먹는 작은 새다. 가슴이 주황색이고 날아갈 때 허리가 하얗게 보인다.",
     "en": "A small winter bird that feeds on seeds in flocks. It has an orange breast, and shows a white rump when it flies."
    },
    "acts": [
@@ -2711,7 +2711,7 @@
       "en": "Raising its crest"
      },
      "desc": {
-      "ko": "정수리의 깃을 뾰족하게 세울 때가 있다. 겨울에는 큰 무리를 이루는데, 독일의 한 숲에서는 3백만 마리 넘게 모여 잔 적도 있다.",
+      "ko": "정수리의 깃을 뾰족하게 세울 때가 있다. 겨울에는 큰 무리를 이루는데 독일의 한 숲에서는 3백만 마리 넘게 모여 잔 적도 있다.",
       "en": "Now and then it raises the feathers on its crown to a point. It forms huge flocks in winter, and more than three million once shared a roost in a German wood."
      }
     },
@@ -2728,7 +2728,7 @@
       "en": "Eating elm seeds"
      },
      "desc": {
-      "ko": "겨울까지 가지에 남은 참느릅나무 열매를 먹는다. 열매는 동전처럼 납작하고, 얇은 날개 한가운데에 씨앗이 들어 있다.",
+      "ko": "겨울까지 가지에 남은 참느릅나무 열매를 먹는다. 열매는 동전처럼 납작하고 얇은 날개 한가운데에 씨앗이 들어 있다.",
       "en": "It feeds on lacebark elm fruits, which can stay on the branches into winter. Each is as flat as a coin, with a seed in the middle of a thin wing."
      },
      "when": [12, 1, 2, 3]
@@ -2774,7 +2774,7 @@
     "en": "Long ear tufts, orange eyes"
    },
    "hint": {
-    "ko": "밤에 소리 없이 나는 아주 큰 새다. 머리 양쪽에 긴 깃이 솟아 있고 눈이 주황빛이며, 꿩이나 토끼도 잡는다.",
+    "ko": "밤에 소리 없이 나는 아주 큰 새다. 머리 양쪽에 긴 깃이 솟았고 눈이 주황빛이다. 꿩이나 토끼도 잡는다.",
     "en": "A huge night bird that flies without a sound. It has long tufts on its head and orange eyes, and can catch hares and pheasants."
    },
    "acts": [
@@ -2789,7 +2789,7 @@
       "en": "Raising its tufts"
      },
      "desc": {
-      "ko": "귀깃은 귀가 아니라 머리깃이고, 소리를 듣는 데 쓰이지 않는다. 흥분하거나 방해를 받으면 곧게 세우고, 낮에 쉴 때도 세워서 모습을 감춘다.",
+      "ko": "귀깃은 귀가 아니라 머리깃이고 소리를 듣는 데 쓰이지 않는다. 흥분하거나 방해를 받으면 곧게 세우고 낮에 쉴 때도 세워서 모습을 감춘다.",
       "en": "The tufts are feathers, not ears, and play no part in hearing. It raises them when excited or disturbed, and also while resting by day, to help it stay hidden."
      }
     },
@@ -2807,7 +2807,7 @@
       "en": "Showing its throat"
      },
      "desc": {
-      "ko": "울 때마다 목이 부풀면서 멱의 흰 깃이 드러난다. 해 질 무렵과 새벽에 자주 울고, 달이 밝은 밤에는 더 많이 운다.",
+      "ko": "울 때마다 목이 부풀면서 멱의 흰 깃이 드러난다. 해 질 무렵과 새벽에 자주 울고 달이 밝은 밤에는 더 많이 운다.",
       "en": "Each time it calls, its throat swells and shows a patch of white feathers. It calls most around dusk and dawn, and more on moonlit nights."
      },
      "when": [
@@ -2841,8 +2841,8 @@
     "en": "Black legs, yellow toes"
    },
    "hint": {
-    "ko": "얕은 물을 이리저리 뛰어다니며 물고기를 쫓는 날씬하고 흰 새다. 부리와 다리가 검고, 발을 들면 노란 발가락이 보인다.",
-    "en": "A slim white bird that dashes about in the shallows after fish. Its bill and legs are black, and its toes show yellow as it lifts a foot."
+    "ko": "물고기를 쫓아 얕은 물을 이리저리 뛰어다닌다. 날씬하고 흰 몸에 부리와 다리가 검고 발을 들면 노란 발가락이 보인다.",
+    "en": "It dashes about in the shallows after fish. Slim and white, with a black bill and legs, it shows yellow toes as it lifts a foot."
    },
    "acts": [
     {
@@ -2919,8 +2919,8 @@
     "en": "White face, black back"
    },
    "hint": {
-    "ko": "이른 봄 냇가를 종종걸음으로 다니는 날씬한 새다. 멈출 때마다 긴 꼬리를 위아래로 까딱이고, 얼굴이 희며 등이 검다.",
-    "en": "A slim bird that runs along streams in early spring. It has a pale face and a black back, and bobs its long tail each time it stops."
+    "ko": "이른 봄 냇가를 종종걸음으로 다닌다. 날씬하고 얼굴이 희며 등이 검다. 멈출 때마다 긴 꼬리를 위아래로 까딱인다.",
+    "en": "It runs along streams in early spring. Slim, with a pale face and a black back, it bobs its long tail each time it stops."
    },
    "acts": [
     {
@@ -2934,7 +2934,7 @@
       "en": "Wagging its tail"
      },
      "desc": {
-      "ko": "걷다가 멈추거나 내려앉으면 긴 꼬리를 위아래로 까딱인다. 이유는 아직 분명하지 않지만, 주위를 많이 살필수록 더 자주 까딱였다는 연구가 있다.",
+      "ko": "걷다가 멈추거나 내려앉으면 긴 꼬리를 위아래로 까딱인다. 이유는 아직 분명하지 않지만 주위를 많이 살필수록 더 자주 까딱였다는 연구가 있다.",
       "en": "It pumps its long tail up and down when it lands or stops walking. Nobody is sure why, but one study found that it wags more when it is more watchful."
      }
     },
@@ -2953,7 +2953,7 @@
       "en": "Leaping for insects"
      },
      "desc": {
-      "ko": "땅에서 뛰어올라 날아가는 벌레를 낚아챈다. 작은 새는 대개 두 발을 모아 폴짝폴짝 뛰지만, 이 새는 두 발을 번갈아 디디며 걷는다.",
+      "ko": "땅에서 뛰어올라 날아가는 벌레를 낚아챈다. 작은 새는 대개 두 발을 모아 폴짝폴짝 뛰지만 이 새는 두 발을 번갈아 디디며 걷는다.",
       "en": "It leaps up from the ground to snatch insects out of the air. Most small birds hop with both feet together, but this one walks, one foot after the other."
      },
      "when": [3, 4, 5, 6, 7, 8, 9, 10, 11]
@@ -2983,7 +2983,7 @@
     "en": "Big yellow bill, black tip"
    },
    "hint": {
-    "ko": "공원의 큰 나무에서 단단한 씨앗을 깨 먹는 통통한 새다. 수컷은 머리가 새까맣고, 검은 날개의 끝이 희다.",
+    "ko": "공원의 큰 나무에서 단단한 씨앗을 깨 먹는 통통한 새다. 수컷은 머리가 새까맣고 검은 날개의 끝이 희다.",
     "en": "A stocky bird that cracks hard seeds in tall park trees. The male has a jet-black head, and black wings with white tips."
    },
    "acts": [
@@ -3015,7 +3015,7 @@
       "en": "Eating maple seeds"
      },
      "desc": {
-      "ko": "겨울에도 가지에 매달려 있는 단풍나무 열매를 따 먹는다. 열매는 씨가 날개 한쪽에 쏠려 있어서, 떨어질 때 빙글빙글 돈다.",
+      "ko": "겨울에도 가지에 매달려 있는 단풍나무 열매를 따 먹는다. 열매는 씨가 날개 한쪽에 쏠려 있어서 떨어질 때 빙글빙글 돈다.",
       "en": "It picks maple fruits that still hang from the twigs in winter. Each has its seed at one end of a thin wing, so it spins round and round as it falls."
      },
      "when": [12, 1, 2, 3]
@@ -3045,7 +3045,7 @@
     "en": "Yellow with a black eye band"
    },
    "hint": {
-    "ko": "늦봄에 와서 높은 나무의 잎 사이에서 맑은 소리로 노래하는 새다. 온몸이 샛노랗고, 검은 띠가 눈을 지난다.",
+    "ko": "늦봄에 와서 높은 나무의 잎 사이에서 맑은 소리로 노래한다. 온몸이 샛노랗고 검은 띠가 눈을 지난다.",
     "en": "It arrives in late spring and sings in a clear voice high among the leaves. It is bright yellow, with a dark band through the eyes."
    },
    "acts": [
@@ -3077,7 +3077,7 @@
       "en": "Eating caterpillars"
      },
      "desc": {
-      "ko": "봄에는 애벌레를 즐겨 먹고, 가을에는 나무 열매도 많이 먹는다. 1965년에 새끼들의 먹이를 조사했더니 절반 가까이가 송충이였다.",
+      "ko": "봄에는 애벌레를 즐겨 먹고 가을에는 나무 열매도 많이 먹는다. 1965년에 새끼들의 먹이를 조사했더니 절반 가까이가 송충이였다.",
       "en": "In spring it is fond of caterpillars. In a 1965 study in Korea, pine moth larvae made up nearly half of the food brought to its chicks."
      }
     }
@@ -3106,8 +3106,8 @@
     "en": "Yellow eyes, streaked belly"
    },
    "hint": {
-    "ko": "여름밤에 소리 없이 날아 날벌레를 잡는 새다. 머리가 둥글고 꼬리가 길며, 큰 눈이 노랗다.",
-    "en": "A bird that hunts flying insects on summer nights. It has a round head, a long tail and big yellow eyes, and makes no sound as it flies."
+    "ko": "여름밤에 소리 없이 날아 날벌레를 잡는다. 머리가 둥글고 꼬리가 길며 큰 눈이 노랗다.",
+    "en": "On summer nights it hunts flying insects without a sound. It has a round head, a long tail and big yellow eyes."
    },
    "acts": [
     {
@@ -3166,7 +3166,7 @@
     "en": "Long brow, two white wing bars"
    },
    "hint": {
-    "ko": "봄과 가을에만 지나가는 아주 작은 새다. 잎 사이를 쉬지 않고 돌아다니고, 올리브색 날개에 흰 띠가 두 줄 있다.",
+    "ko": "봄과 가을에만 지나가는 아주 작은 새다. 잎 사이를 쉬지 않고 돌아다니고 올리브색 날개에 흰 띠가 두 줄 있다.",
     "en": "A tiny olive bird that only passes through in spring and autumn. It moves restlessly among leaves and has two white bars on each wing."
    },
    "acts": [
@@ -3227,7 +3227,7 @@
     "en": "Orange flanks, white belly"
    },
    "hint": {
-    "ko": "늦봄 숲에서 큰 소리로 노래하는 새다. 땅에 내려와 낙엽 속에서 벌레를 찾고, 흰 배의 양옆이 주황색이다.",
+    "ko": "늦봄 숲에서 큰 소리로 노래한다. 땅에 내려와 낙엽 속에서 벌레를 찾고 흰 배의 양옆이 주황색이다.",
     "en": "A loud singer in the woods in late spring. It looks for insects among dead leaves on the ground, and its white belly has orange sides."
    },
    "acts": [
@@ -3291,8 +3291,8 @@
     "en": "Short raised tail, plump body"
    },
    "hint": {
-    "ko": "바위와 덤불 사이를 생쥐처럼 드나드는 아주 작은 갈색 새다. 짧은 꼬리를 위로 세우고, 겨울에 더 자주 보인다.",
-    "en": "A tiny brown bird that slips in and out among rocks and bushes like a mouse. It holds its short tail upright, and is seen most in winter."
+    "ko": "바위와 덤불 사이를 생쥐처럼 드나든다. 아주 작은 갈색 새로 짧은 꼬리를 위로 세우고 겨울에 더 자주 보인다.",
+    "en": "It slips in and out among rocks and bushes like a mouse. This tiny brown bird holds its short tail upright, and is seen most in winter."
    },
    "acts": [
     {
@@ -3306,7 +3306,7 @@
       "en": "Perking up its tail"
      },
      "desc": {
-      "ko": "조금 흥분하면 꼬리를 세우고, 더 흥분하면 절하듯 몸을 굽힌다. 달리기에서 멧돼지를 타고 독수리를 이겨 새들의 왕이 됐다는 옛이야기가 있다.",
+      "ko": "조금 흥분하면 꼬리를 세우고 더 흥분하면 절하듯 몸을 굽힌다. 달리기에서 멧돼지를 타고 독수리를 이겨 새들의 왕이 됐다는 옛이야기가 있다.",
       "en": "It lifts its tail when mildly excited, and bows too when more excited. In a Korean tale it beat the eagle in a race by riding a boar, and became king of the birds."
      }
     },
@@ -3356,7 +3356,7 @@
     "en": "Yellow stripe on the crown"
    },
    "hint": {
-    "ko": "겨울에 소나무 가지 끝에 잠깐씩 떠서 벌레를 잡는 아주 작은 새다. 정수리에 노란 줄이 있고 사람을 잘 피하지 않는다.",
+    "ko": "겨울에 소나무 가지 끝에 잠깐씩 떠서 벌레를 잡는다. 아주 작고 정수리에 노란 줄이 있으며 사람을 잘 피하지 않는다.",
     "en": "A tiny winter bird that hovers at the tips of pine twigs to pick off insects. It has a yellow crown stripe, and lets people come close."
    },
    "acts": [
@@ -3371,7 +3371,7 @@
       "en": "Hovering at a twig"
      },
      "desc": {
-      "ko": "가지 끝에 잠깐 떠서 벌레와 거미를 집어 먹는다. 유럽에서 살펴보니 낮에 하는 일의 90%가 먹이 찾기였고, 하루에 제 몸무게만큼은 먹었다.",
+      "ko": "가지 끝에 잠깐 떠서 벌레와 거미를 집어 먹는다. 유럽에서 살펴보니 낮에 하는 일의 90%가 먹이 찾기였고 하루에 제 몸무게만큼은 먹었다.",
       "en": "It hovers briefly at a twig tip to pick off insects and spiders. In Europe it was found to spend 90 per cent of the day feeding, and to eat at least its own weight."
      }
     },
@@ -3389,7 +3389,7 @@
       "en": "Showing its crown"
      },
      "desc": {
-      "ko": "흥분하면 정수리깃을 벌려 세우는데, 수컷은 속에 있던 주황색이 드러난다. 학명은 '작은 왕'이라는 뜻으로, 이 깃이 왕관 같아서 붙었다고 한다.",
+      "ko": "흥분하면 정수리깃을 벌려 세우는데 수컷은 속에 있던 주황색이 드러난다. '작은 왕'이라는 뜻의 학명은 이 깃이 왕관 같아서 붙었다고 한다.",
       "en": "When excited it spreads the feathers on its crown, and the male's hidden orange shows. Its scientific name means 'little king', after this golden crown."
      }
     }
@@ -3417,8 +3417,8 @@
     "en": "Pointed crest, white cheeks"
    },
    "hint": {
-    "ko": "소나무 숲에서 솔방울에 부리를 넣어 씨를 빼먹는 아주 작은 새다. 머리가 검고 뺨이 희며, 짧은 머리깃이 뾰족하다.",
-    "en": "A tiny bird of pine woods that pulls seeds out of cones. Its head is black with white cheeks, and a short crest sticks up at the back."
+    "ko": "소나무 숲에서 솔방울에 부리를 넣어 씨를 빼먹는다. 아주 작은 몸에 머리가 검고 뺨이 희며 짧은 머리깃이 뾰족하다.",
+    "en": "It pulls seeds out of cones in pine woods. This tiny bird has a black head with white cheeks, and a short crest sticks up at the back."
    },
    "acts": [
     {
@@ -3432,7 +3432,7 @@
       "en": "Raising its crest"
      },
      "desc": {
-      "ko": "정수리의 깃을 짧은 뿔처럼 뾰족하게 세울 때가 있다. 암컷은 이 깃이 수컷보다 조금 짧고, 턱 밑의 검은 무늬도 좁다.",
+      "ko": "정수리의 깃을 짧은 뿔처럼 뾰족하게 세울 때가 있다. 암컷은 이 깃이 수컷보다 조금 짧고 턱 밑의 검은 무늬도 좁다.",
       "en": "Now and then it raises the feathers on its crown into a short point. The female's are slightly shorter than the male's, and her black bib is narrower too."
      }
     },
@@ -3449,7 +3449,7 @@
       "en": "Eating pine seeds"
      },
      "desc": {
-      "ko": "벌어진 솔방울의 비늘 사이에 부리를 넣어 씨를 빼먹는다. 솔방울은 마르면 벌어지고, 비에 젖으면 다시 오므라든다.",
+      "ko": "벌어진 솔방울의 비늘 사이에 부리를 넣어 씨를 빼먹는다. 솔방울은 마르면 벌어지고 비에 젖으면 다시 오므라든다.",
       "en": "It pushes its bill between the scales of an open pine cone and pulls out the seeds. Cones open as they dry, and close again when they get wet in the rain."
      },
      "when": [10, 11, 12, 1, 2, 3]
@@ -3478,7 +3478,7 @@
     "en": "Yellow wing band, pink bill"
    },
    "hint": {
-    "ko": "봄 풀밭에서 민들레 씨를 뽑아 먹는 참새만 한 새다. 부리가 굵고 분홍색이며, 날개를 펴면 노란 띠가 넓게 보인다.",
+    "ko": "봄 풀밭에서 민들레 씨를 뽑아 먹는 참새만 한 새다. 부리가 굵고 분홍색이며 날개를 펴면 노란 띠가 넓게 보인다.",
     "en": "A sparrow-sized bird that pulls seeds from dandelions in spring. It has a stout pink bill, and its open wing shows a broad yellow band."
    },
    "acts": [
@@ -3493,7 +3493,7 @@
       "en": "Ringing like a bell"
      },
      "desc": {
-      "ko": "작은 방울이 구르는 듯한 소리로 울어서 이런 이름이 붙었다. 1934년에 이 새를 부르는 동요가 나왔고, 지금도 아이들이 배운다.",
+      "ko": "작은 방울이 구르는 듯한 소리로 울어서 이런 이름이 붙었다. 1934년에 이 새를 부르는 동요가 나왔고 지금도 아이들이 배운다.",
       "en": "Its Korean name, which means 'bell bird', comes from its ringing call. A children's song about it came out in 1934, and is still taught in schools."
      }
     },
@@ -3510,7 +3510,7 @@
       "en": "Picking seed heads"
      },
      "desc": {
-      "ko": "반쯤 벌어진 민들레 송이에서 갓털 달린 씨를 뽑아 먹는다. 먹이의 57%가 풀씨이고, 곡식이 27%로 그다음이다.",
+      "ko": "반쯤 벌어진 민들레 송이에서 갓털 달린 씨를 뽑아 먹는다. 먹이의 57%가 풀씨이고 곡식이 27%로 그다음이다.",
       "en": "It pulls seeds with their white tufts from half-open dandelion heads. Weed seeds make up 57 per cent of its food, and grain comes next with 27 per cent."
      },
      "places": [
@@ -3544,8 +3544,8 @@
     "en": "Black cap, yellow breast (male)"
    },
    "hint": {
-    "ko": "겨울에 오리나무 가지 끝에 거꾸로 매달려 열매의 씨를 빼먹는 작은 새다. 가슴이 노랗고, 날개에 넓은 노란 띠가 있다.",
-    "en": "A small winter bird that hangs head down from alder twigs to eat seeds. It has a yellow breast, and a broad yellow bar on each wing."
+    "ko": "겨울에 오리나무 가지 끝에 거꾸로 매달려 열매의 씨를 빼먹는다. 작은 몸에 가슴이 노랗고 날개에 넓은 노란 띠가 있다.",
+    "en": "In winter it hangs head down from alder twigs to eat seeds. This small bird has a yellow breast, and a broad yellow bar on each wing."
    },
    "acts": [
     {
@@ -3605,8 +3605,8 @@
     "en": "Black face with a white brow"
    },
    "hint": {
-    "ko": "돌이 많은 물가를 걸으며 물속 벌레를 집어 먹는 날씬한 새다. 얼굴이 까만데 눈썹선은 희고, 긴 꼬리를 자주 까딱인다.",
-    "en": "A slim bird that walks stony shores, picking insects out of the shallows. It has a black face with a white brow, and bobs its long tail."
+    "ko": "돌이 많은 물가를 걸으며 물속 벌레를 집어 먹는다. 날씬하고 얼굴이 까만데 눈썹선은 희다. 긴 꼬리를 자주 까딱인다.",
+    "en": "It walks stony shores, picking insects out of the shallows. Slim, with a black face and a white brow, it bobs its long tail."
    },
    "acts": [
     {
@@ -3665,8 +3665,8 @@
     "en": "White cheeks, orange bill, legs"
    },
    "hint": {
-    "ko": "풀밭을 뚜벅뚜벅 걸으며 부리로 땅을 쑤시는 새다. 뺨이 희고 부리와 다리가 주황색이며, 봄과 초여름에 자주 보인다.",
-    "en": "A bird that walks on grass and probes the soil. It has pale cheeks, an orange bill and legs, and is commonest in spring and early summer."
+    "ko": "풀밭을 뚜벅뚜벅 걸으며 부리로 땅을 쑤신다. 뺨이 희고 부리와 다리가 주황색이며 봄과 초여름에 자주 보인다.",
+    "en": "It walks on grass and probes the soil. It has pale cheeks, an orange bill and legs, and is commonest in spring and early summer."
    },
    "acts": [
     {
@@ -3680,7 +3680,7 @@
       "en": "Wiping its bill"
      },
      "desc": {
-      "ko": "먹고 나면 부리 양옆을 번갈아 문지른다. 영국에서 친척인 흰점찌르레기로 실험해 보니, 끈적한 먹이를 먹은 뒤에 더 자주 닦았다.",
+      "ko": "먹고 나면 부리 양옆을 번갈아 문지른다. 영국에서 친척인 흰점찌르레기로 실험해 보니 끈적한 먹이를 먹은 뒤에 더 자주 닦았다.",
       "en": "After feeding it rubs one side of its bill and then the other. In a British experiment, its relative the Common Starling did so more often after sticky food."
      }
     },
@@ -3699,7 +3699,7 @@
       "en": "Probing the soil"
      },
      "desc": {
-      "ko": "두 발을 번갈아 디디며 걷다가 부리를 흙에 꽂아 벌레를 찾는다. 감이나 포도도 먹지만, 설탕 성분을 좋아하지 않아 감귤은 거의 먹지 않는다.",
+      "ko": "두 발을 번갈아 디디며 걷다가 부리를 흙에 꽂아 벌레를 찾는다. 감이나 포도도 먹지만 설탕 성분을 좋아하지 않아 감귤은 거의 먹지 않는다.",
       "en": "It walks along, pushing its bill into the soil for insects and worms. It likes grapes and persimmons too, but dislikes sucrose and hardly ever eats citrus fruit."
      },
      "soil": true
@@ -3729,7 +3729,7 @@
     "en": "White bill band, blotched belly"
    },
    "hint": {
-    "ko": "가을부터 봄까지 논에 떼로 내려앉아 떨어진 벼를 먹는 새다. 부리가 분홍빛 도는 주황색이고, 배에 검은 얼룩이 있다.",
+    "ko": "가을부터 봄까지 논에 떼로 내려앉아 떨어진 벼를 먹는다. 부리가 분홍빛 도는 주황색이고 배에 검은 얼룩이 있다.",
     "en": "A bird that feeds on spilt rice in big flocks from autumn to spring. It has a pinkish orange bill, and black blotches on its belly."
    },
    "acts": [
@@ -3757,7 +3757,7 @@
       "en": "Falling like a leaf"
      },
      "desc": {
-      "ko": "논에 내려앉을 때 날개를 편 채 좌우로 흔들리며 낙엽처럼 떨어진다. 영국의 기러기는 잠깐 뒤집히기도 하는데, 맹금을 피하는 방법으로 보인다.",
+      "ko": "논에 내려앉을 때 날개를 편 채 좌우로 흔들리며 낙엽처럼 떨어진다. 영국의 기러기는 잠깐 뒤집히기도 하는데 맹금을 피하는 방법으로 보인다.",
       "en": "It drops to the paddies like a falling leaf, rocking from side to side. In Britain geese may even flip upside down for a moment, which is thought to foil birds of prey."
      },
      "feet": [34, 59],
@@ -3790,7 +3790,7 @@
     "en": "Orange band on a black bill"
    },
    "hint": {
-    "ko": "벤 논에서 떼 지어 겨울을 나는 묵직한 갈색 새다. 까만 부리에 주황색 띠가 있고, 몇 마리는 목을 세워 망을 본다.",
+    "ko": "벤 논에서 떼 지어 겨울을 나는 묵직한 갈색 새다. 까만 부리에 주황색 띠가 있고 몇 마리는 목을 세워 망을 본다.",
     "en": "A big brown bird that spends the winter on cut paddies. Its black bill has one orange band, and a few keep watch with necks raised."
    },
    "acts": [
@@ -3803,7 +3803,7 @@
       "en": "Standing guard"
      },
      "desc": {
-      "ko": "무리가 먹는 동안 한두 마리가 목을 세우고 주위를 살핀다. 중국에서 무리에게 선박 소음을 크게 들려주니, 망보는 새가 세 배로 늘었다.",
+      "ko": "무리가 먹는 동안 한두 마리가 목을 세우고 주위를 살핀다. 중국에서 무리에게 선박 소음을 크게 들려주니 망보는 새가 세 배로 늘었다.",
       "en": "While the flock feeds, one or two birds stretch up their necks and look around. When loud ship noise was played to flocks in China, three times as many kept watch."
      },
      "feet": [22, 46],
@@ -3818,7 +3818,7 @@
       "en": "Driving a rival off"
      },
      "desc": {
-      "ko": "목을 낮게 뻗고 부리를 벌리며 다가가 다른 새를 쫓는다. 영국에서 쇠기러기를 지켜보니, 식구가 많은 가족이 적은 가족을 대개 이겼다.",
+      "ko": "목을 낮게 뻗고 부리를 벌리며 다가가 다른 새를 쫓는다. 영국에서 쇠기러기를 지켜보니 식구가 많은 가족이 적은 가족을 대개 이겼다.",
       "en": "It stretches its neck low, opens its bill and advances on another bird to drive it off. Among White-fronted Geese in Britain, larger families usually beat smaller ones."
      },
      "feet": [37, 26],
@@ -3849,7 +3849,7 @@
     "en": "Red crown, black neck"
    },
    "hint": {
-    "ko": "겨울 논에 서 있는 키가 아주 큰 흰 새다. 목이 검고 정수리가 붉으며, 부모와 새끼가 함께 다닌다.",
+    "ko": "겨울 논에 서 있는 키가 아주 큰 흰 새다. 목이 검고 정수리가 붉으며 부모와 새끼가 함께 다닌다.",
     "en": "A very tall white bird of the winter paddies. It has a black neck and a scarlet patch on its head, and lives in family groups."
    },
    "acts": [
@@ -3862,7 +3862,7 @@
       "en": "Tucking in its bill"
      },
      "desc": {
-      "ko": "먹고 나면 한 다리로 서서 부리를 등깃에 묻고 쉰다. 일본에서 지켜보니 이때 눈은 대개 뜨고 있고, 정수리의 붉은 맨살은 작아지고 어두워진다.",
+      "ko": "먹고 나면 한 다리로 서서 부리를 등깃에 묻고 쉰다. 일본에서 지켜보니 이때 눈은 대개 뜨고 있고 정수리의 붉은 맨살은 작아지고 어두워진다.",
       "en": "After feeding it rests on one leg with its bill tucked into its back. In a Japanese study its eyes were usually open, and the red skin on its crown shrank and darkened."
      },
      "feet": [19, 44],
@@ -3877,7 +3877,7 @@
       "en": "Calling in a duet"
      },
      "desc": {
-      "ko": "2~3월에 암수가 마주 보고 부리를 하늘로 든 채 거듭 운다. 수컷이 한 번 울면 암컷이 바로 두세 번 받아서, 한 마리가 우는 것처럼 들린다.",
+      "ko": "2~3월에 암수가 마주 보고 부리를 하늘로 든 채 거듭 운다. 수컷이 한 번 울면 암컷이 바로 두세 번 받아서 한 마리가 우는 것처럼 들린다.",
       "en": "In February and March pairs call face to face with bills raised. The female answers each call with two or three short notes, so quickly that they sound like one bird."
      },
      "feet": [24, 75],
@@ -3909,8 +3909,8 @@
     "en": "Bare red skin round the eye"
    },
    "hint": {
-    "ko": "겨우내 논을 천천히 걸으며 땅을 쪼는 키 큰 새다. 몸은 회색인데 뒷목이 하얗고, 눈 주위에 붉은 살이 넓다.",
-    "en": "A tall bird that walks slowly over winter paddies, pecking at the ground. It is grey with a pale hindneck, and red skin rings its eye."
+    "ko": "겨우내 논을 천천히 걸으며 땅을 쫀다. 키가 크고 몸은 회색인데 뒷목이 하얗다. 눈 주위에 붉은 살이 넓다.",
+    "en": "It walks slowly over winter paddies, pecking at the ground. This tall bird is grey with a pale hindneck, and red skin rings its eye."
    },
    "acts": [
     {
@@ -3922,7 +3922,7 @@
       "en": "Digging for roots"
      },
      "desc": {
-      "ko": "긴 부리로 낟알을 줍고 흙을 파서 풀뿌리도 먹는다. 우리나라 조사에서 두루미는 높은 논둑 곁에서 주로 먹었지만, 이 새는 높이를 가리지 않았다.",
+      "ko": "긴 부리로 낟알을 줍고 흙을 파서 풀뿌리도 먹는다. 우리나라 조사에서 두루미는 높은 논둑 곁에서 주로 먹었지만 이 새는 높이를 가리지 않았다.",
       "en": "It picks up fallen grain, and digs in the soil for roots. In a Korean study Red-crowned Cranes fed mostly beside high banks, but this crane used low ones as often."
      },
      "feet": [36, 36],
@@ -3937,7 +3937,7 @@
       "en": "Dancing"
      },
      "desc": {
-      "ko": "날개를 치며 뛰고 절하듯 고개를 숙이며, 풀을 물어 던지기도 한다. 짝을 찾는 춤이지만 어린 새도 추고, 한번 맺은 짝은 대개 평생 간다.",
+      "ko": "날개를 치며 뛰고 절하듯 고개를 숙이며 풀을 물어 던지기도 한다. 짝을 찾는 춤이지만 어린 새도 추고 한번 맺은 짝은 대개 평생 간다.",
       "en": "It leaps with beating wings, bows, and may toss grass into the air. The dance helps to win a mate, but young birds do it too, and most pairs stay together for life."
      },
      "feet": [38, 75],
@@ -3968,8 +3968,8 @@
     "en": "Shaggy neck ruff, all dark"
    },
    "hint": {
-    "ko": "겨울 한낮에 날갯짓도 없이 하늘을 도는 검고 거대한 새다. 날개 끝이 손가락처럼 갈라지고, 목둘레에 긴 깃이 있다.",
-    "en": "A huge dark bird circling at midday in winter, hardly beating its wings. Its wing tips spread like fingers, and a ruff rings its neck."
+    "ko": "겨울 한낮에 날갯짓도 없이 하늘을 돈다. 검고 거대한 몸에 날개 끝이 손가락처럼 갈라지고 목둘레에 긴 깃이 있다.",
+    "en": "Huge and dark, it circles at midday in winter, hardly beating its wings. Its wing tips spread like fingers, and a ruff rings its neck."
    },
    "acts": [
     {
@@ -4033,7 +4033,7 @@
     "en": "Pointed bill, pale at the base"
    },
    "hint": {
-    "ko": "겨울이면 전깃줄에 줄지어 앉고 논에 무리로 내려앉아 먹이를 찾는 검은 새다. 부리가 가늘고 뾰족하며 밑동이 희끗하다.",
+    "ko": "겨울이면 전깃줄에 줄지어 앉고 논에 무리로 내려앉아 먹이를 찾는다. 몸이 검고 부리는 가늘고 뾰족하며 밑동이 희끗하다.",
     "en": "In winter this black bird sits in rows on wires, and feeds on the paddies in huge flocks. Its slim, pointed bill is pale at the base."
    },
    "acts": [
@@ -4046,7 +4046,7 @@
       "en": "Cawing, tail fanned"
      },
      "desc": {
-      "ko": "몸을 앞으로 숙이고 날개를 조금 내리며, 꼬리를 부채처럼 펴고 운다. 영국에서는 가을과 이른 봄에 잦고, 제 짝에게도 이웃에게도 이렇게 운다.",
+      "ko": "몸을 앞으로 숙이고 날개를 조금 내리며 꼬리를 부채처럼 펴고 운다. 영국에서는 가을과 이른 봄에 잦고 제 짝에게도 이웃에게도 이렇게 운다.",
       "en": "It tilts forward, droops its wings a little and fans its raised tail as it caws. In Britain it does so most in autumn and early spring, to mates and neighbours alike."
      },
      "feet": [26, 28],
@@ -4063,7 +4063,7 @@
       "en": "Probing the paddy"
      },
      "desc": {
-      "ko": "논바닥을 걷다가 멈춰 뾰족한 부리로 흙을 쑤시고 판다. 일본에서 이 새가 겨울에 토해 낸 찌꺼기를 살펴보니, 대부분 논에 떨어진 벼였다.",
+      "ko": "논바닥을 걷다가 멈춰 뾰족한 부리로 흙을 쑤시고 판다. 일본에서 이 새가 겨울에 토해 낸 찌꺼기를 살펴보니 대부분 논에 떨어진 벼였다.",
       "en": "It walks over the paddies, stopping to push its pointed bill into the soil. In a Japanese study, the pellets it coughed up held mostly rice left after the harvest."
      },
      "feet": [24, 23],
@@ -4096,7 +4096,7 @@
     "en": "Streaky brown, short crest"
    },
    "hint": {
-    "ko": "봄에 논밭 위 하늘 높이 떠서 지저귀는 작은 갈색 새다. 땅에 있으면 깃 색이 흙과 비슷해 눈에 잘 띄지 않는다.",
+    "ko": "봄에 논밭 위 하늘 높이 떠서 지저귄다. 작은 갈색 새라 땅에 있으면 흙과 비슷해 눈에 잘 띄지 않는다.",
     "en": "A small brown bird that sings high above the fields in spring. On the ground it is hard to see, as its plumage is the colour of soil."
    },
    "acts": [
@@ -4124,7 +4124,7 @@
       "en": "Singing in the sky"
      },
      "desc": {
-      "ko": "수컷은 하늘 높이 올라가 제자리에 떠서 몇 분씩 쉬지 않고 지저귄다. 제 땅을 지키려는 행동이고, 내려올 때는 날개를 접고 돌처럼 떨어진다.",
+      "ko": "수컷은 하늘 높이 올라가 제자리에 떠서 몇 분씩 쉬지 않고 지저귄다. 제 땅을 지키려는 행동이고 내려올 때는 날개를 접고 돌처럼 떨어진다.",
       "en": "The male climbs high, hovers in one spot and sings for minutes on end to defend his ground. When he has finished he closes his wings and drops like a stone."
      },
      "feet": [14, 30],
@@ -4158,7 +4158,7 @@
     "en": "Chestnut breast band, crest"
    },
    "hint": {
-    "ko": "겨울에 떼 지어 마른풀밭에서 씨를 찾는 참새만 한 새다. 흰 가슴에 밤색 띠를 둘렀고, 놀라면 짧은 머리깃을 세운다.",
+    "ko": "겨울에 떼 지어 마른풀밭에서 씨를 찾는 참새만 한 새다. 흰 가슴에 밤색 띠를 둘렀고 놀라면 짧은 머리깃을 세운다.",
     "en": "A sparrow-sized bird whose winter flocks look for seeds in dry grass. It has a chestnut breast band, and raises its crest in alarm."
    },
    "acts": [
@@ -4171,7 +4171,7 @@
       "en": "Raising its crest"
      },
      "desc": {
-      "ko": "놀라거나 주위를 살필 때 정수리의 짧은 깃을 세우고, 경계가 풀리면 눕힌다. 일본 이름은 이렇게 선 머리깃에서 나왔다.",
+      "ko": "놀라거나 주위를 살필 때 정수리의 짧은 깃을 세우고 경계가 풀리면 눕힌다. 일본 이름은 이렇게 선 머리깃에서 나왔다.",
       "en": "It raises the short feathers on its crown when alert or alarmed, and lets them lie flat when it relaxes. Its Japanese name comes from this raised crest."
      },
      "feet": [11, 20],
@@ -4190,7 +4190,7 @@
       "en": "Under fallen grass"
      },
      "desc": {
-      "ko": "쓰러진 풀과 갈대 밑에서 여뀌나 피 같은 풀의 씨를 찾는다. 일본에서는 낮에 논에서 먹고, 해 지기 한 시간쯤 전부터 산비탈로 자러 갔다.",
+      "ko": "쓰러진 풀과 갈대 밑에서 여뀌나 피 같은 풀의 씨를 찾는다. 일본에서는 낮에 논에서 먹고 해 지기 한 시간쯤 전부터 산비탈로 자러 갔다.",
       "en": "It searches under fallen grass and reeds for the seeds of knotweed and other weeds. In Japan it left the paddies for hillside roosts about an hour before sunset."
      },
      "feet": [28, 15],
@@ -4238,8 +4238,8 @@
     "en": "Massive bill, short tail"
    },
    "hint": {
-    "ko": "겨울에 높은 나무 꼭대기에서 자주 보이는 목 굵은 새다. 부리가 유난히 크고, 날아갈 때 검은 날개에 흰 띠가 보인다.",
-    "en": "A thick-necked bird often seen at the top of tall trees in winter. Its bill is huge, and in flight a white band shows on each wing."
+    "ko": "겨울에 높은 나무 꼭대기에서 자주 보인다. 목이 굵고 부리가 유난히 크며 날아갈 때 검은 날개에 흰 띠가 보인다.",
+    "en": "Look at the tops of tall trees in winter. This thick-necked bird has a huge bill, and in flight a white band shows on each wing."
    },
    "acts": [
     {
@@ -4316,7 +4316,7 @@
     "en": "Pale brow, black-spotted chest"
    },
    "hint": {
-    "ko": "땅에서 가슴을 펴고 곧게 서 있는 겨울새다. 뺨이 거뭇하고 눈 위에 옅은 줄이 있으며, 흰 가슴에 까만 점이 촘촘하다.",
+    "ko": "겨울에 땅에서 가슴을 펴고 곧게 서 있다. 뺨이 거뭇하고 눈 위에 옅은 줄이 있으며 흰 가슴에 까만 점이 촘촘하다.",
     "en": "A winter bird that stands upright on the ground with its chest out. It has a dark cheek, a pale eyebrow and a black-spotted breast."
    },
    "acts": [
@@ -4346,7 +4346,7 @@
       "en": "Pulling up a worm"
      },
      "desc": {
-      "ko": "봄에 날이 풀려 지렁이가 얕은 흙으로 올라오면, 트인 잔디밭에서 끌어내 먹는다. 가을과 겨울에는 나무 열매를 통째로 삼켜 씨를 퍼뜨린다.",
+      "ko": "봄에 날이 풀려 지렁이가 얕은 흙으로 올라오면 트인 잔디밭에서 끌어내 먹는다. 가을과 겨울에는 나무 열매를 통째로 삼켜 씨를 퍼뜨린다.",
       "en": "When spring warmth brings earthworms near the surface, it pulls them out on open turf. In autumn and winter it swallows berries whole and spreads their seeds."
      },
      "feet": [18, 17],
@@ -4381,7 +4381,7 @@
     "en": "Black cap, rosy cheeks (male)"
    },
    "hint": {
-    "ko": "겨울에 나뭇가지에 앉아 꽃눈을 따 먹는 둥근 새다. 부리가 짧고 볼록하며, 정수리가 까맣고 수컷은 뺨이 장밋빛이다.",
+    "ko": "겨울에 나뭇가지에 앉아 꽃눈을 따 먹는 둥근 새다. 부리가 짧고 볼록하며 정수리가 까맣고 수컷은 뺨이 장밋빛이다.",
     "en": "A round bird that sits in the branches in winter and nips off buds. It has a stubby bill and a black cap, and the male's cheeks are rosy."
    },
    "acts": [
@@ -4411,7 +4411,7 @@
       "en": "Eating flower buds"
      },
      "desc": {
-      "ko": "겨울부터 이른 봄까지 꽃눈을 따 먹는다. 일본에서 벚나무 다섯 그루의 가지를 살펴보니, 석 달 사이에 꽃눈은 60%, 잎눈은 14%를 먹었다.",
+      "ko": "겨울부터 이른 봄까지 꽃눈을 따 먹는다. 일본에서 벚나무 다섯 그루의 가지를 살펴보니 석 달 사이에 꽃눈은 60%, 잎눈은 14%를 먹었다.",
       "en": "It eats flower buds from winter to early spring. In Japan, branches on five cherry trees lost 60 per cent of them in three months, but only 14 per cent of leaf buds."
      },
      "feet": [26, 20],
@@ -4442,8 +4442,8 @@
     "en": "Dark streaks down its sides"
    },
    "hint": {
-    "ko": "죽은 나무의 껍질을 벗기며 벌레를 찾는 새다. 검은 날개에 흰 줄이 층층이 있고, 가슴 양옆에 검은 줄이 나 있다.",
-    "en": "A bird that strips bark from dead trees to find insects. Rows of pale bars cross its black wings, and dark streaks run down its sides."
+    "ko": "죽은 나무의 껍질을 벗기며 벌레를 찾는다. 검은 날개에 흰 줄이 층층이 있고 가슴 양옆에 검은 줄이 나 있다.",
+    "en": "It strips bark from dead trees to find insects. Rows of pale bars cross its black wings, and dark streaks run down its sides."
    },
    "acts": [
     {
@@ -4472,7 +4472,7 @@
       "en": "A long drum roll"
      },
      "desc": {
-      "ko": "한겨울부터 나무를 길게 두드려 제 땅을 알린다. 서른 번쯤을 1.6초 동안 점점 빠르게 치는데, 오색딱다구리의 소리보다 두 배 넘게 길다.",
+      "ko": "한겨울부터 나무를 길게 두드려 제 땅을 알린다. 서른 번쯤을 1.6초 동안 점점 빠르게 치는데 오색딱다구리의 소리보다 두 배 넘게 길다.",
       "en": "From midwinter it drums on wood to claim its ground. One roll is about 30 quickening beats in 1.6 seconds, over twice as long as a Great Spotted Woodpecker's."
      },
      "feet": [1, 15],
@@ -4504,7 +4504,7 @@
     "en": "Black throat, white edge (male)"
    },
    "hint": {
-    "ko": "숲속 나무에 올라 겨울눈과 꽃이삭을 따 먹는 통통한 새다. 비둘기보다 조금 크고 꼬리가 짧으며, 온몸이 얼룩무늬다.",
+    "ko": "숲속 나무에 올라 겨울눈과 꽃이삭을 따 먹는다. 비둘기보다 조금 크고 통통하며 꼬리가 짧고 온몸이 얼룩무늬다.",
     "en": "A plump forest bird that eats buds and catkins up in the trees in winter. It is mottled and short-tailed, a little bigger than a pigeon."
    },
    "acts": [
@@ -4517,7 +4517,7 @@
       "en": "Keeping still"
      },
      "desc": {
-      "ko": "놀라면 푸드덕 날아 가까운 나무에 올라앉고, 고개만 조금씩 돌리며 꼼짝하지 않는다. 유럽에서는 대개 100m 안쪽에서 5~7m 높이에 앉는다.",
+      "ko": "놀라면 푸드덕 날아 가까운 나무에 올라앉고 고개만 조금씩 돌리며 꼼짝하지 않는다. 유럽에서는 대개 100m 안쪽에서 5~7m 높이에 앉는다.",
       "en": "When startled it bursts up into a tree and sits still, turning only its head. In Europe it usually flies less than 100 metres and settles 5 to 7 metres up."
      },
      "feet": [16, 30],
@@ -4566,7 +4566,7 @@
     "en": "Thick white eyebrow, long tail"
    },
    "hint": {
-    "ko": "가지에서 노리다가 낮고 빠르게 날아 비둘기나 오리를 덮치는 까마귀만 한 새다. 눈 위의 흰 줄이 굵고 꼬리가 길다.",
+    "ko": "가지에서 노리다가 낮고 빠르게 날아 비둘기나 오리를 덮친다. 까마귀만 하고 눈 위의 흰 줄이 굵으며 꼬리가 길다.",
     "en": "A crow-sized hunter that waits on a branch, then flies low and fast at pigeons and ducks. It has a broad white brow and a long tail."
    },
    "acts": [
@@ -4579,7 +4579,7 @@
       "en": "Ready to strike"
      },
      "desc": {
-      "ko": "가지에 앉아 먹이를 노리다가 짧게 날아 덮친다. 영국에서 네 마리를 따라가 보니 3~4분마다 옮겨 앉았고, 사냥은 백 번에 여섯 번 성공했다.",
+      "ko": "가지에 앉아 먹이를 노리다가 짧게 날아 덮친다. 영국에서 네 마리를 따라가 보니 3~4분마다 옮겨 앉았고 사냥은 백 번에 여섯 번 성공했다.",
       "en": "It watches from a perch, then strikes in a short, fast flight. Four birds followed in England moved every 3 to 4 minutes, and 6 per cent of their attacks succeeded."
      },
      "feet": [32, 42],
@@ -4597,7 +4597,7 @@
       "en": "Plucking feathers"
      },
      "desc": {
-      "ko": "새를 잡으면 큰 깃털부터 뽑고 나서 먹는다. 꿩, 비둘기, 오리 같은 새를 주로 잡고, 때로는 다람쥐와 청설모, 토끼도 먹는다.",
+      "ko": "새를 잡으면 큰 깃털부터 뽑고 나서 먹는다. 꿩, 비둘기, 오리 같은 새를 주로 잡고 때로는 다람쥐와 청설모, 토끼도 먹는다.",
       "en": "After catching a bird it pulls out the larger feathers before eating. It hunts mostly pheasants, pigeons and ducks, and also takes hares, squirrels and chipmunks."
      },
      "feet": [36, 41],
@@ -4634,7 +4634,7 @@
     "en": "Chestnut breast band, red bill"
    },
    "hint": {
-    "ko": "겨울 갯벌에서 머리를 좌우로 저으며 먹이를 찾는 큰 물새다. 흰 몸에 적갈색 띠를 둘렀고, 머리는 짙은 녹색이다.",
+    "ko": "겨울 갯벌에서 머리를 좌우로 저으며 먹이를 찾는 큰 물새다. 흰 몸에 적갈색 띠를 둘렀고 머리는 짙은 녹색이다.",
     "en": "A large waterbird that swings its head from side to side, feeding on winter mudflats. It is white with a chestnut band and a dark head."
    },
    "acts": [
@@ -4694,8 +4694,8 @@
     "en": "Long, straight red bill"
    },
    "hint": {
-    "ko": "갯벌과 바닷가 바위에서 조개를 여는, 까마귀보다 조금 작은 새다. 등은 까맣고 배는 하야며, 길고 곧은 부리가 붉다.",
-    "en": "A bird nearly the size of a crow that opens shellfish on mud and rocky shores. It is black above and white below, with a long red bill."
+    "ko": "갯벌과 바닷가 바위에서 조개를 연다. 까마귀보다 조금 작고 등은 까맣고 배는 하야며 길고 곧은 부리가 붉다.",
+    "en": "Nearly the size of a crow, it opens shellfish on mud and rocky shores. It is black above and white below, with a long red bill."
    },
    "acts": [
     {
@@ -4707,7 +4707,7 @@
       "en": "Piping, bill down"
      },
      "desc": {
-      "ko": "부리를 내려 조금 벌리고 피리 같은 소리를 낸다. 서열을 가릴 때 이렇게 울고, 우리나라에서는 암수가 먹이터에 다가온 새를 이 소리로 쫓아냈다.",
+      "ko": "부리를 내려 조금 벌리고 피리 같은 소리를 낸다. 서열을 가릴 때 이렇게 울고 우리나라에서는 암수가 먹이터에 다가온 새를 이 소리로 쫓아냈다.",
       "en": "It lowers its bill, opens it slightly and gives a shrill piping call, which settles who ranks higher. In Korea, pairs piped as they drove others from their feeding spot."
      },
      "feet": [19, 24],
@@ -4754,7 +4754,7 @@
     "en": "Short bill, white-spotted back"
    },
    "hint": {
-    "ko": "갯벌에서 몇 걸음 달리다 멈춰 서서 먹이를 찾는 새다. 눈이 크고 부리가 짧으며, 날면 날개 밑의 검은 점이 보인다.",
+    "ko": "갯벌에서 몇 걸음 달리다 멈춰 서서 먹이를 찾는다. 눈이 크고 부리가 짧으며 날면 날개 밑의 검은 점이 보인다.",
     "en": "A shorebird that runs a few steps, then stops and scans the mud. It has big eyes, and a black patch shows under each wing in flight."
    },
    "acts": [
@@ -4767,7 +4767,7 @@
       "en": "Stopping to look"
      },
      "desc": {
-      "ko": "꼼짝 않고 서서 펄을 보다가 먹이가 보이면 달려가 쫀다. 영국에서는 겨울에 제 먹이터를 지키는 새가 있었고, 밤에도 같은 자리를 지켰다.",
+      "ko": "꼼짝 않고 서서 펄을 보다가 먹이가 보이면 달려가 쫀다. 영국에서는 겨울에 제 먹이터를 지키는 새가 있었고 밤에도 같은 자리를 지켰다.",
       "en": "It stands still and watches the mud, then runs to peck at what it sees. In England some birds defended a feeding ground in winter, both day and night."
      },
      "feet": [15, 26],
@@ -4784,7 +4784,7 @@
       "en": "Rinsing its food"
      },
      "desc": {
-      "ko": "먹이를 물에 씻고 나서 먹을 때가 많다. 갯지렁이, 조개, 게 같은 먹이를 눈으로 찾고, 조개와 게는 껍데기에서 꺼내 먹는다.",
+      "ko": "먹이를 물에 씻고 나서 먹을 때가 많다. 갯지렁이, 조개, 게 같은 먹이를 눈으로 찾고 조개와 게는 껍데기에서 꺼내 먹는다.",
       "en": "It often washes its catch in water before eating it. It finds worms, shellfish and crabs by sight, and picks the shellfish and crabs out of their shells."
      },
      "feet": [17, 24],
@@ -4814,8 +4814,8 @@
     "en": "Very long, downcurved bill"
    },
    "hint": {
-    "ko": "갯벌을 느리게 걸으며 펄 속의 게를 잡는 큰 새다. 부리가 활처럼 아래로 굽었고, 날면 하얀 허리와 날개 밑이 보인다.",
-    "en": "A big bird that walks slowly on the mud, pulling out crabs. Its bill curves down like a bow, and its rump and underwings are white."
+    "ko": "갯벌을 느리게 걸으며 펄 속의 게를 잡는 큰 새다. 부리가 활처럼 아래로 굽었고 날면 하얀 허리와 날개 밑이 보인다.",
+    "en": "It walks slowly on the mud, pulling out crabs. This big bird has a bill that curves down like a bow, and a white rump and underwings."
    },
    "acts": [
     {
@@ -4827,7 +4827,7 @@
       "en": "Probing deep"
      },
      "desc": {
-      "ko": "걸으며 펄을 얕게 찔러 보다가 먹이가 걸리면 깊이 찌른다. 영국에서 부리가 긴 새는 대부분 겨우내 갯벌에 남았고, 짧은 새는 풀밭에서도 먹었다.",
+      "ko": "걸으며 펄을 얕게 찔러 보다가 먹이가 걸리면 깊이 찌른다. 영국에서 부리가 긴 새는 대부분 겨우내 갯벌에 남았고 짧은 새는 풀밭에서도 먹었다.",
       "en": "It jabs lightly as it walks, then probes deep on finding prey. In England most long-billed birds stayed on the mud all winter, but short-billed ones often fed in fields."
      },
      "feet": [19, 29],
@@ -4872,8 +4872,8 @@
     "en": "Black bill, drooping at the tip"
    },
    "hint": {
-    "ko": "떼 지어 종종거리며 펄을 쉴 새 없이 쪼는, 참새보다 조금 큰 새다. 부리는 까맣고, 끝이 아래로 조금 처졌다.",
-    "en": "A bird a little bigger than a sparrow that hurries over the mud in flocks, pecking nonstop. Its black bill droops slightly at the tip."
+    "ko": "떼 지어 종종거리며 펄을 쉴 새 없이 쫀다. 참새보다 조금 크고, 까만 부리는 끝이 아래로 조금 처졌다.",
+    "en": "It hurries over the mud in flocks, pecking nonstop. A little bigger than a sparrow, it has a black bill that droops slightly at the tip."
    },
    "acts": [
     {
@@ -4930,8 +4930,8 @@
     "en": "Short, stout black bill"
    },
    "hint": {
-    "ko": "갯벌 위를 낮게 날다 내리꽂혀 게를 잡는, 비둘기만 한 새다. 짧은 부리가 까맣고, 날개 끝에 흰 점이 줄지어 있다.",
-    "en": "A pale, pigeon-sized bird that flies low over the mud, then drops on a crab. Its short bill is black, and white dots line its wingtips."
+    "ko": "갯벌 위를 낮게 날다 내리꽂혀 게를 잡는다. 비둘기만 한 몸에 짧은 부리가 까맣고 날개 끝에 흰 점이 줄지어 있다.",
+    "en": "It flies low over the mud, then drops on a crab. Pale and pigeon-sized, it has a short black bill and white dots along its wingtips."
    },
    "acts": [
     {
@@ -4960,7 +4960,7 @@
       "en": "Swooping down"
      },
      "desc": {
-      "ko": "갯벌 바로 위를 천천히 날며 살피다가 게나 갯지렁이가 보이면 내리꽂힌다. 저마다 따로 먹이를 찾고, 걸어 다니며 잡기도 한다.",
+      "ko": "갯벌 바로 위를 천천히 날며 살피다가 게나 갯지렁이가 보이면 내리꽂힌다. 저마다 따로 먹이를 찾고 걸어 다니며 잡기도 한다.",
       "en": "It flies low and slow over the mud, then drops suddenly on a crab or a worm. Each bird hunts by itself, and some prey is caught on foot."
      },
      "air": true,
@@ -4994,7 +4994,7 @@
     "en": "Slim red bill, red legs"
    },
    "hint": {
-    "ko": "겨울 바닷가와 강에 떼로 모여 시끄럽게 우는, 비둘기보다 조금 큰 흰 새다. 귀 뒤에 검은 점이 있고 다리가 빨갛다.",
+    "ko": "겨울 바닷가와 강에 떼로 모여 시끄럽게 운다. 비둘기보다 조금 큰 흰 새로 귀 뒤에 검은 점이 있고 다리가 빨갛다.",
     "en": "A white bird a little bigger than a pigeon that gathers in noisy flocks on winter coasts and rivers. It has a dark ear spot and red legs."
    },
    "acts": [
@@ -5007,7 +5007,7 @@
       "en": "Calling loudly"
      },
      "desc": {
-      "ko": "목을 뻗고 부리를 크게 벌려 시끄럽게 운다. 울음소리가 비웃는 웃음처럼 들려서, 학명에 웃는다는 뜻의 라틴어가 들어 있다.",
+      "ko": "목을 뻗고 부리를 크게 벌려 시끄럽게 운다. 울음소리가 비웃는 웃음처럼 들려서 학명에 웃는다는 뜻의 라틴어가 들어 있다.",
       "en": "It stretches out its neck, opens its bill wide and gives a harsh call. The sound recalls mocking laughter, and its scientific name includes the Latin for 'laughing'."
      },
      "feet": [22, 30],

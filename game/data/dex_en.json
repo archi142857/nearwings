@@ -18,7 +18,7 @@
    "length": "14 cm",
    "status": "Resident",
    "note": "(some also arrive for the winter)",
-   "desc": "It has a black head, white cheeks and a black stripe like a tie from throat to belly. A broad tie means a male, a narrow one a female."
+   "desc": "A black stripe like a tie runs from throat to belly, below a black head and white cheeks. A broad tie means a male, a narrow one a female."
   },
   "passer_montanus": {
    "length": "14.5 cm",
@@ -138,7 +138,7 @@
    "length": "14 cm",
    "status": "Resident",
    "note": "",
-   "desc": "It has cream cheeks under a black cap, a chestnut belly and blue-grey wings. It builds a mossy nest in a tree hole or a gap in a building, and tucks spare seeds into cracks in bark and rock."
+   "desc": "Cream cheeks under a black cap, a chestnut belly and blue-grey wings. It builds a mossy nest in a tree hole or a gap in a building, and tucks spare seeds into cracks in bark and rock."
   },
   "emberiza_elegans": {
    "length": "16 cm",
@@ -150,7 +150,7 @@
    "length": "c. 33 cm",
    "status": "Resident",
    "note": "",
-   "desc": "It has a rusty head and a patch of blue stripes on the wing, and in flight it shows a white rump above a black tail. It calls harshly when alarmed, and sometimes copies the sounds of other animals."
+   "desc": "This jay calls harshly when alarmed, and sometimes copies the sounds of other animals. It has a rusty head and a patch of blue stripes on the wing, and in flight it shows a white rump above a black tail."
   },
   "aegithalos_caudatus": {
    "length": "c. 14 cm",
@@ -198,19 +198,19 @@
    "length": "c. 30 cm",
    "status": "Resident",
    "note": "",
-   "desc": "It has a grey head, a green back and a plain belly, and the male has a red forehead. It is usually alone, spiralling up tree trunks, and will come down to the ground for ants, its favourite food."
+   "desc": "Grey head, green back and plain belly, with a red forehead on the male. It is usually alone, spiralling up tree trunks, and will come down to the ground for ants, its favourite food."
   },
   "cyanopica_cyanus": {
    "length": "37 cm",
    "status": "Resident",
    "note": "",
-   "desc": "It has a black cap, pale blue wings and a long pale blue tail with a white tip. Outside the breeding season it lives in groups of five to ten, and young males may stay on to help their parents and brothers raise chicks."
+   "desc": "A black cap, pale blue wings and a long pale blue tail with a white tip. Outside the breeding season it lives in groups of five to ten, and young males may stay on to help their parents and brothers raise chicks."
   },
   "turdus_naumanni": {
    "length": "23 cm",
    "status": "Winter visitor",
    "note": "",
-   "desc": "It has an orange brow, and rusty spots cover its breast and flanks. It breeds in Siberia and spends October to April in Korea, feeding on insects and berries in woods, farmland and towns."
+   "desc": "It breeds in Siberia and spends October to April in Korea, feeding on insects and berries in woods, farmland and towns. Its brow is orange, and rusty spots cover its breast and flanks."
   },
   "aix_galericulata": {
    "length": "c. 45 cm",
@@ -234,19 +234,19 @@
    "length": "c. 20 cm",
    "status": "Resident",
    "note": "(some move south for the winter)",
-   "desc": "It has a big head and a hooked bill, and the male shows a black mask, a grey back and a white spot on the wing. It catches lizards, frogs and mice as well as insects, and male and female spend the winter apart."
+   "desc": "This big-headed, hook-billed bird catches lizards, frogs and mice as well as insects. The male shows a black mask, a grey back and a white spot on the wing. Male and female spend the winter apart."
   },
   "sitta_europaea": {
    "length": "c. 14 cm",
    "status": "Resident",
    "note": "",
-   "desc": "It is blue-grey above, and a thick black line runs from the bill past the eye and down the neck. It nests in old woodpecker holes, narrowing a wide entrance with mud, and sometimes joins flocks of tits in winter."
+   "desc": "Blue-grey above, with a thick black line from the bill past the eye and down the neck. It nests in old woodpecker holes, narrowing a wide entrance with mud, and sometimes joins flocks of tits in winter."
   },
   "fringilla_montifringilla": {
    "length": "14-16 cm",
    "status": "Winter visitor",
    "note": "(many also pass through in spring and autumn)",
-   "desc": "It has an orange throat, breast and shoulders, and shows a white rump as it flies off. In winter its head is mottled grey-brown, but by spring the male's feather tips have worn away to reveal the black beneath."
+   "desc": "Orange on the throat, breast and shoulders, it shows a white rump as it flies off. In winter its head is mottled grey-brown, but by spring the male's feather tips have worn away to reveal the black beneath."
   },
   "bubo_bubo": {
    "length": "c. 70 cm",
@@ -264,13 +264,13 @@
    "length": "c. 21 cm",
    "status": "Summer visitor",
    "note": "(many also pass through in spring and autumn)",
-   "desc": "It has a white face, a black back and breast, and a long black tail edged with white. It is the first summer visitor to reach Korea, arriving by early March, and it nests in gaps between rocks or in buildings."
+   "desc": "The first summer visitor to reach Korea, it arrives by early March. It has a white face, a black back and breast, and a long black tail edged with white. It nests in gaps between rocks or in buildings."
   },
   "eophona_migratoria": {
    "length": "c. 17 cm",
    "status": "Summer visitor",
    "note": "(some flocks also winter here)",
-   "desc": "It has a stout yellow bill with a black tip, and the male's head is black while the female's is grey-brown. It lives in pairs in the breeding season and in flocks for the rest of the year, cracking open tree seeds."
+   "desc": "The stout yellow bill has a black tip. The male's head is black, while the female's is grey-brown. It lives in pairs in the breeding season and in flocks for the rest of the year, cracking open tree seeds."
   },
   "oriolus_chinensis": {
    "length": "c. 26 cm",
@@ -282,7 +282,7 @@
    "length": "29-33 cm",
    "status": "Summer visitor",
    "note": "(some also pass through in spring and autumn)",
-   "desc": "It has a round head without ear tufts, big yellow eyes and thick rusty streaks on a white belly. By day it sits on a branch, and at night it hunts the insects that gather round street lamps, even in towns."
+   "desc": "By day it sits on a branch, and at night it hunts the insects that gather round street lamps, even in towns. It has a round head without ear tufts, big yellow eyes and thick rusty streaks on a white belly."
   },
   "phylloscopus_inornatus": {
    "length": "c. 10 cm",
@@ -312,7 +312,7 @@
    "length": "c. 11 cm",
    "status": "Resident",
    "note": "(many also arrive for the winter)",
-   "desc": "It has a black head and white cheeks like the Cinereous Tit, but no stripe down its belly, and a short crest points backwards. It prefers mountain forests, and in winter comes down to lower hills for insects and pine seeds."
+   "desc": "The black head and white cheeks are like the Cinereous Tit's, but there is no stripe down the belly, and a short crest points back. It prefers mountain forests, and in winter comes down to lower hills for insects and pine seeds."
   },
   "chloris_sinica": {
    "length": "14 cm",
@@ -336,19 +336,19 @@
    "length": "c. 24 cm",
    "status": "Summer visitor",
    "note": "(some flocks also winter here)",
-   "desc": "It has a black head with white cheeks, and an orange bill and legs. It nests in gaps in roofs and stone walls as well as in tree holes, and outside the breeding season hundreds may gather to roost."
+   "desc": "Black head, white cheeks, and an orange bill and legs. It nests in gaps in roofs and stone walls as well as in tree holes, and outside the breeding season hundreds may gather to roost."
   },
   "anser_albifrons": {
    "length": "c. 75 cm",
    "status": "Winter visitor",
    "note": "(many also pass through in spring and autumn)",
-   "desc": "It has a white band around its bill base and black blotches on its belly, both nearly absent in young birds. Pairs mate for life, and the young often follow them for two or three years."
+   "desc": "Pairs mate for life, and the young often follow them for two or three years. It has a white band round the base of the bill and black belly blotches, both nearly absent in young birds."
   },
   "anser_serrirostris": {
    "length": "78-89 cm",
    "status": "Winter visitor",
    "note": "(many also pass through in spring and autumn)",
-   "desc": "It has an orange band near the tip of its black bill, and is slightly bigger than the White-fronted Goose, without the black belly marks. In winter it feeds on spilt rice, and often spends the night on the paddies too."
+   "desc": "An orange band crosses its black bill near the tip. It is slightly bigger than the White-fronted Goose, without the black belly marks. In winter it feeds on spilt rice, and often spends the night on the paddies too."
   },
   "grus_japonensis": {
    "length": "c. 140 cm",
@@ -384,19 +384,19 @@
    "length": "c. 15 cm",
    "status": "Winter visitor",
    "note": "(many also pass through in spring and autumn)",
-   "desc": "It has a short crest and a chestnut band across its white breast, and the male's brown head turns black in spring. It is still common in Korea in winter, but its world population fell by 75 to 87 per cent in 30 years."
+   "desc": "Short-crested, with a chestnut band across its white breast. The male's brown head turns black in spring. It is still common in Korea in winter, but its world population fell by 75 to 87 per cent in 30 years."
   },
   "coccothraustes_coccothraustes": {
    "length": "c. 18 cm",
    "status": "Winter visitor",
    "note": "(many also pass through in spring and autumn)",
-   "desc": "It has a massive bill, a thick neck and a short, white-tipped tail, and the bill turns from pale flesh in winter to dark lead-blue in spring. In winter it lives on the seeds of maples and other broadleaved trees."
+   "desc": "The bill is massive, the neck thick, and the short tail tipped with white. From pale flesh in winter, the bill turns dark lead-blue in spring. In winter it lives on the seeds of maples and other broadleaved trees."
   },
   "turdus_eunomus": {
    "length": "23 cm",
    "status": "Winter visitor",
    "note": "(many also pass through in spring and autumn)",
-   "desc": "It has a bold cream eyebrow above a dark cheek, and black spots on its white breast and flanks. In winter it is seen mostly in the south of Korea and Naumann's Thrush in the centre, and some look halfway between the two."
+   "desc": "A bold cream eyebrow stands out above a dark cheek, and black spots cover its white breast and flanks. In winter it is seen mostly in the south of Korea and Naumann's Thrush in the centre, and some look halfway between the two."
   },
   "pyrrhula_pyrrhula": {
    "length": "15 cm",
@@ -420,7 +420,7 @@
    "length": "50-56 cm",
    "status": "Winter visitor",
    "note": "(some live here all year)",
-   "desc": "It has a thick white eyebrow, fine dark bars across a white belly and a long tail. Koreans have long trained it to hunt pheasants, and a bird that is caught and trained in its first year is called a boramae."
+   "desc": "Koreans have long trained it to hunt pheasants, and a bird that is caught and trained in its first year is called a boramae. It has a thick white eyebrow, fine dark bars across a white belly and a long tail."
   },
   "tadorna_tadorna": {
    "length": "c. 61 cm",
@@ -432,7 +432,7 @@
    "length": "45 cm",
    "status": "Resident",
    "note": "(many more arrive for the winter)",
-   "desc": "It has a black head and back, a white belly, red eyes and a long, straight red bill. About half of the whole East Asian population spends the winter on Korean mudflats."
+   "desc": "About half of the whole East Asian population spends the winter on Korean mudflats. This bird has a black head and back, a white belly, red eyes and a long, straight red bill."
   },
   "pluvialis_squatarola": {
    "length": "29.5 cm",
@@ -462,7 +462,7 @@
    "length": "c. 40 cm",
    "status": "Winter visitor",
    "note": "(many also pass through in spring and autumn)",
-   "desc": "It has a red bill and legs, and its face turns from white in winter to chocolate brown in spring. In Europe it follows ploughing tractors to eat the earthworms that they turn up."
+   "desc": "In Europe it follows ploughing tractors to eat the earthworms that they turn up. Its bill and legs are red, and its face turns from white in winter to chocolate brown in spring."
   }
  }
 }

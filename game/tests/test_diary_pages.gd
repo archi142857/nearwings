@@ -89,6 +89,27 @@ func test_days() -> void:
 			eq(two["says"].map(func(s: Array) -> String: return s[0]), [Texts.fmt("diary_bird", Texts.name(db.by_id["passer_montanus"]))], what + ": 새로 찾은 새만 적는다"))
 
 
+## 처음 켠 날에는 거의 다 새로 찾은 새다. 나란히 있어도 동그라미가 제 칸의 둘레 한 칸을 넘지 않아서 서로 닿지 않는다.
+func test_rings_stay_apart() -> void:
+	var ids := db.list.slice(0, 20).map(func(sp: Dictionary) -> String: return sp["id"])
+	var one: Dictionary = DiaryPages.lay([_day("2027-01-01", {"day": ids}, ids)], db, PixelArt.pages(270), 35)[0]
+	var around: Array = one["rings"].map(func(r: Rect2i) -> Rect2i: return r.grow(1))
+	eq(around.size(), 20, "새로 찾은 새마다 하나씩")
+	for i in around.size():
+		for j in i:
+			check(not around[i].grow(1).intersects(around[j]), "%d번째와 %d번째 동그라미가 닿는다" % [i, j])
+	var bare := one.duplicate()
+	bare["rings"] = []
+	var plain := DiaryPages.day(bare, db, 1)
+	for n in range(1, 32):   # 며칠이냐에 따라 동그라미의 모양이 조금씩 다르다
+		one["nth"] = n
+		var img := DiaryPages.day(one, db, 1)
+		check(img.get_data() != plain.get_data(), "%d일: 동그라미가 있다" % n)
+		for r: Rect2i in around:
+			img.blit_rect(plain, r, r.position)
+		check(img.get_data() == plain.get_data(), "%d일: 동그라미가 제 칸 둘레를 넘는다" % n)
+
+
 ## 이름이 아무리 길어도 한 이름이 두 줄로 나뉘지 않는다 (한 줄보다 길 때만 나뉜다).
 func test_names_stay_whole() -> void:
 	_each_lang(func(lang: String) -> void:

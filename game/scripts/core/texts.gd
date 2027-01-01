@@ -158,7 +158,7 @@ const T := {
 	"month_unknown": ["못 찾은 새 %d종", "%d not yet found"],
 	# 0.6.0: 관찰 일지
 	"tab_diary": ["일지", "Diary"],
-	"diary_empty": ["쌍안경으로 알아보거나 사진을 찍은 새가 날짜마다 적혀요", "Birds you identify or photograph are listed here, day by day"],
+	"diary_empty": ["관찰하거나 사진을 찍은 새가 날짜마다 적혀요", "Birds you see through binoculars or photograph are listed here by day"],
 	"diary_sum": ["본 새 %d종, 새로 찾은 새 %d종", "%d species, %d new"],
 	"diary_sum_known": ["본 새 %d종", "%d species"],   # 그 달에 새로 찾은 새가 없을 때
 	"diary_kinds": ["%d종", "%d species"],
@@ -184,14 +184,14 @@ const HOW_TO := [
 			["장소, 계절, 시간에 따라 오는 새가 달라요. 장소는 가방을 열고 골라요. 새가 눈치채면 가만히 있어 보세요. 서두르면 놀라 달아나요.",
 			"Different birds come to each place, and they change with the season and the time of day. Open the bag to choose a place. If a bird notices you, keep still. If you rush, you will scare it away."]],
 	[["도감", "Field guide"], ["새마다 네 가지 모습을 사진으로 모아요. 빙고판과 스티커는 도감의 '목표'에 있어요. 그날 본 새는 '일지'에 적혀요.",
-			"Photograph all four moments of each bird. Your bingo card and stickers are under Goals in the guide. The birds you saw each day are in your diary."]],
+			"Photograph all four moments of each bird. Your bingo card and stickers are under Goals in the guide. The birds you saw each day are under Diary."]],
 ]
 const PHASES := {"dawn": ["새벽", "Dawn"], "day": ["낮", "Day"], "evening": ["해 질 녘", "Dusk"], "night": ["밤", "Night"]}
 const HERE_AT := {"dawn": ["새벽에 오는 새", "At dawn"], "day": ["낮에 오는 새", "By day"], "evening": ["해 질 녘에 오는 새", "At dusk"], "night": ["밤에 오는 새", "At night"]}
 const ACTIVE_AT := {"dawn": ["새벽에 활발한 새", "Active at dawn"], "evening": ["해 질 녘에 활발한 새", "Active at dusk"], "night": ["밤에 활발한 새", "Active at night"]}
 ## 장소(Places)의 이름과 짧은 이름, '지금 오는 새'에서 그곳으로 가는 단추, 여기에는 드물고 그곳에 많은 새에 적는 말.
 const PLACES := {"urban_river_park": ["하천 공원", "River park"], "mountain_forest": ["산과 숲", "Wooded hills"], "farmland": ["논밭", "Rice fields"], "tidal_flat": ["갯벌", "Mudflats"]}
-const PLACES_SHORT := {"urban_river_park": ["하천", "River"], "mountain_forest": ["숲", "Hills"], "farmland": ["논밭", "Fields"], "tidal_flat": ["갯벌", "Mud"]}   # 종이가 좁을 때의 장소 단추 (1080화소 폰도 그렇다)
+const PLACES_SHORT := {"urban_river_park": ["하천", "River"], "mountain_forest": ["숲", "Hills"], "farmland": ["논밭", "Fields"], "tidal_flat": ["갯벌", "Flats"]}   # 종이가 좁을 때의 장소 단추 (1080화소 폰도 그렇다)
 const GO_TO := {"urban_river_park": ["하천 공원으로 가기", "Go to the river park"], "mountain_forest": ["산과 숲으로 가기", "Go to the wooded hills"], "farmland": ["논밭으로 가기", "Go to the rice fields"],
 		"tidal_flat": ["갯벌로 가기", "Go to the mudflats"]}
 const TRY := {"urban_river_park": ["하천 공원에서 볼 수 있어요", "Try the river park"], "mountain_forest": ["산과 숲에서 볼 수 있어요", "Try the wooded hills"], "farmland": ["논밭에서 볼 수 있어요", "Try the rice fields"],

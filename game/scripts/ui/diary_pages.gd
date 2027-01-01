@@ -5,10 +5,10 @@ extends DexPages
 
 const TOP := 4                     # 쪽의 첫 줄
 const FACE := 26                   # 새 얼굴 한 칸
-const FACE_STEP := Vector2i(27, 28)
+const FACE_STEP := Vector2i(30, 30)
 const CHIP_W := 34                 # 얼굴 줄 앞의 시간대 표시
 const FACES_X := CHIP_W + 4
-const RING := 14.5                 # 그날 새로 찾은 새에 치는 동그라미의 반지름
+const RING := 12.8                 # 그날 새로 찾은 새에 치는 동그라미의 반지름: 얼굴 칸의 둘레 한 칸 안에 들어서 나란히 쳐도 서로 닿지 않는다
 const SPARE := 4                   # 하루 그림의 오른쪽에 남기는 칸: 끝 칸에 친 동그라미가 잘리지 않게
 
 
@@ -101,7 +101,7 @@ static func _lay_day(day: Dictionary, db: SpeciesDB, inner: int, lead: Vector2i,
 	var chips := []
 	var faces := []
 	var rings := {}   # 새로 찾은 새 → 그 새의 첫 칸
-	var cols := (inner - FACES_X + 1) / FACE_STEP.x
+	var cols := (inner - FACES_X - FACE) / FACE_STEP.x + 1
 	for p: String in PHASES:
 		var ids: Array = day["met"].get(p, [])
 		if ids.is_empty():
@@ -112,7 +112,7 @@ static func _lay_day(day: Dictionary, db: SpeciesDB, inner: int, lead: Vector2i,
 			faces.append([r, ids[i]])
 			if ids[i] in day["new"] and not rings.has(ids[i]):
 				rings[ids[i]] = r
-		y += (ids.size() + cols - 1) / cols * FACE_STEP.y + 3
+		y += (ids.size() + cols - 1) / cols * FACE_STEP.y + 1
 	y += 2
 	var lines := PackedStringArray()
 	var names: Array = day["new"].map(func(id: String) -> String: return Texts.name(db.by_id[id]))

@@ -156,6 +156,7 @@ func test_dex_pages_match_design() -> void:
 	var then := {"length": "약 28cm", "status": "텃새", "note": "(봄·가을에 지나가는 무리도 많다)",
 			"desc": "잿빛 몸에 귀 언저리의 밤색 무늬가 표시다. 시끄러운 목소리로 자주 울고, 나무 위를 오가며 열매와 벌레를 먹는다."}
 	db.by_id["hypsipetes_amaurotis"]["text"]["ko"] = then
+	db.by_id["ardea_cinerea"]["text"]["ko"]["desc"] = "우리나라 백로 무리에서 가장 큰 새로, 흰 머리에 검은 눈썹 줄과 댕기가 있다. 물가에 꼼짝 않고 서 있다가 물고기를 잡고, 날 때는 목을 S자로 접는다."
 	var page := PixelArt.dex_page(db.by_id["hypsipetes_amaurotis"], e, 2, 10, 270, 600)
 	_same_outside_board(page["img"], _ref("dex_jikbakguri_done_1x.png"), "도감 쪽 완성(직박구리)")
 	var e2 := {"first": "2026-11-04", "seen": 0, "photo": 1, "photo_first": "2026-11-04"}
@@ -177,7 +178,7 @@ func test_dex_birds_stay_on_board() -> void:
 			check(PixelArt.on_trunk(sp) or line.size.x >= sp["tex"]["stand"].get_width() * at.x + 8, "%s: 앉은 줄이 그림보다 길다 %s" % [sp["ko"], line])
 
 
-## 키가 큰 새(수리부엉이의 귀깃)도 '수채 도판' 이름표에 붙지 않는다: 이름표 둘레 세 칸은 빈 종이다. 비켜 세워도 그림이 판 안에 있다.
+## 키가 큰 새(수리부엉이의 귀깃)도 '수채 도판' 이름표에 붙지 않는다: 이름표 둘레 두 칸은 빈 종이다. 비켜 세워도 그림이 판 안에 있다.
 func test_dex_birds_keep_off_the_plate_tag() -> void:
 	var db := SpeciesDB.new()
 	db.load_file("res://data/species.json")

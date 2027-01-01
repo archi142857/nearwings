@@ -433,7 +433,7 @@ static func _phases(img: Image, at: Vector2i, w: int, counts: Array, chosen: Str
 
 ## 단추들을 at부터 폭 w칸에 나란히 놓는다. pic: 그림을 넣는다. 그림이 없으면 딱지는 점이 된다. 고른 것은 한 칸 눌린 채 붉은 밑줄이다.
 ## tabs의 "go"는 그 단추를 골랐을 때 이름 대신 적는 말이다. 한 번 더 누를 수 있으니 눌려 있지 않고, 이름 줄이 붉고 꺾쇠가 붙는다. 딱지가 붙은 것(지금 있는 곳)에는 적지 않는다.
-## 글이 다 안 들어가면 TAB_WAYS의 앞에서부터 들어가는 것을 쓴다: 작은 글자로, '산과 숲으로 가기'를 '산과 숲'으로 줄이고, 이름을 줄이고(큰 글자로, 작은 글자로), 마지막에 종 수를 뺀다.
+## 글이 다 안 들어가면 TAB_WAYS의 앞에서부터 들어가는 것을 쓴다: 작은 글자로, '산과 숲으로 가기'를 '산과 숲'으로 줄이고, 이름을 줄이고(큰 글자로, 작은 글자로), 마지막에 종 수를 빼고 꺾쇠를 한 칸 당긴다.
 static func _tabs(img: Image, at: Vector2i, w: int, tabs: Array, pic: bool) -> Array[Rect2i]:
 	var h := _tab_h(pic)
 	var key := "g9"
@@ -447,7 +447,7 @@ static func _tabs(img: Image, at: Vector2i, w: int, tabs: Array, pic: bool) -> A
 		name = "short" if on_go == "short" and tabs[0].has("short") else "name"
 		counted = way[2]
 		names = tabs.map(func(t: Dictionary) -> int: return maxi(_name_w(way[0], t[name], "44" if way[2] else "") + (0 if pic else DOT),
-				_go_w(way[0], t[way[1]]) if t["go"] != "" else 0))
+				_go_w(way[0], t[way[1]], way[2]) if t["go"] != "" else 0))
 		if names.max() <= (w - 1) / tabs.size() - 3 or key == "g7" and names.reduce(func(a: int, b: int) -> int: return a + b) <= w - 1 - 4 * tabs.size():
 			break
 	var cuts := _cuts(names, w)
@@ -471,7 +471,7 @@ static func _tabs(img: Image, at: Vector2i, w: int, tabs: Array, pic: bool) -> A
 			img.fill_rect(Rect2i(o + Vector2i(2, 2), Vector2i(3, 3)), _c("seal"))
 		var says: String = t[on_go if go else name]
 		var num := str(t["n"]) if counted and not go else ""
-		var wide := _go_w(key, says) if go else _name_w(key, says, num)
+		var wide := _go_w(key, says, counted) if go else _name_w(key, says, num)
 		var x: int = o.x + (r.size.x - wide) / 2
 		var y := o.y + h - (13 if key == "g9" else 12)
 		if flag_w > 0 and not pic:
@@ -491,8 +491,8 @@ static func _name_w(key: String, name: String, num: String) -> int:
 	return PixelArt.ink_width(key, name) + (4 + PixelArt.ink_width(key, num) if num != "" else 0)
 
 
-static func _go_w(key: String, says: String) -> int:
-	return PixelArt.ink_width(key, says) + 8
+static func _go_w(key: String, says: String, roomy: bool) -> int:
+	return PixelArt.ink_width(key, says) + (8 if roomy else 7)
 
 
 ## 단추 하나의 바탕. 고른 것(on)은 한 칸 눌린 채 붉은 밑줄, 다른 장소로 가는 단추(go)는 붉은 바탕이다. 글과 그림을 놓을 왼쪽 위를 돌려준다.
