@@ -361,7 +361,7 @@ func test_place_pictures() -> void:
 			seen.append(img.get_data())
 
 
-## 갈 수 있는 장소가 둘 이상이면 어느 화면에나 장소 단추가 있고, 장소와 시간대를 바꿔 봐도 단추는 제자리다. 글은 종이와 제 단추를 넘지 않고 서로 겹치지 않는다.
+## 갈 수 있는 장소가 둘 이상이면 어느 화면에나 장소 단추가 있고, 장소와 시간대를 바꿔 봐도, 다른 장소에 가 있어도 단추는 제자리다. 하나만 홀쭉하지 않고, 글은 종이와 제 단추를 넘지 않고 서로 겹치지 않는다.
 func test_place_buttons() -> void:
 	var list := _list()
 	var c := Collection.new()
@@ -398,21 +398,39 @@ func test_place_buttons() -> void:
 						check(texts[i][1].position.x >= box.position.x and texts[i][1].end.x <= box.end.x, "%s: '%s' 글이 넘친다" % [what, texts[i][0]])
 						for j in i:
 							check(texts[j][2] != texts[i][2] or not texts[i][1].intersects(texts[j][1]), "%s: '%s'와 '%s'가 겹친다" % [what, texts[i][0], texts[j][0]])
+			for k in Places.ORDER.size():
+				var what := "%s %d×%d (노치 %d), 지금 %s %s" % [lang, v[0], v[1], v[2], Places.ORDER[k], Here.PHASES[k]]
+				PixelArt.drawn = []
+				var s := HereSheet.sheet(Places.ORDER[k], list, c, 12, Here.PHASES[k], Here.PHASES[k], TimeOfDay.sun_times(12, 15), look, Places.ORDER[k])
+				var texts: Array = PixelArt.drawn
+				PixelArt.drawn = null
+				var up := HereSheet.spot(s["paper"].size, look, Vector2i(v[0], v[1]), _bottom(v))
+				eq((s["places"] + s["phases"]).map(func(r: Rect2i) -> Rect2i: return Rect2i(r.position + up, r.size)), buttons, what + ": 단추가 제자리에 있다")
+				var wide: Array = s["places"].map(func(r: Rect2i) -> int: return r.size.x)
+				check(wide.min() >= 0.6 * wide.max(), "%s: 홀쭉한 단추가 있다 %s" % [what, wide])
+				for i in s["places"].size() if v[0] >= 213 else 0:
+					var n := str(Here.birds(list, 12, Here.PHASES[k], Places.ORDER[i]).size())
+					check(texts.any(func(t: Array) -> bool: return t[0] == n and s["places"][i].encloses(t[1])), "%s: %d번 단추에 종 수가 있다" % [what, i])
 	Texts.lang = ""
 	eq(HereSheet.fit(list, 12, Vector2i(270, 110), 0, 47, Rect2i(237, 8, 21, 22), Places.ORDER), {}, "한 줄도 둘 데가 없으면 두지 않는다")
 
 
-## 보고 있는 다른 장소의 단추만 '산과 숲으로 가기'가 된다. 제목도 거기 있지 않으니 '지금 오는 새'라고 하지 않는다.
+## 보고 있는 다른 장소의 단추만 붉고 '산과 숲으로 가기'가 된다. 좁은 폰에서는 '산과 숲'에 꺾쇠만 붙는다. 제목도 거기 있지 않으니 '지금 오는 새'라고 하지 않는다.
 func test_go_button() -> void:
 	var list := _list()
-	var look := HereSheet.fit(list, 12, Vector2i(270, 600), 0, _bottom([270, 600]), _gear([270, 600, 0]), Places.ORDER)
 	Texts.lang = "ko"
-	for place: String in Places.ORDER:
-		PixelArt.drawn = []
-		HereSheet.sheet(place, list, Collection.new(), 12, "day", "day", TimeOfDay.sun_times(12, 15), look, PARK)
-		var says: Array = PixelArt.drawn.map(func(t: Array) -> String: return t[0])
-		PixelArt.drawn = null
-		eq("산과 숲으로 가기" in says, place == WOODS, place + ": 가기 단추")
-		check(not "하천 공원으로 가기" in says, "지금 있는 곳으로 가는 단추는 없다")
-		eq("지금 오는 새" in says, place == PARK, place + ": 제목")
+	for v: Array in [[270, 600, 0], [360, 800, 0]]:
+		var look := HereSheet.fit(list, 12, Vector2i(v[0], v[1]), 0, _bottom(v), _gear(v), Places.ORDER)
+		for place: String in Places.ORDER:
+			PixelArt.drawn = []
+			var s := HereSheet.sheet(place, list, Collection.new(), 12, "day", "day", TimeOfDay.sun_times(12, 15), look, PARK)
+			var says: Array = PixelArt.drawn.map(func(t: Array) -> String: return t[0])
+			PixelArt.drawn = null
+			var what := "%d×%d %s" % [v[0], v[1], place]
+			var red: Array = s["places"].map(func(r: Rect2i) -> bool: return s["img"].get_pixel(r.position.x + 2, r.end.y - 5).is_equal_approx(HereSheet._c("seal")))
+			eq(red, Places.ORDER.map(func(p: String) -> bool: return p == place and p != PARK), what + ": 붉은 단추")
+			eq("산과 숲으로 가기" in says, place == WOODS and v[0] == 360, what + ": 가기 단추")
+			check("산과 숲" in says or "산과 숲으로 가기" in says, what + ": 산과 숲 단추")
+			check(not "하천 공원으로 가기" in says, what + ": 지금 있는 곳으로 가는 단추는 없다")
+			eq("지금 오는 새" in says, place == PARK, what + ": 제목")
 	Texts.lang = ""

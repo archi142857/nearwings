@@ -22,8 +22,7 @@ const SPLIT := 10        # 그 왼쪽과 새 칸 사이
 const FADE := 0.35       # 고르지 않은 시간대의 하늘을 흐리는 정도
 const STEP := 4          # 장소 단추와 시간대 단추 사이
 const DOT := 4           # 그림이 없을 때 딱지 대신 찍는 점의 자리
-const TAB_WAYS := [["g9", "go", true], ["g7", "go", true], ["g7", "go", false], ["g7", "name", true], ["g7", "name", false],
-		["g9", "short", true], ["g7", "short", true], ["g7", "short", false]]   # 단추 줄에 글을 적는 법 (_tabs)
+const TAB_WAYS := [["g9", "go", true], ["g7", "go", true], ["g7", "name", true], ["g9", "short", true], ["g7", "short", true], ["g7", "short", false]]   # 단추 줄에 글을 적는 법 (_tabs)
 const SHADOW := Vector2i(2, 3)   # 종이가 땅에 드리운 그림자가 비켜난 만큼
 const SHADE := 0.28      # 그 그림자의 진하기
 const MARK_UP := 3       # 새 칸의 표시가 칸 위로 나온 만큼
@@ -422,7 +421,7 @@ static func _places(img: Image, at: Vector2i, w: int, places: Array, counts: Arr
 	return _tabs(img, at, w, range(places.size()).map(func(i: int) -> Dictionary:
 		var p: String = places[i]
 		return {"pic": _view(p, month), "name": Texts.pick(Texts.PLACES[p]), "short": Texts.pick(Texts.PLACES_SHORT[p]), "n": counts[i], "on": p == chosen,
-				"flag": String(Texts.get_text("here")) if p == here else "", "go": Texts.pick(Texts.GO_TO[p]) if p != here else ""}), view)
+				"flag": String(Texts.get_text("here")) if p == here else "", "go": Texts.pick(Texts.GO_TO[p])}), view)
 
 
 ## 시간대 단추 넷: 그때의 하늘, 이름, 그때 올 수 있는 종 수. 지금 때에는 붉은 딱지 '지금'.
@@ -433,21 +432,21 @@ static func _phases(img: Image, at: Vector2i, w: int, counts: Array, chosen: Str
 
 
 ## 단추들을 at부터 폭 w칸에 나란히 놓는다. pic: 그림을 넣는다. 그림이 없으면 딱지는 점이 된다. 고른 것은 한 칸 눌린 채 붉은 밑줄이다.
-## tabs의 "go"는 그 단추를 골랐을 때 이름 대신 적는 말이다. 한 번 더 누를 수 있으니 눌려 있지 않고, 이름 줄이 붉고 꺾쇠가 붙는다.
-## 글이 다 안 들어가면 TAB_WAYS의 앞에서부터 들어가는 것을 쓴다: 작은 글자로, 종 수를 빼고, 종 수를 두고 '산과 숲으로 가기'를 '산과 숲'으로 줄이고, 둘 다 하고, 이름까지 줄이고(종 수를 두고, 빼고).
+## tabs의 "go"는 그 단추를 골랐을 때 이름 대신 적는 말이다. 한 번 더 누를 수 있으니 눌려 있지 않고, 이름 줄이 붉고 꺾쇠가 붙는다. 딱지가 붙은 것(지금 있는 곳)에는 적지 않는다.
+## 글이 다 안 들어가면 TAB_WAYS의 앞에서부터 들어가는 것을 쓴다: 작은 글자로, '산과 숲으로 가기'를 '산과 숲'으로 줄이고, 이름을 줄이고(큰 글자로, 작은 글자로), 마지막에 종 수를 뺀다.
 static func _tabs(img: Image, at: Vector2i, w: int, tabs: Array, pic: bool) -> Array[Rect2i]:
 	var h := _tab_h(pic)
 	var key := "g9"
 	var on_go := "go"   # 다른 장소를 골랐을 때 적는 것
 	var name := "name"
 	var counted := true
-	var names := []   # 단추마다 글이 차지하는 폭. 고르거나 종 수가 달라져도 단추가 나뉘는 자리는 그대로이게, 가장 길 때로 잰다 (두 자리 수는 44가 가장 넓다)
+	var names := []   # 단추마다 글이 차지하는 폭. 무엇을 고르든, 지금 어디에 있든, 종 수가 달라져도 단추가 나뉘는 자리는 그대로이게, 가장 길 때로 잰다 (두 자리 수는 44가 가장 넓다)
 	for way: Array in TAB_WAYS:
 		key = way[0]
 		on_go = way[1]
 		name = "short" if on_go == "short" and tabs[0].has("short") else "name"
 		counted = way[2]
-		names = tabs.map(func(t: Dictionary) -> int: return maxi(_name_w(way[0], t[name], "44" if way[2] else "") + (DOT if t["flag"] != "" and not pic else 0),
+		names = tabs.map(func(t: Dictionary) -> int: return maxi(_name_w(way[0], t[name], "44" if way[2] else "") + (0 if pic else DOT),
 				_go_w(way[0], t[way[1]]) if t["go"] != "" else 0))
 		if names.max() <= (w - 1) / tabs.size() - 3 or key == "g7" and names.reduce(func(a: int, b: int) -> int: return a + b) <= w - 1 - 4 * tabs.size():
 			break
@@ -456,7 +455,7 @@ static func _tabs(img: Image, at: Vector2i, w: int, tabs: Array, pic: bool) -> A
 	for i in tabs.size():
 		var t: Dictionary = tabs[i]
 		var on: bool = t["on"]
-		var go: bool = on and t["go"] != ""
+		var go: bool = on and t["go"] != "" and t["flag"] == ""
 		var r := Rect2i(at.x + cuts[i], at.y, cuts[i + 1] - cuts[i] + 1, h)
 		rects.append(r)
 		var o := _tab(img, r, on, go)
@@ -493,7 +492,7 @@ static func _name_w(key: String, name: String, num: String) -> int:
 
 
 static func _go_w(key: String, says: String) -> int:
-	return PixelArt.ink_width(key, says) + 9
+	return PixelArt.ink_width(key, says) + 8
 
 
 ## 단추 하나의 바탕. 고른 것(on)은 한 칸 눌린 채 붉은 밑줄, 다른 장소로 가는 단추(go)는 붉은 바탕이다. 글과 그림을 놓을 왼쪽 위를 돌려준다.
