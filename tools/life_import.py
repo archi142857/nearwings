@@ -19,6 +19,8 @@
                                         alone: 혼자 지내는 달들. 그 달에는 같은 종이 둘 오지 않는다
                                         months는 열두 칸이면 하천 공원의 것이다. 장소마다 다르면 장소.json에 적는다
   글/장소.json                          종마다 months: {장소: 열두 달}, add_perches: 그 장소들에 가려고 더하는 횃대
+  글/구별할 곳.json                     species: {종: {그림: [[x, y, 화살표가 오는 쪽]]}} 구별 포인트가 있는 칸. 그림은 이름에서 종 뒤에 붙는 말이다("", "_swim", "-eclipse")
+                                        marks: {종: {모습: {ko, en}}} 그 모습일 때만 쓰는 구별 포인트
 
 쓰는 곳: game/data/life.json, species.json, dex_ko.json, dex_en.json, bingo.json과 game/assets/birds, plates, ui/field.
 행동이 어느 칸(흔한·대표)에 들고 어디서 나오는지는 아래 ACTS에 있다. 이어서 `godot --headless --path game --import`를 돌린다.
@@ -134,6 +136,7 @@ ACTS = {
 # 땅을 헤치거나, 땅에 있는 흙과 낙엽, 마른풀, 뽑은 깃털을 함께 그린 행동. 포장된 길(core/perches.gd PAVED)에서는 하지 않는다
 SOIL = {"rake", "dust", "toss", "bundle", "probe", "under", "pluck"}
 POSES = ("", "_fly1", "_fly2", "_swim")
+WAYS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"}   # 구별할 곳을 짚는 화살표가 오는 쪽 (ui/pixel_art.gd FROM)
 
 
 def read(path: Path, empty):
@@ -141,9 +144,10 @@ def read(path: Path, empty):
 
 
 def write(path: Path, data) -> None:
-    """한 줄에 하나씩 쓰되, 수만 든 배열과 그런 배열을 묶은 배열은 한 줄로 접는다."""
+    """한 줄에 하나씩 쓰되, 수만 든 배열과 구별할 곳([x, y, "NE"]), 그런 배열을 묶은 배열은 한 줄로 접는다."""
     text = json.dumps(data, ensure_ascii=False, indent=1)
-    for item in (r"-?[\d.]+", r"\[[-\d., ]*\]"):
+    text = re.sub(r'\[\s+(\d+),\s+(\d+),\s+("[NESW]{1,2}")\s+\]', r"[\1, \2, \3]", text)
+    for item in (r"-?[\d.]+", r"\[[-\d., ]*\]", r'\[\d+, \d+, "[NESW]+"\]'):
         text = re.sub(rf"\[\s+({item}(?:,\s+{item})*)\s+\]", lambda m: "[" + re.sub(r"\s+", " ", m.group(1)) + "]", text)
     path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
@@ -275,6 +279,23 @@ def put_words(sp: str, entry: dict, w: dict, months_at: dict) -> list:
     return waiting
 
 
+def put_points(sp: str, entry: dict, points: dict, marks: dict) -> None:
+    """구별 포인트가 있는 칸과, 그 모습일 때만 쓰는 구별 포인트. 앉은 그림과 헤엄 그림마다 있어야 하고, 짚는 칸이 비어 있으면 안 된다."""
+    if points:
+        pictures = {""} | {f"-{look}" for look in entry.get("looks", {})}
+        pictures |= {f"{p}_swim" for p in pictures if (BIRDS / f"{sp}{p}_swim.png").exists()}
+        if set(points) != pictures:
+            raise SystemExit(f"{sp}: 구별할 곳은 그림마다 적는다 {sorted(set(points) ^ pictures)}")
+        for name, spots in points.items():
+            seen = np.array(Image.open(BIRDS / f"{sp}{name}.png").convert("RGBA"))[:, :, 3]
+            for x, y, way in spots:
+                if way not in WAYS or not (0 <= x < seen.shape[1] and 0 <= y < seen.shape[0]) or seen[y, x] == 0:
+                    raise SystemExit(f"{sp}{name}: 짚는 칸 {[x, y, way]}이 이상하다 (그림 {seen.shape[1]}×{seen.shape[0]})")
+        entry["points"] = points
+    for look, says in marks.items():
+        entry["looks"][look]["mark"] = says
+
+
 def species_line(sp: dict) -> str:
     return "  " + json.dumps(sp, ensure_ascii=False)
 
@@ -286,6 +307,7 @@ def main() -> None:
     words = read(src / "글" / "글.json", {})
     told = words.get("species", {})
     lives = read(src / "글" / "장소.json", {}).get("species", {})
+    where = read(src / "글" / "구별할 곳.json", {})
     species = read(DATA / "species.json", None)
     life = read(DATA / "life.json", {"species": {}})
     dex = {lang: read(DATA / f"dex_{lang}.json", None) for lang in ("ko", "en")}
@@ -331,6 +353,7 @@ def main() -> None:
         put_dive(sp, entry, g.get("dive", {}), art)
         put_looks(sp, entry, row, g.get("looks", {}), art)
         waiting += put_words(sp, entry, w, lives.get(sp, {}).get("months", {}))
+        put_points(sp, entry, where.get("species", {}).get(sp, {}), where.get("marks", {}).get(sp, {}))
         for lang in dex:
             if "dex" in w:
                 dex[lang]["species"][sp] = w["dex"][lang]
@@ -343,9 +366,9 @@ def main() -> None:
     rows = ",\n".join(species_line(s) for s in species["species"])
     (DATA / "species.json").write_text(f'{{\n "note": {head},\n "species": [\n{rows}\n ]\n}}\n', encoding="utf-8", newline="\n")
     life["note"] = ("들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). "
-                    "wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. "
+                    "wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. points: 앉은 그림과 헤엄 그림에서 그것이 있는 칸 [x, y, 화살표가 오는 쪽]. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. "
                     "night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. "
-                    "looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. "
+                    "looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점, mark 그 모습일 때만 쓰는 구별 포인트). 그림은 <종>-<모습>.png처럼 따로 있다. "
                     "dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. "
                     "acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), places 하는 장소(없으면 어디서나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], "
                     "step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서, drop 화면 높이의 몇 배를 떨어지면서, rise 떨어졌다가 다시 오르면서). tools/life_import.py가 쓴다.")

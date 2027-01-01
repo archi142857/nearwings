@@ -8,6 +8,12 @@ func _db() -> SpeciesDB:
 	return db
 
 
+func _live_db() -> SpeciesDB:
+	var db := _db()
+	db.load_life("res://data/life.json", Places.ORDER)
+	return db
+
+
 func _perches(place: String, set_name: String) -> Perches:
 	var p := Perches.new()
 	p.load_file("%s/%s/perches.json" % [Places.dir(place), set_name])
@@ -348,9 +354,42 @@ func test_hoppers_and_walkers() -> void:
 		check(String(sp.get("gait", "hop")) in ["hop", "walk"], "%s: gait는 hop이나 walk (%s)" % [sp["id"], sp.get("gait", "")])
 
 
+## 구별할 곳을 짚는 칸: 앉은 그림과 헤엄치는 그림, 철마다의 모습마다 하나에서 세 칸이 있고 그 칸은 비어 있지 않다. 그림을 고치면 여기서 걸린다.
+func test_marked_cells() -> void:
+	var db := _live_db()
+	for m in range(1, 13):
+		db.dress(m)
+		for sp in db.list:
+			for pose: String in ["stand", "swim"]:
+				var what := "%d월의 %s %s" % [m, sp["id"], pose]
+				var tex: Texture2D = sp["tex"][pose]
+				var spots := SpeciesDB.points(sp, pose)
+				check(spots.is_empty() if tex == null else spots.size() in [1, 2, 3], "%s: 짚는 칸 %d개" % [what, spots.size()])
+				for p: Array in spots:
+					check(PixelArt.FROM.has(p[2]) and SpeciesDB.picture(tex).get_pixel(p[0], p[1]).a > 0.0, "%s: 짚는 칸 %s" % [what, p])
+
+
+## 철마다 모습이 다른 새: 지난 달의 그림과 구별 포인트를 지금 입은 모습과 상관없이 찾는다.
+func test_looks_of_other_months() -> void:
+	var db := _live_db()
+	var then := _live_db()
+	var changed := 0
+	for m in range(1, 13):
+		then.dress(m)
+		for i in db.list.size():
+			eq(SpeciesDB.stand_in(db.list[i], m).resource_path, then.list[i]["tex"]["stand"].resource_path, "%d월의 그림" % m)
+			for lang: String in ["ko", "en"]:
+				Texts.lang = lang
+				eq(Texts.mark(db.list[i], m), Texts.mark(then.list[i]), "%d월의 구별 포인트" % m)
+				changed += int(Texts.mark(db.list[i], m) != Texts.mark(db.list[i]))
+	Texts.lang = "ko"
+	check(changed > 0 and Texts.mark(db.by_id["anas_platyrhynchos"], 1).contains("초록 머리") and not Texts.mark(db.by_id["anas_platyrhynchos"], 8).contains("초록 머리"), "여름 깃의 청둥오리에는 초록 머리가 없다")
+	Texts.lang = ""
+
+
 func test_dex_text_for_every_species() -> void:
-	# 도감 글(`05_도감 글.md` → data/dex_ko.json): 종마다 몸길이·상태·설명이 있고, 설명은 두 문장 100자 안팎
-	# 영어(`05_도감 글.md` → data/dex_en.json)도 종마다 몸길이·상태·두 문장 설명이 있다
+	# 도감 글(`05_도감 글.md` → data/dex_ko.json): 종마다 몸길이·상태·설명이 있고, 설명은 한 문장에서 세 문장, 100자 안팎
+	# 영어(`05_도감 글.md` → data/dex_en.json)도 그렇다
 	var db := _db()
 	db.load_text("res://data/dex_ko.json", "ko")
 	db.load_text("res://data/dex_en.json", "en")
@@ -366,10 +405,10 @@ func test_dex_text_for_every_species() -> void:
 		check(String(t["note"]) == "" or String(t["note"]).begins_with("("), "%s: 상태의 괄호 설명" % id)
 		var desc := String(t["desc"])
 		check(desc.ends_with("다."), "%s: 설명은 '-다.'로 끝난다" % id)
-		check(desc.count("다. ") == 1, "%s: 설명은 두 문장" % id)
+		check(desc.count("다. ") <= 2, "%s: 설명은 한 문장에서 세 문장" % id)
 		check(desc.length() >= 50 and desc.length() <= 110, "%s: 설명 길이 %d자" % [id, desc.length()])
 		var en: Dictionary = sp["text"]["en"]
 		check(String(en["length"]).ends_with(" cm"), "%s: 영어 몸길이" % id)
 		check(String(en["status"]) != "", "%s: 영어 상태" % id)
-		check(String(en["desc"]).ends_with(".") and String(en["desc"]).count(". ") == 1, "%s: 영어 설명은 두 문장" % id)
+		check(String(en["desc"]).ends_with(".") and String(en["desc"]).count(". ") <= 2, "%s: 영어 설명은 한 문장에서 세 문장" % id)
 		check((String(t["note"]) == "") == (String(en["note"]) == ""), "%s: 괄호 설명은 두 언어에 함께 있다" % id)

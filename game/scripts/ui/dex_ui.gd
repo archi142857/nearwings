@@ -1,6 +1,6 @@
 extends CanvasLayer
-## 도감: 종 격자, 목표(탐조 빙고와 야장 스티커), 종마다 도감 쪽 (디자인 원본 1104 쌍안경·도장 '도감_쪽', 칸 그림 PixelArt·DexPages).
-## 격자: 위 띠(돌아가기 '‹ 가방', 제목, 찾은 수·받은 별), 그 아래 '새 | 목표' 탭. 칸마다 새 그림·이름·작은 도장('관찰'·'사진',
+## 도감: 종 격자, 목표(탐조 빙고와 야장 스티커), 관찰 일지, 종마다 도감 쪽 (디자인 원본 1104 쌍안경·도장 '도감_쪽', 칸 그림 PixelArt·DexPages·DiaryPages).
+## 격자: 위 띠(돌아가기 '‹ 가방', 제목, 찾은 수·받은 별), 그 아래 '새 | 목표 | 일지' 탭. 칸마다 새 그림·이름·작은 도장('관찰'·'사진',
 ##   없는 것은 옅게)과 받은 별. 못 찾은 칸은 실루엣과 '???', 언제 볼 수 있는지이고 누르면 단서 쪽이 열린다.
 ##   열 수는 화면 폭에 따라 짝수(폴더블 접는 선에서 깔끔하게 나뉘게).
 ## 도감 쪽: 그림판(새), 국명, 영명·학명, 몸길이·상태, 설명(`05_도감 글.md`), 큰 도장 두 칸과 날짜·횟수, '한 쪽 완성'.
@@ -21,8 +21,9 @@ const PLATE_DROP := 6            # 수채 도판은 이만큼(칸) 위에서 내
 const PLATE_DROP_SEC := 0.20
 const PLATE_IN_SEC := 0.12       # 붙을 때와 뗄 때 알파
 const PLATE_OUT_SEC := 0.25
+const TABS := ["birds", "goals", "diary"]
 const TABS_Y := 41               # 격자의 탭 (칸)
-const LIST_Y := 66               # 격자와 목표가 시작하는 줄 (칸)
+const LIST_Y := 66               # 격자와 목표, 일지가 시작하는 줄 (칸)
 const WARM_LOOK := 8             # 가방이 열려 있는 동안 한 프레임에 이만큼의 칸만 다시 그릴 것인지 본다
 const FLIP_DP := 40.0             # 쪽을 이만큼 넘게 옆으로 밀면 앞뒤 새의 쪽으로 넘어간다
 const FLIP_FAST := 300.0         # 그보다 짧아도 1초에 이만큼(dp)보다 빠르게 밀고 놓으면 넘어간다
@@ -51,7 +52,7 @@ var root: Control
 var band: TextureRect
 var band_back := Rect2()         # 격자 위 띠의 돌아가기 자리 (화면 화소)
 var scroll: TouchScroll
-var list: MarginContainer        # 격자와 목표를 담는다. 맨 아래에 홈 막대 자리를 비운다
+var list: MarginContainer        # 격자와 목표, 일지를 담는다. 맨 아래에 홈 막대 자리를 비운다
 var grid: FoldGrid
 var notch: ColorRect             # 노치 자리: 위 띠와 같은 색이고, 쪽을 내려 읽어도 그대로다
 var page_scroll: TouchScroll
@@ -71,7 +72,7 @@ var plate_on := false            # 붙어 있다 (떼면 바로 false이고, 그
 var plate_t := 0.0               # 붙이고 지난 시간
 var plate_at := Vector2.ZERO     # 붙은 자리 (쪽 안, 화소)
 var press_at := Vector2.ZERO
-var tab := "birds"               # 격자의 탭: birds, goals
+var tab := "birds"               # 격자의 탭 (TABS)
 var tabs: TextureRect
 var tabs_room: Control           # 탭을 누르는 자리: 보이는 탭보다 위아래로 넓다
 var tab_rects: Array[Rect2i] = []
@@ -82,6 +83,14 @@ var board_at := 0                # 보고 있는 판: boards의 번호, 끝을 �
 var board_hint := false          # 처음으로 다음 판에 왔다: 지난 판을 다시 보는 법을 판 위에 적는다
 var marks: Array[TextureRect] = []    # 빙고 칸마다 그 칸을 채운 사진.
 var mark_tex := {}               # 그 사진들: [판, 칸, 한 변(화소)] → Texture2D, 남은 사진이 없으면 null. 도감을 닫으면 비운다
+var diary_box: Control           # 일지: 한 달의 머리와 그달의 날들
+var diary_head: TextureRect
+var diary := {}                  # DiaryPages.head 결과
+var months: Array = []           # 적은 것이 있는 달들 (DiaryPages.months). 일지를 펼 때 읽는다
+var month_at := 0                # 보고 있는 달: months의 번호
+var days: Array = []             # 그달의 날들을 놓은 자리 (DiaryPages.lay)
+var day_pics: Array[TextureRect] = []
+var undrawn: Array[int] = []     # 아직 안 그린 날: days의 번호 (_draw_next_day)
 var sure_left := 0.0             # '다음 판으로'를 한 번 눌렀다: 이 안에 한 번 더 누르면 바뀐다
 var page_kind := "text"          # 쪽의 탭: text(설명), photos(사진), clue(못 찾은 새)
 var page_pick := "text"          # 마지막에 고른 탭. 새 도장을 찍은 쪽이나 못 찾은 새를 지나도 다음 쪽은 이 탭으로 펼친다
@@ -92,9 +101,9 @@ var flip_a := 0.0
 var pulled := false              # 쪽을 옆으로 끄는 중이다
 var home := "dex"                # 쪽을 닫으면 돌아가는 데: dex(격자), park(공원에서 인화지를 눌러 바로 펼쳤다), bag(가방 위의 목록에서 새를 눌렀다)
 var page_band: TextureRect       # 쪽의 위 띠(쪽 그림의 윗부분). 쪽을 내려 읽거나 옆으로 넘겨도 그 자리에 있다
-var spine: TextureRect           # 두 쪽으로 펼친 화면의 가운데 접힌 자리: 격자와 목표, 쪽
+var spine: TextureRect           # 두 쪽으로 펼친 화면의 가운데 접힌 자리: 격자와 목표와 일지, 쪽
 var page_spine: TextureRect
-var more: MoreMark               # 아래에 더 있다는 표시: 격자와 목표, 쪽
+var more: MoreMark               # 아래에 더 있다는 표시: 격자와 목표와 일지, 쪽
 var page_more: MoreMark
 var sunk: TextureRect            # 지금 누르고 있는 것이 한 칸 내려앉은 모양
 var sunk_photo: TextureRect      # 같이 내려앉은 사진
@@ -171,6 +180,11 @@ func setup(main_node: Node, species_db: SpeciesDB, coll: Collection, mat: Shader
 		marks.append(_rect(goals_pic))
 		marks[i].texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		marks[i].material = sharp_mat
+	diary_box = Control.new()
+	diary_box.mouse_filter = Control.MOUSE_FILTER_PASS
+	diary_box.gui_input.connect(_on_diary_input)
+	list.add_child(diary_box)
+	diary_head = _rect(diary_box)
 	spine = _add_spine()
 	tabs_room = Control.new()
 	tabs_room.gui_input.connect(_on_tabs_input)
@@ -407,6 +421,7 @@ func close() -> void:
 	main.bag.refresh_news()
 	visible = false
 	mark_tex.clear()
+	_clear_days()
 	_hide_page()
 	_clear_plate()
 	_clear_view()
@@ -505,8 +520,12 @@ func refresh() -> void:
 	_lay_spine(spine, top + 35)
 	grid.visible = tab == "birds"
 	goals_pic.visible = tab == "goals"
+	diary_box.visible = tab == "diary"
 	if tab == "goals":
 		_lay_goals(W, cells.y - LIST_Y - MoreMark.ROOM, ps)
+		return
+	if tab == "diary":
+		_lay_diary(W, ps)
 		return
 	# 칸
 	for c in grid.get_children():
@@ -584,7 +603,7 @@ func warm() -> void:
 
 
 func _lay_tabs(M: int, inner: int) -> void:
-	var t := DexPages.tabs([Texts.get_text("tab_birds"), Texts.get_text("tab_goals")], int(tab == "goals"), [1] if collection.goals_new else [], mini(inner, 160) / 2)
+	var t := DexPages.tabs(TABS.map(func(id: String) -> String: return Texts.get_text("tab_" + id)), TABS.find(tab), [1] if collection.goals_new else [], mini(inner, 192) / TABS.size())
 	tab_rects = t["rects"]
 	_show(tabs, t["img"])
 	_lift()
@@ -602,15 +621,15 @@ func _on_tabs_input(ev: InputEvent) -> void:
 	var i := UiStyle.touched(tab_rects, (ev.position - tabs.position) / u, u, App.density())
 	if ev.pressed:
 		press_at = ev.global_position
-		if i >= 0 and i != int(tab == "goals"):
+		if i >= 0 and TABS[i] != tab:
 			_sink(tabs, tab_rects[i])
 		return
 	_lift()
 	if i >= 0 and not ev.canceled:
-		show_tab(["birds", "goals"][i])
+		show_tab(TABS[i])
 
 
-## 격자의 탭을 바꾼다: birds(새), goals(목표).
+## 격자의 탭을 바꾼다: birds(새), goals(목표), diary(일지).
 func show_tab(id: String) -> void:
 	if id == tab:
 		return
@@ -620,7 +639,25 @@ func show_tab(id: String) -> void:
 	scroll.scroll_vertical = 0
 	if id == "goals":
 		_open_boards()
+	if id == "diary":   # 가장 새 달을 편다
+		months = DiaryPages.months(collection.diary_days(), db)
+		month_at = maxi(0, months.size() - 1)
 	refresh()
+
+
+## 목록 안의 그림(목표, 일지)을 눌렀는지: 뗀 자리가 누른 자리면 true. 누르는 동안에는 sink가 그 자리(칸)의 것을 내려앉힌다.
+func _tapped(ev: InputEvent, sink: Callable) -> bool:
+	if ev is InputEventMouseMotion and _slipped(ev):
+		_lift()
+	if not (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT):
+		return false
+	if ev.pressed:
+		press_at = ev.global_position
+		if scroll.speed == 0.0:   # 아니면 미끄러지던 것을 세우는 손가락이다
+			sink.call(ev.position / u)
+		return false
+	_lift()
+	return not (ev.canceled or scroll.stopping or _slipped(ev))   # 폰이 가져간 손짓(뒤로 가기)이거나, 미끄러지던 것을 세웠거나, 끌어서 넘긴 것이 아니다
 
 
 # ---- 목표 ----
@@ -689,8 +726,8 @@ func _goals_spot(p: Vector2) -> Array:
 
 
 ## 그것을 누르고 있는 모양.
-func _sink_goal(spot: Array) -> void:
-	match spot:
+func _sink_goal(p: Vector2) -> void:
+	match _goals_spot(p):
 		["next"]:
 			_sink(goals_pic, goals["next"])
 		["prev"]:
@@ -707,19 +744,8 @@ func _sink_goal(spot: Array) -> void:
 
 
 func _on_goals_input(ev: InputEvent) -> void:
-	if ev is InputEventMouseMotion and _slipped(ev):
-		_lift()
-	if not (ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT):
+	if not _tapped(ev, _sink_goal):
 		return
-	if ev.pressed:
-		press_at = ev.global_position
-		if scroll.speed != 0.0:   # 미끄러지던 것을 세우는 손가락이다
-			return
-		_sink_goal(_goals_spot(ev.position / u))
-		return
-	_lift()
-	if ev.canceled or scroll.stopping or ev.global_position.distance_to(press_at) > UiStyle.dp(UiStyle.SLIP_DP, App.density()):
-		return   # 폰이 가져간 손짓(뒤로 가기)이거나, 미끄러지던 것을 세웠거나, 끌어서 넘긴 것
 	match _goals_spot(ev.position / u):
 		["next"]:
 			if sure_left > 0.0 or not collection.bingo["done"].has(false):   # 아홉 칸을 다 채웠으면 잃을 것이 없다
@@ -743,9 +769,13 @@ func _open_mark(cell: int) -> void:
 	var board := boards[board_at] if board_at < boards.size() else collection.board()
 	var id: String = board["marks"][cell].get("id", "")
 	if db.by_id.has(id):
-		main.sound.play("sfx_dex_card")
-		main.sound.play("sfx_dex_detail")
-		show_detail(db.by_id[id])
+		_open_from_list(db.by_id[id])
+
+
+func _open_from_list(sp: Dictionary) -> void:
+	main.sound.play("sfx_dex_card")
+	main.sound.play("sfx_dex_detail")
+	show_detail(sp)
 
 
 ## 다음 빙고판으로 넘어간다.
@@ -769,6 +799,98 @@ func pick_cover(id: String) -> void:
 	main.sound.play("sfx_sticker")
 	refresh()
 
+
+# ---- 일지 ----
+
+## 보고 있는 달을 펼친다. 화면에 보이는 날만 그려서 바로 보이고, 나머지는 펼친 채로 채운다 (_draw_next_day).
+func _lay_diary(W: int, ps: Array[Vector2i]) -> void:
+	var at: Dictionary = {"month": Collection.today().left(7), "days": []} if months.is_empty() else months[month_at]
+	diary = DiaryPages.head(at["month"], at["days"], month_at, months.size(), W, ps[0])
+	_show(diary_head, diary["img"])
+	_clear_days()
+	days = DiaryPages.lay(at["days"], db, ps, diary["img"].get_height())
+	var low_end: int = diary["img"].get_height()
+	for i in days.size():
+		var r: Rect2i = days[i]["r"]
+		var t := _rect(diary_box)
+		t.position = Vector2(r.position) * u
+		t.size = Vector2(r.size) * u
+		day_pics.append(t)
+		undrawn.append(i)
+		if Rect2(0.0, scroll.scroll_vertical, main.view_px.x, scroll.size.y).intersects(t.get_rect()):
+			_draw_day(i)
+		low_end = maxi(low_end, r.end.y)
+	diary_box.custom_minimum_size = Vector2(W, low_end) * u
+
+
+func _clear_days() -> void:
+	for t in day_pics:
+		t.queue_free()
+	day_pics.clear()
+	undrawn.clear()
+
+
+func _draw_day(i: int) -> void:
+	_show(day_pics[i], DiaryPages.day(days[i], db, int(months[month_at]["month"].right(2))))
+	undrawn.erase(i)
+
+
+## 일지가 펼쳐져 있는 동안 한 프레임에 하루씩 마저 그린다. 넘겨서 화면에 들어온 날이 먼저다.
+func _draw_next_day() -> void:
+	var inside := scroll.get_global_rect()
+	for i in undrawn:
+		if inside.intersects(day_pics[i].get_global_rect()):
+			_draw_day(i)
+			return
+	_draw_day(undrawn[0])
+
+
+## 앞뒤 달을 본다 (step: -1 지난달, 1 다음 달). 더 없으면 그대로다.
+func turn_month(step: int) -> void:
+	if month_at + step < 0 or month_at + step >= months.size():
+		return
+	month_at += step
+	main.sound.play("sfx_dex_card")
+	refresh()
+
+
+## 일지의 p 자리(칸)에 있는 누를 수 있는 것: ["turn", 걸음], ["bird", 날, 얼굴 칸]. 없으면 [].
+func _diary_spot(p: Vector2) -> Array:
+	var hit := UiStyle.touched([diary["prev"], diary["later"]], p, u, App.density())
+	if hit >= 0:
+		return ["turn", hit * 2 - 1]
+	var spots := []
+	var rects := []
+	for i in days.size():
+		for n in days[i]["faces"].size():
+			var r: Rect2i = days[i]["faces"][n][0]
+			spots.append(["bird", i, n])
+			rects.append(Rect2i(r.position + days[i]["r"].position, r.size))
+	hit = UiStyle.touched(rects, p, u, App.density())
+	return spots[hit] if hit >= 0 else []
+
+
+func _sink_diary(p: Vector2) -> void:
+	match _diary_spot(p):
+		["turn", var step]:
+			if month_at + step >= 0 and month_at + step < months.size():
+				_sink(diary_head, diary["prev" if step < 0 else "later"])
+		["bird", var i, var n]:
+			if not i in undrawn:
+				_sink(day_pics[i], days[i]["faces"][n][0])
+
+
+func _on_diary_input(ev: InputEvent) -> void:
+	if not _tapped(ev, _sink_diary):
+		return
+	match _diary_spot(ev.position / u):
+		["turn", var step]:
+			turn_month(step)
+		["bird", var i, var n]:   # 그 새의 쪽을 편다. 닫으면 보던 날이다
+			_open_from_list(db.by_id[days[i]["faces"][n][1]])
+
+
+# ---- 칸 ----
 
 func _name_lines(sp: Dictionary, card_w: int) -> Array:
 	return DexPages.card_name(Texts.name(sp) if collection.is_found(sp["id"]) else String(Texts.get_text("unknown")), card_w)
@@ -1060,6 +1182,8 @@ func _process(delta: float) -> void:
 	_collect_plates()
 	if visible and not bare.is_empty():
 		_dress_next()
+	if visible and tab == "diary" and not undrawn.is_empty():
+		_draw_next_day()
 	ad_rest = AD_REST if view_on else maxf(0.0, ad_rest - delta)
 	main.ads.show_banner(visible and ad_band.visible and ad_rest <= 0.0)
 	if sure_left > 0.0:

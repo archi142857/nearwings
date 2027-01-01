@@ -23,6 +23,7 @@ extends RefCounted
 ##   "place": 마지막에 간 장소(Places.ORDER의 하나). 다음에 켜면 거기서 시작한다. 고른 게임 속 장소이고 사용자가 있는 곳과는 상관없다
 ## 지나간 빙고판(0.2.6)은 곁의 파일(save_boards.json)에 둔다: {"boards": [{"card", "tasks": 그때의 아홉 목표, "done", "marks"}, ...]}.
 ##   판이 쌓여도 셔터를 누를 때마다 적는 양과 켤 때 읽는 양이 늘지 않게 따로 두고, 다음 판으로 넘길 때와 지난 판을 볼 때만 읽는다
+## 관찰 일지(0.6.0)도 그렇다: 맨 위 "days"에 오늘, 곁의 save_days.json에 지나간 날들 (core/diary.gd)
 
 const SCHEMA := 3
 const DEFAULT_PATH := "user://save.json"
@@ -39,6 +40,7 @@ var goals_new := false
 var peeked: Array[String] = []
 var month := 0
 var place := Places.HOME
+var diary: Diary             # 관찰 일지
 var unsaved := false         # 마지막 저장이 안 됐다 (저장 공간이 꽉 찼을 때)
 var later := false           # 적을 것이 있지만 급하지 않다 (본 안내, 공원을 본 달, 간 장소). 다음에 저장할 때나 앱을 떠날 때 적는다 (main._save_again)
 
@@ -57,6 +59,7 @@ func _clear() -> void:
 	peeked = []
 	month = 0
 	place = Places.HOME
+	diary = Diary.new()
 
 
 static func new_bingo(card: int, lines := 0, full := 0) -> Dictionary:
@@ -136,6 +139,7 @@ func _load_extras(parsed: Dictionary) -> void:
 		for id in parsed["peeked"]:
 			if id is String:
 				peek(ALIASES.get(id, id))
+	diary.days = Diary.read(parsed.get("days"))
 
 
 ## 적어 둔 빙고판 하나: {"card", "tasks", "done", "marks"}. 모양이 이상하면 빈 사전.
@@ -194,25 +198,28 @@ func _merge(id: String, rec: Dictionary) -> void:
 
 ## 적지 못했으면 false이고 앞의 기록은 그대로다. 늘 전부를 적으므로, 다음에 적히면 그사이의 것도 다 남는다.
 func save() -> bool:
+	var moved := diary.move(_days_path())
 	unsaved = not SafeFile.write_json(path, {"schema": SCHEMA, "species": species, "bingo": bingo, "stickers": stickers, "cover": cover, "tips": tips,
-			"goals_new": goals_new, "peeked": peeked, "month": month, "place": place})
+			"goals_new": goals_new, "peeked": peeked, "month": month, "place": place, "days": diary.days}) or not moved
 	later = false
 	return not unsaved
 
 
-## 쌍안경으로 알아봤다('관찰').
+## 쌍안경으로 알아봤다('관찰'). phase: 그때의 시간대. 안 주면 관찰 일지에는 적지 않는다.
 ## 돌려주는 값: {"new": 도감에 처음 오름, "stamp": 이 도장이 처음, "complete": 이번에 페이지가 완성됨, "count": 본 횟수}
-func see(id: String, date: String) -> Dictionary:
-	return _add(id, "seen", date)
+func see(id: String, date: String, phase := "") -> Dictionary:
+	return _add(id, "seen", date, phase)
 
 
 ## 카메라로 찍었다('사진'). 돌려주는 값은 see와 같고 count는 찍은 횟수.
-func photo(id: String, date: String) -> Dictionary:
-	return _add(id, "photo", date)
+func photo(id: String, date: String, phase := "") -> Dictionary:
+	return _add(id, "photo", date, phase)
 
 
-func _add(id: String, key: String, date: String) -> Dictionary:
+func _add(id: String, key: String, date: String, phase: String) -> Dictionary:
 	var is_new := not species.has(id)
+	if phase != "":
+		diary.note(id, date, phase, is_new)
 	if is_new:
 		species[id] = {"first": date, "seen": 0, "photo": 0, "seen_first": "", "photo_first": "", "shown": [], "slots": {}, "watched": [], "met": []}
 	var e: Dictionary = species[id]
@@ -384,11 +391,13 @@ func met_count(when: String) -> int:
 	return n
 
 
-## 쌍안경으로 그 행동을 지켜봤다: 도감의 빈칸에 이름이 적힌다. 처음이면 true.
-func watch(id: String, act: String) -> bool:
+## 쌍안경으로 그 행동을 지켜봤다: 도감의 빈칸에 이름이 적힌다. 처음이면 true이고 관찰 일지에도 적는다 (date와 phase를 줄 때).
+func watch(id: String, act: String, date := "", phase := "") -> bool:
 	if not species.has(id) or act in species[id]["watched"]:
 		return false
 	species[id]["watched"].append(act)
+	if phase != "":
+		diary.note(id, date, phase, false, act)
 	return true
 
 
@@ -446,6 +455,15 @@ func past_boards() -> Array[Dictionary]:
 
 func _boards_path() -> String:
 	return path.get_basename() + "_boards.json"
+
+
+## 관찰 일지에 적은 날들 모두, 앞날부터 (Diary).
+func diary_days() -> Array[Dictionary]:
+	return diary.all(_days_path())
+
+
+func _days_path() -> String:
+	return path.get_basename() + "_days.json"
 
 
 ## 지금까지 채운 빙고 줄로 그 표지 색이 열렸는지.

@@ -62,7 +62,7 @@ func test_save_and_load_round_trip() -> void:
 	eq(int(d.entry("anas_platyrhynchos")["seen"]), 1, "다시 읽은 본 횟수")
 	check(not FileAccess.file_exists(PATH + ".tmp"), "임시 파일이 남지 않는다")
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	eq(saved.keys(), ["bingo", "cover", "goals_new", "month", "peeked", "place", "schema", "species", "stickers", "tips"], "저장 파일 맨 위 항목")
+	eq(saved.keys(), ["bingo", "cover", "days", "goals_new", "month", "peeked", "place", "schema", "species", "stickers", "tips"], "저장 파일 맨 위 항목")
 	eq(int(saved["schema"]), 3, "3판으로 저장")
 	for id in saved["species"]:
 		var keys: Array = (saved["species"][id] as Dictionary).keys()

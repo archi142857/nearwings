@@ -1,5 +1,5 @@
 extends CanvasLayer
-## 쌍안경 화면: 시야 테두리, 겨눈 곳 고리, 알아본 새의 이름표('관찰' 도장), 처음 들었을 때의 안내 (Binoculars).
+## 쌍안경 화면: 시야 테두리, 겨눈 곳 고리, 알아본 새의 이름표('관찰' 도장), 처음 알아본 새의 구별할 곳을 짚는 화살표, 처음 들었을 때의 안내 (Binoculars).
 ## 모양과 움직임은 디자인 세션 원본(art/binoculars/, 1104 쌍안경·도장)을 따른다. 그림은 UI 칸(main.ui_cell(),
 ## 폰 4화소)으로 그린 칸 그림(PixelArt)을 정수배로 키운다.
 ## 장면을 2배로 키우는 것은 main의 카메라가 한다. 이 층은 장면 위, 가방(층 3) 아래에 그린다.
@@ -8,6 +8,7 @@ extends CanvasLayer
 const ABOVE_BIRD := 3          # 이름표 틀 아래끝 = 새 그림 위끝에서 3칸 위
 const SIDE := 8                # 화면 양옆 8칸 안으로
 const STAY := 1.5              # 겨누지 않게 된 뒤 도장이 닿고 나서 적어도 이만큼 머문다
+const ARROW_MID := PixelArt.ARROW_LEN + 3   # 화살표 그림의 한가운데 칸. 화살촉의 끝이 여기 온다
 
 var main: Node
 var u := 4                     # UI 칸 (화면 화소)
@@ -16,6 +17,8 @@ var shade: ColorRect
 var mat: ShaderMaterial
 var ring: TextureRect
 var ring_shown := Vector2(-1.0, 0.0)   # 지금 그려 둔 고리: 채운 정도, 선의 밝기
+var arrows: Array[TextureRect] = []    # 구별할 곳을 짚는 화살표 (이름표와 함께 옅어진다)
+var arrow_tex := {}            # 오는 쪽 → 그림
 var tag: TagView
 var hint: TextureRect
 var hint_done := false
@@ -36,6 +39,8 @@ func setup(main_node: Node) -> void:
 	mat.shader = preload("res://shaders/binoculars.gdshader")
 	shade.material = mat
 	root.add_child(shade)
+	for i in 3:
+		arrows.append(_rect())
 	ring = _rect()
 	hint = _rect()
 	tag = TagView.new()
@@ -118,6 +123,24 @@ func place_ring(at: Vector2, progress: float, light: float) -> void:
 		ring_shown = want
 		_set_image(ring, PixelArt.ring(want.x, want.y))
 	ring.position = (at - ring.size * 0.5).round()
+
+
+## 구별할 곳을 짚는 화살표들. spots: [[화살촉의 끝이 닿을 화면 점, 오는 쪽], …] (Bird.points). 배율이 바뀌어도 크기는 같다.
+func place_arrows(spots: Array) -> void:
+	for i in arrows.size():
+		var t := arrows[i]
+		t.visible = shown and i < spots.size()
+		if not t.visible:
+			continue
+		var from: Vector2i = spots[i][1]
+		if not arrow_tex.has(from):
+			var img := Image.create_empty(2 * ARROW_MID + 1, 2 * ARROW_MID + 1, false, Image.FORMAT_RGBA8)
+			PixelArt.arrow(img, Vector2i(ARROW_MID, ARROW_MID), from, Rect2i(Vector2i.ZERO, img.get_size()))
+			arrow_tex[from] = PixelArt.texture(img)
+		t.texture = arrow_tex[from]
+		t.size = t.texture.get_size() * u
+		t.position = (spots[i][0] + Vector2(from) * u * 0.5 - t.size * 0.5).round()
+		t.modulate.a = tag.modulate.a
 
 
 ## 이름표를 띄운다. small: 작은 줄('새로 찾았다!' 등, 없으면 ""), stamps: 보일 도장들, new_index: 이번에 찍는 도장.

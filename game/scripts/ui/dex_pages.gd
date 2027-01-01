@@ -388,7 +388,7 @@ static func clue_page(sp: Dictionary, number: int, total: int, W: int, min_h: in
 			if watch == "ready":
 				out["watch"] = r
 	y += 30
-	for l in PixelArt.wrap_lines("g9", Texts.of(sp, "hint"), tw):
+	for l in PixelArt.wrap_lines("g9", Texts.hint(sp), tw):
 		_write(img, "g9", l, _c("ink"), x0, y)
 		y += LINE
 	y += 4
@@ -444,7 +444,7 @@ static func photo_view(sp: Dictionary, slot: String, rec: Dictionary, W: int, ma
 	if slot == "fly":
 		words = String(Texts.get_text("flight_" + String(sp["flight"])))
 	elif slot == "perch":
-		words = Texts.of(sp, "mark")
+		words = Texts.mark(sp, int(String(rec["date"]).get_slice("-", 1)))   # 찍은 달의 모습
 	var lines := PixelArt.wrap_lines("g9", words, side - 4) if words != "" else PackedStringArray()
 	var under := 8 + 13 + 13 + (6 + LINE * lines.size() if not lines.is_empty() else 0) + 8 + 9 + 7
 	var notes := PixelArt.wrap_lines("g9", note, side - 4) if note != "" else PackedStringArray()
@@ -761,7 +761,7 @@ static func _all_fit(key: String, labels: Array, width: int) -> bool:
 
 
 ## 색연필로 친 동그라미: 두께 2칸, 칸마다 조금씩 다르게 어긋난 타원.
-static func _ring(img: Image, c: Vector2i, rx: int, ry: int, seed_n: int) -> void:
+static func _ring(img: Image, c: Vector2i, rx: float, ry: float, seed_n: int) -> void:
 	var tilt := (float((seed_n * 37) % 11) - 5.0) * 0.03
 	var col := Color(_c("seal"), 0.85)
 	var steps := 180

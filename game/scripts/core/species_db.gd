@@ -66,11 +66,11 @@ func load_text(path: String, lang := "ko") -> void:
 
 
 ## 들판 자료(data/life.json)를 종마다 붙인다: months_at(장소마다, 달마다 볼 만한 정도 0~5), active(시간대마다 움직이는 정도 0~3),
-## wary(예민한 정도), mark(구별 포인트), hint(못 찾았을 때의 단서), pass(지나가기만 하는 비율), acts(행동).
+## wary(예민한 정도), mark(구별 포인트), points(그것이 그림 어디에 있는지), hint(못 찾았을 때의 단서), pass(지나가기만 하는 비율), acts(행동).
 ## 그림이 아직 없는 행동은 뺀다. 그래도 도감 칸은 있어야 하니 sp["act_info"]에는 다 남긴다: {"common": ..., "special": ...}.
 ## 물 위 그림이 따로 있는 행동은 그림과 발끝 점만 바꾼 것을 act["wet"]에 넣는다.
 ## 행동의 when에는 그 행동을 하는 시간대 이름과 달(1~12)을 함께 적는다. 시간대가 없으면 아무 시간대나, 달이 없으면 아무 달이나 한다.
-## 종의 night_on은 밤에 앉는 횃대 종류들(없으면 앉던 데 다), alone은 혼자 지내서 같은 종이 둘 오지 않는 달들, looks는 철마다 다른 모습이다: {모습: {months: 그 모습인 달들, 발 자리, acts: 행동마다의 발끝 점}}.
+## 종의 night_on은 밤에 앉는 횃대 종류들(없으면 앉던 데 다), alone은 혼자 지내서 같은 종이 둘 오지 않는 달들, looks는 철마다 다른 모습이다: {모습: {months: 그 모습인 달들, 발 자리, acts: 행동마다의 발끝 점, mark: 그 모습일 때만 쓰는 구별 포인트}}.
 ## 물에서 놀라면 날지 않고 잠수하는 새는 dive에 그 그림의 발끝 점(행동의 feet와 같은 뜻)이 있다. 두 장의 맨 아랫줄은 물결이다.
 ## 누가 오는지는 그 장소의 달(months_in)로 정하고, 도감의 열두 달 막대와 달이 바뀐 알림은 갈 수 있는 장소(places) 가운데 가장 큰 값 sp["months"]를 쓴다.
 ## 아직 갈 수 없는 장소의 횃대는 앉는 곳(perches)과 행동이 나오는 횃대(on)에서 뺀다.
@@ -79,7 +79,7 @@ func load_life(path: String, places := Places.open()) -> void:
 	var all: Dictionary = data["species"]
 	for sp in list:
 		var d: Dictionary = all.get(sp["id"], {})
-		for key in ["active", "wary", "mark", "hint", "pass", "night_on", "looks"]:
+		for key in ["active", "wary", "mark", "points", "hint", "pass", "night_on", "looks"]:
 			if d.has(key):
 				sp[key] = d[key]
 		put_months(sp, d.get("months", {}), places)
@@ -184,6 +184,20 @@ static func look_of(sp: Dictionary, month: int) -> String:
 		if looks[look].has("acts") and looks[look]["months"].any(func(m: float) -> bool: return int(m) == month):
 			return look
 	return ""
+
+
+## 그달의 모습으로 앉은 그림. 지금 입은 모습이 아니어도 된다.
+static func stand_in(sp: Dictionary, month: int) -> Texture2D:
+	var look := look_of(sp, month)
+	if look == String(sp.get("look", "")):
+		return sp["tex"]["stand"]
+	return load(BIRD_DIR + sp["id"] + ("" if look == "" else "-" + look) + ".png")
+
+
+## 지금 입은 모습의 그림에서 구별 포인트가 있는 칸들: [[x, y, 화살표가 오는 쪽(PixelArt.FROM)], …]. 그림은 왼쪽을 본다. pose: stand, swim
+static func points(sp: Dictionary, pose := "stand") -> Array:
+	var look := String(sp.get("look", ""))
+	return sp.get("points", {}).get(("" if look == "" else "-" + look) + ("_swim" if pose == "swim" else ""), [])
 
 
 static func _feet_of(sp: Dictionary) -> Dictionary:

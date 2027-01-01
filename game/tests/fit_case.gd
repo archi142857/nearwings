@@ -14,7 +14,7 @@ func _init() -> void:
 	db.load_text("res://data/dex_ko.json", "ko")
 	db.load_text("res://data/dex_en.json", "en")
 	db.load_life("res://data/life.json", Places.ORDER)
-	check(db.list.all(func(sp: Dictionary) -> bool: return Texts.of(sp, "hint") != "" and Texts.dex(sp).get("desc", "") != ""), "자료를 다 읽었다")
+	check(db.list.all(func(sp: Dictionary) -> bool: return Texts.hint(sp) != "" and Texts.mark(sp) != "" and Texts.dex(sp).get("desc", "") != ""), "자료를 다 읽었다")
 
 
 ## draw가 찍은 글이 모두 limit(그림마다 같다) 안에 있고, 칸(boxes: 결과에서 뽑는다) 안의 글은 그 칸 안에 있으며, 서로 겹치지 않는지.

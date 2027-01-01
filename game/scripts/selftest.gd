@@ -614,6 +614,8 @@ func run(main_node: Node) -> void:
 		await _wait(0.6)
 		_check(int(main.collection.entry(bird.sp["id"]).get("seen", 0)) == 1, "쌍안경: 계속 겨누고 있어도 한 번만 센다")
 		_heard("쌍안경으로 알아보기", ["jingle_page" if photographed else "sfx_binoculars_id", "sfx_stamp"])
+		if is_instance_valid(bird):
+			await _pointed_out(bird)
 		if is_instance_valid(bird):   # 아는 새를 다시 알아보면, 지금 이 새가 많이 보이는 까닭이 작은 줄에 있다
 			var at: Dictionary = bird.sp["months_at"]
 			var months: Array = at[main.place]
@@ -633,7 +635,10 @@ func run(main_node: Node) -> void:
 		if is_instance_valid(bird) and bird.state == Bird.State.PERCHED:
 			_keep_still(bird)
 			main.bino_aim = Binoculars.clamp_aim(bird.seen_rect().get_center() + Vector2(24.0, -14.0), main.view_rect())
-			await _frames(2)
+			await _frames(3)   # 새가 앉은 그림으로 돌아온 다음 프레임에 이름표가 따라온다
+			var top := bird.seen_rect()
+			var above: Vector2 = main.to_screen(Vector2(top.get_center().x, top.position.y)) - Vector2(0.0, main.bino_ui.ABOVE_BIRD * main.ui_cell())
+			_check(main.bino_named == bird and main.bino_ui.tag.anchor.distance_to(above) < main.ui_cell(), "쌍안경: 고리가 벗어나도 이름표는 그 새 위에 있다 %s" % str(main.bino_ui.tag.anchor - above))   # 헤엄치는 새는 한 프레임에 1화소쯤 움직인다
 			await _click(main.to_screen(bird.seen_rect().get_center()))
 			await _wait(0.6)
 			_check(not is_instance_valid(bird) or main.bino_aim.distance_to(bird.seen_rect().get_center()) < 4.0, "쌍안경: 새를 누르면 시야가 그 새로 돌아간다 (%s)" % str(main.bino_aim.round()))
@@ -647,7 +652,7 @@ func run(main_node: Node) -> void:
 	await _click(cu.put_btn.get_rect().get_center())
 	await _wait(Binoculars.RAISE_SEC + 0.2)
 	_check(main.tool == "" and main.bino_amount <= 0.0 and absf(main.camera.zoom.x - main.bg_px) < 0.01, "'‹ 도구 넣기'를 누르면 쌍안경을 넣고 맨눈으로 돌아온다")
-	_check(not cu.put_btn.visible, "맨눈이면 '‹ 도구 넣기'가 없다")
+	_check(not cu.put_btn.visible and not main.bino_ui.arrows.any(func(t: TextureRect) -> bool: return t.visible), "맨눈이면 '‹ 도구 넣기'도 구별할 곳의 화살표도 없다")
 	_heard("쌍안경 넣기", ["sfx_ui_back"])
 
 	# 14. 도감 쪽: 찾은 새의 칸을 누르면 펼쳐지고 받은 도장이 찍힌다. 그림판을 누르면 수채 도판이 붙고, 다시 누르거나
@@ -1525,6 +1530,7 @@ func _dex_pages(vs: Vector2) -> void:
 	var past: Dictionary = main.collection.past_boards()[-1]
 	_check(past["card"] == board_n and past["done"] == bingo["done"], "지난 판은 채운 대로 남는다")
 	await _past_boards(board_n, past)
+	await _diary(vs)
 	dex.scroll.scroll_vertical = 0
 	await _frames(2)
 	await _click(dex.tabs.global_position + Vector2(Rect2(dex.tab_rects[0]).get_center().x, Rect2(dex.tab_rects[0]).end.y) * dex.u + Vector2(0.0, beside))
@@ -1557,6 +1563,51 @@ func _past_boards(n: int, past: Dictionary) -> void:
 		await _frames(2)
 	await _click(arrow.call("later"))
 	_check(dex.board_at == dex.boards.size() and not dex.board_hint, "오른쪽 화살표를 누르면 지금 하는 판으로 돌아온다")
+
+
+## 관찰 일지: 오늘 만난 새가 적혀 있고, 화살표로 달을 넘기고, 새 얼굴을 누르면 그 새의 쪽이 열리고 돌아오면 보던 자리다. 목표 쪽에서 시작해 일지에서 끝난다.
+func _diary(vs: Vector2) -> void:
+	var dex: CanvasLayer = main.dex_ui
+	var c: Collection = main.collection
+	var ids: Array = main.db.list.map(func(sp: Dictionary) -> String: return sp["id"])
+	var today: Dictionary = c.diary.days[-1].duplicate(true)
+	for n in range(20, 0, -1):   # 한참 전의 한 달: 스무 날
+		c.diary.days.push_front({"date": "2020-02-%02d" % n, "met": {"day": ids.slice(n, n + 9), "night": ids.slice(n, n + 2)}, "new": ids.slice(n, n + 1), "acts": []})
+	main.sound.played.clear()
+	await _click(dex.tabs.global_position + Rect2(dex.tab_rects[2]).get_center() * dex.u)
+	await _frames(3)
+	_check(dex.tab == "diary" and dex.diary_box.visible and not dex.goals_pic.visible and not dex.grid.visible, "'일지'를 누르면 관찰 일지가 나온다")
+	_heard("일지 펴기", ["sfx_dex_card"])
+	_check(dex.month_at == dex.months.size() - 1 and dex.months[-1]["days"][0]["met"] == today["met"] and not today["met"].is_empty(), "가장 새 달의 맨 위에 오늘 만난 새가 있다 %s" % str(today["met"]))
+	var turn := func(which: String) -> Vector2: return dex.diary_box.global_position + Rect2(dex.diary[which]).get_center() * dex.u
+	var places := [dex.diary["prev"], dex.diary["later"]]
+	for i: int in dex.months.size() - 1:
+		await _click(turn.call("prev"))
+	_check(dex.month_at == 0 and dex.months[0]["month"] == "2020-02" and dex.days.size() == 20 and [dex.diary["prev"], dex.diary["later"]] == places, "왼쪽 화살표를 누르면 지난달이고 화살표는 그 자리다")
+	_check_true_size("일지", [dex.diary_head, dex.day_pics[0]])
+	await _click(turn.call("prev"))
+	_check(dex.month_at == 0, "첫 달에서는 더 넘어가지 않는다")
+	await _until(func() -> bool: return dex.undrawn.is_empty(), 5.0)
+	_check(dex.undrawn.is_empty(), "화면 밖의 날까지 다 그린다")
+	await _drag(vs * Vector2(0.5, 0.75), Vector2(0.0, -vs.y * 0.3), 12)
+	await _until(func() -> bool: return dex.scroll.speed == 0.0, 3.0)
+	var down: int = dex.scroll.scroll_vertical
+	_check(down > vs.y * 0.2 and not dex.page_open(), "새 얼굴 위에서 끌어도 넘어가기만 한다 (%d화소)" % down)
+	var inside: Rect2 = dex.scroll.get_global_rect().grow(-20.0 * dex.u)
+	for i: int in dex.days.size():
+		var at: Vector2 = dex.day_pics[i].global_position + Rect2(dex.days[i]["faces"][1][0]).get_center() * dex.u
+		if inside.has_point(at):
+			await _click(at)
+			_check(dex.page_open() and dex.page_sp["id"] == dex.days[i]["faces"][1][1], "새 얼굴을 누르면 그 새의 쪽이 열린다 (%s)" % dex.page_sp["ko"])
+			break
+	await _wait(1.0)   # 도장을 다 찍을 때까지
+	main.propagate_notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await _frames(3)
+	_check(dex.is_open() and not dex.page_open() and dex.tab == "diary" and dex.month_at == 0 and dex.scroll.scroll_vertical == down, "쪽을 닫으면 일지의 보던 자리다 (%d → %d)" % [down, dex.scroll.scroll_vertical])
+	dex.scroll.scroll_vertical = 0
+	await _frames(2)
+	await _click(turn.call("later"))
+	_check(dex.month_at == 1, "오른쪽 화살표를 누르면 다음 달이다")
 
 
 ## 가방 위의 '지금 오는 새': 시간대 단추와 새 누르기, 밀어서 닫기. 열린 가방에서 시작해 그대로 끝난다.
@@ -1972,6 +2023,38 @@ func _keep_still(b: Bird) -> void:
 	b.mind.rest = 60.0
 	b._stop()
 	b.idle_left = 60.0
+
+
+## 방금 처음 알아본 새의 구별할 곳: '새로 찾았다!'가 구별 포인트로 바뀌면 화살표가 그곳을 짚고, 새가 돌아앉으면 따라가고, 행동하는 동안과 쌍안경을 내린 뒤에는 없다.
+func _pointed_out(b: Bird) -> void:
+	var arrows := func() -> Array: return main.bino_ui.arrows.filter(func(t: TextureRect) -> bool: return t.visible)
+	_check(arrows.call().is_empty(), "쌍안경: '%s'가 떠 있는 동안에는 화살표가 없다" % main.bino_line)
+	await _until(func() -> bool: return not is_instance_valid(b) or main.bino_line == Texts.mark(b.sp), 4.0)
+	for turn in 2:
+		if not is_instance_valid(b) or b.state != Bird.State.PERCHED:
+			return
+		_keep_still(b)
+		b.facing_left = not b.facing_left
+		b._update()
+		main.bino_aim = b.seen_rect().get_center()
+		await _frames(3)
+		var tex: Texture2D = b.sprite.texture
+		var cells := SpeciesDB.points(b.sp, "swim" if tex == b.sp["tex"]["swim"] else "stand")
+		var got: Array = arrows.call()
+		_check(got.size() == cells.size() and not cells.is_empty(), "쌍안경: 처음 알아본 %s의 구별할 곳을 짚는다 (%d곳 가운데 %d곳)" % [b.sp["ko"], cells.size(), got.size()])
+		for i in got.size():
+			var side: float = b.bird_cell * main.camera.zoom.x   # 새 그림 한 칸 (화소)
+			var x: float = cells[i][0] if b.facing_left else tex.get_width() - 1.0 - cells[i][0]
+			var cell := Rect2(main.to_screen(b.drawn_rect().position) + Vector2(x, cells[i][1]) * side, Vector2(side, side))
+			var tip: Vector2 = got[i].get_global_rect().get_center()
+			_check(cell.grow(1.5 * main.ui_cell()).has_point(tip) and not cell.grow(-side * 0.3).has_point(tip), "쌍안경: 화살촉 %s이 짚는 칸 %s에 닿는다 (%s를 본다)" % [tip, cell, "왼쪽" if b.facing_left else "오른쪽"])
+			_check(got[i].size == got[i].texture.get_size() * float(main.ui_cell()), "쌍안경: 배율과 상관없이 화살표는 제 크기다 %s" % got[i].size)
+	var acts: Array = b.act_options()
+	if not acts.is_empty():
+		b.keep_doing(acts[0]["id"])
+		await _frames(3)
+		_check(arrows.call().is_empty(), "쌍안경: 행동(%s)하는 동안에는 화살표가 없다" % acts[0]["id"])
+		_keep_still(b)
 
 
 ## 겨눈 새를 못 알아봤을 때 까닭을 찾을 실마리: 겨눈 점, 그 새와 고리 안의 새, 든 시간, 와 있는 새들의 자리와 상태.

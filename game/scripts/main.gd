@@ -109,6 +109,7 @@ var bino_aim := Vector2(-1, -1)     # 쌍안경으로 겨눈 곳 (배경 칸). �
 var bino_slide := Vector2.ZERO      # 끌던 손가락을 뗀 뒤 시야가 미끄러지는 빠르기 (배경 칸/초)
 var bino_goal := Vector2.INF        # 누른 곳: 시야가 이리로 돌아가는 중이다 (INF면 아니다)
 var bino_target: Bird = null        # 겨눈 곳에 있는 새
+var bino_named: Bird = null         # 이름표가 가리키는 새. 고리가 벗어나도 이름표가 떠 있는 동안은 그 새다
 var bino_hold := 0.0                # 그 새를 겨눈 곳에 둔 시간
 var sky_hour := 12.0                # 색표의 시각 (0~24시): 기기 시계를 오늘의 해에 맞춘 것 (TimeOfDay.sky_hour). 배경, 소리, 오는 새가 따른다
 var sun := Vector2(6.0, 18.0)       # 오늘 해 뜨는 때와 지는 때 (TimeOfDay.sun_times)
@@ -196,12 +197,12 @@ func _ready() -> void:
 		collection.path = save_path
 	else:
 		collection.load_file(save_path)
-	if App.args.has("found"):   # 화면 캡처용: 찍은 것('사진')으로 쳐 둘 종 (저장하지 않는다)
+	if App.args.has("found"):   # 화면 캡처용: 오늘 낮에 찍은 것('사진')으로 쳐 둘 종 (저장하지 않는다)
 		for id in String(App.args["found"]).split(","):
-			collection.photo(id, Collection.today())
-	if App.args.has("seen"):    # 화면 캡처용: 쌍안경으로 관찰한 것으로 쳐 둘 종 (저장하지 않는다)
+			collection.photo(id, Collection.today(), "day")
+	if App.args.has("seen"):    # 화면 캡처용: 오늘 낮에 쌍안경으로 관찰한 것으로 쳐 둘 종 (저장하지 않는다)
 		for id in String(App.args["seen"]).split(","):
-			collection.see(id, Collection.today())
+			collection.see(id, Collection.today(), "day")
 	knew = collection.tips.duplicate()
 	_use_place(App.args["place"] if App.args.get("place") in Places.open() else collection.place)   # --place: 화면 캡처·시험용
 
@@ -286,6 +287,10 @@ func _ready() -> void:
 			dex_ui.show_tab("goals")
 			for i in int(App.args.get("past", 0)):   # 화면 캡처용: 이만큼 앞의 빙고판
 				dex_ui.turn_board(-1)
+		if String(App.args["dex"]) == "diary":
+			dex_ui.show_tab("diary")
+			for i in int(App.args.get("past", 0)):   # 화면 캡처용: 이만큼 앞의 달
+				dex_ui.turn_month(-1)
 		if App.args.has("detail"):
 			dex_ui.show_detail(db.by_id[String(App.args["detail"])])
 			if App.args.has("photos"):   # 화면 캡처용: 사진 쪽, --photos=<칸>이면 그 사진을 크게
@@ -734,7 +739,7 @@ func _record(b: Bird, grade: Dictionary, photo: Image, present: int, show: bool)
 	var slot := b.slot()
 	var swims: bool = slot == "perch" and b.kind == "water"
 	var seen_before := collection.has_seen(id)
-	var res := collection.photo(id, Collection.today())
+	var res := collection.photo(id, Collection.today(), TimeOfDay.phase(sky_hour))
 	var got := collection.add_shot(id, slot, int(grade["stars"]), {"date": Collection.today(), "lens": capture_ui.lens,
 			"phase": TimeOfDay.phase(sky_hour), "season": season, "swim": swims})
 	if got["keep"]:
@@ -1322,6 +1327,7 @@ func _process(delta: float) -> void:
 			_want_ads()
 	_tick_camera(delta)
 	_tick_binoculars(delta)
+	_point_out()
 	_tick_bag_tip(delta)
 	_tell_month()
 	_mark_birds()
@@ -1476,21 +1482,31 @@ func _tick_binoculars(delta: float) -> void:
 		bino_ui.set_aimed(true)
 		_watch(target)
 	else:
+		bino_ui.set_aimed(false)
 		bino_hold += delta
 		bino_ring = clampf(bino_hold / Binoculars.HOLD_SEC, 0.0, 1.0)
 		if bino_hold >= Binoculars.HOLD_SEC:
 			_identify(target)
-	var r := target.seen_rect()
-	bino_ui.place_tag(to_screen(Vector2(r.get_center().x, r.position.y)))
+
+
+## 이름표는 고리가 벗어나도 사라질 때까지 그 이름의 새 위에 있다. 벗어난 새가 날아가면 쫓아가지 않고 그 자리에 둔다.
+## 처음 알아본 새의 구별할 곳은 화살표로 짚는다. 이름표의 작은 줄에 구별 포인트가 떠 있고 새가 앉거나 헤엄치는 그림인 동안만이다.
+func _point_out() -> void:
+	var b := bino_named if is_instance_valid(bino_named) else null
+	if b != null and (b == bino_target or not b.is_flying()):
+		var r := b.seen_rect()
+		bino_ui.place_tag(to_screen(Vector2(r.get_center().x, r.position.y)))
+	var on: bool = b != null and b.has_meta("first_seen") and bino_ui.has_tag() and bino_line == Texts.mark(b.sp)
+	bino_ui.place_arrows(b.points().map(func(p: Array) -> Array: return [to_screen(p[0]), p[1]]) if on else [])
 
 
 ## 알아본 새를 계속 지켜본다: 이름표의 작은 줄에 하는 행동이나 구별 포인트를 적고, 처음 본 행동은 도감에 이름을 남긴다.
 func _watch(b: Bird) -> void:
 	var id: String = b.sp["id"]
-	var line := Texts.of(b.sp, "mark")
+	var line := Texts.mark(b.sp)
 	if not b.act.is_empty():
 		line = Texts.slot_name(b.sp, b.act["slot"])
-		if collection.watch(id, b.act["id"]):
+		if collection.watch(id, b.act["id"], Collection.today(), TimeOfDay.phase(sky_hour)):
 			collection.save()
 			b.set_meta("fresh_act", b.act["id"])
 			sound.play("sfx_binoculars_id")
@@ -1498,7 +1514,8 @@ func _watch(b: Bird) -> void:
 			line = Texts.fmt("new_act", line)
 	elif bino_ui.has_tag() and bino_ui.tag_age() < 2.2:
 		return   # '새로 찾았다!'를 읽을 동안
-	if not bino_ui.has_tag():
+	if not bino_ui.has_tag() or b != bino_named:
+		bino_named = b
 		bino_line = line
 		bino_ui.show_tag(b.sp, line, _have_stamps(id), -1)
 	elif line != bino_line:
@@ -1516,9 +1533,12 @@ func _have_stamps(id: String) -> Array:
 
 
 func _identify(b: Bird) -> void:
-	var res := collection.see(b.sp["id"], Collection.today())
+	var res := collection.see(b.sp["id"], Collection.today(), TimeOfDay.phase(sky_hour))
 	collection.save()
 	b.set_meta("seen", true)
+	if res["stamp"]:
+		b.set_meta("first_seen", true)
+	bino_named = b
 	bino_ring = 1.0
 	if res["complete"]:
 		sound.play("jingle_page", TagView.IN_SEC)   # 이름표가 닿을 때

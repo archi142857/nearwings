@@ -76,6 +76,10 @@ VARIANTS = [
     ("goals_phone", "phone_1080x2400", ["--dex=goals", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("goals_en_phone", "phone_1080x2400", ["--lang=en", "--dex=goals", FOUND, SEEN, "--save=user://shot_save.json"]),
     ("goals_tablet_land", "tablet_2560x1600", ["--dex=goals", FOUND, SEEN, "--save=user://shot_save.json"]),
+    # 관찰 일지: 오늘 낮에 만난 새와 새로 찾은 새의 동그라미, 아직 아무것도 안 적힌 것
+    ("diary_phone", "phone_1080x2400", ["--dex=diary", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("diary_en_cover", "cover_904x2316", ["--lang=en", "--dex=diary", FOUND, SEEN, "--save=user://shot_save.json"]),
+    ("diary_empty_phone", "phone_1080x2400", ["--dex=diary", "--save=user://shot_save.json"]),
     # 계절: 봄 벚꽃, 가을 낙엽, 겨울 눈
     ("spring_phone", "phone_1080x2400", ["--month=4", "--drift=petal"]),
     ("autumn_phone", "phone_1080x2400", ["--month=10", "--drift=leaf", "--hour=17"]),

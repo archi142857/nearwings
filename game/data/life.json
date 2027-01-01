@@ -1,5 +1,5 @@
 {
- "note": "들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점). 그림은 <종>-<모습>.png처럼 따로 있다. dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), places 하는 장소(없으면 어디서나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서, drop 화면 높이의 몇 배를 떨어지면서, rise 떨어졌다가 다시 오르면서). tools/life_import.py가 쓴다.",
+ "note": "들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. points: 앉은 그림과 헤엄 그림에서 그것이 있는 칸 [x, y, 화살표가 오는 쪽]. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점, mark 그 모습일 때만 쓰는 구별 포인트). 그림은 <종>-<모습>.png처럼 따로 있다. dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), places 하는 장소(없으면 어디서나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서, drop 화면 높이의 몇 배를 떨어지면서, rise 떨어졌다가 다시 오르면서). tools/life_import.py가 쓴다.",
  "species": {
   "pica_serica": {
    "months": {
@@ -59,7 +59,10 @@
      "seq": [[1, 150, 0], [2, 60, 2], [2, 70, 4], [2, 60, 2]],
      "step": 9
     }
-   ]
+   ],
+   "points": {
+    "": [[13, 7, "NE"], [32, 15, "NE"]]
+   }
   },
   "hypsipetes_amaurotis": {
    "months": {
@@ -115,7 +118,10 @@
      "seq": [[1, 850], [2, 420], [0, 700]],
      "when": [10, 11, 12, 1, 2]
     }
-   ]
+   ],
+   "points": {
+    "": [[10, 6, "E"]]
+   }
   },
   "parus_cinereus": {
    "months": {
@@ -174,7 +180,10 @@
      "seq": [[1, 260], [2, 90], [1, 150], [2, 90], [1, 150], [2, 90], [1, 420]],
      "when": [9, 10, 11, 12, 1, 2]
     }
-   ]
+   ],
+   "points": {
+    "": [[4, 10, "W"]]
+   }
   },
   "passer_montanus": {
    "months": {
@@ -249,6 +258,10 @@
       }
      }
     }
+   },
+   "points": {
+    "": [[7, 5, "NE"]],
+    "-winter": [[7, 5, "NE"]]
    }
   },
   "streptopelia_orientalis": {
@@ -305,7 +318,10 @@
      "seq": [[1, 460], [2, 560]],
      "when": [3, 4, 5, 6, 7, 8, 9]
     }
-   ]
+   ],
+   "points": {
+    "": [[9, 2, "NE"]]
+   }
   },
   "corvus_macrorhynchos": {
    "months": {
@@ -363,7 +379,10 @@
      "feet": [28, 17],
      "seq": [[1, 170], [2, 150], [1, 150], [2, 150], [1, 280], [0, 380]]
     }
-   ]
+   ],
+   "points": {
+    "": [[3, 6, "SW"], [7, 2, "NW"]]
+   }
   },
   "poecile_palustris": {
    "months": {
@@ -421,7 +440,10 @@
      "seq": [[1, 800], [2, 180], [1, 160], [2, 420], [0, 640]],
      "when": [9, 10, 11, 12, 1, 2]
     }
-   ]
+   ],
+   "points": {
+    "": [[8, 1, "E"], [5, 9, "SW"]]
+   }
   },
   "anas_platyrhynchos": {
    "months": {
@@ -495,8 +517,18 @@
       "upend": {
        "feet": [15, 24]
       }
+     },
+     "mark": {
+      "ko": "온통 노란 부리(수컷)",
+      "en": "All-yellow bill (male)"
      }
     }
+   },
+   "points": {
+    "": [[13, 3, "E"], [15, 9, "E"]],
+    "-eclipse": [[3, 6, "SW"]],
+    "-eclipse_swim": [[3, 6, "SW"]],
+    "_swim": [[13, 3, "E"], [15, 9, "E"]]
    }
   },
   "ardea_cinerea": {
@@ -554,7 +586,10 @@
      "feet": [45, 65],
      "seq": [[0, 700], [1, 260], [2, 1500]]
     }
-   ]
+   ],
+   "points": {
+    "": [[20, 4, "E"]]
+   }
   },
   "suthora_webbiana": {
    "months": {
@@ -615,7 +650,10 @@
       "farmland"
      ]
     }
-   ]
+   ],
+   "points": {
+    "": [[8, 1, "E"], [0, 5, "W"]]
+   }
   },
   "anas_zonorhyncha": {
    "months": {
@@ -675,7 +713,11 @@
       "urban_river_park"
      ]
     }
-   ]
+   ],
+   "points": {
+    "": [[1, 7, "SW"]],
+    "_swim": [[1, 7, "SW"]]
+   }
   },
   "ardea_alba": {
    "months": {
@@ -762,6 +804,11 @@
       }
      }
     }
+   },
+   "points": {
+    "": [[19, 10, "E"], [31, 32, "NE"]],
+    "-alba": [[19, 10, "E"], [31, 32, "NE"]],
+    "-winter": [[19, 10, "E"], [31, 32, "NE"]]
    }
   },
   "falco_tinnunculus": {
@@ -821,7 +868,10 @@
     }
    ],
    "pass": 0.6,
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "points": {
+    "": [[4, 7, "W"]]
+   }
   },
   "dendrocopos_major": {
    "months": {
@@ -881,7 +931,10 @@
      "when": [2, 3, 4, 5, 6]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "points": {
+    "": [[5, 19, "W"], [9, 11, "E"]]
+   }
   },
   "hirundo_rustica": {
    "months": {
@@ -941,7 +994,10 @@
      ]
     }
    ],
-   "pass": 0.6
+   "pass": 0.6,
+   "points": {
+    "": [[2, 7, "SW"], [20, 18, "NE"]]
+   }
   },
   "alcedo_atthis": {
    "months": {
@@ -997,7 +1053,10 @@
      "seq": [[1, 260], [2, 90], [1, 200], [2, 90], [1, 200], [2, 90], [1, 520]]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "points": {
+    "": [[15, 10, "E"], [5, 11, "W"]]
+   }
   },
   "larus_crassirostris": {
    "months": {
@@ -1081,7 +1140,13 @@
      }
     }
    },
-   "pass": 0.3
+   "pass": 0.3,
+   "points": {
+    "": [[1, 5, "SW"]],
+    "-winter": [[1, 5, "SW"]],
+    "-winter_swim": [[1, 5, "SW"]],
+    "_swim": [[1, 5, "SW"]]
+   }
   },
   "fulica_atra": {
    "months": {
@@ -1138,7 +1203,11 @@
      "feet": [29, 19],
      "seq": [[1, 520], [2, 900], [1, 420], [2, 1100], [0, 500]]
     }
-   ]
+   ],
+   "points": {
+    "": [[3, 3, "W"]],
+    "_swim": [[3, 3, "W"]]
+   }
   },
   "phalacrocorax_carbo": {
    "months": {
@@ -1199,7 +1268,11 @@
      "feet": [29, 46],
      "seq": [[1, 2200], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 1200]]
     }
-   ]
+   ],
+   "points": {
+    "": [[0, 5, "SW"]],
+    "_swim": [[9, 5, "SW"]]
+   }
   },
   "phoenicurus_auroreus": {
    "months": {
@@ -1271,7 +1344,11 @@
      }
     }
    },
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "points": {
+    "": [[11, 11, "E"], [16, 17, "E"]],
+    "-winter": [[11, 11, "E"], [16, 17, "E"]]
+   }
   },
   "nycticorax_nycticorax": {
    "months": {
@@ -1329,7 +1406,10 @@
      "feet": [40, 43],
      "seq": [[1, 1500], [2, 2100]]
     }
-   ]
+   ],
+   "points": {
+    "": [[15, 1, "E"], [26, 10, "NE"]]
+   }
   },
   "otus_semitorques": {
    "months": {
@@ -1387,7 +1467,10 @@
      "seq": [[1, 140], [2, 1300], [1, 140], [0, 600]]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "points": {
+    "": [[13, 1, "E"], [3, 8, "W"]]
+   }
   },
   "sittiparus_varius": {
    "months": {
@@ -1445,7 +1528,10 @@
      },
      "when": [8, 9, 10]
     }
-   ]
+   ],
+   "points": {
+    "": [[8, 5, "NE"], [3, 12, "W"]]
+   }
   },
   "emberiza_elegans": {
    "months": {
@@ -1505,7 +1591,10 @@
      "when": [10, 11, 12, 1, 2, 3]
     }
    ],
-   "alone": [3, 4, 5, 6, 7]
+   "alone": [3, 4, 5, 6, 7],
+   "points": {
+    "": [[3, 8, "SW"], [11, 2, "E"]]
+   }
   },
   "garrulus_glandarius": {
    "months": {
@@ -1563,7 +1652,10 @@
      },
      "when": [9, 10, 11]
     }
-   ]
+   ],
+   "points": {
+    "": [[16, 12, "NE"], [20, 18, "S"]]
+   }
   },
   "aegithalos_caudatus": {
    "months": {
@@ -1621,7 +1713,10 @@
      },
      "when": [3, 4]
     }
-   ]
+   ],
+   "points": {
+    "": [[13, 15, "E"], [8, 3, "E"]]
+   }
   },
   "phasianus_colchicus": {
    "months": {
@@ -1682,7 +1777,10 @@
      "when": [3, 4, 5, 6]
     }
    ],
-   "alone": [3, 4, 5, 6, 7]
+   "alone": [3, 4, 5, 6, 7],
+   "points": {
+    "": [[6, 12, "W"], [45, 22, "NE"]]
+   }
   },
   "strix_nivicolum": {
    "months": {
@@ -1740,7 +1838,10 @@
      }
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "points": {
+    "": [[14, 3, "E"], [4, 7, "W"]]
+   }
   },
   "anas_crecca": {
    "months": {
@@ -1821,8 +1922,18 @@
       "dance": {
        "feet": [19, 22]
       }
+     },
+     "mark": {
+      "ko": "날개의 초록 무늬",
+      "en": "Green patch on the wing"
      }
     }
+   },
+   "points": {
+    "": [[11, 6, "E"]],
+    "-eclipse": [[24, 12, "NE"]],
+    "-eclipse_swim": [[24, 12, "NE"]],
+    "_swim": [[11, 6, "E"]]
    }
   },
   "aythya_ferina": {
@@ -1884,6 +1995,10 @@
    ],
    "dive": {
     "feet": [23, 12]
+   },
+   "points": {
+    "": [[14, 4, "E"], [6, 13, "W"]],
+    "_swim": [[14, 4, "E"], [6, 13, "W"]]
    }
   },
   "tachybaptus_ruficollis": {
@@ -1966,6 +2081,12 @@
       "feet": [18, 11]
      }
     }
+   },
+   "points": {
+    "": [[5, 3, "W"], [26, 12, "E"]],
+    "-winter": [[5, 3, "W"], [26, 12, "E"]],
+    "-winter_swim": [[5, 3, "W"], [26, 12, "E"]],
+    "_swim": [[5, 3, "W"], [26, 12, "E"]]
    }
   },
   "yungipicus_kizuki": {
@@ -2023,7 +2144,10 @@
       "en": "The male has a few red feathers on each side of the back of his head. They are usually hidden, and show when he is excited and raises his crest."
      }
     }
-   ]
+   ],
+   "points": {
+    "": [[9, 10, "E"]]
+   }
   },
   "picus_canus": {
    "months": {
@@ -2081,7 +2205,10 @@
      }
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "points": {
+    "": [[15, 12, "E"], [10, 1, "W"]]
+   }
   },
   "cyanopica_cyanus": {
    "months": {
@@ -2140,7 +2267,10 @@
      },
      "when": [10, 11, 12, 1]
     }
-   ]
+   ],
+   "points": {
+    "": [[9, 2, "E"], [28, 8, "NE"]]
+   }
   },
   "turdus_naumanni": {
    "months": {
@@ -2199,7 +2329,10 @@
      },
      "soil": true
     }
-   ]
+   ],
+   "points": {
+    "": [[8, 3, "E"], [3, 11, "W"]]
+   }
   },
   "aix_galericulata": {
    "months": {
@@ -2277,8 +2410,18 @@
       "sail": {
        "feet": [27, 23]
       }
+     },
+     "mark": {
+      "ko": "붉은 부리, 흰 눈테(수컷)",
+      "en": "Red bill, white eye ring (male)"
      }
     }
+   },
+   "points": {
+    "": [[32, 7, "E"]],
+    "-eclipse": [[2, 8, "SW"], [12, 7, "E"]],
+    "-eclipse_swim": [[2, 8, "SW"], [12, 7, "E"]],
+    "_swim": [[32, 7, "E"]]
    }
   },
   "mergus_merganser": {
@@ -2337,7 +2480,11 @@
      },
      "when": [12, 1, 2, 3]
     }
-   ]
+   ],
+   "points": {
+    "": [[3, 5, "SW"]],
+    "_swim": [[3, 5, "SW"]]
+   }
   },
   "buteo_japonicus": {
    "months": {
@@ -2400,7 +2547,10 @@
     }
    ],
    "pass": 0.5,
-   "alone": [1, 2, 3, 4, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 10, 11, 12],
+   "points": {
+    "": [[7, 23, "W"]]
+   }
   },
   "lanius_bucephalus": {
    "months": {
@@ -2460,7 +2610,10 @@
      "when": [10, 11, 12, 1]
     }
    ],
-   "alone": [9, 10, 11, 12, 1]
+   "alone": [9, 10, 11, 12, 1],
+   "points": {
+    "": [[9, 5, "E"], [0, 6, "SW"]]
+   }
   },
   "sitta_europaea": {
    "months": {
@@ -2519,7 +2672,10 @@
      },
      "when": [9, 10, 11, 12, 1, 2]
     }
-   ]
+   ],
+   "points": {
+    "": [[1, 11, "W"]]
+   }
   },
   "fringilla_montifringilla": {
    "months": {
@@ -2593,6 +2749,10 @@
       }
      }
     }
+   },
+   "points": {
+    "": [[4, 8, "W"]],
+    "-summer": [[4, 8, "W"]]
    }
   },
   "bubo_bubo": {
@@ -2657,7 +2817,10 @@
      ]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "points": {
+    "": [[29, 2, "E"], [7, 12, "W"]]
+   }
   },
   "egretta_garzetta": {
    "months": {
@@ -2731,6 +2894,10 @@
       }
      }
     }
+   },
+   "points": {
+    "": [[23, 33, "W"]],
+    "-winter": [[23, 33, "W"]]
    }
   },
   "motacilla_alba": {
@@ -2792,7 +2959,10 @@
      "when": [3, 4, 5, 6, 7, 8, 9, 10, 11]
     }
    ],
-   "alone": [4, 5, 6, 7]
+   "alone": [4, 5, 6, 7],
+   "points": {
+    "": [[3, 3, "W"], [11, 6, "NE"]]
+   }
   },
   "eophona_migratoria": {
    "months": {
@@ -2851,7 +3021,10 @@
      "when": [12, 1, 2, 3]
     }
    ],
-   "alone": [4, 5, 6, 7]
+   "alone": [4, 5, 6, 7],
+   "points": {
+    "": [[1, 5, "SW"]]
+   }
   },
   "oriolus_chinensis": {
    "months": {
@@ -2909,7 +3082,10 @@
      }
     }
    ],
-   "alone": [4, 5, 6, 7]
+   "alone": [4, 5, 6, 7],
+   "points": {
+    "": [[5, 12, "W"], [12, 4, "E"]]
+   }
   },
   "ninox_japonica": {
    "months": {
@@ -2966,7 +3142,10 @@
       "en": "It holds an insect in one foot and tears off the wings with its bill. For its chicks it removes the parts that are hard to digest: heads, legs and wings."
      }
     }
-   ]
+   ],
+   "points": {
+    "": [[3, 5, "W"], [10, 16, "E"]]
+   }
   },
   "phylloscopus_inornatus": {
    "months": {
@@ -3024,7 +3203,10 @@
      }
     }
    ],
-   "alone": [4, 5, 9, 10, 11]
+   "alone": [4, 5, 9, 10, 11],
+   "points": {
+    "": [[8, 2, "E"], [10, 6, "SE"]]
+   }
   },
   "turdus_hortulorum": {
    "months": {
@@ -3085,7 +3267,10 @@
      "when": [5, 6, 7]
     }
    ],
-   "alone": [4, 5, 6, 7]
+   "alone": [4, 5, 6, 7],
+   "points": {
+    "": [[13, 15, "NE"], [5, 16, "W"]]
+   }
   },
   "troglodytes_troglodytes": {
    "months": {
@@ -3147,7 +3332,10 @@
      ]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "points": {
+    "": [[17, 4, "E"], [4, 8, "SW"]]
+   }
   },
   "regulus_regulus": {
    "months": {
@@ -3205,7 +3393,10 @@
       "en": "When excited it spreads the feathers on its crown, and the male's hidden orange shows. Its scientific name means 'little king', after this golden crown."
      }
     }
-   ]
+   ],
+   "points": {
+    "": [[10, 1, "E"]]
+   }
   },
   "periparus_ater": {
    "months": {
@@ -3263,7 +3454,10 @@
      },
      "when": [10, 11, 12, 1, 2, 3]
     }
-   ]
+   ],
+   "points": {
+    "": [[11, 1, "E"], [5, 7, "SW"]]
+   }
   },
   "chloris_sinica": {
    "months": {
@@ -3326,7 +3520,10 @@
      "when": [4, 5]
     }
    ],
-   "alone": [4, 5, 6, 7]
+   "alone": [4, 5, 6, 7],
+   "points": {
+    "": [[13, 10, "NE"], [0, 4, "W"]]
+   }
   },
   "spinus_spinus": {
    "months": {
@@ -3384,7 +3581,10 @@
      },
      "when": [11, 12, 1, 2, 3, 4]
     }
-   ]
+   ],
+   "points": {
+    "": [[3, 2, "W"], [3, 8, "SW"]]
+   }
   },
   "motacilla_grandis": {
    "months": {
@@ -3441,7 +3641,10 @@
       "en": "It dips its bill into the shallows to pick out insects. It nests early, as water insects become plentiful, and may lay its first eggs in the middle of March."
      }
     }
-   ]
+   ],
+   "points": {
+    "": [[2, 2, "W"]]
+   }
   },
   "spodiopsar_cineraceus": {
    "months": {
@@ -3502,7 +3705,10 @@
      "soil": true
     }
    ],
-   "alone": [4, 5, 6, 7]
+   "alone": [4, 5, 6, 7],
+   "points": {
+    "": [[9, 5, "NE"], [0, 5, "W"], [13, 22, "W"]]
+   }
   },
   "anser_albifrons": {
    "months": {
@@ -3560,7 +3766,10 @@
      "drop": 0.25
     }
    ],
-   "pass": 0.4
+   "pass": 0.4,
+   "points": {
+    "": [[5, 6, "SW"], [12, 30, "SW"]]
+   }
   },
   "anser_serrirostris": {
    "months": {
@@ -3616,7 +3825,10 @@
      "seq": [[1, 420], [2, 520], [1, 240], [2, 420], [0, 1100]]
     }
    ],
-   "pass": 0.3
+   "pass": 0.3,
+   "points": {
+    "": [[1, 6, "SW"]]
+   }
   },
   "grus_japonensis": {
    "months": {
@@ -3673,7 +3885,10 @@
      "when": [2, 3]
     }
    ],
-   "pass": 0.15
+   "pass": 0.15,
+   "points": {
+    "": [[14, 1, "E"], [5, 11, "W"]]
+   }
   },
   "antigone_vipio": {
    "months": {
@@ -3729,7 +3944,10 @@
      "seq": [[1, 320], [2, 180, 5], [2, 200, 8], [1, 300], [2, 180, 5], [2, 200, 8], [1, 360], [0, 900]]
     }
    ],
-   "pass": 0.15
+   "pass": 0.15,
+   "points": {
+    "": [[10, 5, "SW"]]
+   }
   },
   "aegypius_monachus": {
    "months": {
@@ -3791,7 +4009,10 @@
      ]
     }
    ],
-   "pass": 0.5
+   "pass": 0.5,
+   "points": {
+    "": [[6, 12, "W"], [30, 20, "NE"]]
+   }
   },
   "corvus_frugilegus": {
    "months": {
@@ -3851,7 +4072,10 @@
      "soil": true
     }
    ],
-   "pass": 0.3
+   "pass": 0.3,
+   "points": {
+    "": [[4, 5, "SW"]]
+   }
   },
   "alauda_arvensis": {
    "months": {
@@ -3910,7 +4134,10 @@
      "when": [3, 4, 5, 6, 7]
     }
    ],
-   "pass": 0.35
+   "pass": 0.35,
+   "points": {
+    "": [[14, 6, "NE"], [9, 1, "E"]]
+   }
   },
   "emberiza_rustica": {
    "months": {
@@ -3986,6 +4213,10 @@
       }
      }
     }
+   },
+   "points": {
+    "": [[4, 10, "W"], [9, 1, "E"]],
+    "-summer": [[4, 10, "W"], [9, 1, "E"]]
    }
   },
   "coccothraustes_coccothraustes": {
@@ -4060,6 +4291,10 @@
       }
      }
     }
+   },
+   "points": {
+    "": [[0, 5, "W"], [21, 16, "NE"]],
+    "-summer": [[0, 5, "W"], [21, 16, "NE"]]
    }
   },
   "turdus_eunomus": {
@@ -4122,7 +4357,10 @@
      ],
      "when": [3, 4]
     }
-   ]
+   ],
+   "points": {
+    "": [[9, 3, "E"], [3, 13, "W"]]
+   }
   },
   "pyrrhula_pyrrhula": {
    "months": {
@@ -4180,7 +4418,10 @@
      "seq": [[1, 300], [2, 520], [1, 260], [2, 620], [1, 240], [2, 1100]],
      "when": [12, 1, 2, 3]
     }
-   ]
+   ],
+   "points": {
+    "": [[9, 2, "E"], [3, 8, "W"]]
+   }
   },
   "dendrocopos_leucotos": {
    "months": {
@@ -4239,7 +4480,10 @@
      "when": [12, 1, 2, 3, 4]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "points": {
+    "": [[5, 10, "W"]]
+   }
   },
   "tetrastes_bonasia": {
    "months": {
@@ -4298,7 +4542,10 @@
      "when": [11, 12, 1, 2, 3, 4]
     }
    ],
-   "alone": [4, 5, 6, 7]
+   "alone": [4, 5, 6, 7],
+   "points": {
+    "": [[4, 11, "SW"]]
+   }
   },
   "astur_gentilis": {
    "months": {
@@ -4363,7 +4610,10 @@
     }
    ],
    "pass": 0.3,
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+   "points": {
+    "": [[5, 3, "W"], [29, 37, "NE"]]
+   }
   },
   "tadorna_tadorna": {
    "months": {
@@ -4420,7 +4670,10 @@
      "when": [1, 2, 3]
     }
    ],
-   "pass": 0.3
+   "pass": 0.3,
+   "points": {
+    "": [[8, 22, "W"], [3, 7, "SW"]]
+   }
   },
   "haematopus_ostralegus": {
    "months": {
@@ -4477,7 +4730,10 @@
      "feet": [19, 23],
      "seq": [[1, 520], [2, 240], [1, 420], [2, 300], [1, 360], [2, 1300]]
     }
-   ]
+   ],
+   "points": {
+    "": [[4, 5, "SW"]]
+   }
   },
   "pluvialis_squatarola": {
    "months": {
@@ -4534,7 +4790,10 @@
      "feet": [17, 24],
      "seq": [[1, 260], [2, 240], [1, 260], [2, 240], [1, 300], [2, 1100], [0, 700]]
     }
-   ]
+   ],
+   "points": {
+    "": [[1, 6, "SW"], [15, 6, "NE"]]
+   }
   },
   "numenius_arquata": {
    "months": {
@@ -4589,7 +4848,10 @@
      "feet": [36, 40],
      "seq": [[1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 700], [0, 600]]
     }
-   ]
+   ],
+   "points": {
+    "": [[5, 10, "NW"]]
+   }
   },
   "calidris_alpina": {
    "months": {
@@ -4644,7 +4906,10 @@
      "feet": [8, 15],
      "seq": [[1, 2600], [2, 500], [1, 1800], [2, 900]]
     }
-   ]
+   ],
+   "points": {
+    "": [[0, 5, "SW"]]
+   }
   },
   "saundersilarus_saundersi": {
    "months": {
@@ -4705,7 +4970,10 @@
      "seq": [[1, 700], [2, 500]]
     }
    ],
-   "pass": 0.6
+   "pass": 0.6,
+   "points": {
+    "": [[1, 5, "SW"]]
+   }
   },
   "chroicocephalus_ridibundus": {
    "months": {
@@ -4767,7 +5035,11 @@
      "seq": [[1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [0, 600]]
     }
    ],
-   "pass": 0.3
+   "pass": 0.3,
+   "points": {
+    "": [[1, 6, "SW"], [14, 21, "W"]],
+    "_swim": [[1, 6, "SW"]]
+   }
   }
  }
 }

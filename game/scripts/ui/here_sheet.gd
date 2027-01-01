@@ -462,7 +462,7 @@ static func _tabs(img: Image, at: Vector2i, w: int, tabs: Array, pic: bool) -> A
 		var flag := PixelArt.text("g7", t["flag"], _c("tag"))
 		var flag_w := int(flag["w"]) + 4 if t["flag"] != "" else 0
 		if pic:
-			_strip(img, t["pic"], Rect2i(o + Vector2i.ONE, Vector2i(r.size.x - 2, SKY_H)), 0.0 if on else FADE, flag_w)
+			strip(img, t["pic"], Rect2i(o + Vector2i.ONE, Vector2i(r.size.x - 2, SKY_H)), 0.0 if on else FADE, flag_w)
 			img.fill_rect(Rect2i(o + Vector2i(1, 1 + SKY_H), Vector2i(r.size.x - 2, 1)), _c("crease"))
 		if flag_w > 0 and pic:
 			img.fill_rect(Rect2i(o + Vector2i.ONE, Vector2i(flag_w, 10)), _c("seal"))
@@ -527,7 +527,7 @@ static func _cuts(names: Array, w: int) -> Array[int]:
 
 
 ## 하늘이나 장소의 그림을 r에 그린다. fade: 이름표 색으로 흐리는 정도. keep: 왼쪽에서 이만큼은 딱지가 가리니 가운데 것을 비켜 놓는다.
-static func _strip(img: Image, name: String, r: Rect2i, fade := 0.0, keep := 0) -> void:
+static func strip(img: Image, name: String, r: Rect2i, fade := 0.0, keep := 0) -> void:
 	var src := FieldArt.file(name)
 	var win := src.get_region(Rect2i((src.get_width() - r.size.x) / 2 - maxi(0, keep + 8 - r.size.x / 2), 0, r.size.x, r.size.y))
 	if fade > 0.0:
@@ -547,7 +547,7 @@ static func label(place: String, month: int, phase: String) -> Image:
 	var img := Image.create_empty(size.x, size.y + 1, false, Image.FORMAT_RGBA8)
 	img.fill_rect(Rect2i(1, size.y, size.x - 2, 1), Color(_c("ink"), 0.28))
 	PixelArt.tag_frame(img, Rect2i(Vector2i.ZERO, size))
-	_strip(img, "sky_" + phase, Rect2i(2, 2, size.x - 4, SKY_H))
+	strip(img, "sky_" + phase, Rect2i(2, 2, size.x - 4, SKY_H))
 	img.fill_rect(Rect2i(2, 2 + SKY_H, size.x - 4, 1), _c("crease"))
 	PixelArt.put_text(img, small, (size.x - int(small["w"])) / 2, SKY_H + 7)
 	PixelArt.put_text(img, big, (size.x - int(big["w"])) / 2, SKY_H + 20)

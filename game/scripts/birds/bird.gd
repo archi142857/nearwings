@@ -200,6 +200,20 @@ func _used_at(tex: Texture2D, flipped: bool, at: Vector2) -> Rect2:
 	return Rect2(at + r.position * bird_cell, r.size * bird_cell)
 
 
+## 지금 보이는 그림에서 구별할 곳들: [[그 칸에서 화살표가 오는 쪽의 가장자리(월드 칸), 오는 쪽], …]. 앉은 그림과 헤엄치는 그림에만 있다.
+func points() -> Array:
+	var tex := sprite.texture
+	if tex != sp["tex"]["stand"] and tex != sp["tex"]["swim"]:
+		return []
+	return SpeciesDB.points(sp, "swim" if tex == sp["tex"]["swim"] else "stand").map(func(p: Array) -> Array:
+		var x := float(p[0]) + 0.5
+		var from: Vector2i = PixelArt.FROM[p[2]]
+		if sprite.flip_h:
+			x = tex.get_width() - x
+			from.x = -from.x
+		return [position + sprite.position + (Vector2(x, float(p[1]) + 0.5) + Vector2(from) * 0.5) * bird_cell, from])
+
+
 ## 지금 셔터를 누르면 찍힐 새의 사각형 (월드 칸). 사진의 판정과 구도는 이것으로 본다.
 ## 행동하는 사이사이 앉은 그림이 나와 있으면, 셔터를 누를 때 나올 다음 행동 그림의 자리다(show_act).
 func shot_rect() -> Rect2:

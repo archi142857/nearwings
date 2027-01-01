@@ -30,6 +30,8 @@ const TAG_STAMP_SEP := 1        # 도장끼리
 const TAG_NAME_LINE := 13       # 이름이 두 줄일 때 줄 간격
 const PLATE_GAP := 4            # 도감 쪽의 새와 '수채 도판' 이름표 사이
 const RING_R := 18              # 겨눈 곳 고리 바깥 반지름 (칸)
+const FROM := {"N": Vector2i(0, -1), "NE": Vector2i(1, -1), "E": Vector2i(1, 0), "SE": Vector2i(1, 1), "S": Vector2i(0, 1), "SW": Vector2i(-1, 1), "W": Vector2i(-1, 0), "NW": Vector2i(-1, -1)}   # 화살표의 꼬리가 있는 쪽 (life.json의 points)
+const ARROW_LEN := 14           # 구별할 곳을 짚는 화살표의 길이 (칸)
 const RING_LIT := Color("ee8a72")   # 어두울 때 고리가 차오르는 색: 밤 배경에서 seal은 대비가 1.5뿐이라 차오를수록 어두워 보인다
 
 static var _fonts := {}
@@ -384,6 +386,33 @@ static func ring(progress: float, light := 0.0) -> Image:
 	return img
 
 
+## 구별할 곳을 짚는 화살표. tip: 화살촉의 끝 칸, from: 꼬리가 있는 쪽. 붓은 2×2칸이고, 밤이나 눈 위에서도 보이게 둘레에 이름표 색 한 칸을 두른다.
+## box 밖에는 그리지 않는다.
+static func arrow(img: Image, tip: Vector2i, from: Vector2i, box: Rect2i) -> void:
+	var slant := from.x != 0 and from.y != 0
+	var spots := []
+	for i in roundi(ARROW_LEN / sqrt(2.0)) if slant else ARROW_LEN:   # 줄기
+		spots.append(tip + from * i)
+	for i in range(1, 5):   # 화살촉의 두 날
+		if slant:
+			spots.append_array([tip + Vector2i(from.x * i, 0), tip + Vector2i(0, from.y * i)])
+		else:
+			spots.append_array([tip + (from + Vector2i(from.y, from.x)) * i, tip + (from - Vector2i(from.y, from.x)) * i])
+	var brush := Vector2i(mini(from.x, 0), mini(from.y, 0))   # 붓의 왼쪽 위: 어느 쪽에서 와도 끝이 tip에 온다
+	for pass_i in 2:
+		for s: Vector2i in spots:
+			var r := Rect2i(s + brush, Vector2i(2, 2))
+			img.fill_rect((r if pass_i == 1 else r.grow(1)).intersection(box), COL["seal" if pass_i == 1 else "tag"])
+
+
+## 구별 포인트 글 앞에 붙는 작은 화살표 (8×8칸).
+static func _small_arrow(img: Image, at: Vector2i) -> void:
+	img.fill_rect(Rect2i(at + Vector2i(0, 3), Vector2i(8, 2)), COL["seal"])
+	for i in 3:
+		img.fill_rect(Rect2i(at + Vector2i(6 - i, 2 - i), Vector2i(2, 1)), COL["seal"])
+		img.fill_rect(Rect2i(at + Vector2i(6 - i, 5 + i), Vector2i(2, 1)), COL["seal"])
+
+
 ## 도장 그림. kind: "seen"(관찰, 쌍안경) / "photo"(사진, 카메라).
 ## style: "stamp"(받은 도장), "slot"(아직 없는 도장의 빈 칸), "mini"(도감 칸), "mini_off"(도감 칸, 아직 없음).
 ## 영어 화면은 영어 도장(SEEN·PHOTO, assets/ui/en/).
@@ -514,7 +543,8 @@ static func _plate_tag(img: Image, board: Rect2i) -> void:
 ## 도감 쪽 (배치값 '도감_쪽', 폰 270×600칸). W: 쪽 폭(칸), min_h: 쪽 높이 최소(칸, 화면 높이).
 ## sp: 종, e: 기록(Collection.entry), number/total: 번호, pending: 아직 찍지 않을 도장(찍는 움직임을 따로 그린다).
 ## 수채 도판이 있는 종은 그림판 오른쪽 위에 표시(plate_mark)를 그린다: 그림판을 누르면 도판이 붙는다.
-## 결과: img, back(돌아가기 이름표 자리), board(그림판), stamps({seen, photo}: 도장 자리), done(한 쪽 완성 글 자리).
+## 새 둘레의 화살표가 구별할 곳을 짚고, 그것이 무엇인지는 그림판 아래에 이어 붙인 띠에 적는다.
+## 결과: img, back(돌아가기 이름표 자리), board(그림판, 띠까지), stamps({seen, photo}: 도장 자리), done(한 쪽 완성 글 자리).
 static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: int, min_h: int, pending: Array = [], back_to := "back_dex") -> Dictionary:
 	var M := margin(W)
 	var img := Image.create_empty(W, 1200, false, Image.FORMAT_RGBA8)
@@ -525,13 +555,15 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	var back := back_tag(img, Vector2i(M, 8), Texts.get_text(back_to))
 	var num := text("g9", "%d / %d" % [number, total], COL["ink_soft"])
 	put_text(img, num, W - M - int(num["w"]), 13)
-	# 그림판: x M~W-M, y 46~236
+	# 그림판: x M~W-M, y 46~236, 그 아래 구별 포인트 띠 15칸
 	var board := Rect2i(M, 46, W - 2 * M, 190)
+	var clue := Texts.mark(sp)
+	var whole := board.grow_side(SIDE_BOTTOM, CLUE_H if clue != "" else 0)
 	var tap: bool = sp["plate"] != ""
-	img.fill_rect(board, COL["crease"] if tap else COL["rule"])
-	img.fill_rect(board.grow(-1), COL["paper_lo"])
+	img.fill_rect(whole, COL["crease"] if tap else COL["rule"])
+	img.fill_rect(whole.grow(-1), COL["paper_lo"])
 	if tap:
-		lip(img, board)
+		lip(img, whole)
 	var tex: Texture2D = sp["tex"]["stand"]
 	var stand := board_stand(sp, board)
 	var spot := board_spot(sp, stand, board)
@@ -542,10 +574,14 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 	put_bird(img, tex, spot, stand.x)
 	if tap:
 		_plate_tag(img, board)
+	if clue != "":
+		for p: Array in SpeciesDB.points(sp):
+			arrow(img, _beside(spot, Vector2i(p[0], p[1]), stand.x, FROM[p[2]]), FROM[p[2]], board.grow(-2))
+		_clue_line(img, clue, Rect2i(whole.position.x, board.end.y - 1, whole.size.x, CLUE_H))
 	# 글: 국명(굵게 2배, 두 줄이면 28칸 간격), 7칸 아래부터 14칸 간격으로 '영명 · 학명', '몸길이 · 상태', 상태의 괄호 설명
 	var tx := M
 	var tw := W - 2 * M
-	var y := 248
+	var y := whole.end.y + (12 if clue == "" else 8)
 	for line in wrap_lines("b11", Texts.name(sp), tw / 2, (tw + 8) / 2):   # 긴 낱말은 오른쪽 여백을 8칸까지 넘어도 된다. 더 길면 화면에서 잘린다
 		put_text(img, text("b11", line, COL["ink"]), tx, y, 2)
 		y += 28
@@ -615,27 +651,47 @@ static func dex_page(sp: Dictionary, e: Dictionary, number: int, total: int, W: 
 		if pending.is_empty():
 			put_text(img, dn, done_rect.position.x, done_rect.position.y)
 	var h := maxi(min_h, top + 96 + 9 + 14)
-	return {"img": img.get_region(Rect2i(0, 0, W, h)), "back": back, "board": board, "stamps": stamps, "done": done_rect}
+	return {"img": img.get_region(Rect2i(0, 0, W, h)), "back": back, "board": whole, "stamps": stamps, "done": done_rect}
 
 const LINE := 14
+const CLUE_H := 15              # 그림판 아래의 구별 포인트 띠
+
+
+## 화살촉의 끝이 놓일 칸: 그림(왼쪽 위 at, 한 칸 = k칸)의 칸 p에 from 쪽에서 맞닿은 데.
+static func _beside(at: Vector2i, p: Vector2i, k: int, from: Vector2i) -> Vector2i:
+	var tip := at + p * k
+	for i in 2:
+		tip[i] += [-1, (k - 1) / 2, k][from[i] + 1]
+	return tip
+
+
+## 그림판의 맨 아래 띠: 점선 아래 가운데에 작은 화살표와 구별 포인트.
+static func _clue_line(img: Image, clue: String, r: Rect2i) -> void:
+	for x in range(r.position.x + 8, r.end.x - 8, 4):
+		img.fill_rect(Rect2i(x, r.position.y, 2, 1), COL["rule"])
+	var t := text("g9" if 12 + ink_width("g9", clue) <= r.size.x - 8 else "g7", clue, COL["ink"])
+	var x := r.get_center().x - (12 + int(t["w"])) / 2
+	_small_arrow(img, Vector2i(x, r.position.y + 4))
+	put_text(img, t, x + 12, r.position.y + 3 + (9 - int(t["h"])) / 2)
 
 
 ## 도감 쪽의 그림판 자리에 수채 도판을 붙이는 종이 (배치값 art/plates/design_layout.json '수채 도판').
 ## W: 쪽 폭(칸), size: 도판 그림 크기. 종이는 도판 자리만 뚫려 있고(도판은 이 그림 아래에 그린다) 네 귀의 끼우개가 도판을 덮는다.
+## h: 종이 높이 (디자인 원본은 구별 포인트 띠가 없던 때의 197칸이다).
 ## 결과: img(그림자 포함), pos(쪽에서 종이의 왼쪽 위), pic(종이 안 도판 자리).
-static func plate_card(W: int, size: Vector2i) -> Dictionary:
+static func plate_card(W: int, size: Vector2i, h := PLATE_CARD_H) -> Dictionary:
 	var pw := mini(PLATE_W, W - 28)
 	var ph := roundi(pw * float(size.y) / size.x)
 	var credit := credit_lines(String(Texts.get_text("plate_credit")), pw)
 	var credit_h := 9 + PLATE_CREDIT_LINE * (credit.size() - 1)
-	var spare := (PLATE_CARD_H - (PLATE_SIDE + ph + 10 + credit_h + 11)) / 3   # 남는 높이는 도판 위, 도판과 출처 사이, 출처 아래에 고루
+	var spare := (h - (PLATE_SIDE + ph + 10 + credit_h + 11)) / 3   # 남는 높이는 도판 위, 도판과 출처 사이, 출처 아래에 고루
 	var pic := Rect2i(PLATE_SIDE, PLATE_SIDE + spare, pw, ph)
 	var cw := pw + 2 * PLATE_SIDE
-	var img := Image.create_empty(cw + 2, PLATE_CARD_H + 3, false, Image.FORMAT_RGBA8)
-	img.fill_rect(Rect2i(2, 3, cw, PLATE_CARD_H), COL["tag_lo"])   # 그림자
-	img.fill_rect(Rect2i(0, 0, cw, PLATE_CARD_H), COL["crease"])
-	img.fill_rect(Rect2i(1, 1, cw - 2, PLATE_CARD_H - 2), COL["paper"])
-	img.fill_rect(Rect2i(1, PLATE_CARD_H - 2, cw - 2, 1), COL["rule"])
+	var img := Image.create_empty(cw + 2, h + 3, false, Image.FORMAT_RGBA8)
+	img.fill_rect(Rect2i(2, 3, cw, h), COL["tag_lo"])   # 그림자
+	img.fill_rect(Rect2i(0, 0, cw, h), COL["crease"])
+	img.fill_rect(Rect2i(1, 1, cw - 2, h - 2), COL["paper"])
+	img.fill_rect(Rect2i(1, h - 2, cw - 2, 1), COL["rule"])
 	img.fill_rect(pic.grow(1), COL["crease"])
 	img.fill_rect(pic, Color(0, 0, 0, 0))
 	for i in credit.size():
@@ -652,7 +708,7 @@ static func plate_card(W: int, size: Vector2i) -> Dictionary:
 
 const PLATE_W := 242            # 도판 폭 (좁은 화면은 쪽 폭 - 28)
 const PLATE_SIDE := 6           # 도판 옆과 위의 종이
-const PLATE_CARD_H := 197       # 종이 높이: 그림판(46~236칸)을 덮고 아래 이름에 닿지 않는다
+const PLATE_CARD_H := 208       # 종이 높이: 그림판과 그 아래 띠(46~251칸)를 덮고 아래 이름에 닿지 않는다
 const PLATE_CREDIT_LINE := 12   # 출처가 두 줄일 때 줄 간격
 const PLATE_CORNER := 13        # 끼우개 크기
 

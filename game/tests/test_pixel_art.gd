@@ -96,7 +96,7 @@ func test_plate_cards_match_design() -> void:
 		for row in [["hypsipetes_amaurotis", "bulbul"], ["suthora_webbiana", "parrotbill"]]:
 			var size := Vector2i((load(db.by_id[row[0]]["plate"]) as Texture2D).get_size())
 			for W in [270, 226]:
-				same(PixelArt.plate_card(W, size)["img"], _ref("card_%s_%d_%s.png" % [lang, W, row[1]], "plates/"), "도판 종이 %s %d칸 %s" % [lang, W, row[1]])
+				same(PixelArt.plate_card(W, size, 197)["img"], _ref("card_%s_%d_%s.png" % [lang, W, row[1]], "plates/"), "도판 종이 %s %d칸 %s" % [lang, W, row[1]])
 		for sp in db.list:
 			if sp["plate"] == "":
 				continue
@@ -109,7 +109,7 @@ func test_plate_cards_match_design() -> void:
 				check(pic.end.y + 10 + 9 + PixelArt.PLATE_CREDIT_LINE * (credit - 1) + 11 <= PixelArt.PLATE_CARD_H, "%s: 출처 %d줄까지 종이에 들어간다 (도판 %s)" % [what, credit, str(pic)])
 				check(absf(pic.size.x * float(size.y) / size.x - pic.size.y) <= 0.5, "%s: 비율" % what)
 				var at := Rect2i(card["pos"], (card["img"] as Image).get_size())
-				check(at.position.x >= 4 and at.end.x <= W - 4 and at.end.y < 248, "%s: 쪽 안에 들어가고 이름에 닿지 않는다 %s" % [what, str(at)])
+				check(at.position.x >= 4 and at.end.x <= W - 4 and at.end.y < 259, "%s: 쪽 안에 들어가고 이름에 닿지 않는다 %s" % [what, str(at)])
 	Texts.lang = ""
 
 
@@ -203,7 +203,7 @@ func test_dex_birds_keep_off_the_plate_tag() -> void:
 				check(spot.x >= board.position.x + 8, "%s %s %d칸: %d칸 비켜 세워도 판 안이다" % [sp["ko"], lang, W, aside])
 				var img: Image = PixelArt.dex_page(sp, {"seen": 1, "photo": 1}, 1, 42, W, 600)["img"]
 				var dirty := 0
-				var around := tag.grow_individual(3, 3, 3, 3)
+				var around := tag.grow(2)   # 새는 4칸, 귀깃을 짚는 화살표는 3칸 떨어진다
 				for y in range(around.position.y, around.end.y):
 					for x in range(around.position.x, around.end.x):
 						dirty += int(not tag.grow(1).has_point(Vector2i(x, y)) and img.get_pixel(x, y) != PixelArt.COL["paper_lo"])
@@ -212,18 +212,48 @@ func test_dex_birds_keep_off_the_plate_tag() -> void:
 	check(moved.get("bubo_bubo", 0) > 0 and moved.get("pica_serica", 0) == 0, "수리부엉이는 비켜 서고 까치는 그대로다 %s" % str(moved))
 
 
-## 1080×2400 폰(270×600칸)에서는 두 언어 모두 열 종의 도감 쪽이 한 화면에 들어간다(영어 이름이 두 줄이어도).
+## 1080×2400 폰(270×600칸)에서는 두 언어 모두 모든 종의 도감 쪽이 한 화면에 들어간다(영어 이름이 두 줄이어도, 철마다 다른 모습이어도).
 func test_dex_pages_fit_phone() -> void:
 	var db := SpeciesDB.new()
 	db.load_file("res://data/species.json")
 	db.load_text("res://data/dex_ko.json", "ko")
 	db.load_text("res://data/dex_en.json", "en")
+	db.load_life("res://data/life.json", Places.ORDER)
 	var e := {"first": "2026-11-28", "seen": 12, "photo": 12, "seen_first": "2026-11-28", "photo_first": "2026-11-28"}
-	for lang in ["ko", "en"]:
-		Texts.lang = lang
+	for m: int in [1, 5, 8, 10]:
+		db.dress(m)
 		for sp in db.list:
-			eq((PixelArt.dex_page(sp, e, 1, 10, 270, 600)["img"] as Image).get_height(), 600, "%s 도감 쪽 %s" % [lang, sp["ko"]])
+			if m > 1 and String(sp.get("look", "")) == "":
+				continue
+			for lang in ["ko", "en"]:
+				Texts.lang = lang
+				eq((PixelArt.dex_page(sp, e, 1, 10, 270, 600)["img"] as Image).get_height(), 600, "%d월 %s 도감 쪽 %s" % [m, lang, sp["ko"]])
 	Texts.lang = ""
+
+
+## 구별할 곳을 짚는 화살표는 어느 모습, 어느 폭에서나 꼬리까지 그림판 안에 있고, 촉의 끝은 짚는 칸 바로 곁이다.
+func test_arrows_stay_on_the_board() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	db.load_life("res://data/life.json", Places.ORDER)
+	for m: int in [1, 5, 8, 10]:
+		db.dress(m)
+		for W: int in [200, 204, 226, 270, 300]:
+			var board := Rect2i(PixelArt.margin(W), 46, W - 2 * PixelArt.margin(W), 190)
+			for sp: Dictionary in db.list:
+				var stand := PixelArt.board_stand(sp, board)
+				var spot := PixelArt.board_spot(sp, stand, board)
+				for p: Array in SpeciesDB.points(sp):
+					var what := "%d월 %s %d칸 %s" % [m, sp["ko"], W, p]
+					var img := Image.create_empty(W, 300, false, Image.FORMAT_RGBA8)
+					var from: Vector2i = PixelArt.FROM[p[2]]
+					PixelArt.arrow(img, PixelArt._beside(spot, Vector2i(p[0], p[1]), stand.x, from), from, Rect2i(0, 0, W, 300))
+					check(board.grow(-1).encloses(img.get_used_rect()), "%s: 화살표 %s가 그림판 %s 밖으로 나간다" % [what, img.get_used_rect(), board])
+					var cell := Rect2i(spot + Vector2i(p[0], p[1]) * stand.x, Vector2i(stand.x, stand.x))
+					var clear := 0
+					for i in cell.get_area():
+						clear += int(img.get_pixel(cell.position.x + i % cell.size.x, cell.position.y + i / cell.size.x).a8 == 0)
+					check(cell.grow(2).intersects(img.get_used_rect().grow(-1)) and clear * 2 >= cell.get_area(), "%s: 짚는 칸 %s의 반은 보이게 곁에서 짚는다 (%d칸이 보임)" % [what, cell, clear])
 
 
 ## 가장 좁은 화면(폴더블 바깥 화면 904×2316, UI 칸 4화소 → 226칸)에서도 한국어·영어 글이 잘리지 않는지.
