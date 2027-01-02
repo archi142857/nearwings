@@ -139,9 +139,16 @@ ACTS = {
     "larus_vegae": ("salt", "shell", [], {"air": True, "drop": 0.12, "pass": 0.3, "flap_hz": 3, "places": ["sea"]}),   # 갯벌의 펄에서는 조개가 깨지지 않는다
     "monticola_solitarius": ("quiver", "bash", [], {"flap_hz": 9, "gait": "hop"}),
     "falco_peregrinus": ("scan", "stoop", ["water", "paddy", "mud"], {"air": True, "drop": 0.45, "rise": True, "pass": 0.5, "flap_hz": 5.5}),
+    "upupa_epops": ("fan", "flip", ["grass"], {"flap_hz": 7}),
+    "thinornis_dubius": ("tremble", "feign", ["shallow"], {"flap_hz": 9, "gait": "walk", "places": ["urban_river_park"]}),   # 그림에 자갈밭이 있어서 논과 펄에는 어울리지 않는다
+    "motacilla_cinerea": ("wag", "parachute", [], {"air": True, "drop": 0.2, "pass": 0.35}),
+    "tarsiger_cyanurus": ("twitch", "sally", ["branch", "bush", "log", "rock"], {"flap_hz": 9}),
+    "turdus_pallidus": ("pause", "rustle", ["ground"], {"flap_hz": 9, "gait": "hop", "places": ["mountain_forest"]}),   # 낙엽이 쌓인 숲 바닥에서 하는 행동이다
+    "anthus_hodgsoni": ("wag", "stroll", ["branch"], {"gait": "walk"}),
+    "otus_sunia": ("slim", "sing", ["branch"], {"flap_hz": 7, "silent": True}),
 }
-# 땅을 헤치거나, 땅에 있는 흙과 낙엽, 마른풀, 뽑은 깃털을 함께 그린 행동. 포장된 길(core/perches.gd PAVED)에서는 하지 않는다
-SOIL = {"rake", "dust", "toss", "bundle", "probe", "under", "pluck"}
+# 땅을 헤치거나 두드리고, 땅에 있는 흙과 낙엽, 마른풀, 뽑은 깃털을 함께 그린 행동. 포장된 길(core/perches.gd PAVED)에서는 하지 않는다
+SOIL = {"rake", "dust", "toss", "bundle", "probe", "under", "pluck", "tremble", "rustle"}
 POSES = ("", "_fly1", "_fly2", "_swim")
 WAYS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"}   # 구별할 곳을 짚는 화살표가 오는 쪽 (ui/pixel_art.gd FROM)
 

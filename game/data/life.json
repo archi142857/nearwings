@@ -886,11 +886,11 @@
      "hover": true
     }
    ],
-   "pass": 0.6,
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[4, 7, "W"]]
-   }
+   },
+   "pass": 0.6,
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "dendrocopos_major": {
    "months": {
@@ -951,10 +951,10 @@
      "when": [2, 3, 4, 5, 6]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[5, 19, "W"], [9, 11, "E"]]
-   }
+   },
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "hirundo_rustica": {
    "months": {
@@ -1015,10 +1015,10 @@
      ]
     }
    ],
-   "pass": 0.6,
    "points": {
     "": [[2, 7, "SW"], [20, 18, "NE"]]
-   }
+   },
+   "pass": 0.6
   },
   "alcedo_atthis": {
    "months": {
@@ -1075,10 +1075,10 @@
      "seq": [[1, 260], [2, 90], [1, 200], [2, 90], [1, 200], [2, 90], [1, 520]]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[15, 10, "E"], [5, 11, "W"]]
-   }
+   },
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "larus_crassirostris": {
    "months": {
@@ -1163,13 +1163,13 @@
      }
     }
    },
-   "pass": 0.3,
    "points": {
     "": [[1, 5, "SW"]],
     "-winter": [[1, 5, "SW"]],
     "-winter_swim": [[1, 5, "SW"]],
     "_swim": [[1, 5, "SW"]]
-   }
+   },
+   "pass": 0.3
   },
   "fulica_atra": {
    "months": {
@@ -1372,11 +1372,11 @@
      }
     }
    },
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[11, 11, "E"], [16, 17, "E"]],
     "-winter": [[11, 11, "E"], [16, 17, "E"]]
-   }
+   },
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "nycticorax_nycticorax": {
    "months": {
@@ -1497,10 +1497,10 @@
      "seq": [[1, 140], [2, 1300], [1, 140], [0, 600]]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[13, 1, "E"], [3, 8, "W"]]
-   }
+   },
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "sittiparus_varius": {
    "months": {
@@ -1623,10 +1623,10 @@
      "when": [10, 11, 12, 1, 2, 3]
     }
    ],
-   "alone": [3, 4, 5, 6, 7],
    "points": {
     "": [[3, 8, "SW"], [11, 2, "E"]]
-   }
+   },
+   "alone": [3, 4, 5, 6, 7]
   },
   "garrulus_glandarius": {
    "months": {
@@ -1812,10 +1812,10 @@
      "when": [3, 4, 5, 6]
     }
    ],
-   "alone": [3, 4, 5, 6, 7],
    "points": {
     "": [[6, 12, "W"], [45, 22, "NE"]]
-   }
+   },
+   "alone": [3, 4, 5, 6, 7]
   },
   "strix_nivicolum": {
    "months": {
@@ -1874,10 +1874,10 @@
      }
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[14, 3, "E"], [4, 7, "W"]]
-   }
+   },
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "anas_crecca": {
    "months": {
@@ -2246,10 +2246,10 @@
      }
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[15, 12, "E"], [10, 1, "W"]]
-   }
+   },
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "cyanopica_cyanus": {
    "months": {
@@ -2592,11 +2592,11 @@
      ]
     }
    ],
-   "pass": 0.5,
-   "alone": [1, 2, 3, 4, 10, 11, 12],
    "points": {
     "": [[7, 23, "W"]]
-   }
+   },
+   "pass": 0.5,
+   "alone": [1, 2, 3, 4, 10, 11, 12]
   },
   "lanius_bucephalus": {
    "months": {
@@ -2657,10 +2657,10 @@
      "when": [10, 11, 12, 1]
     }
    ],
-   "alone": [9, 10, 11, 12, 1],
    "points": {
     "": [[9, 5, "E"], [0, 6, "SW"]]
-   }
+   },
+   "alone": [9, 10, 11, 12, 1]
   },
   "sitta_europaea": {
    "months": {
@@ -2867,10 +2867,10 @@
      ]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[29, 2, "E"], [7, 12, "W"]]
-   }
+   },
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "egretta_garzetta": {
    "months": {
@@ -3012,10 +3012,10 @@
      "when": [3, 4, 5, 6, 7, 8, 9, 10, 11]
     }
    ],
-   "alone": [4, 5, 6, 7],
    "points": {
     "": [[3, 3, "W"], [11, 6, "NE"]]
-   }
+   },
+   "alone": [4, 5, 6, 7]
   },
   "eophona_migratoria": {
    "months": {
@@ -3075,10 +3075,10 @@
      "when": [12, 1, 2, 3]
     }
    ],
-   "alone": [4, 5, 6, 7],
    "points": {
     "": [[1, 5, "SW"]]
-   }
+   },
+   "alone": [4, 5, 6, 7]
   },
   "oriolus_chinensis": {
    "months": {
@@ -3137,10 +3137,10 @@
      }
     }
    ],
-   "alone": [4, 5, 6, 7],
    "points": {
     "": [[5, 12, "W"], [12, 4, "E"]]
-   }
+   },
+   "alone": [4, 5, 6, 7]
   },
   "ninox_japonica": {
    "months": {
@@ -3260,10 +3260,10 @@
      }
     }
    ],
-   "alone": [4, 5, 9, 10, 11],
    "points": {
     "": [[8, 2, "E"], [10, 6, "SE"]]
-   }
+   },
+   "alone": [4, 5, 9, 10, 11]
   },
   "turdus_hortulorum": {
    "months": {
@@ -3325,10 +3325,10 @@
      "when": [5, 6, 7]
     }
    ],
-   "alone": [4, 5, 6, 7],
    "points": {
     "": [[13, 15, "NE"], [5, 16, "W"]]
-   }
+   },
+   "alone": [4, 5, 6, 7]
   },
   "troglodytes_troglodytes": {
    "months": {
@@ -3391,10 +3391,10 @@
      ]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[17, 4, "E"], [4, 8, "SW"]]
-   }
+   },
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "regulus_regulus": {
    "months": {
@@ -3582,10 +3582,10 @@
      "when": [4, 5]
     }
    ],
-   "alone": [4, 5, 6, 7],
    "points": {
     "": [[13, 10, "NE"], [0, 4, "W"]]
-   }
+   },
+   "alone": [4, 5, 6, 7]
   },
   "spinus_spinus": {
    "months": {
@@ -3770,10 +3770,10 @@
      "soil": true
     }
    ],
-   "alone": [4, 5, 6, 7],
    "points": {
     "": [[9, 5, "NE"], [0, 5, "W"], [13, 22, "W"]]
-   }
+   },
+   "alone": [4, 5, 6, 7]
   },
   "anser_albifrons": {
    "months": {
@@ -3832,10 +3832,10 @@
      "drop": 0.25
     }
    ],
-   "pass": 0.4,
    "points": {
     "": [[5, 6, "SW"], [12, 30, "SW"]]
-   }
+   },
+   "pass": 0.4
   },
   "anser_serrirostris": {
    "months": {
@@ -3892,10 +3892,10 @@
      "seq": [[1, 420], [2, 520], [1, 240], [2, 420], [0, 1100]]
     }
    ],
-   "pass": 0.3,
    "points": {
     "": [[1, 6, "SW"]]
-   }
+   },
+   "pass": 0.3
   },
   "grus_japonensis": {
    "months": {
@@ -3953,10 +3953,10 @@
      "when": [2, 3]
     }
    ],
-   "pass": 0.15,
    "points": {
     "": [[14, 1, "E"], [5, 11, "W"]]
-   }
+   },
+   "pass": 0.15
   },
   "antigone_vipio": {
    "months": {
@@ -4013,10 +4013,10 @@
      "seq": [[1, 320], [2, 180, 5], [2, 200, 8], [1, 300], [2, 180, 5], [2, 200, 8], [1, 360], [0, 900]]
     }
    ],
-   "pass": 0.15,
    "points": {
     "": [[10, 5, "SW"]]
-   }
+   },
+   "pass": 0.15
   },
   "aegypius_monachus": {
    "months": {
@@ -4079,10 +4079,10 @@
      ]
     }
    ],
-   "pass": 0.5,
    "points": {
     "": [[6, 12, "W"], [30, 20, "NE"]]
-   }
+   },
+   "pass": 0.5
   },
   "corvus_frugilegus": {
    "months": {
@@ -4143,10 +4143,10 @@
      "soil": true
     }
    ],
-   "pass": 0.3,
    "points": {
     "": [[4, 5, "SW"]]
-   }
+   },
+   "pass": 0.3
   },
   "alauda_arvensis": {
    "months": {
@@ -4206,10 +4206,10 @@
      "when": [3, 4, 5, 6, 7]
     }
    ],
-   "pass": 0.35,
    "points": {
     "": [[14, 6, "NE"], [9, 1, "E"]]
-   }
+   },
+   "pass": 0.35
   },
   "emberiza_rustica": {
    "months": {
@@ -4557,10 +4557,10 @@
      "when": [12, 1, 2, 3, 4]
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[5, 10, "W"]]
-   }
+   },
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "tetrastes_bonasia": {
    "months": {
@@ -4620,10 +4620,10 @@
      "when": [11, 12, 1, 2, 3, 4]
     }
    ],
-   "alone": [4, 5, 6, 7],
    "points": {
     "": [[4, 11, "SW"]]
-   }
+   },
+   "alone": [4, 5, 6, 7]
   },
   "astur_gentilis": {
    "months": {
@@ -4688,11 +4688,11 @@
      ]
     }
    ],
-   "pass": 0.3,
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[5, 3, "W"], [29, 37, "NE"]]
-   }
+   },
+   "pass": 0.3,
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "tadorna_tadorna": {
    "months": {
@@ -4750,10 +4750,10 @@
      "when": [1, 2, 3]
     }
    ],
-   "pass": 0.3,
    "points": {
     "": [[8, 22, "W"], [3, 7, "SW"]]
-   }
+   },
+   "pass": 0.3
   },
   "haematopus_ostralegus": {
    "months": {
@@ -4874,7 +4874,24 @@
     }
    ],
    "points": {
-    "": [[1, 6, "SW"], [15, 6, "NE"]]
+    "": [[1, 6, "SW"], [15, 6, "NE"]],
+    "-summer": [[1, 6, "SW"], [17, 9, "NE"]]
+   },
+   "looks": {
+    "summer": {
+     "months": [5, 8],
+     "feet_row": 25,
+     "feet_x": 14,
+     "fly_feet_row": 37,
+     "acts": {
+      "pause": {
+       "feet": [15, 27]
+      },
+      "rinse": {
+       "feet": [17, 24]
+      }
+     }
+    }
    }
   },
   "numenius_arquata": {
@@ -4992,7 +5009,28 @@
     }
    ],
    "points": {
-    "": [[0, 5, "SW"]]
+    "": [[0, 5, "SW"]],
+    "-summer": [[9, 10, "SW"]]
+   },
+   "looks": {
+    "summer": {
+     "months": [4, 5, 6, 7, 8],
+     "feet_row": 14,
+     "feet_x": 13,
+     "fly_feet_row": 28,
+     "acts": {
+      "stitch": {
+       "feet": [11, 12]
+      },
+      "nap": {
+       "feet": [8, 15]
+      }
+     },
+     "mark": {
+      "ko": "배의 큰 검은 반점",
+      "en": "Large black belly patch"
+     }
+    }
    }
   },
   "saundersilarus_saundersi": {
@@ -5055,10 +5093,27 @@
      "seq": [[1, 700], [2, 500]]
     }
    ],
-   "pass": 0.6,
    "points": {
-    "": [[1, 5, "SW"]]
-   }
+    "": [[1, 5, "SW"]],
+    "-summer": [[1, 5, "SW"]]
+   },
+   "looks": {
+    "summer": {
+     "months": [3, 4, 5, 6, 7],
+     "feet_row": 19,
+     "feet_x": 13,
+     "fly_feet_row": 36,
+     "acts": {
+      "preen": {
+       "feet": [12, 19]
+      },
+      "swoop": {
+       "feet": [14, 36]
+      }
+     }
+    }
+   },
+   "pass": 0.6
   },
   "chroicocephalus_ridibundus": {
    "months": {
@@ -5080,8 +5135,8 @@
     "en": "Slim red bill, red legs"
    },
    "hint": {
-    "ko": "겨울 바닷가와 강에 떼로 모여 시끄럽게 운다. 비둘기보다 조금 큰 흰 새로 귀 뒤에 검은 점이 있고 다리가 빨갛다.",
-    "en": "A white bird a little bigger than a pigeon that gathers in noisy flocks on winter coasts and rivers. It has a dark ear spot and red legs."
+    "ko": "바닷가와 강에 떼로 모여 시끄럽게 운다. 비둘기보다 조금 큰 흰 새로 다리가 빨갛고 겨울에는 귀 뒤에 검은 점이 있다.",
+    "en": "A white bird a little bigger than a pigeon, seen in noisy flocks on coasts and rivers. It has red legs, and a dark ear spot in winter."
    },
    "acts": [
     {
@@ -5121,11 +5176,32 @@
      "seq": [[1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [0, 600]]
     }
    ],
-   "pass": 0.3,
    "points": {
     "": [[1, 6, "SW"], [14, 21, "W"]],
+    "-summer": [[1, 6, "SW"], [14, 21, "W"]],
+    "-summer_swim": [[1, 6, "SW"]],
     "_swim": [[1, 6, "SW"]]
-   }
+   },
+   "looks": {
+    "summer": {
+     "months": [4],
+     "feet_row": 24,
+     "feet_x": 16,
+     "fly_feet_row": 42,
+     "acts": {
+      "call": {
+       "feet": [22, 30],
+       "water": {
+        "feet": [22, 25]
+       }
+      },
+      "paddle": {
+       "feet": [16, 21]
+      }
+     }
+    }
+   },
+   "pass": 0.3
   },
   "histrionicus_histrionicus": {
    "months": {
@@ -5283,11 +5359,6 @@
      "id": "preen",
      "slot": "common",
      "on": [],
-     "feet": [21, 33],
-     "seq": [[1, 420], [2, 420], [1, 420], [2, 700], [0, 900]],
-     "water": {
-      "feet": [24, 17]
-     },
      "name": {
       "ko": "깃 다듬기",
       "en": "Preening"
@@ -5295,6 +5366,11 @@
      "desc": {
       "ko": "바위에서 쉬면서 깃을 고른다. 이때 날개도 자주 펴는데 젖은 깃을 말리고 옆 새와 거리를 벌리려는 것이다.",
       "en": "It tidies its feathers while it rests on the rocks. It often spreads its wings as well, to dry them and to keep its neighbours at a distance."
+     },
+     "feet": [21, 33],
+     "seq": [[1, 420], [2, 420], [1, 420], [2, 700], [0, 900]],
+     "water": {
+      "feet": [24, 17]
      }
     },
     {
@@ -5303,8 +5379,6 @@
      "on": [
       "water"
      ],
-     "feet": [24, 32],
-     "seq": [[1, 700], [2, 500], [1, 500], [2, 800], [0, 900]],
      "name": {
       "ko": "통째로 삼키기",
       "en": "Swallowing whole"
@@ -5312,12 +5386,39 @@
      "desc": {
       "ko": "바다 밑에 사는 베도라치 같은 물고기를 물고 올라와 고개를 젖혀 삼킨다. 40m 넘게 잠수한 기록도 있다.",
       "en": "It brings up fish that live near the seabed, such as long, slender gunnels, and tips its head back to swallow. Dives of more than 40 metres are on record."
-     }
+     },
+     "feet": [24, 32],
+     "seq": [[1, 700], [2, 500], [1, 500], [2, 800], [0, 900]]
     }
    ],
    "points": {
     "": [[11, 8, "W"], [13, 3, "E"]],
+    "-summer": [[7, 6, "SW"], [22, 37, "W"]],
+    "-summer_swim": [[18, 6, "SW"], [41, 22, "N"]],
     "_swim": [[20, 8, "W"], [24, 3, "E"]]
+   },
+   "looks": {
+    "summer": {
+     "months": [3, 4, 5],
+     "feet_row": 44,
+     "feet_x": 21,
+     "fly_feet_row": 44,
+     "acts": {
+      "preen": {
+       "feet": [23, 33],
+       "water": {
+        "feet": [25, 17]
+       }
+      },
+      "gulp": {
+       "feet": [24, 32]
+      }
+     },
+     "mark": {
+      "ko": "붉은 얼굴, 옆구리의 흰 무늬",
+      "en": "Red face, white flank patch"
+     }
+    }
    }
   },
   "gavia_arctica": {
@@ -5405,19 +5506,14 @@
     "en": "Pink legs, red spot on bill"
    },
    "hint": {
-    "ko": "겨울 모래밭과 방파제에 떼로 앉아 쉰다. 흰 머리와 목에 갈색 줄무늬가 있고 등은 잿빛이며 다리가 분홍빛이다.",
-    "en": "It rests in flocks on winter beaches and breakwaters. It has a grey back, pink legs, and brown streaks on its white head and neck."
+    "ko": "모래밭과 방파제에 떼로 앉아 쉰다. 등은 잿빛이고 다리는 분홍빛이며 겨울이면 흰 머리와 목에 갈색 줄무늬가 생긴다.",
+    "en": "It rests in flocks on beaches and breakwaters. It has a grey back, pink legs and a white head and neck, streaked with brown in winter."
    },
    "acts": [
     {
      "id": "salt",
      "slot": "common",
      "on": [],
-     "feet": [20, 29],
-     "seq": [[1, 1300], [2, 120], [0, 120], [2, 120], [0, 1200]],
-     "water": {
-      "feet": [20, 19]
-     },
      "name": {
       "ko": "소금물 털기",
       "en": "Shaking off salt"
@@ -5425,19 +5521,17 @@
      "desc": {
       "ko": "바닷물을 마시면 눈 위의 샘이 남은 소금을 걸러 콧구멍으로 내보낸다. 부리 끝에 맺힌 방울은 고개를 흔들어 턴다.",
       "en": "It can drink seawater, because glands above its eyes take out the salt. Salty drops run from its nostrils to the tip of its bill, and it shakes them off."
+     },
+     "feet": [20, 29],
+     "seq": [[1, 1300], [2, 120], [0, 120], [2, 120], [0, 1200]],
+     "water": {
+      "feet": [20, 19]
      }
     },
     {
      "id": "shell",
      "slot": "special",
      "on": [],
-     "air": true,
-     "drop": 0.12,
-     "places": [
-      "sea"
-     ],
-     "feet": [24, 48],
-     "seq": [[1, 900], [2, 500]],
      "name": {
       "ko": "조개 떨어뜨리기",
       "en": "Dropping a shell"
@@ -5445,14 +5539,42 @@
      "desc": {
       "ko": "조개를 물고 날아올라 단단한 바닥에 떨어뜨려 깬다. 일본에서 알려진 46곳 가운데 갈매기는 7곳에서만, 까마귀는 거의 모든 곳에서 했다.",
       "en": "It flies up with a shell and drops it on hard ground to break it. Birds do this at 46 known places in Japan, crows at nearly all of them and gulls at only seven."
-     }
+     },
+     "air": true,
+     "drop": 0.12,
+     "places": [
+      "sea"
+     ],
+     "feet": [24, 48],
+     "seq": [[1, 900], [2, 500]]
     }
    ],
-   "pass": 0.3,
    "points": {
     "": [[18, 25, "W"], [2, 7, "SW"]],
+    "-summer": [[18, 25, "W"], [2, 7, "SW"]],
+    "-summer_swim": [[2, 7, "SW"]],
     "_swim": [[2, 7, "SW"]]
-   }
+   },
+   "looks": {
+    "summer": {
+     "months": [4, 5, 9],
+     "feet_row": 29,
+     "feet_x": 19,
+     "fly_feet_row": 48,
+     "acts": {
+      "salt": {
+       "feet": [20, 29],
+       "water": {
+        "feet": [20, 19]
+       }
+      },
+      "shell": {
+       "feet": [24, 48]
+      }
+     }
+    }
+   },
+   "pass": 0.3
   },
   "monticola_solitarius": {
    "months": {
@@ -5509,10 +5631,10 @@
      }
     }
    ],
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[17, 8, "NE"], [5, 12, "W"]]
-   }
+   },
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "falco_peregrinus": {
    "months": {
@@ -5561,9 +5683,6 @@
       "paddy",
       "mud"
      ],
-     "air": true,
-     "drop": 0.45,
-     "rise": true,
      "feet": [20, 57],
      "seq": [[1, 900], [2, 500]],
      "name": {
@@ -5573,14 +5692,484 @@
      "desc": {
       "ko": "날아가는 새를 향해 날개를 바짝 접고 머리부터 떨어진다. 재어 본 속도는 시속 140~184km였고 320km를 넘는다는 기록도 있다.",
       "en": "It tucks in its wings and drops head first on a bird in flight. Dives have been measured at 140 to 184 km/h, and there are reports of more than 320 km/h."
-     }
+     },
+     "air": true,
+     "drop": 0.45,
+     "rise": true
     }
    ],
-   "pass": 0.5,
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[6, 9, "W"]]
+   },
+   "pass": 0.5,
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  },
+  "upupa_epops": {
+   "months": {
+    "urban_river_park": [1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.45,
+   "mark": {
+    "ko": "뒤로 뻗은 머리깃, 흑백 날개",
+    "en": "Swept-back crest, barred wings"
+   },
+   "hint": {
+    "ko": "풀밭을 걸으며 길고 굽은 부리로 땅을 찌른다. 날개에 굵은 흑백 줄무늬가 있고 날면 커다란 나비 같다.",
+    "en": "It walks over grass, poking the soil with a long, curved bill. Its wings are boldly barred, and in flight it looks like a giant butterfly."
+   },
+   "acts": [
+    {
+     "id": "fan",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "머리깃 펴기",
+      "en": "Fanning its crest"
+     },
+     "desc": {
+      "ko": "땅에 내려앉은 직후나 흥분했을 때 머리깃을 부채처럼 편다. 깃마다 끝이 검어서 활짝 펴면 검은 점이 둥글게 늘어선다.",
+      "en": "It fans out its crest just after landing, or when excited. Each feather has a black tip, so the open crest is edged with a curve of dark spots."
+     },
+     "feet": [13, 26],
+     "seq": [[1, 120], [2, 1500], [1, 200], [0, 1100]]
+    },
+    {
+     "id": "flip",
+     "slot": "special",
+     "on": [
+      "grass"
+     ],
+     "name": {
+      "ko": "먹이 던져 받기",
+      "en": "Tossing its prey"
+     },
+     "desc": {
+      "ko": "부리를 흙에 꽂은 채 빙글빙글 돌며 구멍을 넓혀 땅강아지를 꺼낸다. 잡은 먹이는 공중에 던져 받아 삼킨다.",
+      "en": "It walks in circles with its bill in the soil to widen the hole and pull out a mole cricket. Then it tosses its prey up, catches it and swallows it."
+     },
+     "feet": [17, 22],
+     "seq": [[1, 900], [2, 170], [1, 300], [2, 220], [0, 1000]]
+    }
+   ],
+   "points": {
+    "": [[16, 1, "E"], [17, 11, "NE"]]
    }
+  },
+  "thinornis_dubius": {
+   "months": {
+    "urban_river_park": [0, 0, 3, 4, 4, 4, 2, 2, 2, 1, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 1, 2, 2, 1, 1, 1, 1, 0, 0, 0],
+    "tidal_flat": [0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+    "sea": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.45,
+   "mark": {
+    "ko": "노란 눈테, 검은 가슴띠",
+    "en": "Yellow eye ring, black band"
+   },
+   "hint": {
+    "ko": "강가를 종종걸음으로 달리다가 갑자기 멈춰 벌레를 쫀다. 참새보다 조금 크고 눈 둘레가 노랗다.",
+    "en": "It runs along the river's edge, stops dead, then pecks. A bit bigger than a sparrow, it has yellow round each eye."
+   },
+   "acts": [
+    {
+     "id": "tremble",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "발 떨기",
+      "en": "Foot trembling"
+     },
+     "desc": {
+      "ko": "한쪽 발을 빠르게 떨어 바닥을 두드린다. 얕은 물에서도 이렇게 해서 숨은 벌레를 꾀어내 잡는다.",
+      "en": "It trembles one foot so fast that it patters on the ground. In shallow water it does the same to bring hidden insects out."
+     },
+     "soil": true,
+     "feet": [10, 15],
+     "seq": [[1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [0, 900]]
+    },
+    {
+     "id": "feign",
+     "slot": "special",
+     "on": [
+      "shallow"
+     ],
+     "name": {
+      "ko": "다친 척하기",
+      "en": "Faking an injury"
+     },
+     "desc": {
+      "ko": "누가 둥지 쪽으로 가면 날개를 늘어뜨린 채 다친 척하며 먼 곳으로 꾀어낸다. 그동안 새끼는 꼼짝하지 않아 자갈처럼 보인다.",
+      "en": "If anyone comes near the nest, it droops its wings and pretends to be hurt, leading the intruder away. Meanwhile the chicks keep still and pass for pebbles."
+     },
+     "places": [
+      "urban_river_park"
+     ],
+     "feet": [13, 21],
+     "seq": [[1, 700], [2, 500], [1, 500], [2, 900], [0, 800]],
+     "when": [4, 5, 6, 7]
+    }
+   ],
+   "points": {
+    "": [[6, 2, "E"], [2, 7, "W"]]
+   }
+  },
+  "motacilla_cinerea": {
+   "months": {
+    "urban_river_park": [1, 1, 2, 2, 1, 1, 1, 1, 2, 2, 1, 1],
+    "mountain_forest": [0, 0, 1, 3, 4, 4, 3, 2, 2, 1, 0, 0],
+    "farmland": [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.4,
+   "mark": {
+    "ko": "노란 배, 긴 꼬리",
+    "en": "Yellow belly, very long tail"
+   },
+   "hint": {
+    "ko": "산골짜기 물가의 돌 위를 걸으며 긴 꼬리를 쉴 새 없이 흔든다. 몸이 날씬하고 허리와 꼬리 밑이 노랗다.",
+    "en": "It walks on stones beside mountain streams, forever bobbing its very long tail. It is slim, with yellow on the rump and under the tail."
+   },
+   "acts": [
+    {
+     "id": "wag",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "꼬리 까딱이기",
+      "en": "Wagging its tail"
+     },
+     "desc": {
+      "ko": "걸을 때마다 꼬리를 위아래로 흔든다. 꼬리가 다른 할미새보다 길다. 할미새는 대개 다리가 검은데 이 새는 분홍빛이다.",
+      "en": "It bobs its tail up and down as it walks. The tail is longer than that of other wagtails, and its legs are pink while theirs are black."
+     },
+     "feet": [9, 14],
+     "seq": [[1, 130], [2, 150], [1, 130], [2, 150], [1, 130], [2, 150], [1, 130], [2, 150], [0, 900]]
+    },
+    {
+     "id": "parachute",
+     "slot": "special",
+     "on": [],
+     "name": {
+      "ko": "날개 떨며 내려오기",
+      "en": "Fluttering down"
+     },
+     "desc": {
+      "ko": "수컷은 짧게 날아올랐다가 날개를 떨며 낙하산처럼 천천히 내려온다. 이때 노란 허리 깃을 부풀리고 긴 꼬리를 늘어뜨린다.",
+      "en": "The male makes a short flight up, then comes down slowly like a parachute on quivering wings, with his yellow rump puffed out and his long tail lowered."
+     },
+     "air": true,
+     "drop": 0.2,
+     "feet": [14, 22],
+     "seq": [[1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110]],
+     "when": [4, 5, 6, 7]
+    }
+   ],
+   "points": {
+    "": [[3, 8, "W"], [20, 12, "NE"]],
+    "-winter": [[13, 11, "S"], [20, 12, "NE"]]
+   },
+   "looks": {
+    "winter": {
+     "months": [8, 9, 10, 11, 12, 1, 2],
+     "feet_row": 14,
+     "feet_x": 9,
+     "fly_feet_row": 23,
+     "acts": {
+      "wag": {
+       "feet": [9, 14]
+      },
+      "parachute": {
+       "feet": [14, 22]
+      }
+     },
+     "mark": {
+      "ko": "노란 꼬리 밑, 긴 꼬리",
+      "en": "Yellow under the long tail"
+     }
+    }
+   },
+   "pass": 0.35,
+   "alone": [4, 5, 6, 7]
+  },
+  "tarsiger_cyanurus": {
+   "months": {
+    "urban_river_park": [0, 0, 1, 2, 1, 0, 0, 0, 0, 1, 1, 0],
+    "mountain_forest": [1, 1, 2, 4, 2, 0, 0, 0, 0, 2, 2, 1],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.35,
+   "mark": {
+    "ko": "주황색 옆구리, 파란 꼬리",
+    "en": "Orange sides, blue tail"
+   },
+   "hint": {
+    "ko": "봄과 가을 숲의 낮은 가지에서 꼬리를 튕긴다. 옆구리가 주황색이고 꼬리가 파란 작은 새다.",
+    "en": "In spring and autumn it flicks its tail on low branches in the woods. It is small, with orange sides and a cobalt tail."
+   },
+   "acts": [
+    {
+     "id": "twitch",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "꼬리 튕기기",
+      "en": "Flicking its tail"
+     },
+     "desc": {
+      "ko": "낮은 가지에 앉아 꼬리를 쉴 새 없이 튕긴다. 겨울을 나는 홍콩에서는 어두운 숲에 숨어 지내서 모습보다 소리로 먼저 알게 될 때가 많다.",
+      "en": "It sits on a low branch and keeps flicking its tail. In Hong Kong, where it spends the winter, it stays in dark woods and is often heard before it is seen."
+     },
+     "feet": [9, 16],
+     "seq": [[1, 90], [2, 130], [1, 90], [2, 130], [0, 1100]]
+    },
+    {
+     "id": "sally",
+     "slot": "special",
+     "on": [
+      "branch",
+      "bush",
+      "log",
+      "rock"
+     ],
+     "name": {
+      "ko": "날아올라 벌레 잡기",
+      "en": "Catching insects"
+     },
+     "desc": {
+      "ko": "가지에서 날아올라 날벌레를 잡거나 땅으로 내려가 벌레를 문다. 우리나라에서는 딱정벌레를 많이 먹었고 붉나무 씨를 먹은 새도 있었다.",
+      "en": "It flies up from a branch to snap up insects, or drops to the ground for them. Birds examined in Korea had eaten mostly beetles, and some had eaten sumac seeds."
+     },
+     "feet": [14, 26],
+     "seq": [[1, 600], [2, 80, 5], [2, 110, 10], [2, 90, 6], [1, 160], [0, 1000]]
+    }
+   ],
+   "points": {
+    "": [[6, 10, "SW"], [15, 14, "NE"]]
+   },
+   "alone": [1, 2, 3, 4, 5, 10, 11, 12]
+  },
+  "turdus_pallidus": {
+   "months": {
+    "urban_river_park": [0, 0, 1, 2, 2, 1, 1, 1, 1, 2, 1, 0],
+    "mountain_forest": [1, 1, 2, 4, 4, 4, 3, 3, 2, 3, 2, 1],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 0
+   },
+   "wary": 0.55,
+   "mark": {
+    "ko": "노란 눈테, 꼬리 끝의 흰 점",
+    "en": "Yellow eye ring, white tail tips"
+   },
+   "hint": {
+    "ko": "그늘진 숲 바닥을 뛰어다니며 낙엽을 뒤진다. 눈 둘레가 노랗고 날아오르면 꼬리 양 끝의 흰 점이 보인다.",
+    "en": "It hops about the shady forest floor, turning over dead leaves. It has yellow round the eye, and white corners on its tail."
+   },
+   "acts": [
+    {
+     "id": "pause",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "멈춰 서기",
+      "en": "Standing tall"
+     },
+     "desc": {
+      "ko": "땅에서 몸을 곧추세우고 먹이를 살핀다. 개똥지빠귀와 달리 트인 곳에는 좀처럼 나오지 않는다.",
+      "en": "On the ground it draws itself up straight to look for food. Unlike the Dusky Thrush, it seldom comes out into the open."
+     },
+     "feet": [11, 22],
+     "seq": [[1, 900], [2, 650], [1, 700], [0, 450]]
+    },
+    {
+     "id": "rustle",
+     "slot": "special",
+     "on": [
+      "ground"
+     ],
+     "name": {
+      "ko": "낙엽 쓸어 내기",
+      "en": "Sweeping leaves"
+     },
+     "desc": {
+      "ko": "부리를 좌우로 저어 낙엽을 치우고 그 밑의 지렁이와 벌레를 먹는다. 일본에서는 한때 '나뭇잎 뒤집기'라고도 불렀다.",
+      "en": "It sweeps its bill from side to side to clear away leaves and get at worms and insects. In Japan it was once nicknamed the 'leaf turner'."
+     },
+     "soil": true,
+     "places": [
+      "mountain_forest"
+     ],
+     "feet": [27, 17],
+     "seq": [[1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 700], [0, 900]]
+    }
+   ],
+   "points": {
+    "": [[4, 3, "NW"], [24, 17, "NE"]]
+   },
+   "alone": [1, 2, 4, 5, 6, 7, 12]
+  },
+  "anthus_hodgsoni": {
+   "months": {
+    "urban_river_park": [2, 1, 1, 2, 1, 0, 0, 0, 0, 2, 3, 2],
+    "mountain_forest": [1, 1, 1, 3, 2, 0, 0, 0, 1, 3, 2, 1],
+    "farmland": [1, 1, 1, 2, 1, 0, 0, 0, 1, 2, 2, 1],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.4,
+   "mark": {
+    "ko": "귀 뒤의 흰 점, 가슴 줄무늬",
+    "en": "White ear spot, streaked breast"
+   },
+   "hint": {
+    "ko": "봄가을에 풀밭이나 소나무 밑을 걸어 다닌다. 등이 올리브색이고 누런 가슴에 굵고 검은 줄무늬가 있다.",
+    "en": "In spring and autumn it walks through grass or under pines. It is greenish above, with thick dark streaks on a buff breast."
+   },
+   "acts": [
+    {
+     "id": "wag",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "꼬리 까딱이기",
+      "en": "Wagging its tail"
+     },
+     "desc": {
+      "ko": "걸으면서 꼬리를 위아래로 흔든다. 4월과 9~10월에는 논이나 그 주변 풀밭에서 눈에 잘 띈다.",
+      "en": "It wags its tail up and down as it walks. In April, and again in September and October, it is easy to see in the grass around rice fields."
+     },
+     "feet": [9, 15],
+     "seq": [[1, 240], [2, 260], [1, 240], [2, 260], [1, 240], [2, 260], [0, 1200]]
+    },
+    {
+     "id": "stroll",
+     "slot": "special",
+     "on": [
+      "branch"
+     ],
+     "name": {
+      "ko": "가지 위 걷기",
+      "en": "Branch walking"
+     },
+     "desc": {
+      "ko": "가지 위를 걸어 다니며 벌레를 찾는다. 철에 따라 소나무나 풀의 씨도 먹는다.",
+      "en": "It walks along branches looking for insects. At some seasons it also eats the seeds of pines and grasses."
+     },
+     "feet": [12, 15],
+     "seq": [[2, 220], [0, 160], [2, 220], [0, 160], [1, 800], [0, 900]],
+     "step": 7
+    }
+   ],
+   "points": {
+    "": [[6, 4, "E"], [3, 8, "W"]]
+   }
+  },
+  "otus_sunia": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 2, 3, 3, 3, 2, 1, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   },
+   "active": {
+    "day": 0,
+    "dawn": 2,
+    "evening": 3,
+    "night": 3
+   },
+   "wary": 0.35,
+   "mark": {
+    "ko": "노란 눈, 어깨의 흰 점",
+    "en": "Yellow eyes, pale shoulder dots"
+   },
+   "hint": {
+    "ko": "여름밤 숲의 나뭇가지에 곧게 앉아 있다. 비둘기보다 훨씬 작고 머리에 귀깃이 있으며 눈이 노랗다.",
+    "en": "On summer nights it sits upright on a branch in the woods. It is much smaller than a pigeon, with ear tufts and yellow eyes."
+   },
+   "acts": [
+    {
+     "id": "slim",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "몸 가늘게 늘이기",
+      "en": "Stretching thin"
+     },
+     "desc": {
+      "ko": "들키면 몸을 곧게 세우고 깃을 바짝 붙여 가늘어진다. 귀깃까지 세우고 눈을 반쯤 감은 채 꼼짝하지 않는다.",
+      "en": "When discovered, it stands tall and presses its feathers flat to look thin. It raises its ear tufts, half shuts its eyes and keeps perfectly still."
+     },
+     "feet": [7, 23],
+     "seq": [[1, 260], [2, 2800], [1, 400], [0, 1100]]
+    },
+    {
+     "id": "sing",
+     "slot": "special",
+     "on": [
+      "branch"
+     ],
+     "name": {
+      "ko": "밤새 울기",
+      "en": "Calling all night"
+     },
+     "desc": {
+      "ko": "5월과 6월에는 밤새 운다. 우리나라의 한 숲에서 녹음해 보니 4월 초부터 9월 말까지 울음이 잡혔고 밤 8시에서 새벽 4시 사이에 많았다.",
+      "en": "In May and June it calls all night. Recorders in one Korean forest picked it up from early April to late September, mostly between 8 pm and 4 am."
+     },
+     "feet": [7, 17],
+     "seq": [[1, 1400], [2, 1400], [1, 1200], [0, 700]]
+    }
+   ],
+   "points": {
+    "": [[1, 5, "W"], [12, 12, "E"]]
+   },
+   "alone": [4, 5, 6, 7, 8, 9]
   }
  }
 }

@@ -505,6 +505,48 @@
    "status": "Resident",
    "note": "(some also arrive for the winter)",
    "desc": "It has a blue-grey back and a thick dark mark below the eye, and nests on sea cliffs. A study of its prey in Korea listed 77 species, and three of them were owls."
+  },
+  "upupa_epops": {
+   "length": "c. 28 cm",
+   "status": "Summer visitor",
+   "note": "(some also winter here)",
+   "desc": "Its head and breast are pinkish brown, and it nests in holes in old trees. In a Spanish study, females smeared smelly oil from a gland above the tail over their eggs, and it kept germs out."
+  },
+  "thinornis_dubius": {
+   "length": "16 cm",
+   "status": "Summer visitor",
+   "note": "(some also pass through in spring and autumn)",
+   "desc": "The male scrapes several shallow hollows in the gravel, and the female picks one for her eggs. The chicks leave the nest about half a day after hatching. Adults have a yellow eye ring and a black breast band."
+  },
+  "motacilla_cinerea": {
+   "length": "20 cm",
+   "status": "Summer visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "It has a grey back and yellow under its tail. In the breeding season the male's throat turns black. On one Korean mountain, 87% of the nest sites found in a two-year study were on things people had built."
+  },
+  "tarsiger_cyanurus": {
+   "length": "c. 14 cm",
+   "status": "Passage migrant",
+   "note": "(some also winter here)",
+   "desc": "The male does not turn blue above until his third year. Before that he is brown like the female, with only the tail blue. On one Japanese mountain, a blue and a brown male fought less fiercely than two of the same colour."
+  },
+  "turdus_pallidus": {
+   "length": "c. 23 cm",
+   "status": "Summer visitor",
+   "note": "(some also winter here)",
+   "desc": "It breeds in Korea, north-east China and the nearby part of Russia. In Japan it is mostly a winter bird, but in Korea it is common in summer woods. It has a brown back and a pale belly, and the male's head is greyish."
+  },
+  "anthus_hodgsoni": {
+   "length": "c. 15.5 cm",
+   "status": "Passage migrant",
+   "note": "(some also winter here)",
+   "desc": "A relative of the wagtails, it feeds on the ground but flies up into a tree when disturbed. Its olive back is faintly streaked, and it has a white spot behind the ear."
+  },
+  "otus_sunia": {
+   "length": "c. 20 cm",
+   "status": "Summer visitor",
+   "note": "",
+   "desc": "This is the smallest owl in Korea, and it has yellow eyes. It often nests in old woodpecker holes. People once heard its call as 'sojjeok-da', meaning 'the pot is too small', and took it as a sign of a good harvest."
   }
  }
 }

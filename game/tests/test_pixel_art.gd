@@ -34,7 +34,8 @@ func test_long_name_tags_match_design() -> void:
 	eq(two[270], ["suthora_webbiana", "dendrocopos_major", "nycticorax_nycticorax", "yungipicus_kizuki", "picus_canus", "anser_albifrons", "dendrocopos_leucotos"], "폰에서 두 줄인 종")
 	eq(two[226], ["hypsipetes_amaurotis", "passer_montanus", "streptopelia_orientalis", "suthora_webbiana", "anas_zonorhyncha", "dendrocopos_major", "alcedo_atthis", "nycticorax_nycticorax", "otus_semitorques", "emberiza_elegans", "phasianus_colchicus",
 			"yungipicus_kizuki", "picus_canus", "cyanopica_cyanus", "turdus_naumanni", "mergus_merganser", "lanius_bucephalus", "bubo_bubo", "oriolus_chinensis", "ninox_japonica", "phylloscopus_inornatus", "turdus_hortulorum", "chloris_sinica", "spodiopsar_cineraceus",
-			"anser_albifrons", "anser_serrirostris", "grus_japonensis", "antigone_vipio", "dendrocopos_leucotos", "tadorna_tadorna", "haematopus_ostralegus", "mergus_serrator", "urile_pelagicus", "gavia_arctica"], "좁은 화면에서 두 줄인 종")
+			"anser_albifrons", "anser_serrirostris", "grus_japonensis", "antigone_vipio", "dendrocopos_leucotos", "tadorna_tadorna", "haematopus_ostralegus", "mergus_serrator", "urile_pelagicus", "gavia_arctica",
+			"thinornis_dubius", "tarsiger_cyanurus", "otus_sunia"], "좁은 화면에서 두 줄인 종")
 	eq(Array(PixelArt.name_lines("Vinous-throated Parrotbill", 40)), ["Vinous-", "throated", "Parrotbill"], "낱말 하나가 넘치면 붙임표 뒤에서 나누고, 더 나눌 데가 없으면 그대로 둔다")
 	eq(PixelArt.name_lines("Eurasian Tree Sparrow", 60).size(), 3, "두 줄로도 넘치면 한 줄 더")
 	Texts.lang = ""
