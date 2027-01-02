@@ -154,6 +154,8 @@ func play_bird(b: Bird, what: String) -> void:
 		var id := SoundMix.act_sound(part[1], int(part[2]), b.act_first, b.act_loop)
 		if b.kind in ["water", "shallow"] and bank.sounds.has(id + "_water"):   # 물에서 몸을 털거나 부리를 박으면 물이 튄다
 			id += "_water"
+		elif b.kind == "mud" and bank.sounds.has(id + "_mud"):   # 펄에서 뽑는 갯지렁이는 풀밭의 지렁이와 소리가 다르다
+			id += "_mud"
 		if id != "":
 			b.act_sound = id
 		play(id)

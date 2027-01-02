@@ -146,6 +146,13 @@ ACTS = {
     "turdus_pallidus": ("pause", "rustle", ["ground"], {"flap_hz": 9, "gait": "hop", "places": ["mountain_forest"]}),   # 낙엽이 쌓인 숲 바닥에서 하는 행동이다
     "anthus_hodgsoni": ("wag", "stroll", ["branch"], {"gait": "walk"}),
     "otus_sunia": ("slim", "sing", ["branch"], {"flap_hz": 7, "silent": True}),
+    "numenius_madagascariensis": ("guard", "lift", ["mud", "shallow"], {"flap_hz": 5}),
+    "limosa_lapponica": ("drill", "worm", ["mud", "shallow"], {"flap_hz": 7}),
+    "calidris_tenuirostris": ("jab", "gulp", ["mud", "shallow"], {"flap_hz": 7}),
+    "xenus_cinereus": ("scurry", "rinse", ["shallow"], {"flap_hz": 8}),
+    "numenius_phaeopus": ("pick", "screw", ["mud"], {"flap_hz": 6, "places": ["tidal_flat"]}),   # 논에는 펄이 없다
+    "tringa_nebularia": ("bob", "dash", ["shallow"], {"flap_hz": 6.5}),
+    "anarhynchus_mongolus": ("tremble", "lunge", ["mud"], {"flap_hz": 7.5, "gait": "walk"}),
 }
 # 땅을 헤치거나 두드리고, 땅에 있는 흙과 낙엽, 마른풀, 뽑은 깃털을 함께 그린 행동. 포장된 길(core/perches.gd PAVED)에서는 하지 않는다
 SOIL = {"rake", "dust", "toss", "bundle", "probe", "under", "pluck", "tremble", "rustle"}

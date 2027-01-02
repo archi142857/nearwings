@@ -41,6 +41,8 @@ const ACT_SOUND := {
 	"curtsy": ["act_curtsy", 2, "each"], "side": ["act_side", 2, "each"],
 	"flip": ["act_flip", 2, "loop"], "tremble": ["act_tremble", 1, "loop"], "feign": [["act_feign", 1, "each"], ["act_feign_wing", 2, "each"]],
 	"sally": ["act_sally", 2, "loop"], "leap": ["act_leap", 2, "loop"], "rustle": ["act_litter", 1, "loop"], "stroll": ["act_stroll", 2, "loop"],
+	"lift": ["act_lift", 2, "each"], "drill": ["act_drill", 1, "loop"], "jab": ["act_jab", 1, "loop"], "scurry": ["act_scurry", 1, "loop"], "pick": ["act_pick", 1, "each"],
+	"screw": [["act_poke_deep", 1, "each"], ["act_screw", 2, "each"]], "lunge": ["act_lunge", 2, "each"],
 }
 const FLOOR := 0.0001          # linear_to_db(0)은 -inf라 모든 소리가 꺼진다(Godot 이슈 #88133). −80dB에서 막는다
 const OPEN_HZ := 20000.0       # 가방을 닫았을 때 저역 통과(사실상 끔)

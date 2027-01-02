@@ -1,5 +1,5 @@
 {
- "version": "2027-01-02 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭, 논밭 새 일곱, 산과 숲 겨울 새 일곱, 갯벌, 갯벌 새 일곱, 바다, 바다 새 일곱, 봄 새 둘째 일곱)",
+ "version": "2027-01-02 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭, 논밭 새 일곱, 산과 숲 겨울 새 일곱, 갯벌, 갯벌 새 일곱, 바다, 바다 새 일곱, 봄 새 둘째 일곱, 봄 갯벌 새 일곱)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -4411,8 +4411,8 @@
     0.42,
     0.708
    ],
-   "when": "발 떨기(꼬마물떼새). 맨땅, 풀밭, 펄에서",
-   "sync": "발을 앞으로 뻗은 첫 그림이 나올 때 한 번. 1초에 10번, 0.96초 동안 떤다",
+   "when": "발 떨기(꼬마물떼새, 왕눈물떼새). 맨땅, 풀밭, 펄에서",
+   "sync": "발을 앞으로 뻗은 첫 그림이 나올 때 한 번. 1초에 10번, 1초 동안 떤다",
    "source": [
     "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
     "합성 (직접 만듦)"
@@ -4441,7 +4441,7 @@
     0.407,
     0.199
    ],
-   "when": "발 떨기(꼬마물떼새). 얕은 물에서",
+   "when": "발 떨기(꼬마물떼새, 왕눈물떼새). 얕은 물에서",
    "sync": "act_tremble 과 같은 때. 얕은 물(shallow)에 서 있을 때 그 대신 튼다",
    "source": [
     "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
@@ -4638,6 +4638,414 @@
     1.342
    ],
    "added": "봄 새 둘째 일곱"
+  },
+  {
+   "id": "act_lift",
+   "files": [
+    "sfx/act_lift_01.wav",
+    "sfx/act_lift_02.wav",
+    "sfx/act_lift_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.55,
+    0.538,
+    0.54
+   ],
+   "when": "게 올려 삼키기(알락꼬리마도요)",
+   "sync": "부리를 벌려 게를 올리는 그림마다. 세 번에 나눠 올리고, 삼킨 그림이 나오는 0.8초에 부리를 다문다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.847,
+    0.847,
+    0.847
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_drill",
+   "files": [
+    "sfx/act_drill_01.wav",
+    "sfx/act_drill_02.wav",
+    "sfx/act_drill_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.977,
+    1.068,
+    0.376
+   ],
+   "when": "부리 돌려 박기(큰뒷부리도요). 펄에서",
+   "sync": "부리를 끝까지 넣은 첫 그림이 나올 때 한 번. 고개를 돌리는 0.36, 0.66, 0.96, 1.26초에 펄이 문질리고, 2.16초에 뽑는다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    2.25,
+    2.25,
+    2.25
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_drill_water",
+   "files": [
+    "sfx/act_drill_water_01.wav",
+    "sfx/act_drill_water_02.wav",
+    "sfx/act_drill_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.012,
+    0.008,
+    0.024
+   ],
+   "when": "부리 돌려 박기(큰뒷부리도요). 얕은 물에서",
+   "sync": "act_drill 과 같은 때. 얕은 물(shallow)에 서 있을 때 그 대신 튼다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    2.39,
+    2.39,
+    2.39
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_worm_mud",
+   "files": [
+    "sfx/act_worm_mud_01.wav",
+    "sfx/act_worm_mud_02.wav",
+    "sfx/act_worm_mud_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.012,
+    0.013,
+    0.012
+   ],
+   "when": "갯지렁이 뽑기(큰뒷부리도요). 펄에서",
+   "sync": "갯지렁이를 물고 고개를 든 그림마다. 펄(mud)에 서 있을 때 act_worm 대신 튼다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.245,
+    0.257,
+    0.261
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_worm_water",
+   "files": [
+    "sfx/act_worm_water_01.wav",
+    "sfx/act_worm_water_02.wav",
+    "sfx/act_worm_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.011,
+    0.008,
+    0.024
+   ],
+   "when": "갯지렁이 뽑기(큰뒷부리도요). 얕은 물에서",
+   "sync": "act_worm_mud 와 같은 때. 얕은 물(shallow)에 서 있을 때 act_worm 대신 튼다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.51,
+    0.52,
+    0.53
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_jab",
+   "files": [
+    "sfx/act_jab_01.wav",
+    "sfx/act_jab_02.wav",
+    "sfx/act_jab_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    1.366,
+    0.169,
+    0.463
+   ],
+   "when": "거듭 찌르기(붉은어깨도요). 펄에서",
+   "sync": "고개를 숙인 첫 그림이 나올 때 한 번. 0.15초부터 0.3초마다 다섯 번 깊이 꽂고, 꽂은 채 파고들다가 2.1초에 뽑는다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    2.176,
+    2.176,
+    2.176
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_jab_water",
+   "files": [
+    "sfx/act_jab_water_01.wav",
+    "sfx/act_jab_water_02.wav",
+    "sfx/act_jab_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.762,
+    1.362,
+    0.153
+   ],
+   "when": "거듭 찌르기(붉은어깨도요). 얕은 물에서",
+   "sync": "act_jab 과 같은 때. 얕은 물(shallow)에 서 있을 때 그 대신 튼다",
+   "source": [
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    2.33,
+    2.329,
+    2.329
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_scurry",
+   "files": [
+    "sfx/act_scurry_01.wav",
+    "sfx/act_scurry_02.wav",
+    "sfx/act_scurry_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.667,
+    0.457,
+    0.229
+   ],
+   "when": "낮게 내달리기(뒷부리도요). 펄에서",
+   "sync": "왼발을 내디딘 첫 그림이 나올 때 한 번. 여덟 걸음을 내닫고 0.88초에 멈춘다",
+   "source": [
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.96,
+    0.965,
+    0.955
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_scurry_water",
+   "files": [
+    "sfx/act_scurry_water_01.wav",
+    "sfx/act_scurry_water_02.wav",
+    "sfx/act_scurry_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.319,
+    0.541,
+    0.446
+   ],
+   "when": "낮게 내달리기(뒷부리도요). 얕은 물에서",
+   "sync": "act_scurry 와 같은 때. 얕은 물(shallow)에 서 있을 때 그 대신 튼다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.109,
+    1.113,
+    1.11
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_pick",
+   "files": [
+    "sfx/act_pick_01.wav",
+    "sfx/act_pick_02.wav",
+    "sfx/act_pick_03.wav",
+    "sfx/act_pick_04.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.025,
+    0.025,
+    0.024,
+    0.025
+   ],
+   "when": "걸으며 집어 먹기(중부리도요). 펄, 바위, 논, 땅, 풀밭에서",
+   "sync": "부리 끝이 땅에 닿은 그림마다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.165,
+    0.17,
+    0.182,
+    0.194
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_pick_water",
+   "files": [
+    "sfx/act_pick_water_01.wav",
+    "sfx/act_pick_water_02.wav",
+    "sfx/act_pick_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.01,
+    0.007,
+    0.02
+   ],
+   "when": "걸으며 집어 먹기(중부리도요). 얕은 물에서",
+   "sync": "act_pick 과 같은 때. 얕은 물(shallow)에 서 있을 때 그 대신 튼다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.27,
+    0.282,
+    0.294
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_screw",
+   "files": [
+    "sfx/act_screw_01.wav",
+    "sfx/act_screw_02.wav",
+    "sfx/act_screw_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.326,
+    0.336,
+    0.351
+   ],
+   "when": "비틀어 게 뽑기(중부리도요): 고개를 비틀어 꺼낸다",
+   "sync": "게가 딸려 나온 그림마다. 0.33초쯤에 게가 빠진다. 부리를 넣는 앞 그림에는 act_poke_deep 을 튼다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.919,
+    0.862,
+    1.027
+   ],
+   "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_lunge",
+   "files": [
+    "sfx/act_lunge_01.wav",
+    "sfx/act_lunge_02.wav",
+    "sfx/act_lunge_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.059,
+    0.063,
+    0.067
+   ],
+   "when": "게 낚아채기(왕눈물떼새)",
+   "sync": "몸을 쭉 뻗은 그림마다. 0.06초에 게를 문다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.273,
+    0.324,
+    0.32
+   ],
+   "added": "봄 갯벌 새 일곱"
   },
   {
    "id": "sfx_star_1",
@@ -7121,6 +7529,48 @@
     "act_stroll",
     2,
     "loop"
+   ],
+   "lift": [
+    "act_lift",
+    2,
+    "each"
+   ],
+   "drill": [
+    "act_drill",
+    1,
+    "loop"
+   ],
+   "jab": [
+    "act_jab",
+    1,
+    "loop"
+   ],
+   "scurry": [
+    "act_scurry",
+    1,
+    "loop"
+   ],
+   "pick": [
+    "act_pick",
+    1,
+    "each"
+   ],
+   "screw": [
+    [
+     "act_poke_deep",
+     1,
+     "each"
+    ],
+    [
+     "act_screw",
+     2,
+     "each"
+    ]
+   ],
+   "lunge": [
+    "act_lunge",
+    2,
+    "each"
    ]
   },
   "flush": {
@@ -7157,7 +7607,12 @@
    "act_poke_deep": "act_poke_deep_water",
    "act_stitch": "act_stitch_water",
    "act_paddle": "act_paddle_water",
-   "act_tremble": "act_tremble_water"
+   "act_tremble": "act_tremble_water",
+   "act_drill": "act_drill_water",
+   "act_worm": "act_worm_water",
+   "act_jab": "act_jab_water",
+   "act_scurry": "act_scurry_water",
+   "act_pick": "act_pick_water"
   },
   "acts_on_water_perches": [
    "water",
@@ -7168,6 +7623,12 @@
    "swoop",
    "shell",
    "stoop"
+  ],
+  "acts_on_mud": {
+   "act_worm": "act_worm_mud"
+  },
+  "acts_on_mud_perches": [
+   "mud"
   ]
  },
  "places": {

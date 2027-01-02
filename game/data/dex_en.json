@@ -474,7 +474,7 @@
    "length": "c. 55 cm",
    "status": "Winter visitor",
    "note": "",
-   "desc": "It has a long, spiky crest, and the male has a white collar. The Common Merganser winters on rivers and lakes, but this one mostly on the sea. In North America groups sometimes line up and drive small fish into shallow water."
+   "desc": "It has a long, spiky crest, and the male has a white collar in winter. The Common Merganser winters on rivers and lakes, but this one mostly on the sea. In North America groups may line up and drive small fish into shallow water."
   },
   "urile_pelagicus": {
    "length": "c. 73 cm",
@@ -547,6 +547,48 @@
    "status": "Summer visitor",
    "note": "",
    "desc": "This is the smallest owl in Korea, and it has yellow eyes. It often nests in old woodpecker holes. People once heard its call as 'sojjeok-da', meaning 'the pot is too small', and took it as a sign of a good harvest."
+  },
+  "numenius_madagascariensis": {
+   "length": "58.5-61.5 cm",
+   "status": "Passage migrant",
+   "note": "(some also spend the summer here)",
+   "desc": "It is the largest shorebird that visits Korea. Unlike the Eurasian Curlew, it is brown even on its belly and rump. Its scientific name mentions Madagascar by mistake, and the bird has never been recorded there."
+  },
+  "limosa_lapponica": {
+   "length": "38.5-41 cm",
+   "status": "Passage migrant",
+   "note": "",
+   "desc": "Females are bigger than males and have longer bills. In autumn, birds that breed in Alaska cross the Pacific to New Zealand without a stop. Seven females carrying transmitters flew 8,117-11,680 km in one go."
+  },
+  "calidris_tenuirostris": {
+   "length": "c. 28 cm",
+   "status": "Passage migrant",
+   "note": "",
+   "desc": "Its rufous shoulder marks show only in summer plumage and are hard to see from far away. In birds that had flown 5,400 km from Australia to China, many organs had shrunk. Only the brain and lungs had not."
+  },
+  "xenus_cinereus": {
+   "length": "23 cm",
+   "status": "Passage migrant",
+   "note": "(some also spend the summer here)",
+   "desc": "No other small shorebird has a long bill that curves upwards. Its legs are short and orange. It was first found near the River Terek, which flows into the Caspian Sea, and it is named after that river."
+  },
+  "numenius_phaeopus": {
+   "length": "42 cm",
+   "status": "Passage migrant",
+   "note": "",
+   "desc": "It looks like a Eurasian Curlew, but is smaller and has a shorter bill. In spring it also visits rice fields, where a Korean survey found far more on the banks than on the flooded paddies."
+  },
+  "tringa_nebularia": {
+   "length": "35 cm",
+   "status": "Passage migrant",
+   "note": "(some also winter here)",
+   "desc": "As its name says, its long legs are greenish, and its thick bill curves up slightly. It usually looks for food on foot, but it can swim and even dive."
+  },
+  "anarhynchus_mongolus": {
+   "length": "19.5 cm",
+   "status": "Passage migrant",
+   "note": "",
+   "desc": "The rufous band on its breast is there only in summer plumage. It breeds in eastern Siberia, on coastal dunes and high mountains. On the way north in spring, about half of the population stops round the Yellow Sea."
   }
  }
 }

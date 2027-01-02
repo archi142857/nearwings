@@ -96,7 +96,9 @@ func run(main_node: Node) -> void:
 			["numenius_arquata", "mud", "act:poke:2", ["act_poke_deep"], ["act_poke", "act_poke_deep_water"]],
 			["tadorna_tadorna", "shallow", "act:sweep:1", ["act_sweep_water"], ["act_sweep"]],
 			["thinornis_dubius", "shallow", "act:tremble:1", ["act_tremble_water"], ["act_tremble"]],
-			["thinornis_dubius", "grass", "act:tremble:1", ["act_tremble"], ["act_tremble_water"]]]:
+			["thinornis_dubius", "grass", "act:tremble:1", ["act_tremble"], ["act_tremble_water"]],
+			["limosa_lapponica", "mud", "act:worm:2", ["act_worm_mud"], ["act_worm", "act_worm_water"]],
+			["limosa_lapponica", "shallow", "act:drill:1", ["act_drill_water"], ["act_drill"]]]:
 		var one: Bird = main.spawner._make(main.db.by_id[row[0]])
 		one.kind = row[1]
 		main.sound.last_at.clear()   # 바로 앞에 낸 같은 소리는 겹치지 않게 막힌다 (SAME_SEC)

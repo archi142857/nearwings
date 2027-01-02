@@ -26,6 +26,7 @@ const TAB_WAYS := [["g9", "name", 2], ["g7", "name", 2], ["g9", "short", 2], ["g
 const SHADOW := Vector2i(2, 3)   # 종이가 땅에 드리운 그림자가 비켜난 만큼
 const SHADE := 0.28      # 그 그림자의 진하기
 const MARK_UP := 3       # 새 칸의 표시가 칸 위로 나온 만큼
+const FACE_IN := 8       # 큰 새의 정수리는 칸의 오른쪽 끝에서 이만큼은 안에 있다
 
 ## 화면이 좁거나 낮으면 앞 묶음부터, 들어가는 모양을 쓴다(fit). 한 묶음은 빠진 것이 같다. sky: 시간대 단추의 하늘 그림, view: 장소 단추의 풍경 그림, sub: 제목 아래 줄,
 ## key: 표시 풀이의 글꼴(빈 글이면 적지 않는다), split: 새 칸을 오른쪽에 둔다(가로로 긴 화면).
@@ -328,10 +329,11 @@ static func _turners(img: Image, at: Vector2i, look: Dictionary, page: int, many
 
 
 ## 새 그림에서 한 변 side칸에 들어가는 부분. 작은 새는 발을 아래에 맞춰 가운데에 두고, 큰 새는 부리와 머리 쪽을 남긴다. shade면 그림자로.
+## 부리가 칸만큼 긴 새(알락꼬리마도요)는 부리 끝을 자르고 얼굴을 보인다. 오른쪽 위의 표시에도 눈이 가리지 않을 만큼 당긴다.
 static func portrait(tex: Texture2D, side: int, shade := false) -> Image:
 	var src := SpeciesDB.picture(tex)
 	var used := Rect2i(SpeciesDB.used_rect(tex))
-	var x := (side - used.size.x) / 2 if used.size.x <= side - 2 else 2
+	var x := (side - used.size.x) / 2 if used.size.x <= side - 2 else mini(2, side - FACE_IN - roundi(SpeciesDB.head_x(tex) * used.size.x))
 	var y := 3
 	if used.size.y <= side - 6:
 		y = side - 4 - used.size.y

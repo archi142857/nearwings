@@ -21,7 +21,7 @@ const FEEDING := ["peck", "berry", "crack", "cache", "upend", "strike", "gulp", 
 		"stir", "leap", "maple", "larva", "wing", "glean", "bundle",
 		"nook", "cone", "dandelion", "alder", "dip", "probe", "graze", "dig", "under", "crush", "worm", "bud", "peel", "catkin", "pluck",
 		"sweep", "pry", "rinse", "poke", "crab", "stitch", "swoop", "paddle", "shell", "bash", "stoop",
-		"flip", "sally", "rustle", "stroll"]   # 새 행동이 생기면 여기나 SLEEPY에 넣을지 정한다 (test_field.gd test_every_act_is_sorted)
+		"flip", "sally", "rustle", "stroll", "lift", "drill", "jab", "pick", "screw", "lunge"]   # 새 행동이 생기면 여기나 SLEEPY에 넣을지 정한다 (test_field.gd test_every_act_is_sorted)
 const SLEEPY := ["nap", "hunch", "fluff", "sun", "tuck", "huddle"]
 
 
