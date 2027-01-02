@@ -1,5 +1,5 @@
 {
- "version": "2027-01-02 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭, 논밭 새 일곱, 산과 숲 겨울 새 일곱, 갯벌, 갯벌 새 일곱, 바다, 바다 새 일곱)",
+ "version": "2027-01-02 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭, 논밭 새 일곱, 산과 숲 겨울 새 일곱, 갯벌, 갯벌 새 일곱, 바다, 바다 새 일곱, 봄 새 둘째 일곱)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -4363,6 +4363,283 @@
    "added": "바다 새 일곱"
   },
   {
+   "id": "act_flip",
+   "files": [
+    "sfx/act_flip_01.wav",
+    "sfx/act_flip_02.wav",
+    "sfx/act_flip_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.693,
+    0.693,
+    0.693
+   ],
+   "when": "먹이 던져 받기(후투티)",
+   "sync": "부리를 벌려 먹이를 던진 첫 그림이 나올 때 한 번. 부리가 닫히는 그림에 맞춰 0.17초와 0.69초에 닫힌다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.737,
+    0.739,
+    0.741
+   ],
+   "added": "봄 새 둘째 일곱"
+  },
+  {
+   "id": "act_tremble",
+   "files": [
+    "sfx/act_tremble_01.wav",
+    "sfx/act_tremble_02.wav",
+    "sfx/act_tremble_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.215,
+    0.42,
+    0.708
+   ],
+   "when": "발 떨기(꼬마물떼새). 맨땅, 풀밭, 펄에서",
+   "sync": "발을 앞으로 뻗은 첫 그림이 나올 때 한 번. 1초에 10번, 0.96초 동안 떤다",
+   "source": [
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.032,
+    1.05,
+    1.059
+   ],
+   "added": "봄 새 둘째 일곱"
+  },
+  {
+   "id": "act_tremble_water",
+   "files": [
+    "sfx/act_tremble_water_01.wav",
+    "sfx/act_tremble_water_02.wav",
+    "sfx/act_tremble_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.108,
+    0.407,
+    0.199
+   ],
+   "when": "발 떨기(꼬마물떼새). 얕은 물에서",
+   "sync": "act_tremble 과 같은 때. 얕은 물(shallow)에 서 있을 때 그 대신 튼다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.157,
+    1.169,
+    1.144
+   ],
+   "added": "봄 새 둘째 일곱"
+  },
+  {
+   "id": "act_feign",
+   "files": [
+    "sfx/act_feign_01.wav",
+    "sfx/act_feign_02.wav",
+    "sfx/act_feign_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.048,
+    0.053,
+    0.003
+   ],
+   "when": "다친 척하기(꼬마물떼새): 자갈에 몸을 낮추고 날개를 끈다",
+   "sync": "날개를 늘어뜨린 그림마다",
+   "source": [
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.442,
+    0.424,
+    0.458
+   ],
+   "added": "봄 새 둘째 일곱"
+  },
+  {
+   "id": "act_feign_wing",
+   "files": [
+    "sfx/act_feign_wing_01.wav",
+    "sfx/act_feign_wing_02.wav",
+    "sfx/act_feign_wing_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.035,
+    0.034,
+    0.032
+   ],
+   "when": "다친 척하기(꼬마물떼새): 한쪽 날개를 홱 치켜든다",
+   "sync": "날개를 치켜든 그림마다",
+   "source": [
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.432,
+    0.44,
+    0.44
+   ],
+   "added": "봄 새 둘째 일곱"
+  },
+  {
+   "id": "act_sally",
+   "files": [
+    "sfx/act_sally_01.wav",
+    "sfx/act_sally_02.wav",
+    "sfx/act_sally_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.119,
+    0.127,
+    0.133
+   ],
+   "when": "날아올라 벌레 잡기(유리딱새). 가지, 덤불, 통나무, 바위에서",
+   "sync": "날아오른 첫 그림이 나올 때 한 번. 0.12초에 부리를 닫고 0.28초에 내려앉는다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.346,
+    0.349,
+    0.352
+   ],
+   "added": "봄 새 둘째 일곱"
+  },
+  {
+   "id": "act_leap",
+   "files": [
+    "sfx/act_leap_01.wav",
+    "sfx/act_leap_02.wav",
+    "sfx/act_leap_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.113,
+    0.12,
+    0.126
+   ],
+   "when": "뛰어올라 벌레 잡기(알락할미새). 땅, 풀밭, 펄, 모래에서",
+   "sync": "뛰어오른 첫 그림이 나올 때 한 번. 0.12초에 부리를 닫고 0.27초에 내려앉는다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.366,
+    0.369,
+    0.372
+   ],
+   "added": "봄 새 둘째 일곱"
+  },
+  {
+   "id": "act_litter",
+   "files": [
+    "sfx/act_litter_01.wav",
+    "sfx/act_litter_02.wav",
+    "sfx/act_litter_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.217,
+    1.06,
+    0.466
+   ],
+   "when": "낙엽 쓸어 내기(흰배지빠귀)",
+   "sync": "부리를 낙엽에 댄 첫 그림이 나올 때 한 번. 0.15초마다 여덟 번 젓고, 1.2초부터 잎이 가라앉고 흙을 두 번 쪼아 본다",
+   "source": [
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.747,
+    1.767,
+    1.707
+   ],
+   "added": "봄 새 둘째 일곱"
+  },
+  {
+   "id": "act_stroll",
+   "files": [
+    "sfx/act_stroll_01.wav",
+    "sfx/act_stroll_02.wav",
+    "sfx/act_stroll_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.872,
+    0.903,
+    0.862
+   ],
+   "when": "가지 위 걷기(힝둥새)",
+   "sync": "발을 내디딘 첫 그림이 나올 때 한 번. 0.03, 0.20, 0.41, 0.58초에 발이 닿고, 0.76초부터 부리로 나무껍질을 세 번 두드린다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '20 Rustles of dry leaves' qubodup (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.288,
+    1.339,
+    1.342
+   ],
+   "added": "봄 새 둘째 일곱"
+  },
+  {
    "id": "sfx_star_1",
    "files": [
     "sfx/sfx_star_1.wav"
@@ -6802,6 +7079,48 @@
     "act_side",
     2,
     "each"
+   ],
+   "flip": [
+    "act_flip",
+    2,
+    "loop"
+   ],
+   "tremble": [
+    "act_tremble",
+    1,
+    "loop"
+   ],
+   "feign": [
+    [
+     "act_feign",
+     1,
+     "each"
+    ],
+    [
+     "act_feign_wing",
+     2,
+     "each"
+    ]
+   ],
+   "sally": [
+    "act_sally",
+    2,
+    "loop"
+   ],
+   "leap": [
+    "act_leap",
+    2,
+    "loop"
+   ],
+   "rustle": [
+    "act_litter",
+    1,
+    "loop"
+   ],
+   "stroll": [
+    "act_stroll",
+    2,
+    "loop"
    ]
   },
   "flush": {
@@ -6837,7 +7156,8 @@
    "act_poke": "act_poke_water",
    "act_poke_deep": "act_poke_deep_water",
    "act_stitch": "act_stitch_water",
-   "act_paddle": "act_paddle_water"
+   "act_paddle": "act_paddle_water",
+   "act_tremble": "act_tremble_water"
   },
   "acts_on_water_perches": [
    "water",

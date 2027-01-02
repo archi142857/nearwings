@@ -28,7 +28,7 @@ func _ids(birds: Array, want := "*") -> Array:
 func test_december_list() -> void:
 	var list := _list()
 	var day := Here.birds(list, 12, "day", PARK)
-	eq(day.size(), 55, "12월 낮 하천 공원에 올 수 있는 새")
+	eq(day.size(), 58, "12월 낮 하천 공원에 올 수 있는 새")
 	var by_month := _ids(day, "month")
 	by_month.sort()
 	eq(by_month, ["aix_galericulata", "anas_crecca", "anas_platyrhynchos", "aythya_ferina", "cyanopica_cyanus", "emberiza_elegans", "fringilla_montifringilla", "fulica_atra", "mergus_merganser",
@@ -44,13 +44,13 @@ func test_december_list() -> void:
 	eq(_ids(night).slice(active.size(), active.size() + 2), _ids(night, "month"), "시간대 표시, 달 표시, 나머지 차례다")
 
 
-## 장소마다 오는 새가 다르다: 물새는 숲에 없고, 어치와 올빼미는 하천 공원에 없고, 숲의 밤에는 올빼미과뿐이다(솔부엉이는 4월에 와서 10월에 떠난다).
+## 장소마다 오는 새가 다르다: 물새는 숲에 없고, 어치와 올빼미는 하천 공원에 없고, 숲의 밤에는 올빼미과뿐이다(솔부엉이는 4월에 와서 10월에, 소쩍새는 4월에 와서 9월에 떠난다).
 ## 도요와 물떼새는 갯벌에만 오고, 밤에도 펄에서 먹이를 찾는다. 장소를 안 정하면 어느 한 곳에서라도 볼 수 있는 새가 다 나온다.
 func test_each_place_has_its_own_birds() -> void:
 	var list := _list()
 	var park := _ids(Here.birds(list, 12, "day", PARK))
 	var woods := _ids(Here.birds(list, 12, "day", WOODS))
-	eq(woods.size(), 37, "12월 낮 산과 숲에 올 수 있는 새")
+	eq(woods.size(), 40, "12월 낮 산과 숲에 올 수 있는 새")
 	check("anas_platyrhynchos" in park and not "anas_platyrhynchos" in woods, "청둥오리는 하천 공원에만 온다")
 	check("garrulus_glandarius" in woods and not "garrulus_glandarius" in park, "어치는 산과 숲에만 온다")
 	var all := {}
@@ -67,7 +67,9 @@ func test_each_place_has_its_own_birds() -> void:
 	for month in range(1, 13):
 		var night := _ids(Here.birds(list, month, "night", WOODS))
 		night.sort()
-		eq(night, ["bubo_bubo", "ninox_japonica", "otus_semitorques", "strix_nivicolum"] if month in range(4, 11) else ["bubo_bubo", "otus_semitorques", "strix_nivicolum"], "%d월 밤의 산과 숲" % month)
+		var owls := ["bubo_bubo", "otus_semitorques", "strix_nivicolum"] + (["ninox_japonica"] if month in range(4, 11) else []) + (["otus_sunia"] if month in range(4, 10) else [])
+		owls.sort()
+		eq(night, owls, "%d월 밤의 산과 숲" % month)
 	for sp: Dictionary in list:
 		eq(sp["months"], range(12).map(func(m: int) -> int: return Places.ORDER.map(func(p: String) -> int: return sp["months_at"][p][m]).max()), "%s: 도감의 열두 달은 장소들 가운데 큰 값이다" % sp["id"])
 		check(sp["months"].max() > 0, "%s: 어느 장소에선가 온다" % sp["id"])
@@ -120,11 +122,11 @@ func test_month_change() -> void:
 		var c := Here.change(list, was, now)
 		return [c.get("kind", ""), c.get("birds", []).map(func(sp: Dictionary) -> String: return sp["id"])]
 	eq(ids.call(12, 1), ["", []], "달라지는 새가 없는 달")
-	eq(ids.call(2, 3), ["new", ["hirundo_rustica", "turdus_hortulorum"]], "3월에는 제비와 되지빠귀가 온다")
-	eq(ids.call(3, 4), ["new", ["oriolus_chinensis", "ninox_japonica", "phylloscopus_inornatus"]], "4월에는 꾀꼬리와 솔부엉이와 노랑눈썹솔새가 온다")
-	eq(ids.call(4, 5), ["common", ["egretta_garzetta", "oriolus_chinensis", "ninox_japonica", "phylloscopus_inornatus"]], "새로 오는 새가 없으면 자주 보이게 된 새")
+	eq(ids.call(2, 3), ["new", ["hirundo_rustica", "turdus_hortulorum", "thinornis_dubius"]], "3월에는 제비와 되지빠귀와 꼬마물떼새가 온다")
+	eq(ids.call(3, 4), ["new", ["oriolus_chinensis", "ninox_japonica", "phylloscopus_inornatus", "otus_sunia"]], "4월에는 꾀꼬리와 솔부엉이와 노랑눈썹솔새와 소쩍새가 온다")
+	eq(ids.call(4, 5), ["common", ["egretta_garzetta", "oriolus_chinensis", "ninox_japonica", "phylloscopus_inornatus", "otus_sunia"]], "새로 오는 새가 없으면 자주 보이게 된 새")
 	eq(ids.call(5, 6), ["rare", ["phylloscopus_inornatus", "periparus_ater", "chloris_sinica", "pluvialis_squatarola", "calidris_alpina"]], "그것도 없으면 드물어진 새")
-	eq(ids.call(12, 3), ["new", ["hirundo_rustica", "turdus_hortulorum"]], "몇 달 만에 켜도 두 달을 바로 견준다")
+	eq(ids.call(12, 3), ["new", ["hirundo_rustica", "turdus_hortulorum", "thinornis_dubius"]], "몇 달 만에 켜도 두 달을 바로 견준다")
 
 
 ## 찾은 새의 이름은 둘까지 적고 나머지는 '외 1종', 못 찾은 새는 수만. 영어는 달 이름을 다 적는다.
@@ -132,19 +134,24 @@ func test_month_change_line() -> void:
 	var list := _list()
 	var c := Collection.new()
 	Texts.lang = "ko"
-	eq(Texts.month_change(Here.change(list, 2, 3), 3, c), "3월이에요. 새로 오는 새: 못 찾은 새 2종")
+	eq(Texts.month_change(Here.change(list, 2, 3), 3, c), "3월이에요. 새로 오는 새: 못 찾은 새 3종")
 	c.photo("hirundo_rustica", "2026-05-01")
-	eq(Texts.month_change(Here.change(list, 2, 3), 3, c), "3월이에요. 새로 오는 새: 제비, 못 찾은 새 1종")
+	eq(Texts.month_change(Here.change(list, 2, 3), 3, c), "3월이에요. 새로 오는 새: 제비, 못 찾은 새 2종")
 	c.photo("turdus_hortulorum", "2026-05-01")
-	eq(Texts.month_change(Here.change(list, 2, 3), 3, c), "3월이에요. 새로 오는 새: 제비, 되지빠귀")
+	eq(Texts.month_change(Here.change(list, 2, 3), 3, c), "3월이에요. 새로 오는 새: 제비, 되지빠귀, 못 찾은 새 1종")
 	eq(Texts.month_change({}, 1, c), "", "달라진 새가 없으면 아무 말도 하지 않는다")
 	var many := {"kind": "rare", "birds": list.slice(0, 5)}
 	for sp: Dictionary in list.slice(0, 3):
 		c.photo(sp["id"], "2026-05-01")
 	eq(Texts.month_change(many, 10, c), "10월이에요. 드물어진 새: %s, %s 외 1종, 못 찾은 새 2종" % [list[0]["ko"], list[1]["ko"]], "이름은 둘까지, 나머지는 수로")
 	Texts.lang = "en"
-	eq(Texts.month_change(Here.change(list, 2, 3), 3, c), "March is here. New arrivals: Barn Swallow, Grey-backed Thrush")
+	eq(Texts.month_change(Here.change(list, 2, 3), 3, c), "March is here. New arrivals: Barn Swallow, Grey-backed Thrush, plus 1 not yet found")
 	eq(Texts.month_change(many, 10, c), "October is here. Now rare: %s, %s and 1 more, plus 2 not yet found" % [list[0]["en"], list[1]["en"]])
+	c.photo("thinornis_dubius", "2026-05-01")
+	eq(Texts.month_change(Here.change(list, 2, 3), 3, c), "March is here. New arrivals: Barn Swallow, Grey-backed Thrush and 1 more", "다 찾았으면 못 찾은 새를 적지 않는다")
+	Texts.lang = "ko"
+	eq(Texts.month_change(Here.change(list, 2, 3), 3, c), "3월이에요. 새로 오는 새: 제비, 되지빠귀 외 1종")
+	Texts.lang = "en"
 	eq(Texts.month_change(many, 10, Collection.new()), "October is here. Now rare: 5 not yet found")
 	eq(Texts.here_mark("month", 12, "night"), "Common in December")
 	eq(Texts.month_phase(12, "evening"), "December dusk")
