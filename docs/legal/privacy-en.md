@@ -7,7 +7,7 @@
 
 Effective date: 【이 판 시행일】
 
-This is a translation of the Korean privacy policy (https://archi142857.github.io/nearwings/privacy/). If the two differ, the Korean policy applies. Before 【이 판 시행일】, the policy that took effect on 28 November 2026 applies (in Korean: https://archi142857.github.io/nearwings/privacy/2026-11-28/).
+This is a translation of the Korean privacy policy (https://archi142857.github.io/nearwings/privacy/). If the two differ, the Korean policy applies. Before 【이 판 시행일】, the policy that took effect on 1 January 2027 applies (in Korean: https://archi142857.github.io/nearwings/privacy/2027-01-01/).
 
 이영표 (“the developer”) develops and runs NearWings (Korean name: 새바라기, “the service”). This policy is published under Article 30 of the Personal Information Protection Act of Korea, to protect your personal information and to deal promptly with questions and requests about it.
 
@@ -24,9 +24,14 @@ This policy applies to the NearWings Android app and its web pages (https://arch
 
 (2) The following information is handled only on your device and is not sent to the developer.
 
-- Field guide records: for each species, the dates you first saw, first identified and first photographed it, how many times you identified and photographed it, details of the photos you kept (date, moment, stars, lens, season and time of day) and the behaviours you watched; also your progress towards goals such as bingo and stickers, the cover colour you chose and the tips you have already seen. Location is not included.
-- Photos: image files of the bird photos you take inside the service, and the last image made for sharing with another app. They are pictures of the game scene. The service does not use your device's camera or the photos in your gallery.
-- Settings: the settings you change inside the service, such as sound volume and vibration
+- Field guide records: the information below. Location is not included. Spare copies are also kept in case a record is damaged.
+  - For each species: the dates it was first added to your field guide, first seen through binoculars and first photographed, how many times you saw it through binoculars and photographed it, the times of day and seasons in which you have photographed it, and the behaviours you watched
+  - Photos you kept: date, moment, stars, lens, season and time of day
+  - Diary: for each day, the birds you saw through binoculars or photographed and the time of day, the birds that were new to you, and the behaviours you saw for the first time
+  - Progress towards goals: bingo, stickers and similar goals (including the species, moment and date for each bingo square you filled, and your past bingo cards)
+  - Other records: the cover colour you chose, the month you last used the service, the in-game place you last chose and the tips you have already seen
+- Photos: image files of the bird photos you take inside the service (including the photos that filled your bingo squares), and the last image made for sharing with another app. They are pictures of the game scene. The service does not use your device's camera or the photos in your gallery.
+- Settings: the settings you change inside the service, such as sound volume, vibration and language
 - Location: if you allow the location permission, your device's approximate location is received only while you are using the service, to choose birds that live in that region. The location is used only on your device and is neither stored nor sent off the device. You can also use the service without this permission by choosing a region yourself. 【앱에 들어간 뒤에 넣음】
 
 (3) If backup is turned on on your Android device, the operating system may back up the field guide records, photos and settings in paragraph (2) to your Google Account. Google handles this backup, and the developer has no access to it.
@@ -137,6 +142,7 @@ If you need advice or want to report a violation of your personal information, y
 (2) The date and content of each change are recorded below, and earlier policies stay available to read.
 
 - 【올리는 날】: first version (in Korean: https://archi142857.github.io/nearwings/privacy/2026-11-28/)
-- 【이 판 시행일】: photos taken inside the service are stored on the device as image files, and you can save a photo to your gallery or share it with another app (Articles 1, 5 and 14). The list of field guide records was corrected to match the service (Article 1), and details were added about the web pages opened from the settings screen (Article 12) and about permissions (Article 13).
+- 1 January 2027: photos taken inside the service are stored on the device as image files, and you can save a photo to your gallery or share it with another app (Articles 1, 5 and 14). The list of field guide records was corrected to match the service (Article 1), and details were added about the web pages opened from the settings screen (Article 12) and about permissions (Article 13) (in Korean: https://archi142857.github.io/nearwings/privacy/2027-01-01/).
+- 【이 판 시행일】: a diary was added to the service and to the list of field guide records, and the list of other items stored on the device was corrected to match the service (Article 1).
 
 (3) This English translation is provided together with the Korean policy (https://archi142857.github.io/nearwings/privacy/). If the two differ, the Korean policy applies.
