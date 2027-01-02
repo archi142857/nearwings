@@ -1457,16 +1457,19 @@ func _dex_pages(vs: Vector2) -> void:
 			await _click(save.get_center())
 			_check(dex.view_busy or dex.view_saved, "'저장'을 누르면 바로 만들기 시작한다")
 			await _until(func() -> bool: return not dex.view_busy, 60.0)   # 막 켠 시뮬레이터의 사진첩은 처음 쓸 때 오래 걸린다
-			_check(dex.view_open() and dex.view_saved and dex.view_save.disabled, "'저장'을 누르면 엽서 한 장이 남고 사진은 그대로 떠 있다 (%.1f초, %s %s)" % [(Time.get_ticks_msec() - asked) / 1000.0, "아직 만드는 중" if dex.view_busy else dex.view_failed, Share.answer])
+			var late := Share.saving != ""   # 그림을 받아 간 iOS의 사진첩이 아직 답하지 않았다 (느린 시뮬레이터). 이 말을 보고 tools/ios_look.py가 처음부터 한 번 더 돌린다
+			_check(dex.view_open() and dex.view_saved and dex.view_save.disabled, "'저장'을 누르면 엽서 한 장이 남고 사진은 그대로 떠 있다 (%.1f초, %s %s)"
+					% [(Time.get_ticks_msec() - asked) / 1000.0, "사진첩이 답하지 않았다" if late else "아직 만드는 중" if dex.view_busy else dex.view_failed, Share.answer])
 			dex.show_view(slot)   # 저장할 자리가 없으면 못 했다고 잠깐 적는다. 바로 다시 누를 수 있다
-			var stuck: String = Share.dir.path_join(Share.png_name(dex._postcard_name())) + SafeFile.TMP
-			DirAccess.make_dir_recursive_absolute(stuck)
-			await _click(dex.view_save.get_global_rect().get_center())
-			await _until(func() -> bool: return not dex.view_busy, 10.0)
-			_check(dex.view_failed == "save_failed" and not dex.view_save.disabled and not dex.view_saved, "저장하지 못하면 그렇게 적고, 다시 누를 수 있다")
-			await _wait(dex.VIEW_FAIL_SEC + 0.2)
-			_check(dex.view_failed == "", "조금 뒤에 단추의 글이 돌아온다")
-			DirAccess.remove_absolute(stuck)
+			if not late:   # 앞의 저장이 안 끝났으면 다음 저장은 그것을 기다리기만 한다
+				var stuck: String = Share.dir.path_join(Share.png_name(dex._postcard_name())) + SafeFile.TMP
+				DirAccess.make_dir_recursive_absolute(stuck)
+				await _click(dex.view_save.get_global_rect().get_center())
+				await _until(func() -> bool: return not dex.view_busy, 10.0)
+				_check(dex.view_failed == "save_failed" and not dex.view_save.disabled and not dex.view_saved, "저장하지 못하면 그렇게 적고, 다시 누를 수 있다")
+				await _wait(dex.VIEW_FAIL_SEC + 0.2)
+				_check(dex.view_failed == "", "조금 뒤에 단추의 글이 돌아온다")
+				DirAccess.remove_absolute(stuck)
 			var full: Vector2 = main.view_px   # 좁은 화면(접은 폴더블의 바깥 화면)에서 가장 긴 글을 적어 본다
 			main.view_px.x = 226.0 * dex.u
 			dex.view_failed = "save_denied"

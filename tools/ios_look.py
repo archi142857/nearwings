@@ -26,6 +26,7 @@ EXE = "nearwings"   # 앱 묶음 안 실행 파일의 이름
 ICON = Path(__file__).resolve().parent.parent / "game/icon.png"
 SLOW = 2 if platform.machine() == "x86_64" else 1   # GitHub의 인텔 맥은 느리다. 기다리는 한도를 이만큼 늘린다
 DEAF = re.compile(r"RPC ?timeout|deadlocked", re.I)   # 시뮬레이터의 소리 장치가 10초쯤 답하지 않으면 iOS가 앱을 끝내며 적는 말 (AURemoteIO::Start의 _ReportRPCTimeout)
+LATE = "사진첩이 답하지 않았다"   # 자체 시험이 저장해 본 그림에 iOS가 1분 넘게 답하지 않으면 실패한 줄에 적는 말 (game/scripts/selftest.gd)
 PAPER = (239, 230, 210)   # 실행 화면과 로딩 화면의 바탕색 (ios_project.py의 PAPER)
 SAVE = "--save=user://look.json"
 FOUND = "--found=pica_serica,hypsipetes_amaurotis,parus_cinereus,passer_montanus,streptopelia_orientalis,anas_platyrhynchos,ardea_cinerea"
@@ -100,6 +101,7 @@ class Phone:
         self.home = out
         self.running: subprocess.Popen | None = None
         self.said = out / "none"
+        self.woke = ""   # 사진첩을 깨우는 데 걸린 시간
 
     def boot(self, app: Path) -> None:
         simctl("boot", self.udid, check=False)
@@ -113,10 +115,12 @@ class Phone:
                     raise
                 time.sleep(15)
         simctl("privacy", self.udid, "grant", "photos-add", APP, check=False)   # 자체 시험이 저장을 누를 때 허락을 묻는 창에서 멈추지 않게
+        t = time.time()
         try:   # 사진첩은 처음 쓸 때 만들어진다. 느린 맥에서는 한참 걸려서, 자체 시험이 저장해 보기 전에 그림 한 장을 넣어 깨워 둔다
-            simctl("addmedia", self.udid, str(ICON), wait=180, check=False)
-        except subprocess.TimeoutExpired:
-            pass
+            simctl("addmedia", self.udid, str(ICON), wait=180)
+            self.woke = f"사진첩 깨우기 {time.time() - t:.0f}초"
+        except (Failed, subprocess.TimeoutExpired):
+            self.woke = f"사진첩을 깨우지 못했다 ({time.time() - t:.0f}초)"
         self.home = Path(simctl("get_app_container", self.udid, APP, "data").strip())   # 앱이 파일을 적는 폴더 (user://가 이 안에 있다)
 
     def start(self, args: list[str], log: str) -> None:
@@ -264,18 +268,24 @@ def whole(home: Path, name: str) -> Path | None:
 
 
 def selftest(phone: Phone, name: str, want: str, notes: list[str]) -> None:
-    t = time.time()
+    """자체 시험을 돌린다. 안 된 것이 사진첩이 답하지 않은 것뿐이면 게임이 고칠 수 없는 것이라, 알리고 처음부터 한 번 더 돌린다. 그때도 그러면 안 된 것으로 친다."""
     over = lambda: any(re.search(r"자체 시험 (통과|실패 \d+건)", s) for s in phone.lines())
     begun = lambda: any(re.match(r"[\d.]+초 \d+프레임 ", s) for s in phone.lines())
-    ended = phone.follow([*SELFTEST, *([f"--expect_set={want}"] if want else [])], "selftest", over, 1500, 200, begun, notes)
-    lines = phone.lines()
-    said = list(dict.fromkeys(s.strip() for s in lines if "자체 시험" in s or re.match(r"\s*(ERROR|SCRIPT ERROR)", s)))
+    for log in ("selftest", "selftest_again"):
+        t = time.time()
+        ended = phone.follow([*SELFTEST, *([f"--expect_set={want}"] if want else [])], log, over, 1500, 200, begun, notes)
+        lines = phone.lines()
+        said = list(dict.fromkeys(s.strip() for s in lines if "자체 시험" in s or re.match(r"\s*(ERROR|SCRIPT ERROR)", s)))
+        bad = [s for s in said if "자체 시험 실패:" in s]
+        if log == "selftest_again" or not ended or not bad or not all(LATE in s for s in bad):
+            break
+        notes.append(f"..  {name}: 시뮬레이터의 사진첩이 답하지 않아 자체 시험을 한 번 더 돌렸다 ({time.time() - t:.0f}초, {phone.woke})")
     ok = any("자체 시험 통과" in s for s in said)
     if not ok:
         phone.screenshot("selftest_stuck")
     steps = [(float(m[1]), int(m[2])) for s in lines if (m := re.match(r"([\d.]+)초 (\d+)프레임 ", s))]
     pace = f", 본 것 {len(steps)}가지, 초당 {(steps[-1][1] - steps[0][1]) / max(0.1, steps[-1][0] - steps[0][0]):.0f}장" if steps else ""
-    notes.append(f"{'ok' if ok else '!!'}  {name}: " + (said[-1] if ended and said else "자체 시험이 끝나지 않았다") + f" ({time.time() - t:.0f}초{pace})")
+    notes.append(f"{'ok' if ok else '!!'}  {name}: " + (said[-1] if ended and said else "자체 시험이 끝나지 않았다") + f" ({time.time() - t:.0f}초{pace}, {phone.woke})")
     notes += [f"      {s[:200]}" for s in (said[:-1] if ended else said)[:20]]
     if not ended:   # 어디까지 했고 왜 멈췄는지
         notes += [f"      {s[:200]}" for s in phone.last_words(t)]
