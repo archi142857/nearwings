@@ -463,6 +463,48 @@
    "status": "Winter visitor",
    "note": "(many also pass through in spring and autumn)",
    "desc": "In Europe it follows ploughing tractors to eat the earthworms that they turn up. Its bill and legs are red, and its face turns from white in winter to chocolate brown in spring."
+  },
+  "histrionicus_histrionicus": {
+   "length": "c. 43 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "It spends the summer on fast mountain streams and the winter among rocks where waves break. Many adults turn out to have broken bones at some point. The male is slate blue with white bars and spots, and has chestnut sides."
+  },
+  "mergus_serrator": {
+   "length": "c. 55 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "It has a long, spiky crest, and the male has a white collar. The Common Merganser winters on rivers and lakes, but this one mostly on the sea. In North America groups sometimes line up and drive small fish into shallow water."
+  },
+  "urile_pelagicus": {
+   "length": "c. 73 cm",
+   "status": "Winter visitor",
+   "note": "(some also breed on islands)",
+   "desc": "Pelagic means 'of the open sea', yet this bird usually fishes close to shore. It is smaller than the Great Cormorant, with a thinner neck and bill, and its black feathers have a green gloss."
+  },
+  "gavia_arctica": {
+   "length": "72-78 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "It cannot take off from land, and on a calm day it needs a run of 30-50 m over the water. In winter its back is dark and its foreneck and belly are white, and a white patch shows at the rear of its flank."
+  },
+  "larus_vegae": {
+   "length": "55-67 cm",
+   "status": "Winter visitor",
+   "note": "(many also pass through in spring and autumn)",
+   "desc": "It flies 4,000-5,500 km from Siberia to winter here, and returns to the same coast year after year. Young birds are brown all over. In a close relative in Europe, chicks beg for food by pecking the red spot on a parent's bill."
+  },
+  "monticola_solitarius": {
+   "length": "c. 25 cm",
+   "status": "Resident",
+   "note": "(many leave for the winter)",
+   "desc": "It belongs to the same family as the Daurian Redstart. The male is blue above and chestnut below, and the female is brown with scaly markings. On one Korean island each pair held about three hectares of rocky cliff."
+  },
+  "falco_peregrinus": {
+   "length": "34-50 cm",
+   "status": "Resident",
+   "note": "(some also arrive for the winter)",
+   "desc": "It has a blue-grey back and a thick dark mark below the eye, and nests on sea cliffs. A study of its prey in Korea listed 77 species, and three of them were owls."
   }
  }
 }

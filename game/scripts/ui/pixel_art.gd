@@ -195,8 +195,8 @@ static func pressed(img: Image, r: Rect2i) -> Image:
 	return out
 
 
-## 이름표: 이름(굵게), 그 위 작은 줄(9, 없으면 ""), 오른쪽 끝 도장들(Image, 왼쪽부터). 그림이 max_w칸보다 넓어지면
-## 이름을 여러 줄로 나눈다(0이면 나누지 않는다).
+## 이름표: 이름(굵게), 그 위 작은 글(9, 없으면 ""), 오른쪽 끝 도장들(Image, 왼쪽부터). 그림이 max_w칸보다 넓어지면
+## 이름과 작은 글을 여러 줄로 나눈다(0이면 나누지 않는다).
 ## 결과: img, frame(틀 자리), stamps([Rect2i] 도장 자리). 도장이 있으면 마지막 도장이 틀 밖으로 3칸 나가고,
 ## 그림 높이 = max(틀, 도장) + 2칸이다(배치값 '이름표').
 static func tag(name: String, small := "", stamps: Array = [], max_w := 0) -> Dictionary:
@@ -213,11 +213,12 @@ static func tag(name: String, small := "", stamps: Array = [], max_w := 0) -> Di
 	for l in name_lines(name, max_w - side) if max_w > 0 else PackedStringArray([name]):
 		names.append(text("b11", l, COL["ink"]))
 		ink_w = maxi(ink_w, int(names[-1]["w"]))
-	var sm := text("g9", small, COL["ink_soft"]) if small != "" else {}
 	var content_h: int = int(names[0]["h"]) + TAG_NAME_LINE * (names.size() - 1)
-	if small != "":
-		ink_w = maxi(ink_w, int(sm["w"]))
-		content_h += int(sm["h"]) + TAG_LINE_GAP
+	var smalls := []
+	for l in PackedStringArray() if small == "" else even_lines("g9", small, max_w - side) if max_w > 0 else PackedStringArray([small]):
+		smalls.append(text("g9", l, COL["ink_soft"]))
+		ink_w = maxi(ink_w, int(smalls[-1]["w"]))
+		content_h += int(smalls[-1]["h"]) + TAG_LINE_GAP
 	var fh := 1 + TAG_PAD_Y + content_h + TAG_PAD_Y + 1 + 1
 	var iw := ink_w + side
 	var fw := iw - out
@@ -227,7 +228,7 @@ static func tag(name: String, small := "", stamps: Array = [], max_w := 0) -> Di
 	var frame := Rect2i(0, fy, fw, fh)
 	tag_frame(img, frame)
 	var ty := fy + 1 + TAG_PAD_Y
-	if small != "":
+	for sm: Dictionary in smalls:
 		put_text(img, sm, 1 + TAG_PAD_X, ty)
 		ty += int(sm["h"]) + TAG_LINE_GAP
 	for i in names.size():
@@ -243,14 +244,19 @@ static func tag(name: String, small := "", stamps: Array = [], max_w := 0) -> Di
 	return {"img": img, "frame": frame, "stamps": rects}
 
 
-## 이름을 폭 width칸에 맞춰 줄로 나눈다. 넘치는 줄마다 넓은 쪽이 가장 좁아지는 띄어쓰기에서 둘로 나눈다.
+## 이름을 폭 width칸에 맞춰 줄로 나눈다. 넘치는 줄마다 넓은 쪽이 가장 좁아지는 띄어쓰기에서 둘로 나누고, 한 낱말(Vinous-throated)이면 붙임표 뒤에서 나눈다.
 static func name_lines(name: String, width: int) -> PackedStringArray:
 	var out := PackedStringArray([name])
 	var i := 0
 	while i < out.size():
 		var words := out[i].split(" ")
-		if words.size() < 2 or ink_width("b11", out[i]) <= width:
+		var cut := out[i].find("-") + 1
+		if ink_width("b11", out[i]) <= width or words.size() < 2 and cut in [0, out[i].length()]:
 			i += 1
+			continue
+		if words.size() < 2:
+			out.insert(i + 1, out[i].substr(cut))
+			out[i] = out[i].left(cut)
 			continue
 		var halves := []   # [넓은 쪽의 폭, 앞, 뒤]
 		for k in range(1, words.size()):

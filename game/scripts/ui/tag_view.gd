@@ -31,7 +31,7 @@ var out := -1.0
 var alpha_mul := 1.0
 var anchor := Vector2.ZERO
 var clamp_rect := Rect2()      # 그림이 들어가야 할 곳 (화면 화소, 비어 있으면 안 막는다)
-var max_w := 0                 # 이보다 넓으면(칸) 이름을 여러 줄로 나눈다. fit_width로 정한다
+var max_w := 0                 # 이보다 넓으면(칸) 글을 여러 줄로 나눈다. fit_width로 정한다
 var pic: TextureRect
 var fly: TextureRect
 

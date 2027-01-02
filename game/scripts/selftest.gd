@@ -70,11 +70,13 @@ func run(main_node: Node) -> void:
 	var dice: int = App.rng.state
 	var here: Array = main.spawner.active_birds().map(func(b: Bird) -> String: return b.sp["id"])
 	var alone: Array = main.db.list.filter(func(sp: Dictionary) -> bool: return main.month in sp["alone"] and not sp["id"] in here and Arrivals.weight(sp, main.month, TimeOfDay.blend(main.sky_hour), main.place) > 0.0)
-	var loner: Bird = main.spawner._make(alone[0])
-	var picks := func() -> int: return range(600).filter(func(_i: int) -> bool: return main.spawner.next_species()["id"] == alone[0]["id"]).size()
-	var with_loner: int = picks.call()
-	loner.free()
-	var without: int = picks.call()
+	if not alone.is_empty():   # 혼자 지내는 새가 다 벌써 와 있는 수도 있다
+		var picks := func() -> int: return range(600).filter(func(_i: int) -> bool: return main.spawner.next_species()["id"] == alone[0]["id"]).size()
+		var loner: Bird = main.spawner._make(alone[0])
+		var with_loner: int = picks.call()
+		loner.free()
+		var without: int = picks.call()
+		_check(with_loner == 0 and without > 0, "혼자 지내는 새가 와 있으면 같은 종은 또 안 온다 (%s %d번, 없을 때 %d번)" % [alone[0]["ko"], with_loner, without])
 	var owl: Bird = main.spawner._make(main.db.by_id["otus_semitorques"])
 	var heard: Dictionary = main.sound.played.duplicate()
 	for what: String in ["in", "out", "pass", "flush"]:
@@ -100,7 +102,6 @@ func run(main_node: Node) -> void:
 		_heard("%s, %s, %s" % [one.sp["ko"], row[1], row[2]], row[3], row[4])
 		one.free()
 	App.rng.state = dice   # 뒤의 시험이 늘 같은 새로 돌게
-	_check(with_loner == 0 and without > 0, "혼자 지내는 새가 와 있으면 같은 종은 또 안 온다 (%d번, 없을 때 %d번)" % [with_loner, without])
 
 	# 2-1. 기본 화면의 뒤로 가기는 바로 끝내지 않고 한 번 알린다
 	var left := [0]
@@ -1502,6 +1503,7 @@ func _dex_pages(vs: Vector2) -> void:
 	await _click(dex.tabs.global_position + Vector2(Rect2(dex.tab_rects[1]).get_center().x * dex.u, -beside))
 	await _frames(3)
 	_check(dex.tab == "goals" and dex.goals_pic.visible and not dex.grid.visible, "'목표'를 누르면 빙고판이 나온다")
+	_check(not open or dex.tabs.get_global_rect().end.x < vs.x * 0.5 - dex.u, "도감: 펼친 화면에서 탭이 접는 선에 걸치지 않는다")
 	_check(not main.collection.goals_new, "목표를 보면 소식이 사라진다")
 	dex.scroll.scroll_vertical = int(dex.goals["covers"]["moss"].position.y - 40) * dex.u
 	await _frames(3)
@@ -1974,12 +1976,12 @@ func _shots() -> int:
 	return int(App.buzzed.get("shot", 0))
 
 
-## 땅에 앉은 새가 자리를 옮길 때: 어치는 커도 폴짝폴짝 뛰고 까치는 걷는다. 갯벌에서는 어치 대신 작아도 걷는 민물도요를 펄에 앉혀 본다. 새가 오가는 것을 멈춰 둔 동안(_birds(false)) 부른다.
+## 땅에 앉은 새가 자리를 옮길 때: 어치는 커도 폴짝폴짝 뛰고 까치는 걷는다. 흙이 없는 곳에서는 어치 대신 작아도 걷는 새를 앉혀 본다: 갯벌에서는 민물도요, 바다의 모래밭에서는 알락할미새.
+## 새가 오가는 것을 멈춰 둔 동안(_birds(false)) 부른다.
 func _gaits() -> void:
-	var soil := _has_soil()
-	for id: String in ["garrulus_glandarius" if soil else "calidris_alpina", "pica_serica"]:
+	for id: String in [{"tidal_flat": "calidris_alpina", "sea": "motacilla_alba"}.get(main.place, "garrulus_glandarius"), "pica_serica"]:
 		main.spawner.waiting = main.db.by_id[id]
-		var b: Bird = main.spawner._spawn(main.view_rect(), true, ["ground", "grass"] if soil else ["mud"])
+		var b: Bird = main.spawner._spawn(main.view_rect(), true, Perches.LAND)
 		if b == null:
 			_check(false, "%s이(가) 앉을 땅이 있다" % id)
 			continue
@@ -1995,12 +1997,12 @@ func _gaits() -> void:
 		b.queue_free()
 
 
-## 이 장소에 흙이나 풀밭이 있는지. 갯벌에는 펄뿐이다.
+## 이 장소에 흙이나 풀밭이 있는지. 갯벌에는 펄뿐이고 바다에는 모래밭뿐이다.
 func _has_soil() -> bool:
 	return main.spawner.perches.items.any(func(p: Dictionary) -> bool: return p["kind"] in ["ground", "grass"])
 
 
-## 꿩: 땅을 헤칠 자리가 보이면 포장된 길에는 거의 내려앉지 않는다. 길에서는 흔한 행동을 못 한다. 갯벌에는 꿩이 앉을 땅이 없다.
+## 꿩: 땅을 헤칠 자리가 보이면 포장된 길에는 거의 내려앉지 않는다. 길에서는 흔한 행동을 못 한다. 갯벌과 바다에는 꿩이 앉을 땅이 없다.
 func _off_the_road() -> void:
 	if not _has_soil():
 		return
@@ -2025,10 +2027,27 @@ func _keep_still(b: Bird) -> void:
 	b.idle_left = 60.0
 
 
+## 방금 처음 알아본 새가 행동하는 중이어도 '새로 찾았다!'('한 쪽 완성!')는 읽을 동안 남는다. 그사이에 본 행동은 바로 적히고, 벌써 그쳤어도 그다음 줄에 나온다.
+func _told_in_turn(b: Bird) -> void:
+	var fresh := b.act_options().filter(func(a: Dictionary) -> bool: return not main.collection.has_watched(b.sp["id"], a["id"]))
+	if fresh.is_empty():
+		return
+	var told: String = main.bino_line
+	main.bino_ui.tag.t = 0.5   # 느린 기기에서도 아직 읽을 동안이게
+	b.keep_doing(fresh[0]["id"])
+	var line := Texts.fmt("new_act", Texts.slot_name(b.sp, b.act["slot"]))
+	await _frames(3)
+	_check(main.collection.has_watched(b.sp["id"], fresh[0]["id"]) and main.bino_line == told, "쌍안경: 행동하는 %s를 처음 알아봐도 '%s'가 남아 있고 행동은 적힌다 (지금 '%s')" % [b.sp["ko"], told, main.bino_line])
+	_keep_still(b)
+	await _until(func() -> bool: return not is_instance_valid(b) or main.bino_line != told, 4.0)
+	_check(main.bino_line == line, "쌍안경: 그다음에 '%s' (지금 '%s')" % [line, main.bino_line])
+
+
 ## 방금 처음 알아본 새의 구별할 곳: '새로 찾았다!'가 구별 포인트로 바뀌면 화살표가 그곳을 짚고, 새가 돌아앉으면 따라가고, 행동하는 동안과 쌍안경을 내린 뒤에는 없다.
 func _pointed_out(b: Bird) -> void:
 	var arrows := func() -> Array: return main.bino_ui.arrows.filter(func(t: TextureRect) -> bool: return t.visible)
 	_check(arrows.call().is_empty(), "쌍안경: '%s'가 떠 있는 동안에는 화살표가 없다" % main.bino_line)
+	await _told_in_turn(b)
 	await _until(func() -> bool: return not is_instance_valid(b) or main.bino_line == Texts.mark(b.sp), 4.0)
 	for turn in 2:
 		if not is_instance_valid(b) or b.state != Bird.State.PERCHED:

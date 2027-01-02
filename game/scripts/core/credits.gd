@@ -6,13 +6,14 @@ extends RefCounted
 const FONT_LICENSE := "res://assets/fonts/Galmuri-OFL.txt"
 const FONT_VERSION := "2.40.3"
 const ADS := "res://assets/licenses/ads_android.json"   # 광고 SDK에 든 오픈소스 (tools/ads_notices.py가 만든다). 광고를 넣지 않은 판에는 이 파일이 없다 (tools/build_aab.sh)
-## 소리 소재(모두 CC0 1.0): 이름, 만든이. assets/audio/README.md '출처와 라이선스'와 같다. 빠진 것은 tests/test_prefs.gd가 잡는다.
+## 소리 소재(CC0 1.0 이나 퍼블릭 도메인): 이름, 만든이. assets/audio/README.md '출처와 라이선스'와 같다. 빠진 것은 tests/test_prefs.gd가 잡는다.
 const SOUNDS := [
 	["VCSL", "Versilian Studios"], ["VSCO 2 CE", "Versilian Studios"], ["50 RPG sound effects", "Kenney"],
 	["202 More Sound Effects", "OwlishMedia"], ["100 CC0 SFX", "rubberduck"], ["40 CC0 water / splash / slime SFX", "rubberduck"],
 	["42 Snow and Gravel Footsteps", "Corsica_S"], ["Bicycle Sounds", "AntumDeluge"], ["Sea and river wave sounds", "RandomMind"],
 	["HyalessaFuscata KR", "kim.min.su"], ["20 Rustles of dry leaves", "qubodup"], ["100 CC0 metal and wood SFX", "rubberduck"],
 	["Different steps on wood, stone, leaves, gravel and mud", "TinyWorlds"],
+	["Waves", "Dsw4"], ["Water over rocks as tide recedes", "earthcalling"],
 ]
 const CHUNK := 1200         # 글 한 덩이의 글자 수: 화면은 보이는 자리 가까이까지만 한 덩이씩 만든다
 const LONG_LINE := 35       # 이보다 긴 줄은 문장 가운데서 끊긴 것으로 보고 다음 줄과 잇는다

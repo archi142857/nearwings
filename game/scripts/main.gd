@@ -33,6 +33,7 @@ const BACK_SEC := 2.5                            # 기본 화면에서 이 안�
 const TELL_AT := 1.4                             # 찍고 나서 알림이 뜰 때까지 (인화지를 본 뒤에)
 const TIP_STAY := 3.4                            # 찍은 뒤의 첫 안내가 떠 있는 시간
 const UNSAVED_STAY := 5.0                        # 저장하지 못했다는 알림이 떠 있는 시간
+const READ_SEC := 2.2                            # 쌍안경 이름표의 새 소식은 이름표가 뜬 뒤 이만큼 지나야 다른 글로 바뀐다
 const CELL_DP := 1.2                             # UI 칸의 최소 크기
 const CELLS_MIN := 226                           # 화면의 짧은 변에 들어가야 하는 UI 칸 (폴더블 바깥 화면이 226칸이다)
 const CELLS_LEAST := 200                         # 화면 폭이 이만큼(칸)이 안 되는 좁은 창에서는 UI 칸을 줄인다 (가장 좁은 폰 화면이 208칸이다)
@@ -137,6 +138,7 @@ var pinch := {}                    # 벌리는 중: 두 손가락의 번호, 처
 var pinch_ms := -10000             # 벌리기를 마친 때
 var left_finger := -1              # 벌린 뒤 첫 손가락을 먼저 뗐을 때 남은 손가락
 var bino_line := ""                 # 쌍안경 이름표의 작은 줄 (바뀔 때만 다시 그린다)
+var bino_news := false              # 그 줄이 새 소식이다: '새로 찾았다!', '한 쪽 완성!', '새로운 행동: …'
 var print_of := {}                  # 지금 나온 인화지: 종, 모습 칸, 도감에 남은 사진인지, 기록과 그림 (dex_ui.open_photo)
 var full_fps := Engine.max_fps      # 제 빠르기 (project.godot)
 var calm_left := STILL_AFTER        # 덜 그리기 시작할 때까지
@@ -1501,6 +1503,7 @@ func _point_out() -> void:
 
 
 ## 알아본 새를 계속 지켜본다: 이름표의 작은 줄에 하는 행동이나 구별 포인트를 적고, 처음 본 행동은 도감에 이름을 남긴다.
+## 새 소식은 새가 행동하는 중이어도 읽을 동안 그대로 둔다. 그사이에 처음 본 행동은 바로 남기고, 글과 소리는 그 뒤에 낸다(벌써 그쳤어도).
 func _watch(b: Bird) -> void:
 	var id: String = b.sp["id"]
 	var line := Texts.mark(b.sp)
@@ -1509,17 +1512,24 @@ func _watch(b: Bird) -> void:
 		if collection.watch(id, b.act["id"], Collection.today(), TimeOfDay.phase(sky_hour)):
 			collection.save()
 			b.set_meta("fresh_act", b.act["id"])
-			sound.play("sfx_binoculars_id")
+			b.set_meta("untold", b.act["slot"])
 		if b.get_meta("fresh_act", "") == b.act["id"]:
 			line = Texts.fmt("new_act", line)
-	elif bino_ui.has_tag() and bino_ui.tag_age() < 2.2:
-		return   # '새로 찾았다!'를 읽을 동안
+	if bino_ui.has_tag() and bino_ui.tag_age() < READ_SEC and (b.act.is_empty() or b == bino_named and bino_news):
+		return
+	var news := b.has_meta("untold")
+	if news:
+		line = Texts.fmt("new_act", Texts.slot_name(b.sp, b.get_meta("untold")))
+		b.remove_meta("untold")
+		sound.play("sfx_binoculars_id")
 	if not bino_ui.has_tag() or b != bino_named:
 		bino_named = b
 		bino_line = line
+		bino_news = news
 		bino_ui.show_tag(b.sp, line, _have_stamps(id), -1)
 	elif line != bino_line:
 		bino_line = line
+		bino_news = news
 		bino_ui.swap_tag(b.sp, line, _have_stamps(id))
 
 
@@ -1546,7 +1556,8 @@ func _identify(b: Bird) -> void:
 		sound.play("sfx_binoculars_id")
 	_check_stickers()
 	var row := _shot_row(b.sp, res, "seen")
-	if row["small"] == "":   # 이미 아는 새: 지금 이 새가 많이 보이는 까닭
+	bino_news = row["small"] != ""
+	if not bino_news:   # 이미 아는 새: 지금 이 새가 많이 보이는 까닭
 		var now := TimeOfDay.phase(sky_hour)
 		row["small"] = Texts.here_mark(Here.mark(b.sp, month, now, place), month, now)
 	bino_line = row["small"]

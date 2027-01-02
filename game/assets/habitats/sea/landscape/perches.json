@@ -1,0 +1,16 @@
+{
+ "habitat": "sea",
+ "set": "landscape",
+ "size": [480, 300],
+ "note": "디자인 세션 원본(2027-01-02). 단위는 이 벌의 배경 칸. y는 새 발끝이 닿는 면. max_w는 앉을 수 있는 새 그림의 가장 큰 너비(새 칸). 네 계절이 같은 자리다. rock 은 갯바위와 물가의 낮은 바위, breakwater 는 테트라포드의 위로 선 다리 끝, sand 는 물가의 모래밭, water 는 모래밭 앞과 갯바위 곁의 얕은 바다, shallow 는 물가에 얇게 밀려온 물, bush 는 해당화 가지 끝이다.",
+ "perches": [
+  {"a": [337.5, 194.0], "id": "bush_1", "kind": "bush", "max_w": 30, "shape": "point"},
+  {"a": [160.0, 150.0], "b": [166.0, 150.0], "id": "pod", "kind": "breakwater", "max_w": 64, "shape": "segment"},
+  {"a": [310.0, 127.0], "b": [328.0, 126.0], "id": "rock", "kind": "rock", "max_w": 64, "shape": "segment"},
+  {"a": [272.0, 179.0], "b": [286.0, 178.0], "id": "rock_low", "kind": "rock", "max_w": 48, "shape": "segment"},
+  {"id": "sand", "kind": "sand", "max_w": 80, "rect": [126.0, 214.0, 298.0, 222.0], "shape": "area"},
+  {"id": "water", "kind": "water", "max_w": 64, "rect": [198.0, 159.0, 272.0, 167.0], "shape": "area"},
+  {"id": "water_rock", "kind": "water", "max_w": 64, "rect": [208.0, 171.0, 242.0, 179.0], "shape": "area"},
+  {"id": "edge", "kind": "shallow", "max_w": 64, "rect": [212.0, 206.0, 250.0, 209.0], "shape": "area"}
+ ]
+}

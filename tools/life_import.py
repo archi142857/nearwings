@@ -47,7 +47,7 @@ FIELD = ROOT / "game" / "assets" / "ui" / "field"
 HABITATS = ROOT / "game" / "assets" / "habitats"
 PLATE_QUALITY = 0.75   # 도판을 앱에 넣을 때의 손실 압축 품질. 무손실이면 앱에 한 장 0.9MB가 들고, 이러면 0.15MB다
 HOME = "urban_river_park"
-PLACES = {"공원": HOME, HOME: HOME, "mountain_forest": "mountain_forest", "farmland": "farmland", "tidal_flat": "tidal_flat"}   # 받는 폴더 이름 → 장소 (core/places.gd)
+PLACES = {"공원": HOME, HOME: HOME, "mountain_forest": "mountain_forest", "farmland": "farmland", "tidal_flat": "tidal_flat", "sea": "sea"}   # 받는 폴더 이름 → 장소 (core/places.gd)
 
 # 종 → (흔한 행동, 대표 행동, 대표 행동이 나오는 횃대, 나머지 값)
 # air: 지나가면서 공중에서 한다 / hover: 한자리에 떠 있다 / circle: 떠 있는 대신 그 자리에서 크게 맴돈다 / drop: 한 바퀴 하는 동안 화면 높이의 몇 배를 떨어진다 / rise: 셋째 칸의 횃대까지 떨어졌다가 처음 높이로 다시 오른다
@@ -55,12 +55,12 @@ PLACES = {"공원": HOME, HOME: HOME, "mountain_forest": "mountain_forest", "far
 # flap_hz: 1초에 날갯짓하는 횟수 (없으면 비행 유형마다 정해진 값) / silent: 날개 소리 없이 난다
 # gait: 땅에서 "hop" 뛰거나 "walk" 걷는다 (없으면 20cm보다 작은 새만 뛴다). flap_hz, silent, gait는 species.json에 적는다
 ACTS = {
-    "pica_serica": ("preen", "hop", ["ground", "grass", "mud"], {}),
+    "pica_serica": ("preen", "hop", ["ground", "grass", "mud", "sand"], {}),
     "hypsipetes_amaurotis": ("crest", "berry", [], {}),
     "parus_cinereus": ("preen", "crack", ["branch", "bench"], {}),
     "passer_montanus": ("peck", "dust", ["ground", "grass"], {}),
     "streptopelia_orientalis": ("preen", "bow", [], {}),
-    "corvus_macrorhynchos": ("preen", "wipe", ["lamp", "branch"], {"flap_hz": 4}),
+    "corvus_macrorhynchos": ("preen", "wipe", ["lamp", "branch"], {"flap_hz": 4, "places": ["urban_river_park", "mountain_forest", "farmland"]}),   # 바다에는 부리를 닦을 가지가 없다
     "poecile_palustris": ("peck", "cache", ["branch"], {}),
     "anas_platyrhynchos": ("nap", "upend", ["water"], {"places": ["urban_river_park"]}),   # 논밭에는 깊은 물이 없다
     "ardea_cinerea": ("hunch", "strike", ["shallow"], {}),
@@ -73,7 +73,7 @@ ACTS = {
     "alcedo_atthis": ("bob", "catch", [], {}),
     "larus_crassirostris": ("nap", "skyward", [], {"pass": 0.3, "flap_hz": 3.3}),
     "fulica_atra": ("preen", "weed", ["water"], {}),
-    "phalacrocorax_carbo": ("preen", "dry", ["post", "lamp"], {"flap_hz": 5}),
+    "phalacrocorax_carbo": ("preen", "dry", ["post", "lamp", "rock", "breakwater"], {"flap_hz": 5}),
     "phoenicurus_auroreus": ("bob", "quiver", [], {}),
     "nycticorax_nycticorax": ("hunch", "neck", [], {}),
     "otus_semitorques": ("blink", "turn", ["branch"], {"silent": True}),
@@ -98,7 +98,7 @@ ACTS = {
     "fringilla_montifringilla": ("crest", "elm", ["branch"], {}),
     "bubo_bubo": ("ears", "throat", ["branch", "rock"], {"flap_hz": 3.5, "silent": True}),
     "egretta_garzetta": ("dash", "stir", ["shallow"], {"flap_hz": 4}),
-    "motacilla_alba": ("wag", "leap", ["ground", "grass", "mud"], {}),
+    "motacilla_alba": ("wag", "leap", ["ground", "grass", "mud", "sand"], {}),
     "eophona_migratoria": ("stretch", "maple", ["branch"], {}),
     "oriolus_chinensis": ("sing", "larva", ["branch"], {}),
     "ninox_japonica": ("look", "wing", ["branch"], {"flap_hz": 5.5, "silent": True}),
@@ -132,6 +132,13 @@ ACTS = {
     "calidris_alpina": ("stitch", "nap", [], {"flap_hz": 9, "gait": "walk"}),
     "saundersilarus_saundersi": ("preen", "swoop", ["mud"], {"air": True, "drop": 0.3, "rise": True, "pass": 0.6, "flap_hz": 3.8}),
     "chroicocephalus_ridibundus": ("call", "paddle", ["mud", "shallow"], {"pass": 0.3, "flap_hz": 3.5}),
+    "histrionicus_histrionicus": ("preen", "nod", ["water"], {"flap_hz": 9}),
+    "mergus_serrator": ("peer", "curtsy", ["water"], {"flap_hz": 8}),
+    "urile_pelagicus": ("preen", "gulp", ["water"], {"flap_hz": 7.5}),
+    "gavia_arctica": ("flap", "side", ["water"], {"flap_hz": 7}),
+    "larus_vegae": ("salt", "shell", [], {"air": True, "drop": 0.12, "pass": 0.3, "flap_hz": 3, "places": ["sea"]}),   # 갯벌의 펄에서는 조개가 깨지지 않는다
+    "monticola_solitarius": ("quiver", "bash", [], {"flap_hz": 9, "gait": "hop"}),
+    "falco_peregrinus": ("scan", "stoop", ["water", "paddy", "mud"], {"air": True, "drop": 0.45, "rise": True, "pass": 0.5, "flap_hz": 5.5}),
 }
 # 땅을 헤치거나, 땅에 있는 흙과 낙엽, 마른풀, 뽑은 깃털을 함께 그린 행동. 포장된 길(core/perches.gd PAVED)에서는 하지 않는다
 SOIL = {"rake", "dust", "toss", "bundle", "probe", "under", "pluck"}

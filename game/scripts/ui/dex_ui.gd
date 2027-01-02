@@ -507,11 +507,10 @@ func refresh() -> void:
 	_show(band, head["img"])
 	band.position = Vector2(0, top) * u
 	band_back = Rect2(Vector2(back.position + Vector2i(0, top)) * u, Vector2(back.size) * u)
-	var inner := ps[-1].x + ps[-1].y - M
 	if tab == "goals" and collection.goals_new:
 		collection.goals_new = false
 		collection.save()
-	_lay_tabs(M, inner)
+	_lay_tabs(ps[0])
 	scroll.position = Vector2(0, top + LIST_Y) * u   # 화면 폭을 다 쓴다: 옆 여백에서 끌어도 넘어간다
 	scroll.size = Vector2(vs.x, floor_y - scroll.position.y)
 	list.add_theme_constant_override("margin_left", M * u if tab == "birds" else 0)
@@ -602,15 +601,17 @@ func warm() -> void:
 			return
 
 
-func _lay_tabs(M: int, inner: int) -> void:
-	var t := DexPages.tabs(TABS.map(func(id: String) -> String: return Texts.get_text("tab_" + id)), TABS.find(tab), [1] if collection.goals_new else [], mini(inner, 192) / TABS.size())
+## 탭은 쪽의 가운데에 둔다. 두 쪽이면 왼쪽 쪽이다: 탭이 셋이라 화면 가운데에 두면 '목표'가 접는 선 위에 온다.
+## at: 그 쪽의 글과 그림 자리 [왼쪽 x, 폭] (PixelArt.pages).
+func _lay_tabs(at: Vector2i) -> void:
+	var t := DexPages.tabs(TABS.map(func(id: String) -> String: return Texts.get_text("tab_" + id)), TABS.find(tab), [1] if collection.goals_new else [], mini(at.y, 192) / TABS.size())
 	tab_rects = t["rects"]
 	_show(tabs, t["img"])
 	_lift()
 	var room := Vector2(0.0, maxf(0.0, UiStyle.dp(UiStyle.TOUCH_DP, App.density()) - tab_rects[0].size.y * u) * 0.5)   # 그림 맨 아랫줄은 그림자다
 	tabs.position = room
 	tabs_room.size = tabs.size + 2.0 * room
-	tabs_room.position = Vector2(M + (inner - t["img"].get_width()) / 2, top + TABS_Y) * u - room
+	tabs_room.position = Vector2(at.x + (at.y - t["img"].get_width()) / 2, top + TABS_Y) * u - room
 
 
 func _on_tabs_input(ev: InputEvent) -> void:

@@ -124,6 +124,10 @@
   "mud": {
    "ko": "갯벌에 내려온 새",
    "en": "A bird on the mud"
+  },
+  "breakwater": {
+   "ko": "방파제에 앉은 새",
+   "en": "A bird on a breakwater"
   }
  }
 }

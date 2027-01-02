@@ -17,6 +17,7 @@ const T := {
 	"back_mountain_forest": ["‹ 산과 숲", "‹ Wooded hills"],
 	"back_farmland": ["‹ 논밭", "‹ Rice fields"],
 	"back_tidal_flat": ["‹ 갯벌", "‹ Mudflats"],
+	"back_sea": ["‹ 바다", "‹ Coast"],
 	"put_away": ["‹ 도구 넣기", "‹ Put away"],
 	"done_count": ["완성 %d", "%d complete"],
 	"unknown": ["???", "???"],
@@ -56,7 +57,7 @@ const T := {
 	"credit_font": ["글꼴", "Font"],
 	"credit_font_name": ["갈무리", "Galmuri"],
 	"credit_sound": ["음악과 소리", "Music and sound"],
-	"credit_sound_note": ["CC0로 공개된 악기 소리와 녹음, 직접 합성한 소리로 만들었어요.", "Made from CC0 instruments and recordings, and sounds synthesised for this app."],
+	"credit_sound_note": ["CC0나 퍼블릭 도메인으로 공개된 악기 소리와 녹음, 직접 합성한 소리로 만들었어요.", "Made from CC0 and public domain instruments and recordings, and sounds synthesised for this app."],
 	"credit_plate": ["수채 도판", "Watercolour plates"],
 	"credit_engine": ["게임 엔진", "Game engine"],
 	"credit_full": ["라이선스 전문", "Full licence texts"],
@@ -90,6 +91,7 @@ const T := {
 	"tip_places": ["산과 숲에도 갈 수 있어요. 가방을 열고 골라 보세요", "Open the bag to visit the wooded hills"],
 	"tip_farmland": ["논밭에도 갈 수 있어요. 가방을 열고 골라 보세요", "Open the bag to visit the rice fields"],
 	"tip_tidal_flat": ["갯벌에도 갈 수 있어요. 가방을 열고 골라 보세요", "Open the bag to visit the mudflats"],
+	"tip_sea": ["바다에도 갈 수 있어요. 가방을 열고 골라 보세요", "Open the bag to visit the coast"],
 	"bingo_cell": ["빙고: %s", "Bingo: %s"],
 	"bingo_first": ["빙고 칸을 채웠어요: %s. 빙고판은 도감의 '목표'에 있어요", "Bingo square filled: %s. Your card is under Goals in the guide"],
 	"bingo_line": ["빙고! 한 줄을 채웠어요", "Bingo! You filled a line"],
@@ -189,13 +191,11 @@ const HOW_TO := [
 const PHASES := {"dawn": ["새벽", "Dawn"], "day": ["낮", "Day"], "evening": ["해 질 녘", "Dusk"], "night": ["밤", "Night"]}
 const HERE_AT := {"dawn": ["새벽에 오는 새", "At dawn"], "day": ["낮에 오는 새", "By day"], "evening": ["해 질 녘에 오는 새", "At dusk"], "night": ["밤에 오는 새", "At night"]}
 const ACTIVE_AT := {"dawn": ["새벽에 활발한 새", "Active at dawn"], "evening": ["해 질 녘에 활발한 새", "Active at dusk"], "night": ["밤에 활발한 새", "Active at night"]}
-## 장소(Places)의 이름과 짧은 이름, '지금 오는 새'에서 그곳으로 가는 단추, 여기에는 드물고 그곳에 많은 새에 적는 말.
-const PLACES := {"urban_river_park": ["하천 공원", "River park"], "mountain_forest": ["산과 숲", "Wooded hills"], "farmland": ["논밭", "Rice fields"], "tidal_flat": ["갯벌", "Mudflats"]}
-const PLACES_SHORT := {"urban_river_park": ["하천", "River"], "mountain_forest": ["숲", "Hills"], "farmland": ["논밭", "Fields"], "tidal_flat": ["갯벌", "Flats"]}   # 종이가 좁을 때의 장소 단추 (1080화소 폰도 그렇다)
-const GO_TO := {"urban_river_park": ["하천 공원으로 가기", "Go to the river park"], "mountain_forest": ["산과 숲으로 가기", "Go to the wooded hills"], "farmland": ["논밭으로 가기", "Go to the rice fields"],
-		"tidal_flat": ["갯벌로 가기", "Go to the mudflats"]}
+## 장소(Places)의 이름과 짧은 이름, 여기에는 드물고 그곳에 많은 새에 적는 말.
+const PLACES := {"urban_river_park": ["하천 공원", "River park"], "mountain_forest": ["산과 숲", "Wooded hills"], "farmland": ["논밭", "Rice fields"], "tidal_flat": ["갯벌", "Mudflats"], "sea": ["바다", "Coast"]}
+const PLACES_SHORT := {"urban_river_park": ["하천", "River"], "mountain_forest": ["숲", "Hills"], "farmland": ["논밭", "Fields"], "tidal_flat": ["갯벌", "Flats"], "sea": ["바다", "Coast"]}   # 종이가 좁을 때의 장소 단추 (1080화소 폰도 그렇다)
 const TRY := {"urban_river_park": ["하천 공원에서 볼 수 있어요", "Try the river park"], "mountain_forest": ["산과 숲에서 볼 수 있어요", "Try the wooded hills"], "farmland": ["논밭에서 볼 수 있어요", "Try the rice fields"],
-		"tidal_flat": ["갯벌에서 볼 수 있어요", "Try the mudflats"]}
+		"tidal_flat": ["갯벌에서 볼 수 있어요", "Try the mudflats"], "sea": ["바다에서 볼 수 있어요", "Try the coast"]}
 const SEASONS := {"spring": ["봄", "Spring"], "summer": ["여름", "Summer"], "autumn": ["가을", "Autumn"], "winter": ["겨울", "Winter"]}
 const PERCHES := {
 	"branch": ["나뭇가지", "branches"], "lamp": ["가로등", "lamp posts"], "bench": ["벤치", "benches"], "ground": ["땅", "the ground"],
@@ -203,6 +203,7 @@ const PERCHES := {
 	"trunk": ["나무줄기", "tree trunks"], "post": ["물가 말뚝", "waterside posts"],
 	"bush": ["덤불", "bushes"], "rock": ["바위", "rocks"], "log": ["통나무", "logs"],
 	"wire": ["전깃줄", "wires"], "pole": ["전봇대", "utility poles"], "paddy": ["논바닥", "the paddies"], "mud": ["갯벌 바닥", "the mud"],
+	"breakwater": ["방파제", "breakwaters"], "sand": ["모래밭", "the sand"],
 }
 const STICKERS := {
 	"feather": ["첫 깃털", "First feather"], "bird": ["열다섯 종", "15 species"], "moon": ["밤의 새 다섯 종", "Five night birds"],
@@ -469,7 +470,7 @@ static func in_months(list: Array, where := "") -> String:
 static func act_when(act: Dictionary, m: int, p: String, place := "") -> String:
 	var only: Array = act.get("places", [])
 	if place != "" and not only.is_empty() and not place in only:
-		return fmt("slot_where_in", pick(PLACES[only[0]]) if ko() else "the " + pick(PLACES[only[0]]).to_lower())
+		return fmt("slot_where" if only[0] in ["tidal_flat", "sea"] else "slot_where_in", pick(PLACES[only[0]]) if ko() else "the " + pick(PLACES[only[0]]).to_lower())   # 영어로 갯벌과 바닷가는 'On the'
 	var ms: Array = act.get("months", [])
 	if not ms.is_empty() and not m in ms:
 		return in_months(ms)

@@ -1,5 +1,5 @@
 {
- "version": "2027-01-01 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭, 논밭 새 일곱, 산과 숲 겨울 새 일곱, 갯벌, 갯벌 새 일곱)",
+ "version": "2027-01-02 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭, 논밭 새 일곱, 산과 숲 겨울 새 일곱, 갯벌, 갯벌 새 일곱, 바다, 바다 새 일곱)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -87,7 +87,9 @@
   "post": "wood",
   "pole": "hard",
   "paddy": "paddy",
-  "mud": "flat"
+  "mud": "flat",
+  "sand": "sand",
+  "breakwater": "hard"
  },
  "silent": [
   "뷰파인더 옮기기",
@@ -1367,7 +1369,7 @@
     0.004,
     0.004
    ],
-   "when": "가로등, 벤치, 지붕, 전깃줄, 전봇대, 콘크리트 농로, 바위에 앉음",
+   "when": "가로등, 벤치, 지붕, 전깃줄, 전봇대, 콘크리트 농로, 테트라포드, 바위에 앉음",
    "sync": "앉는 순간",
    "source": [
     "합성 (직접 만듦)"
@@ -4120,6 +4122,247 @@
    "added": "갯벌 새 일곱"
   },
   {
+   "id": "sfx_land_sand",
+   "files": [
+    "sfx/sfx_land_sand_01.wav",
+    "sfx/sfx_land_sand_02.wav",
+    "sfx/sfx_land_sand_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 1.0,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.009,
+    0.016,
+    0.02
+   ],
+   "when": "바다의 마른 모래밭(sand)에 앉음",
+   "sync": "앉는 순간",
+   "source": [
+    "녹음 '42 Snow and Gravel Footsteps' Corsica_S (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.293,
+    0.302,
+    0.311
+   ],
+   "added": "바다"
+  },
+  {
+   "id": "sfx_land_swash",
+   "files": [
+    "sfx/sfx_land_swash_01.wav",
+    "sfx/sfx_land_swash_02.wav",
+    "sfx/sfx_land_swash_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 1.0,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.01,
+    0.007,
+    0.007
+   ],
+   "when": "바다의 얕은 물(shallow. 파도가 밀려와 모래를 얇게 덮은 자리)에 앉음",
+   "sync": "앉는 순간",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.32,
+    0.325,
+    0.325
+   ],
+   "added": "바다"
+  },
+  {
+   "id": "sfx_walk_sea",
+   "files": [
+    "sfx/sfx_walk_sea_01.wav",
+    "sfx/sfx_walk_sea_02.wav"
+   ],
+   "bus": "SFX",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 0.5,
+   "hit_sec": [
+    0.31,
+    0.294
+   ],
+   "when": "'바다로 가기'를 누름",
+   "sync": "누른 순간(0초). 마른 모래밭을 세 걸음(0, 0.27, 0.53초) 걷는다",
+   "source": [
+    "녹음 '42 Snow and Gravel Footsteps' Corsica_S (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.79,
+    0.8
+   ],
+   "added": "바다"
+  },
+  {
+   "id": "act_shell",
+   "files": [
+    "sfx/act_shell_01.wav",
+    "sfx/act_shell_02.wav",
+    "sfx/act_shell_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.3,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    1.11,
+    1.109,
+    1.11
+   ],
+   "when": "조개 떨어뜨리기(재갈매기)",
+   "sync": "부리를 벌려 조개를 놓는 그림이 나올 때 한 번. 1초에 3번 날갯짓하며 멀어지고, 1.11초(6m 를 떨어지는 시간)에 조개가 아래 바위에 부딪혀 깨진다. 이때 sfx_wing_*_pass 는 내지 않는다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.997,
+    2.005,
+    2.004
+   ],
+   "added": "바다 새 일곱"
+  },
+  {
+   "id": "act_bash",
+   "files": [
+    "sfx/act_bash_01.wav",
+    "sfx/act_bash_02.wav",
+    "sfx/act_bash_03.wav",
+    "sfx/act_bash_04.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.5,
+   "hit_sec": [
+    0.003,
+    0.003,
+    0.003,
+    0.005
+   ],
+   "when": "바위에 내리치기(바다직박구리)",
+   "sync": "갯강구가 바위에 닿는 그림마다(0.4초 간격)",
+   "source": [
+    "녹음 'Different steps on wood, stone, leaves, gravel and mud' TinyWorlds (CC0)",
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.093,
+    0.099,
+    0.106,
+    0.113
+   ],
+   "added": "바다 새 일곱"
+  },
+  {
+   "id": "act_stoop",
+   "files": [
+    "sfx/act_stoop_01.wav",
+    "sfx/act_stoop_02.wav",
+    "sfx/act_stoop_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.3,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.946,
+    0.964,
+    0.943
+   ],
+   "when": "내리꽂기(매)",
+   "sync": "날개를 접은 첫 그림이 나올 때 한 번. 바람 소리가 커지다가 0.9초에 날개를 반쯤 열고, 1.4초에 가장 낮아지고, 그때부터 3.8초까지 1초에 5.5번 날갯짓하며 다시 오른다. 이때 sfx_wing_*_pass 는 내지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    3.8,
+    3.792,
+    3.784
+   ],
+   "added": "바다 새 일곱"
+  },
+  {
+   "id": "act_curtsy",
+   "files": [
+    "sfx/act_curtsy_01.wav",
+    "sfx/act_curtsy_02.wav",
+    "sfx/act_curtsy_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.009,
+    0.013,
+    0.008
+   ],
+   "when": "목 뻗고 절하기(바다비오리)",
+   "sync": "목과 가슴을 물에 담근 그림마다. 0.72초, 곧 몸을 일으키는 그림이 나올 때 가슴에서 물이 흘러내린다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.09,
+    1.09,
+    1.088
+   ],
+   "added": "바다 새 일곱"
+  },
+  {
+   "id": "act_side",
+   "files": [
+    "sfx/act_side_01.wav",
+    "sfx/act_side_02.wav",
+    "sfx/act_side_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.013,
+    0.024,
+    0.013
+   ],
+   "when": "누워서 배 깃 고르기(큰회색머리아비)",
+   "sync": "든 발을 뒤로 저은 그림마다. 그 그림이 나오는 0.5초 동안 물방울이 튀고 물이 찰랑인다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.568,
+    0.585,
+    0.566
+   ],
+   "added": "바다 새 일곱"
+  },
+  {
    "id": "sfx_star_1",
    "files": [
     "sfx/sfx_star_1.wav"
@@ -5714,6 +5957,432 @@
    "places": [
     "tidal_flat"
    ]
+  },
+  {
+   "id": "amb_sea_bed",
+   "files": [
+    "ambience/amb_sea_bed.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -1,
+    "day": 0,
+    "evening": -0.5,
+    "night": -1
+   },
+   "when": "멀리까지 뻗은 물가에서 쉬지 않고 부서지는 낮은 파도와 바닷바람. 늘 켠다",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "녹음 'Waves' Dsw4 (퍼블릭 도메인)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    53.0
+   ],
+   "added": "바다",
+   "month_db": [
+    0.0,
+    -0.3,
+    -1.2,
+    -1.5,
+    -2.3,
+    -3.2,
+    -2.3,
+    -2.8,
+    -1.2,
+    -1.0,
+    -0.7,
+    0.0
+   ],
+   "places": [
+    "sea"
+   ]
+  },
+  {
+   "id": "amb_sea_swash",
+   "files": [
+    "ambience/amb_sea_swash.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": 0,
+    "day": 0,
+    "evening": 0,
+    "night": 0
+   },
+   "when": "앞쪽 모래밭에 밀려왔다 거품을 남기며 빠지는 물. 늘 켠다",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "녹음 'Water over rocks as tide recedes' earthcalling (퍼블릭 도메인)",
+    "녹음 'Waves' Dsw4 (퍼블릭 도메인)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    47.0
+   ],
+   "added": "바다",
+   "month_db": [
+    0.0,
+    -0.3,
+    -1.2,
+    -1.5,
+    -2.3,
+    -3.2,
+    -2.3,
+    -2.8,
+    -1.2,
+    -1.0,
+    -0.7,
+    0.0
+   ],
+   "places": [
+    "sea"
+   ]
+  },
+  {
+   "id": "amb_sea_rocks",
+   "files": [
+    "ambience/amb_sea_rocks.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": 0,
+    "day": 0,
+    "evening": 0,
+    "night": 0
+   },
+   "when": "오른쪽 갯바위에 부딪혀 부서지고 흘러내리는 물. 늘 켠다",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "녹음 'Water over rocks as tide recedes' earthcalling (퍼블릭 도메인)",
+    "녹음 'Waves' Dsw4 (퍼블릭 도메인)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    41.0
+   ],
+   "added": "바다",
+   "month_db": [
+    0.0,
+    -0.3,
+    -1.2,
+    -1.5,
+    -2.3,
+    -3.2,
+    -2.3,
+    -2.8,
+    -1.2,
+    -1.0,
+    -0.7,
+    0.0
+   ],
+   "places": [
+    "sea"
+   ]
+  },
+  {
+   "id": "amb_sea_pods",
+   "files": [
+    "ambience/amb_sea_pods.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": 0,
+    "day": 0,
+    "evening": 0,
+    "night": 0
+   },
+   "when": "왼쪽 테트라포드 사이로 드나드는 물. 늘 켠다",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "녹음 'Waves' Dsw4 (퍼블릭 도메인)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    37.0
+   ],
+   "added": "바다",
+   "month_db": [
+    0.0,
+    -0.3,
+    -1.2,
+    -1.5,
+    -2.3,
+    -3.2,
+    -2.3,
+    -2.8,
+    -1.2,
+    -1.0,
+    -0.7,
+    0.0
+   ],
+   "places": [
+    "sea"
+   ]
+  },
+  {
+   "id": "amb_sea_bush",
+   "files": [
+    "ambience/amb_sea_bush.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -6,
+    "day": 0,
+    "evening": -2,
+    "night": -5
+   },
+   "when": "해당화 잎에 부는 바람. 5~10월",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    39.0
+   ],
+   "added": "바다",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    -5,
+    0,
+    0,
+    0,
+    -1,
+    -4,
+    null,
+    null
+   ],
+   "places": [
+    "sea"
+   ]
+  },
+  {
+   "id": "amb_sea_gale",
+   "files": [
+    "ambience/amb_sea_gale.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": true,
+   "loop_offset": 0,
+   "time_of_day_db": {
+    "dawn": -2,
+    "day": 0,
+    "evening": -1,
+    "night": -2
+   },
+   "when": "바닷가에 부는 센 겨울바람. 마른 모래가 날리고 해당화의 빈 가지가 떪. 11~3월",
+   "sync": "길이가 서로 달라 따로따로 돌린다. 박자와 맞추지 않는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    43.0
+   ],
+   "added": "바다",
+   "month_db": [
+    0,
+    -1,
+    -4,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    -4,
+    0
+   ],
+   "places": [
+    "sea"
+   ]
+  },
+  {
+   "id": "amb_shot_breaker",
+   "files": [
+    "ambience/amb_shot_breaker_01.ogg",
+    "ambience/amb_shot_breaker_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "유난히 큰 물결이 물가를 따라 차례로 무너지고 길게 빠짐",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 'Water over rocks as tide recedes' earthcalling (퍼블릭 도메인)",
+    "녹음 'Waves' Dsw4 (퍼블릭 도메인)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    9.64,
+    9.699
+   ],
+   "added": "바다",
+   "places": [
+    "sea"
+   ]
+  },
+  {
+   "id": "amb_shot_jetty",
+   "files": [
+    "ambience/amb_shot_jetty_01.ogg",
+    "ambience/amb_shot_jetty_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "먼 방파제 바깥에 너울이 부딪혀 솟았다 떨어짐",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 'Waves' Dsw4 (퍼블릭 도메인)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    4.448,
+    4.253
+   ],
+   "added": "바다",
+   "places": [
+    "sea"
+   ]
+  },
+  {
+   "id": "amb_shot_gully",
+   "files": [
+    "ambience/amb_shot_gully_01.ogg",
+    "ambience/amb_shot_gully_02.ogg",
+    "ambience/amb_shot_gully_03.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "바위 틈으로 물이 밀려들었다가 꾸르륵 빠져나감",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "녹음 'Waves' Dsw4 (퍼블릭 도메인)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    3.632,
+    3.666,
+    3.27
+   ],
+   "added": "바다",
+   "places": [
+    "sea"
+   ]
+  },
+  {
+   "id": "amb_shot_hollow",
+   "files": [
+    "ambience/amb_shot_hollow_01.ogg",
+    "ambience/amb_shot_hollow_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "테트라포드 깊은 데까지 물이 차올라 울리고 빠짐",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "녹음 'Waves' Dsw4 (퍼블릭 도메인)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    5.229,
+    4.585
+   ],
+   "added": "바다",
+   "places": [
+    "sea"
+   ]
+  },
+  {
+   "id": "amb_shot_seawind",
+   "files": [
+    "ambience/amb_shot_seawind_01.ogg",
+    "ambience/amb_shot_seawind_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "바닷바람 한 줄기가 모래밭을 훑고 마른 모래가 날림",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    5.619,
+    6.323
+   ],
+   "added": "바다",
+   "places": [
+    "sea"
+   ]
+  },
+  {
+   "id": "amb_shot_brier",
+   "files": [
+    "ambience/amb_shot_brier_01.ogg",
+    "ambience/amb_shot_brier_02.ogg"
+   ],
+   "bus": "Ambience",
+   "volume_db": 0.0,
+   "loop": false,
+   "night": true,
+   "when": "해당화 덤불이 바람에 한 번 크게 쓸림. 5~10월",
+   "sync": "15~45초마다 무작위로 하나. 같은 것이 이어서 나오지 않게",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    3.487,
+    4.073
+   ],
+   "added": "바다",
+   "month_db": [
+    null,
+    null,
+    null,
+    null,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    null,
+    null
+   ],
+   "places": [
+    "sea"
+   ]
   }
  ],
  "perch_to_land_at": {
@@ -5726,6 +6395,9 @@
   },
   "tidal_flat": {
    "shallow": "mud"
+  },
+  "sea": {
+   "shallow": "swash"
   }
  },
  "bird": {
@@ -6105,6 +6777,31 @@
     "act_swoop",
     1,
     "loop"
+   ],
+   "shell": [
+    "act_shell",
+    2,
+    "loop"
+   ],
+   "bash": [
+    "act_bash",
+    2,
+    "each"
+   ],
+   "stoop": [
+    "act_stoop",
+    1,
+    "loop"
+   ],
+   "curtsy": [
+    "act_curtsy",
+    2,
+    "each"
+   ],
+   "side": [
+    "act_side",
+    2,
+    "each"
    ]
   },
   "flush": {
@@ -6148,7 +6845,9 @@
   ],
   "acts_without_wing": [
    "whiffle",
-   "swoop"
+   "swoop",
+   "shell",
+   "stoop"
   ]
  },
  "places": {
