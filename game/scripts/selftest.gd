@@ -2027,10 +2027,27 @@ func _keep_still(b: Bird) -> void:
 	b.idle_left = 60.0
 
 
+## 방금 처음 알아본 새가 행동하는 중이어도 '새로 찾았다!'('한 쪽 완성!')는 읽을 동안 남는다. 그사이에 본 행동은 바로 적히고, 벌써 그쳤어도 그다음 줄에 나온다.
+func _told_in_turn(b: Bird) -> void:
+	var fresh := b.act_options().filter(func(a: Dictionary) -> bool: return not main.collection.has_watched(b.sp["id"], a["id"]))
+	if fresh.is_empty():
+		return
+	var told: String = main.bino_line
+	main.bino_ui.tag.t = 0.5   # 느린 기기에서도 아직 읽을 동안이게
+	b.keep_doing(fresh[0]["id"])
+	var line := Texts.fmt("new_act", Texts.slot_name(b.sp, b.act["slot"]))
+	await _frames(3)
+	_check(main.collection.has_watched(b.sp["id"], fresh[0]["id"]) and main.bino_line == told, "쌍안경: 행동하는 %s를 처음 알아봐도 '%s'가 남아 있고 행동은 적힌다 (지금 '%s')" % [b.sp["ko"], told, main.bino_line])
+	_keep_still(b)
+	await _until(func() -> bool: return not is_instance_valid(b) or main.bino_line != told, 4.0)
+	_check(main.bino_line == line, "쌍안경: 그다음에 '%s' (지금 '%s')" % [line, main.bino_line])
+
+
 ## 방금 처음 알아본 새의 구별할 곳: '새로 찾았다!'가 구별 포인트로 바뀌면 화살표가 그곳을 짚고, 새가 돌아앉으면 따라가고, 행동하는 동안과 쌍안경을 내린 뒤에는 없다.
 func _pointed_out(b: Bird) -> void:
 	var arrows := func() -> Array: return main.bino_ui.arrows.filter(func(t: TextureRect) -> bool: return t.visible)
 	_check(arrows.call().is_empty(), "쌍안경: '%s'가 떠 있는 동안에는 화살표가 없다" % main.bino_line)
+	await _told_in_turn(b)
 	await _until(func() -> bool: return not is_instance_valid(b) or main.bino_line == Texts.mark(b.sp), 4.0)
 	for turn in 2:
 		if not is_instance_valid(b) or b.state != Bird.State.PERCHED:
