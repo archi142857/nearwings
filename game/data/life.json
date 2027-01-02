@@ -5851,8 +5851,8 @@
     "en": "Yellow belly, very long tail"
    },
    "hint": {
-    "ko": "산골짜기 물가의 돌 위를 걸으며 긴 꼬리를 쉴 새 없이 흔든다. 몸이 날씬하고 배와 허리가 노랗다.",
-    "en": "It walks on stones beside mountain streams, forever bobbing its very long tail. It is slim, with a yellow belly and rump."
+    "ko": "산골짜기 물가의 돌 위를 걸으며 긴 꼬리를 쉴 새 없이 흔든다. 몸이 날씬하고 허리와 꼬리 밑이 노랗다.",
+    "en": "It walks on stones beside mountain streams, forever bobbing its very long tail. It is slim, with yellow on the rump and under the tail."
    },
    "acts": [
     {
@@ -5908,7 +5908,7 @@
       }
      },
      "mark": {
-      "ko": "긴 꼬리와 그 밑의 노란색",
+      "ko": "노란 꼬리 밑, 긴 꼬리",
       "en": "Yellow under the long tail"
      }
     }
