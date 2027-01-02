@@ -138,7 +138,8 @@ func play_bird(b: Bird, what: String) -> void:
 	elif what == "alert":
 		play("sfx_rustle")
 	elif what == "dive":
-		play("sfx_dive_big" if float(b.sp.get("length_cm", 0.0)) >= 30.0 else "sfx_dive_small")
+		# 뿔논병아리는 튀지 않고 미끄러지듯 든다. 검은목논병아리(31cm)는 논병아리처럼 작게 든다
+		play("sfx_dive_smooth" if b.sp["id"] == "podiceps_cristatus" else "sfx_dive_big" if float(b.sp.get("length_cm", 0.0)) >= 32.0 else "sfx_dive_small")
 	elif b.sp.get("silent", false) and not what.begins_with("act:"):
 		return
 	elif what == "flush":

@@ -1496,7 +1496,7 @@ func _tick_binoculars(delta: float) -> void:
 func _point_out() -> void:
 	var b := bino_named if is_instance_valid(bino_named) else null
 	if b != null and (b == bino_target or not b.is_flying()):
-		var r := b.seen_rect()
+		var r := b.tag_rect()
 		bino_ui.place_tag(to_screen(Vector2(r.get_center().x, r.position.y)))
 	var on: bool = b != null and b.has_meta("first_seen") and bino_ui.has_tag() and bino_line == Texts.mark(b.sp)
 	bino_ui.place_arrows(b.points().map(func(p: Array) -> Array: return [to_screen(p[0]), p[1]]) if on else [])

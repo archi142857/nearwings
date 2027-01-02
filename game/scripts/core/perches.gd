@@ -8,6 +8,7 @@ const FIRST_IN := {"bush": "mountain_forest", "rock": "mountain_forest", "log": 
 		"wire": "farmland", "pole": "farmland", "paddy": "farmland", "mud": "tidal_flat", "breakwater": "sea", "sand": "sea"}
 const LAND := ["ground", "grass", "paddy", "mud", "sand"]   # 땅에 내려앉는 자리: 빙고의 '땅에 내려온 새'이고, 여기와 얕은 물에서 새가 걷거나 뛴다
 const PAVED := ["road", "path"]   # 포장된 땅 자리(id): 하천 공원의 자전거길과 산책로, 논밭의 농로. 산과 숲의 땅은 흙과 낙엽이다
+const LEDGE := {"rock": 4.0, "breakwater": 3.0, "bench": 5.0, "log": 6.0, "lamp": 4.0, "post": 3.0, "pole": 3.0}   # 끝이 허공인 횃대: 발을 딛는 끝에서 이만큼(배경 칸) 밖까지는 바닥이 있다
 
 var items: Array[Dictionary] = []
 
@@ -64,6 +65,14 @@ static func bounds(p: Dictionary) -> Rect2:
 			var b := Vector2(p["b"][0], p["b"][1])
 			return Rect2(a, Vector2.ZERO).expand(b)
 	return Rect2(Vector2(p["a"][0], p["a"][1]), Vector2.ZERO)
+
+
+## 이 x(배경 칸)에 횃대의 바닥이 있는지. 땅과 물, 가지처럼 끝 너머로도 이어지는 횃대는 늘 있다.
+static func holds(p: Dictionary, x: float) -> bool:
+	if not p["kind"] in LEDGE:
+		return true
+	var r := bounds(p).grow_individual(LEDGE[p["kind"]], 0.0, LEDGE[p["kind"]], 0.0)
+	return x >= r.position.x and x <= r.end.x
 
 
 ## at에서 횃대를 따라 dx칸 옮긴 점. 끝을 넘으면 at 그대로. 줄기(face가 있는 횃대)는 dx칸 위로 오른다(음수면 내려온다).

@@ -1,5 +1,5 @@
 {
- "note": "들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. points: 앉은 그림과 헤엄 그림에서 그것이 있는 칸 [x, y, 화살표가 오는 쪽]. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점, mark 그 모습일 때만 쓰는 구별 포인트). 그림은 <종>-<모습>.png처럼 따로 있다. dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), places 하는 장소(없으면 어디서나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서, drop 화면 높이의 몇 배를 떨어지면서, rise 떨어졌다가 다시 오르면서). tools/life_import.py가 쓴다.",
+ "note": "들판 자료. months: 장소마다, 1~12월에 거기서 만날 만한 정도(0 없음~5 아주 흔함. 적지 않은 장소에는 오지 않는다). active: 시간대마다 움직이는 정도(0 안 보임~3). wary: 사람에게 예민한 정도(0~1). mark: 구별 포인트. points: 앉은 그림과 헤엄 그림에서 그것이 있는 칸 [x, y, 화살표가 오는 쪽]. hint: 못 찾았을 때의 단서. pass: 앉지 않고 지나가기만 하는 비율. night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점, mark 그 모습일 때만 쓰는 구별 포인트). 그림은 <종>-<모습>.png처럼 따로 있다. dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), places 하는 장소(없으면 어디서나), soil 흙이나 낙엽을 뒤져서 포장된 길에서는 안 함, pecks 바닥을 쪼아서 부리 끝이 횃대 안에 올 때만 함, feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서, drop 화면 높이의 몇 배를 떨어지면서, rise 떨어졌다가 다시 오르면서). tools/life_import.py가 쓴다.",
  "species": {
   "pica_serica": {
    "months": {
@@ -182,6 +182,7 @@
      ],
      "feet": [15, 17],
      "seq": [[1, 260], [2, 90], [1, 150], [2, 90], [1, 150], [2, 90], [1, 420]],
+     "pecks": true,
      "when": [9, 10, 11, 12, 1, 2]
     }
    ],
@@ -226,7 +227,8 @@
      },
      "on": [],
      "feet": [15, 12],
-     "seq": [[1, 130], [2, 220], [1, 130], [2, 520], [0, 300]]
+     "seq": [[1, 130], [2, 220], [1, 130], [2, 520], [0, 300]],
+     "pecks": true
     },
     {
      "id": "dust",
@@ -433,7 +435,8 @@
      },
      "on": [],
      "feet": [13, 11],
-     "seq": [[1, 120], [2, 200], [1, 120], [2, 480], [0, 260]]
+     "seq": [[1, 120], [2, 200], [1, 120], [2, 480], [0, 260]],
+     "pecks": true
     },
     {
      "id": "cache",
@@ -5086,11 +5089,11 @@
       "ko": "갯벌 바로 위를 천천히 날며 살피다가 게나 갯지렁이가 보이면 내리꽂힌다. 저마다 따로 먹이를 찾고 걸어 다니며 잡기도 한다.",
       "en": "It flies low and slow over the mud, then drops suddenly on a crab or a worm. Each bird hunts by itself, and some prey is caught on foot."
      },
-     "feet": [14, 36],
-     "seq": [[1, 700], [2, 500]],
      "air": true,
      "drop": 0.3,
-     "rise": true
+     "rise": true,
+     "feet": [14, 36],
+     "seq": [[1, 700], [2, 500]]
     }
    ],
    "points": {
@@ -5562,13 +5565,13 @@
       "ko": "조개를 물고 날아올라 단단한 바닥에 떨어뜨려 깬다. 일본에서 알려진 46곳 가운데 갈매기는 7곳에서만, 까마귀는 거의 모든 곳에서 했다.",
       "en": "It flies up with a shell and drops it on hard ground to break it. Birds do this at 46 known places in Japan, crows at nearly all of them and gulls at only seven."
      },
-     "feet": [24, 48],
-     "seq": [[1, 900], [2, 500]],
      "air": true,
      "drop": 0.12,
      "places": [
       "sea"
-     ]
+     ],
+     "feet": [24, 48],
+     "seq": [[1, 900], [2, 500]]
     }
    ],
    "points": {
@@ -5640,7 +5643,9 @@
     {
      "id": "bash",
      "slot": "special",
-     "on": [],
+     "on": [
+      "rock"
+     ],
      "feet": [16, 22],
      "seq": [[1, 260], [2, 140], [1, 260], [2, 140], [1, 260], [2, 140], [1, 260], [2, 140], [1, 900], [0, 700]],
      "name": {
@@ -5650,7 +5655,8 @@
      "desc": {
       "ko": "갯강구나 게를 잡으면 바위에 내리쳐서 먹는다. 일본에서 지켜보니 2cm가 넘는 먹이는 내리쳤고 작은 것은 그대로 삼켰다.",
       "en": "It beats sea slaters and crabs against the rock before eating them. In a Japanese study it beat prey longer than about 2 cm, but swallowed smaller prey at once."
-     }
+     },
+     "pecks": true
     }
    ],
    "points": {
@@ -5823,9 +5829,9 @@
       "ko": "한쪽 발을 빠르게 떨어 바닥을 두드린다. 얕은 물에서도 이렇게 해서 숨은 벌레를 꾀어내 잡는다.",
       "en": "It trembles one foot so fast that it patters on the ground. In shallow water it does the same to bring hidden insects out."
      },
+     "soil": true,
      "feet": [10, 15],
-     "seq": [[1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [0, 900]],
-     "soil": true
+     "seq": [[1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [0, 900]]
     },
     {
      "id": "feign",
@@ -5841,11 +5847,11 @@
       "ko": "누가 둥지 쪽으로 가면 날개를 늘어뜨린 채 다친 척하며 먼 곳으로 꾀어낸다. 그동안 새끼는 꼼짝하지 않아 자갈처럼 보인다.",
       "en": "If anyone comes near the nest, it droops its wings and pretends to be hurt, leading the intruder away. Meanwhile the chicks keep still and pass for pebbles."
      },
-     "feet": [13, 21],
-     "seq": [[1, 700], [2, 500], [1, 500], [2, 900], [0, 800]],
      "places": [
       "urban_river_park"
      ],
+     "feet": [13, 21],
+     "seq": [[1, 700], [2, 500], [1, 500], [2, 900], [0, 800]],
      "when": [4, 5, 6, 7]
     }
    ],
@@ -5904,10 +5910,10 @@
       "ko": "수컷은 짧게 날아올랐다가 날개를 떨며 낙하산처럼 천천히 내려온다. 이때 노란 허리 깃을 부풀리고 긴 꼬리를 늘어뜨린다.",
       "en": "The male makes a short flight up, then comes down slowly like a parachute on quivering wings, with his yellow rump puffed out and his long tail lowered."
      },
-     "feet": [14, 22],
-     "seq": [[1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110]],
      "air": true,
      "drop": 0.2,
+     "feet": [14, 22],
+     "seq": [[1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110], [1, 110], [2, 110]],
      "when": [4, 5, 6, 7]
     }
    ],
@@ -6056,12 +6062,12 @@
       "ko": "부리를 좌우로 저어 낙엽을 치우고 그 밑의 지렁이와 벌레를 먹는다. 일본에서는 한때 '나뭇잎 뒤집기'라고도 불렀다.",
       "en": "It sweeps its bill from side to side to clear away leaves and get at worms and insects. In Japan it was once nicknamed the 'leaf turner'."
      },
-     "feet": [27, 17],
-     "seq": [[1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 700], [0, 900]],
      "soil": true,
      "places": [
       "mountain_forest"
-     ]
+     ],
+     "feet": [27, 17],
+     "seq": [[1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 700], [0, 900]]
     }
    ],
    "points": {
@@ -6221,8 +6227,6 @@
      "id": "guard",
      "slot": "common",
      "on": [],
-     "feet": [31, 43],
-     "seq": [[1, 1500], [2, 1200], [1, 900], [0, 700]],
      "name": {
       "ko": "목 세우고 둘러보기",
       "en": "Keeping watch"
@@ -6230,7 +6234,9 @@
      "desc": {
       "ko": "먹다가도 목을 길게 세우고 주위를 살핀다. 위험이 보이면 다른 도요보다 훨씬 먼저 날아오르고 큰 갈매기처럼 천천히 날갯짓한다.",
       "en": "It keeps stretching up its neck to look around. At the first sign of danger it takes off, long before other shorebirds, beating its wings slowly like a large gull."
-     }
+     },
+     "feet": [31, 43],
+     "seq": [[1, 1500], [2, 1200], [1, 900], [0, 700]]
     },
     {
      "id": "lift",
@@ -6239,8 +6245,6 @@
       "mud",
       "shallow"
      ],
-     "feet": [37, 42],
-     "seq": [[1, 1500], [2, 800], [0, 900]],
      "name": {
       "ko": "게 올려 삼키기",
       "en": "Swallowing a crab"
@@ -6248,7 +6252,9 @@
      "desc": {
       "ko": "굴속 깊이 부리를 넣어 칠게를 잡는다. 작은 게는 통째로 입까지 올려 삼키고 큰 게는 살살 흔들어 다리부터 뗀다.",
       "en": "It reaches deep into a burrow to catch a crab. It works small crabs up to its mouth whole, but gently shakes the legs off big ones first."
-     }
+     },
+     "feet": [37, 42],
+     "seq": [[1, 1500], [2, 800], [0, 900]]
     }
    ],
    "points": {
@@ -6283,8 +6289,6 @@
      "id": "drill",
      "slot": "common",
      "on": [],
-     "feet": [15, 21],
-     "seq": [[1, 360], [2, 300], [1, 300], [2, 300], [1, 900], [0, 700]],
      "name": {
       "ko": "부리 돌려 박기",
       "en": "Drilling into mud"
@@ -6292,7 +6296,9 @@
      "desc": {
       "ko": "고개를 조금씩 돌리며 부리를 곧게 꽂는다. 이렇게 더듬다가 먹이가 닿으면 부리를 끝까지 밀어 넣는다.",
       "en": "It pushes its bill straight down, turning its head a little as it goes. When a probe touches prey, it thrusts in the whole length of its bill."
-     }
+     },
+     "feet": [15, 21],
+     "seq": [[1, 360], [2, 300], [1, 300], [2, 300], [1, 900], [0, 700]]
     },
     {
      "id": "worm",
@@ -6301,8 +6307,6 @@
       "mud",
       "shallow"
      ],
-     "feet": [31, 28],
-     "seq": [[1, 1100], [2, 1400], [0, 800]],
      "name": {
       "ko": "갯지렁이 뽑기",
       "en": "Pulling out a worm"
@@ -6310,7 +6314,9 @@
      "desc": {
       "ko": "펄 속의 긴 갯지렁이를 뽑아 삼킨다. 하지만 2016년 봄 우리나라 갯벌에서 찍어 보니 고둥과 조개를 훨씬 자주 먹었다.",
       "en": "It draws a long worm out of the mud and swallows it. Yet birds filmed on a Korean mudflat in spring 2016 ate snails and clams far more often."
-     }
+     },
+     "feet": [31, 28],
+     "seq": [[1, 1100], [2, 1400], [0, 800]]
     }
    ],
    "looks": {
@@ -6362,8 +6368,6 @@
      "id": "jab",
      "slot": "common",
      "on": [],
-     "feet": [17, 16],
-     "seq": [[1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [2, 600], [0, 600]],
      "name": {
       "ko": "거듭 찌르기",
       "en": "Jabbing the mud"
@@ -6371,7 +6375,9 @@
      "desc": {
       "ko": "한곳을 여러 번 깊이 찔러 보고 몇 걸음 옮겨 또 찌른다. 우리나라 갯벌에서는 큰뒷부리도요보다 두 배 많이 걸었다.",
       "en": "It jabs deep into one spot several times, takes a few steps and starts again. On a Korean mudflat it walked twice as often as the Bar-tailed Godwit."
-     }
+     },
+     "feet": [17, 16],
+     "seq": [[1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [2, 600], [0, 600]]
     },
     {
      "id": "gulp",
@@ -6380,8 +6386,6 @@
       "mud",
       "shallow"
      ],
-     "feet": [21, 25],
-     "seq": [[1, 1300], [2, 700], [0, 900]],
      "name": {
       "ko": "조개 통째로 삼키기",
       "en": "Swallowing a clam"
@@ -6389,7 +6393,9 @@
      "desc": {
       "ko": "작은 조개를 껍데기째 삼켜 모래주머니로 부순다. 호주에서는 먹은 것의 열에 일곱이 조개였다.",
       "en": "It swallows small clams shell and all, then crushes them in its gizzard. In an Australian study, seven in ten of the prey it took were bivalves."
-     }
+     },
+     "feet": [21, 25],
+     "seq": [[1, 1300], [2, 700], [0, 900]]
     }
    ],
    "looks": {
@@ -6445,9 +6451,6 @@
      "id": "scurry",
      "slot": "common",
      "on": [],
-     "feet": [22, 15],
-     "seq": [[1, 80], [2, 140], [1, 80], [2, 140], [1, 80], [2, 140], [1, 80], [2, 140], [0, 700]],
-     "step": 30,
      "name": {
       "ko": "낮게 내달리기",
       "en": "Running low"
@@ -6455,7 +6458,10 @@
      "desc": {
       "ko": "머리를 낮추고 달리다가 홱 멈추거나 방향을 튼다. 게가 굴로 숨기 전에 쪼려고 한 번에 6m까지 달린다.",
       "en": "It runs with its head low, then stops dead or changes direction. It may run up to 6 m at a time to reach a crab before the crab gets into its burrow."
-     }
+     },
+     "feet": [22, 15],
+     "seq": [[1, 80], [2, 140], [1, 80], [2, 140], [1, 80], [2, 140], [1, 80], [2, 140], [0, 700]],
+     "step": 30
     },
     {
      "id": "rinse",
@@ -6463,8 +6469,6 @@
      "on": [
       "shallow"
      ],
-     "feet": [25, 19],
-     "seq": [[1, 260], [2, 240], [1, 260], [2, 240], [1, 300], [2, 1100], [0, 700]],
      "name": {
       "ko": "게 씻어 먹기",
       "en": "Washing a crab"
@@ -6472,7 +6476,9 @@
      "desc": {
       "ko": "작은 게는 그대로 삼키지만 큰 게는 물에 씻어 먹을 때가 많다. 씻으려고 10m 넘게 들고 가기도 한다.",
       "en": "It swallows small crabs straight away, but often washes big ones first. It may carry a crab more than 10 m to water."
-     }
+     },
+     "feet": [25, 19],
+     "seq": [[1, 260], [2, 240], [1, 260], [2, 240], [1, 300], [2, 1100], [0, 700]]
     }
    ],
    "points": {
@@ -6507,8 +6513,6 @@
      "id": "pick",
      "slot": "common",
      "on": [],
-     "feet": [31, 32],
-     "seq": [[1, 450], [2, 500], [1, 350], [2, 700], [0, 700]],
      "name": {
       "ko": "걸으며 집어 먹기",
       "en": "Picking up food"
@@ -6516,7 +6520,10 @@
      "desc": {
       "ko": "걸으면서 땅 위의 먹이를 부리 끝으로 집는다. 호주에서는 깊이 찌르는 일이 23%로 가장 적었지만 성공률은 가장 높았다.",
       "en": "As it walks it picks food off the ground with the tip of its bill. In an Australian study only 23% of its attempts were deep probes, but they worked best."
-     }
+     },
+     "pecks": true,
+     "feet": [31, 32],
+     "seq": [[1, 450], [2, 500], [1, 350], [2, 700], [0, 700]]
     },
     {
      "id": "screw",
@@ -6524,11 +6531,6 @@
      "on": [
       "mud"
      ],
-     "places": [
-      "tidal_flat"
-     ],
-     "feet": [21, 22],
-     "seq": [[1, 900], [2, 1500], [0, 900]],
      "name": {
       "ko": "비틀어 게 뽑기",
       "en": "Twisting out a crab"
@@ -6536,7 +6538,12 @@
      "desc": {
       "ko": "굽은 부리를 굴의 방향대로 넣어 게를 물고 고개를 비틀어 꺼낸다. 뉴질랜드에서는 고개를 한 바퀴까지 돌리기도 했다.",
       "en": "It follows the bend of a burrow with its curved bill, seizes the crab and twists it out. In New Zealand, birds turned their heads by up to a full circle."
-     }
+     },
+     "places": [
+      "tidal_flat"
+     ],
+     "feet": [21, 22],
+     "seq": [[1, 900], [2, 1500], [0, 900]]
     }
    ],
    "points": {
@@ -6571,8 +6578,6 @@
      "id": "bob",
      "slot": "common",
      "on": [],
-     "feet": [22, 34],
-     "seq": [[1, 240], [2, 300], [1, 240], [2, 900], [0, 800]],
      "name": {
       "ko": "고개 까딱이기",
       "en": "Bobbing its head"
@@ -6580,7 +6585,9 @@
      "desc": {
       "ko": "경계할 때 머리를 위아래로 까딱인다. 날아오르면서 맑고 큰 소리로 대개 세 번씩 끊어 운다.",
       "en": "It bobs its head up and down when alarmed. As it flies off it gives a loud, ringing call, usually of three notes."
-     }
+     },
+     "feet": [22, 34],
+     "seq": [[1, 240], [2, 300], [1, 240], [2, 900], [0, 800]]
     },
     {
      "id": "dash",
@@ -6588,9 +6595,6 @@
      "on": [
       "shallow"
      ],
-     "feet": [31, 24],
-     "seq": [[1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [0, 900]],
-     "step": 20,
      "name": {
       "ko": "물고기 쫓아 달리기",
       "en": "Chasing small fish"
@@ -6598,7 +6602,10 @@
      "desc": {
       "ko": "작은 물고기를 쫓아 얕은 물을 달리다가 갑자기 방향을 바꾼다. 논에서는 주로 깊이 5cm가 안 되는 곳을 다닌다.",
       "en": "It runs through the shallows after small fish, suddenly changing direction. In Korean rice fields it mostly feeds in water under 5 cm deep."
-     }
+     },
+     "feet": [31, 24],
+     "seq": [[1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [1, 150], [2, 150], [0, 900]],
+     "step": 20
     }
    ],
    "looks": {
@@ -6617,11 +6624,11 @@
      }
     }
    },
-   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
    "points": {
     "": [[23, 25, "E"]],
     "-winter": [[23, 25, "E"]]
-   }
+   },
+   "alone": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   },
   "anarhynchus_mongolus": {
    "months": {
@@ -6651,9 +6658,6 @@
      "id": "tremble",
      "slot": "common",
      "on": [],
-     "soil": true,
-     "feet": [12, 19],
-     "seq": [[1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [0, 900]],
      "name": {
       "ko": "발 떨기",
       "en": "Foot trembling"
@@ -6661,7 +6665,10 @@
      "desc": {
       "ko": "한 발을 빠르게 떨어 펄 속의 먹이를 움직이게 한다. 갯지렁이를 주로 먹고 작은 게와 고둥도 먹는다.",
       "en": "It trembles one foot on the mud to make hidden prey move. It eats mostly marine worms, and also takes small crabs and snails."
-     }
+     },
+     "soil": true,
+     "feet": [12, 19],
+     "seq": [[1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [1, 50], [2, 50], [0, 900]]
     },
     {
      "id": "lunge",
@@ -6669,8 +6676,6 @@
      "on": [
       "mud"
      ],
-     "feet": [22, 16],
-     "seq": [[1, 1200], [2, 900], [0, 800]],
      "name": {
       "ko": "게 낚아채기",
       "en": "Snatching a crab"
@@ -6678,7 +6683,9 @@
      "desc": {
       "ko": "몸을 수평으로 낮추고 노리다가 달려들어 게를 문다. 우리나라 갯벌에서 엽낭게를 많이 잡아먹는 새로 꼽힌다.",
       "en": "It lowers its body, takes aim, then runs in and grabs its prey. On Korean mudflats it is one of the main hunters of sand bubbler crabs."
-     }
+     },
+     "feet": [22, 16],
+     "seq": [[1, 1200], [2, 900], [0, 800]]
     }
    ],
    "looks": {
@@ -6704,6 +6711,575 @@
    "points": {
     "": [[3, 4, "NW"], [4, 9, "SW"]],
     "-winter": [[6, 4, "E"], [5, 8, "W"]]
+   }
+  },
+  "larus_canus": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [4, 4, 3, 1, 0, 0, 0, 0, 0, 1, 2, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.3,
+   "mark": {
+    "ko": "붉은 점 없는 가는 부리",
+    "en": "Slim bill, no red spot"
+   },
+   "hint": {
+    "ko": "겨울 바닷가에서 덩치 큰 흰 새들 틈에 섞여 쉰다. 머리가 둥글고 부리가 가늘며 다리는 노란빛이 돈다.",
+    "en": "On winter beaches it rests among bigger white seabirds. It has a round head, a slim bill and yellowish-green legs."
+   },
+   "acts": [
+    {
+     "id": "dab",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "먹이 집어 먹기",
+      "en": "Picking up food"
+     },
+     "desc": {
+      "ko": "여기저기 흩어진 작은 먹이를 하나씩 집어 먹는다. 물고기와 벌레는 물론 씨앗과 이끼도 먹고 겨울에는 다른 새의 먹이도 자주 빼앗는다.",
+      "en": "It picks up small, scattered bits of food one at a time. It eats fish and insects but also seeds and moss, and in winter it often robs other birds."
+     },
+     "pecks": true,
+     "feet": [18, 25],
+     "seq": [[1, 420], [0, 220], [1, 380], [2, 720], [0, 1300]],
+     "water": {
+      "feet": [20, 17]
+     }
+    },
+    {
+     "id": "bathe",
+     "slot": "special",
+     "on": [
+      "water"
+     ],
+     "name": {
+      "ko": "물 끼얹어 씻기",
+      "en": "Bathing"
+     },
+     "desc": {
+      "ko": "머리를 물에 담그고 날개로 물을 세게 튀긴다. 남반구에 사는 가까운 종은 한 마리가 씻으면 무리가 따라 씻는 듯하다.",
+      "en": "It ducks its head and splashes hard with its wings. In a close relative in the Southern Hemisphere, bathing seems to spread from one bird to the whole flock."
+     },
+     "feet": [22, 28],
+     "seq": [[1, 320], [2, 140], [1, 140], [2, 140], [1, 320], [2, 140], [1, 140], [2, 320], [0, 1000]]
+    }
+   ],
+   "looks": {
+    "summer": {
+     "months": [4],
+     "feet_row": 25,
+     "feet_x": 16,
+     "fly_feet_row": 42,
+     "acts": {
+      "dab": {
+       "feet": [18, 25],
+       "water": {
+        "feet": [20, 17]
+       }
+      },
+      "bathe": {
+       "feet": [22, 28]
+      }
+     }
+    }
+   },
+   "points": {
+    "": [[0, 6, "W"]],
+    "-summer": [[0, 6, "W"]],
+    "-summer_swim": [[0, 7, "W"]],
+    "_swim": [[0, 7, "W"]]
+   },
+   "pass": 0.3
+  },
+  "larus_schistisagus": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [4, 4, 2, 1, 0, 0, 0, 1, 2, 2, 3, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.35,
+   "mark": {
+    "ko": "짙은 잿빛 등, 분홍 다리",
+    "en": "Dark slate back, pink legs"
+   },
+   "hint": {
+    "ko": "겨울 방파제에 앉은 흰 새들 가운데 등이 유난히 어둡다. 다리는 짙은 분홍빛이고 부리가 굵다.",
+    "en": "Look for a very dark back among the big white seabirds resting on winter breakwaters. Its legs are deep pink and its bill is heavy."
+   },
+   "acts": [
+    {
+     "id": "yawn",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "하품하기",
+      "en": "Yawning"
+     },
+     "desc": {
+      "ko": "부리를 크게 벌려 하품한다. 사람은 새의 하품을 보고도 따라 하지만 뉴질랜드에서 지켜본 가까운 종은 옆 새가 하품해도 따라 하지 않았다.",
+      "en": "It opens its bill wide in a yawn. People can catch a yawn even from a bird, but in a close relative watched in New Zealand one bird's yawn did not set off the others."
+     },
+     "feet": [22, 38],
+     "seq": [[1, 260], [2, 900], [1, 220], [0, 2200]],
+     "water": {
+      "feet": [22, 28]
+     }
+    },
+    {
+     "id": "ice",
+     "slot": "special",
+     "on": [
+      "sand"
+     ],
+     "name": {
+      "ko": "얼음 삼키기",
+      "en": "Swallowing ice"
+     },
+     "desc": {
+      "ko": "항구에 버려진 얼음을 입에서 녹이지 않고 바로 삼킨다. 일본에서 지켜본 새들은 1분 넘게 먹었고 바닷물이 섞인 얼음에는 잘 모이지 않았다.",
+      "en": "It gulps down ice thrown away at fishing ports without letting it melt. Birds watched in Japan ate for over a minute, and mostly ignored ice mixed with seawater."
+     },
+     "feet": [24, 37],
+     "seq": [[1, 600], [2, 420], [1, 500], [2, 900], [0, 1100]],
+     "when": [12, 1, 2]
+    }
+   ],
+   "looks": {
+    "summer": {
+     "months": [3, 4, 8, 9, 10],
+     "feet_row": 36,
+     "feet_x": 20,
+     "fly_feet_row": 48,
+     "acts": {
+      "yawn": {
+       "feet": [22, 38],
+       "water": {
+        "feet": [22, 28]
+       }
+      },
+      "ice": {
+       "feet": [24, 37]
+      }
+     }
+    }
+   },
+   "points": {
+    "": [[22, 12, "NE"], [19, 30, "SW"]],
+    "-summer": [[22, 12, "NE"], [19, 30, "SW"]],
+    "-summer_swim": [[22, 12, "NE"]],
+    "_swim": [[22, 12, "NE"]]
+   },
+   "pass": 0.3
+  },
+  "synthliboramphus_antiquus": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.4,
+   "mark": {
+    "ko": "검은 머리, 짧고 연한 부리",
+    "en": "Black head, short pale bill"
+   },
+   "hint": {
+    "ko": "겨울에 작은 떼가 한 줄로 물 위를 떠간다. 비둘기보다 작고 목이 거의 없어 보이며 머리는 까맣고 배는 희다.",
+    "en": "In winter small groups float by in single file. Smaller than a pigeon, it has a black head, a stubby pale bill and almost no neck."
+   },
+   "acts": [
+    {
+     "id": "peer",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "물속 들여다보기",
+      "en": "Peering below"
+     },
+     "desc": {
+      "ko": "얼굴을 물에 담그고 먹이를 찾는다. 많게는 쉰 마리가 모여 거의 동시에 잠수하고 대개 45초가 지나기 전에 떠오른다.",
+      "en": "It puts its face under to look for food. Up to fifty birds may feed together, diving at almost the same moment and surfacing within about 45 seconds."
+     },
+     "feet": [21, 13],
+     "seq": [[1, 1100], [0, 260], [1, 900], [2, 700]]
+    },
+    {
+     "id": "plunge",
+     "slot": "special",
+     "on": [
+      "water"
+     ],
+     "name": {
+      "ko": "날다가 잠수하기",
+      "en": "Diving from the air"
+     },
+     "desc": {
+      "ko": "물에 내려앉지 않고 공중에서 바로 뛰어들 때가 많다. 물속에서는 날개로 헤엄치며 크릴과 작은 물고기를 쫓는다.",
+      "en": "It often plunges straight from the air into the water. Once under, it swims with its wings after krill and small fish, mostly within 18 m of the surface."
+     },
+     "feet": [17, 24],
+     "seq": [[2, 450, 5], [1, 500], [0, 1700]],
+     "step": 20
+    }
+   ],
+   "dive": {
+    "feet": [21, 12]
+   },
+   "points": {
+    "": [[11, 2, "E"], [0, 5, "W"]],
+    "_swim": [[11, 2, "E"], [0, 5, "W"]]
+   }
+  },
+  "cerorhinca_monocerata": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [3, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.35,
+   "mark": {
+    "ko": "부리 위의 뿔, 흰 깃 두 줄",
+    "en": "Horn on bill, two white plumes"
+   },
+   "hint": {
+    "ko": "겨울 파도 사이에 시커멓게 떠 있다가 날개를 펴고 물속으로 들어간다. 주황빛 부리 위에 작은 뿔이 솟았다.",
+    "en": "It floats like a dark lump among winter waves, then dives with its wings half open. A small horn stands on its orange bill."
+   },
+   "acts": [
+    {
+     "id": "shake",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "머리 털기",
+      "en": "Shaking its head"
+     },
+     "desc": {
+      "ko": "머리를 세게 흔들어 물을 턴다. 북아메리카에서는 배가 꽤 가까이 와도 그냥 떠 있을 때가 많다.",
+      "en": "It shakes the water off its head. In North America it is often unafraid and lets boats come quite close."
+     },
+     "feet": [20, 17],
+     "seq": [[1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [1, 90], [2, 90], [0, 900]]
+    },
+    {
+     "id": "wingdive",
+     "slot": "special",
+     "on": [
+      "water"
+     ],
+     "name": {
+      "ko": "날개 펴고 잠수하기",
+      "en": "Wings-out dive"
+     },
+     "desc": {
+      "ko": "날개를 반쯤 펴고 들어가 물속에서도 날개로 헤엄친다. 날 때는 1초에 아홉 번쯤, 물속에서는 두세 번 날개를 친다.",
+      "en": "It dives with its wings half open and swims with them under water. In the air it beats them about nine times a second, but under water only two or three times."
+     },
+     "feet": [27, 15],
+     "seq": [[1, 320], [2, 550], [0, 1800]]
+    }
+   ],
+   "dive": {
+    "feet": [27, 15]
+   },
+   "points": {
+    "": [[4, 1, "W"], [13, 5, "E"]],
+    "_swim": [[4, 1, "W"], [13, 5, "E"]]
+   }
+  },
+  "podiceps_cristatus": {
+   "months": {
+    "urban_river_park": [3, 3, 3, 2, 1, 1, 1, 1, 1, 2, 3, 3],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [4, 4, 3, 1, 0, 0, 0, 0, 0, 2, 3, 4]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 0
+   },
+   "wary": 0.55,
+   "mark": {
+    "ko": "길고 가는 흰 목, 분홍 부리",
+    "en": "Long white neck, pink bill"
+   },
+   "hint": {
+    "ko": "목이 길고 가는 큰 물새다. 강과 겨울 해안에 떠 있다가 물도 튀기지 않고 잠수한다. 얼굴과 목 앞쪽이 희다.",
+    "en": "A big waterbird with a long, slender neck that is white in front. It floats on rivers and winter coasts, and dives without a splash."
+   },
+   "acts": [
+    {
+     "id": "quill",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "깃털 삼키기",
+      "en": "Eating feathers"
+     },
+     "desc": {
+      "ko": "깃을 고르다가 제 깃털을 삼키고 갓 깬 새끼에게도 먹인다. 소화되지 않은 것을 뭉쳐 토하는 데 도움이 된다고 본다.",
+      "en": "While preening it swallows some of its own feathers, and it feeds them to its chicks from the day they hatch. They are thought to help it bring up pellets of waste."
+     },
+     "feet": [22, 23],
+     "seq": [[1, 700], [2, 600], [1, 500], [2, 900], [0, 1100]]
+    },
+    {
+     "id": "sway",
+     "slot": "special",
+     "on": [
+      "water"
+     ],
+     "name": {
+      "ko": "고개 젓기",
+      "en": "Head-shaking"
+     },
+     "desc": {
+      "ko": "짝을 마주 보고 목을 곧게 세운 채 고개를 여러 번 젓는다. 유럽에서는 12월이면 겨울을 나는 물에서 벌써 구애를 시작한다.",
+      "en": "Facing its mate with its neck stretched up, it shakes its head again and again. In Europe courtship starts as early as December, on the waters where the birds winter."
+     },
+     "feet": [22, 29],
+     "seq": [[1, 280], [2, 280], [1, 280], [2, 280], [1, 280], [2, 280], [1, 280], [2, 280], [1, 280], [2, 280], [0, 1200]],
+     "when": [12, 1, 2, 3, 4, 5, 6]
+    }
+   ],
+   "dive": {
+    "feet": [29, 13]
+   },
+   "looks": {
+    "summer": {
+     "months": [3, 4, 5, 6, 7, 8, 9],
+     "feet_row": 23,
+     "feet_x": 22,
+     "fly_feet_row": 35,
+     "acts": {
+      "quill": {
+       "feet": [22, 24]
+      },
+      "sway": {
+       "feet": [22, 29]
+      }
+     },
+     "dive": {
+      "feet": [29, 13]
+     },
+     "mark": {
+      "ko": "두 갈래 댕기, 밤색 귀깃",
+      "en": "Twin crests, chestnut ruff"
+     }
+    }
+   },
+   "points": {
+    "": [[11, 14, "SW"], [0, 8, "W"]],
+    "-summer": [[16, 1, "E"], [12, 10, "SW"]],
+    "-summer_swim": [[16, 1, "E"], [12, 10, "SW"]],
+    "_swim": [[11, 14, "SW"], [0, 8, "W"]]
+   }
+  },
+  "podiceps_nigricollis": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [3, 3, 2, 1, 0, 0, 0, 0, 0, 1, 2, 3]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 2,
+    "night": 0
+   },
+   "wary": 0.5,
+   "mark": {
+    "ko": "붉은 눈, 위로 휜 부리",
+    "en": "Red eye, slightly upturned bill"
+   },
+   "hint": {
+    "ko": "눈이 새빨갛고 가는 부리가 위로 살짝 휘었다. 겨울 해안에 작은 무리로 떠서 차례차례 잠수한다.",
+    "en": "Small flocks float off winter shores and dive one after another. It has bright red eyes, a steep forehead and a slightly upturned bill."
+   },
+   "acts": [
+    {
+     "id": "nap",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "떠서 쉬기",
+      "en": "Resting afloat"
+     },
+     "desc": {
+      "ko": "목을 움츠리고 부리를 목 옆 깃에 묻은 채 떠서 쉰다. 고개를 뒤로 돌려 등깃에 부리를 묻는 오리와는 다르다.",
+      "en": "It rests afloat with its neck drawn in and its bill tucked into the side of its neck. Ducks turn their heads right round and rest the bill on the back instead."
+     },
+     "feet": [13, 14],
+     "seq": [[1, 2600], [2, 600], [1, 2000], [2, 800]]
+    },
+    {
+     "id": "spring",
+     "slot": "special",
+     "on": [
+      "water"
+     ],
+     "name": {
+      "ko": "튀어 올라 잠수하기",
+      "en": "Leaping dive"
+     },
+     "desc": {
+      "ko": "몸을 활처럼 굽혀 튀어 오르며 물에 든다. 대개 30초 안에 떠올라 15초쯤 쉬고 다시 들어간다.",
+      "en": "It springs up, arches its body and goes in headfirst. Most dives last under 30 seconds, and it rests for about 15 seconds before the next one."
+     },
+     "feet": [21, 15],
+     "seq": [[1, 200], [2, 550], [0, 1800]]
+    }
+   ],
+   "dive": {
+    "feet": [17, 15]
+   },
+   "looks": {
+    "summer": {
+     "months": [4],
+     "feet_row": 13,
+     "feet_x": 15,
+     "fly_feet_row": 29,
+     "acts": {
+      "nap": {
+       "feet": [13, 14]
+      },
+      "spring": {
+       "feet": [21, 15]
+      }
+     },
+     "dive": {
+      "feet": [17, 15]
+     }
+    }
+   },
+   "points": {
+    "": [[5, 4, "SW"], [0, 3, "W"]],
+    "-summer": [[5, 4, "SW"], [0, 3, "W"]],
+    "-summer_swim": [[5, 4, "SW"], [0, 3, "W"]],
+    "_swim": [[5, 4, "SW"], [0, 3, "W"]]
+   }
+  },
+  "calidris_alba": {
+   "months": {
+    "urban_river_park": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "mountain_forest": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "farmland": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "tidal_flat": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "sea": [2, 2, 1, 1, 1, 0, 1, 3, 3, 2, 1, 2]
+   },
+   "active": {
+    "day": 3,
+    "dawn": 3,
+    "evening": 3,
+    "night": 2
+   },
+   "wary": 0.3,
+   "mark": {
+    "ko": "곧고 검은 부리, 옅은 등",
+    "en": "Straight black bill, pale back"
+   },
+   "hint": {
+    "ko": "모래밭에서 파도를 따라 종종걸음으로 오르내린다. 참새보다 조금 크고 겨울에는 온몸이 희끗하다.",
+    "en": "On sandy shores it scurries down after each wave and back up again. It is a bit bigger than a sparrow and looks almost white in winter."
+   },
+   "acts": [
+    {
+     "id": "skip",
+     "slot": "common",
+     "on": [],
+     "name": {
+      "ko": "한 발로 뛰기",
+      "en": "Hopping on one leg"
+     },
+     "desc": {
+      "ko": "쉴 때는 대개 한 발로 선다. 누가 다가오면 다른 발을 내리지 않고 한 발로 콩콩 뛰어 비킨다.",
+      "en": "It usually stands on one leg to rest. If disturbed, it often keeps the other leg tucked up and hops away."
+     },
+     "feet": [12, 16],
+     "seq": [[1, 180], [2, 70, 2], [2, 70, 3], [2, 70, 2], [1, 180], [2, 70, 2], [2, 70, 3], [2, 70, 2], [1, 180], [2, 70, 2], [2, 70, 3], [2, 70, 2], [0, 900]],
+     "step": 12
+    },
+    {
+     "id": "surf",
+     "slot": "special",
+     "on": [
+      "sand",
+      "shallow"
+     ],
+     "name": {
+      "ko": "파도 따라 달리기",
+      "en": "Chasing the waves"
+     },
+     "desc": {
+      "ko": "밀려 나가는 물을 따라 달려 내려가 젖은 모래를 쪼고 다음 파도가 오기 전에 뛰어 올라온다. 젖은 모래는 부드러워서 부리가 잘 들어간다.",
+      "en": "It runs down after a retreating wave, probes the wet sand and races back before the next one. Wet sand is softer, so the bill goes in deeper."
+     },
+     "feet": [15, 13],
+     "seq": [[1, 90], [2, 110], [1, 90], [2, 110], [1, 90], [2, 110], [1, 90], [2, 110], [1, 90], [2, 110], [1, 90], [2, 110], [1, 90], [2, 110], [1, 90], [2, 110], [0, 700]],
+     "step": 30
+    }
+   ],
+   "looks": {
+    "summer": {
+     "months": [5, 7, 8],
+     "feet_row": 16,
+     "feet_x": 12,
+     "fly_feet_row": 29,
+     "acts": {
+      "skip": {
+       "feet": [12, 16]
+      },
+      "surf": {
+       "feet": [15, 13]
+      }
+     },
+     "mark": {
+      "ko": "얼룩덜룩한 가슴, 하얀 배",
+      "en": "Speckled breast, white belly"
+     }
+    }
+   },
+   "points": {
+    "": [[0, 5, "W"], [14, 5, "NE"]],
+    "-summer": [[4, 8, "W"], [7, 11, "SW"]]
    }
   }
  }

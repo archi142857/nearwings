@@ -94,6 +94,7 @@ func load_life(path: String, places := Places.open()) -> void:
 			if act["on"].is_empty():   # 빈 칸은 '어디서나'라는 뜻이라, 못 가는 장소에서만 하는 행동은 그대로 둔다
 				act["on"] = on
 			act["soil"] = bool(a.get("soil", false))
+			act["pecks"] = bool(a.get("pecks", false))
 			var when: Array = a.get("when", [])
 			act["phases"] = when.filter(func(w: Variant) -> bool: return w is String)
 			act["places"] = a.get("places", [])
@@ -139,6 +140,17 @@ static func does_at(act: Dictionary, phase: String, month: int, place := "") -> 
 ## 이 횃대에서 하는 행동인지. 흙이나 낙엽을 뒤지는 행동(soil)은 포장된 길에서 하지 않는다.
 static func does_on(act: Dictionary, p: Dictionary) -> bool:
 	return (act["on"].is_empty() or p["kind"] in act["on"]) and not (act["soil"] and p["id"] in Perches.PAVED)
+
+
+## 바닥을 쪼는 행동(pecks)을 횃대 p의 x에 서서 이쪽을 보고 하면, 부리 끝이 횃대 밖의 허공에 있는지. 부리 끝은 발에서 feet[0]칸 앞이다.
+## cell: 새 한 칸 = 배경 몇 칸.
+static func pecks_air(act: Dictionary, p: Dictionary, x: float, facing_left: bool, cell: float) -> bool:
+	return act["pecks"] and not Perches.holds(p, x + float(act["feet"][0]) * cell * (-1.0 if facing_left else 1.0))
+
+
+## 횃대 p의 x에 서면 어느 쪽을 봐도 허공을 쪼게 되는 행동이 있는지.
+static func pecks_only_air(sp: Dictionary, p: Dictionary, x: float, cell: float) -> bool:
+	return sp.get("acts", []).any(func(a: Dictionary) -> bool: return does_on(a, p) and pecks_air(a, p, x, true, cell) and pecks_air(a, p, x, false, cell))
 
 
 ## 이 횃대에 앉아 흔한 행동을 할 수 있는지. 땅을 헤치는 꿩은 포장된 길에서는 서 있기만 한다.
@@ -216,6 +228,30 @@ static func act_point(act: Dictionary, facing_left: bool) -> Vector2:
 	var w: float = act["tex"][0].get_width()
 	var x := float(act["feet"][0])
 	return Vector2(x if facing_left else w - x, float(act["feet"][1]) + 1.0)
+
+
+## 그림에서 눈에 보이는 부분이 at(그림 왼쪽 위에서, 이쪽을 볼 때)에서 어디 있는지 (새 칸).
+static func seen_from(tex: Texture2D, at: Vector2, facing_left: bool) -> Rect2:
+	var r := used_rect(tex)
+	if not facing_left:
+		r.position.x = tex.get_width() - r.end.x
+	r.position -= at
+	return r
+
+
+## 행동 한 바퀴에서 나올 그림을 다 합친 자리 (발끝 점에서, 새 칸). 그림을 띄우는 높이와, 사이사이 나오는 본래 자세(pose: stand, swim, fly)도 넣는다.
+## 행동이 없으면(빈 사전) 그 자세만이다.
+static func act_rect(sp: Dictionary, act: Dictionary, pose: String, facing_left: bool) -> Rect2:
+	var rest: Array = sp["tex"]["fly"] if pose == "fly" else [sp["tex"][pose]]
+	var out := Rect2()
+	for s: Array in act.get("seq", [[0, 0]]):
+		var n := int(s[0])
+		var at := act_point(act, facing_left) if n > 0 else feet_point(sp, pose, facing_left)
+		at.y += float(s[2]) if s.size() > 2 else 0.0
+		for tex: Texture2D in ([act["tex"][n - 1]] if n > 0 else rest):
+			var r := seen_from(tex, at, facing_left)
+			out = out.merge(r) if out.has_area() else r
+	return out
 
 
 ## 발끝 줄: 그림에서 발이 닿는 가장 아래 줄(새 칸, 위에서부터). 꼬리가 발보다 아래로 내려가는 새는

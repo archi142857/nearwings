@@ -28,7 +28,7 @@ func _ids(birds: Array, want := "*") -> Array:
 func test_december_list() -> void:
 	var list := _list()
 	var day := Here.birds(list, 12, "day", PARK)
-	eq(day.size(), 58, "12월 낮 하천 공원에 올 수 있는 새")
+	eq(day.size(), 59, "12월 낮 하천 공원에 올 수 있는 새")
 	var by_month := _ids(day, "month")
 	by_month.sort()
 	eq(by_month, ["aix_galericulata", "anas_crecca", "anas_platyrhynchos", "aythya_ferina", "cyanopica_cyanus", "emberiza_elegans", "fringilla_montifringilla", "fulica_atra", "mergus_merganser",

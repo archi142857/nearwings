@@ -22,7 +22,7 @@ func _perches(place: String, set_name: String) -> Perches:
 
 func test_species_ids_and_sprites() -> void:
 	var db := _db()
-	eq(db.list.size(), 98, "98종")
+	eq(db.list.size(), 105, "105종")
 	var re := RegEx.create_from_string("^[a-z]+_[a-z]+$")
 	for sp in db.list:
 		var id: String = sp["id"]
@@ -136,7 +136,8 @@ func test_dive_sprites() -> void:
 			eq(int(sp["dive"]["feet"][1]), int(s.y) - 2, "%s: 맨 아랫줄은 물결이다" % id)
 			check(sp["tex"]["swim"] != null and sp["perches"] == ["water"], "%s: 물에만 앉는다" % id))
 	divers.sort()
-	eq(divers, ["aythya_ferina", "gavia_arctica", "tachybaptus_ruficollis", "tachybaptus_ruficollis-winter"], "잠수하는 새")
+	eq(divers, ["aythya_ferina", "cerorhinca_monocerata", "gavia_arctica", "podiceps_cristatus", "podiceps_cristatus-summer", "podiceps_nigricollis", "podiceps_nigricollis-summer", "synthliboramphus_antiquus",
+			"tachybaptus_ruficollis", "tachybaptus_ruficollis-winter"], "잠수하는 새")
 
 
 ## 철마다 다른 모습(looks)에는 그림 한 벌과 그 모습인 달이 다 있고 달이 겹치지 않는다. 갈아입었다가 돌아오면 처음 그대로다.

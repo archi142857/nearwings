@@ -8,7 +8,7 @@ extends Node2D
 ## 앉은 새는 가만히 있지 않는다: 작은 새는 가지 위에서 종종 자리를 옮기고, 땅의 새는 걷고, 물새는 떠다닌다(_wander).
 ## 마음(BirdMind)이 편하면 그 종의 행동(data/life.json)을 하고, 놀라면 머리 위에 표시를 띄우며 멈춘다(경계). 떠나기 바로
 ## 전에는 갈 쪽을 보고 몸을 낮춘다(GO_SEC). 공중에서 볼 행동이 있는 새(정지비행, 맴돌기, 물 스치기)는 지나가면서 한다(pass_with_act).
-## 물에 떠 있다 놀라면 날지 않고 잠수하는 새(sp["dive"]: 흰죽지, 논병아리)는 잠수하는 그림 두 장을 보이고 물결(Ripple)만 남긴다.
+## 물에 떠 있다 놀라면 날지 않고 잠수하는 새(sp["dive"]: 흰죽지, 논병아리 등)는 잠수하는 그림 두 장을 보이고 물결(Ripple)만 남긴다.
 
 signal sounded(what: String)   # 소리 낼 때 (Sound.play_bird): in, land, out, pass, flush, dive, alert, act:<행동>:<그림 번호>
 signal acted(id: String)       # 행동을 시작했다
@@ -192,11 +192,17 @@ func seen_rect() -> Rect2:
 	return _used_at(sprite.texture, sprite.flip_h, position + sprite.position)
 
 
+## 쌍안경 이름표를 맞출 사각형 (월드 칸): 지금 보이는 새에, 하고 있는 행동에서 나올 그림을 다 합친 것이다. 고개를 숙이고 들거나
+## 날개를 칠 때마다 이름표가 뛰거나 머리를 덮지 않게 한다. 걸으며 까딱이는 한 칸도 따라가지 않는다.
+func tag_rect() -> Rect2:
+	var r := SpeciesDB.act_rect(sp, act, _pose(), facing_left)
+	r = Rect2(position + r.position * bird_cell, r.size * bird_cell)
+	return r if walk_to != INF else r.merge(seen_rect())
+
+
 ## 왼쪽 위가 at에 오게 그린 그림에서 눈에 보이는 부분.
 func _used_at(tex: Texture2D, flipped: bool, at: Vector2) -> Rect2:
-	var r := SpeciesDB.used_rect(tex)
-	if flipped:
-		r.position.x = tex.get_width() - r.end.x
+	var r := SpeciesDB.seen_from(tex, Vector2.ZERO, not flipped)
 	return Rect2(at + r.position * bird_cell, r.size * bird_cell)
 
 
@@ -221,7 +227,7 @@ func shot_rect() -> Rect2:
 	if i < 0:
 		return seen_rect()
 	return _used_at(act["tex"][int(act["seq"][i][0]) - 1], not facing_left,
-			feet - SpeciesDB.act_point(act, facing_left) * bird_cell - Vector2(0.0, _lift_of(i)))
+			feet - SpeciesDB.act_point(act, facing_left) * bird_cell - Vector2(0.0, _lift_of(act["seq"][i])))
 
 
 ## 도감 사진 네 칸 가운데 지금 찍으면 들어갈 칸 (Shot.SLOTS). 행동을 시작해서 마칠 때까지는 사이사이 앉은 그림이 나와도 그 행동이다.
@@ -382,11 +388,12 @@ func _perched(delta: float) -> void:
 		_wander(delta)
 
 
-## 지금 자리에서 할 수 있는 행동들 (BirdMind.pick). 줄기를 내려가는 행동은 한 바퀴를 내려갈 데가 남아 있어야 한다.
+## 지금 자리에서 할 수 있는 행동들 (BirdMind.pick). 줄기를 내려가는 행동은 한 바퀴를 내려갈 데가 남아 있어야 하고,
+## 바닥을 쪼는 행동은 어느 쪽을 봐도 허공이면 하지 않는다.
 func act_options() -> Array:
 	var out := []
 	for a: Dictionary in sp.get("acts", []):
-		if a["step"] < 0.0 and _along(a["step"] * bird_cell) == feet:
+		if a["step"] < 0.0 and _along(a["step"] * bird_cell) == feet or _pecks_air(a, true) and _pecks_air(a, false):
 			continue
 		if not a["air"] and SpeciesDB.does_on(a, perch) and SpeciesDB.does_at(a, phase, month, place):
 			out.append({"id": a["id"], "special": a["slot"] == "special"})
@@ -402,7 +409,7 @@ func keep_doing(id: String) -> void:
 	_begin_act(id)
 
 
-## 행동을 시작한다. 그림이 화면 밖으로 나가면 돌아선다.
+## 행동을 시작한다. 부리가 횃대 밖의 허공을 쪼거나 그림이 화면 밖으로 나가면 돌아선다.
 func _begin_act(id: String) -> void:
 	_stop()
 	for a: Dictionary in sp.get("acts", []):
@@ -410,11 +417,20 @@ func _begin_act(id: String) -> void:
 			act = a["wet"] if kind == "water" and a.has("wet") else a
 			act_ms = 0.0
 			act_loop = 0
-			if state == State.PERCHED and not perch.has("face") and _act_out(facing_left) > _act_out(not facing_left):
-				facing_left = not facing_left
+			if state == State.PERCHED and not perch.has("face"):
+				var in_air := _pecks_air(act, facing_left)
+				if in_air != _pecks_air(act, not facing_left):
+					facing_left = facing_left != in_air
+				elif _act_out(facing_left) > _act_out(not facing_left):
+					facing_left = not facing_left
 			_enter_step(0)
 			acted.emit(id)
 			return
+
+
+## 지금 자리에서 이쪽을 보고 그 행동을 하면 허공을 쪼는지.
+func _pecks_air(a: Dictionary, left: bool) -> bool:
+	return SpeciesDB.pecks_air(a, perch, feet.x, left, bird_cell)
 
 
 ## 행동 그림이 가리지 않는 범위(limits) 밖으로 나가는 칸 수.
@@ -423,10 +439,8 @@ func _act_out(left: bool) -> float:
 		return 0.0
 	var out := 0.0
 	for tex: Texture2D in act["tex"]:
-		var r := SpeciesDB.used_rect(tex)
-		if not left:
-			r.position.x = tex.get_width() - r.end.x
-		var x := feet.x + (r.position.x - SpeciesDB.act_point(act, left).x) * bird_cell
+		var r := SpeciesDB.seen_from(tex, SpeciesDB.act_point(act, left), left)
+		var x := feet.x + r.position.x * bird_cell
 		out = maxf(out, maxf(limits.position.x - x, x + r.size.x * bird_cell - limits.end.x))
 	return maxf(out, 0.0)
 
@@ -475,14 +489,13 @@ func _enter_step(i: int) -> void:
 	var s: Array = act["seq"][i]
 	act_step = i
 	act_first = not act["seq"].slice(0, i).any(func(e: Array) -> bool: return e[0] == s[0])
-	lift = _lift_of(i)
+	lift = _lift_of(s)
 	if int(s[0]) > 0:
 		sounded.emit("act:%s:%d" % [act["id"], int(s[0])])
 
 
-## 그 차례의 그림을 띄워 그리는 높이 (배경 칸).
-func _lift_of(i: int) -> float:
-	var s: Array = act["seq"][i]
+## 행동의 한 차례(seq의 하나)에 그림을 띄워 그리는 높이 (배경 칸).
+func _lift_of(s: Array) -> float:
 	return float(s[2]) * bird_cell if s.size() > 2 else 0.0
 
 
@@ -684,15 +697,16 @@ func _go_under() -> void:
 
 # ---- 그리기 ----
 
+## 행동하지 않을 때의 자세: fly(날기), swim(물에 떠 있기), stand(앉기).
+func _pose() -> String:
+	if is_flying():
+		return "fly"
+	return "swim" if kind == "water" and sp["tex"]["swim"] != null else "stand"
+
+
 func _update() -> void:
-	var pose := "stand"
-	var tex: Texture2D = sp["tex"]["stand"]
-	if kind == "water" and not is_flying() and sp["tex"]["swim"] != null:
-		pose = "swim"
-		tex = sp["tex"]["swim"]
-	elif is_flying():
-		pose = "fly"
-		tex = sp["tex"]["fly"][int(flap * 2.0) % 2]
+	var pose := _pose()
+	var tex: Texture2D = sp["tex"]["fly"][int(flap * 2.0) % 2] if pose == "fly" else sp["tex"][pose]
 	var origin := SpeciesDB.feet_point(sp, pose, facing_left)
 	var n := act_picture()
 	if n > 0:

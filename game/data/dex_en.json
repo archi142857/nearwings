@@ -589,6 +589,48 @@
    "status": "Passage migrant",
    "note": "",
    "desc": "The rufous band on its breast is there only in summer plumage. It breeds in eastern Siberia, on coastal dunes and high mountains. On the way north in spring, about half of the population stops round the Yellow Sea."
+  },
+  "larus_canus": {
+   "length": "40-46 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "It has been the 'common' gull since 1768, when a naturalist decided that no other gull was as plentiful. In Europe it sometimes nests up in a tree, often in an old crow or magpie nest."
+  },
+  "larus_schistisagus": {
+   "length": "55-67 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "Its back is much darker than that of the Vega Gull. It nests on islands and cliffs, but in Hokkaido, Japan, it has taken to breakwaters and roofs as well, and now breeds even in the city of Sapporo."
+  },
+  "synthliboramphus_antiquus": {
+   "length": "c. 25 cm",
+   "status": "Winter visitor",
+   "note": "(some also breed on islands)",
+   "desc": "Its grey back was likened to a shawl on an old person's shoulders, hence 'Ancient'. When birds from islands off western Canada were tracked, two in three crossed the Pacific to winter off Japan, Korea and China."
+  },
+  "cerorhinca_monocerata": {
+   "length": "35-38 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "It is a close relative of the puffins. The horn on its bill falls off when the breeding season is over and grows back every year. Under ultraviolet light the horn glows."
+  },
+  "podiceps_cristatus": {
+   "length": "c. 49 cm",
+   "status": "Winter visitor",
+   "note": "(some stay on to breed)",
+   "desc": "In 19th-century Britain it was hunted almost to extinction for its head plumes, which decorated ladies' hats. The RSPB began in 1889 as a protest against this trade. In Korea more of them now stay on to breed."
+  },
+  "podiceps_nigricollis": {
+   "length": "c. 31 cm",
+   "status": "Winter visitor",
+   "note": "",
+   "desc": "This is probably the commonest grebe on Earth. It avoids flying except on migration, and cannot fly at all for 35-40 days while it moults. Its neck is grey in winter and turns black in spring."
+  },
+  "calidris_alba": {
+   "length": "20 cm",
+   "status": "Passage migrant",
+   "note": "(some also winter here)",
+   "desc": "It has only three toes. No other sandpiper lacks a hind toe, and this helps it run fast. Birds that winter in Australia breed in the Siberian Arctic, and many of them stop over in China, Taiwan or Korea on the way south."
   }
  }
 }

@@ -78,7 +78,9 @@ static func head(month: String, days: Array, at: int, of: int, W: int, p: Vector
 static func lay(days: Array, db: SpeciesDB, ps: Array[Vector2i], y: int) -> Array:
 	var out := []
 	var half := days.size() if ps.size() == 1 else ceili(days.size() / 2.0)
-	var short := days.any(func(d: Dictionary) -> bool: return PixelArt.ink_width("b11", Texts.diary_day(d["date"])) + GAP + PixelArt.ink_width("g9", _many(d)) > ps[0].y)   # 한 날이라도 달을 줄여 적으면 다 줄인다
+	var short := 0   # 영어 날짜를 줄이는 정도. 한 날이라도 본 새의 수에 닿으면 다 줄인다
+	while short < 2 and days.any(func(d: Dictionary) -> bool: return PixelArt.ink_width("b11", Texts.diary_day(d["date"], short)) + GAP + PixelArt.ink_width("g9", _many(d)) > ps[0].y):
+		short += 1
 	for i in days.size():
 		var p := ps[int(i >= half)]
 		var one := _lay_day(days[i], db, p.y, Vector2i(0, 9) if i == 0 else Vector2i(-1, 0) if i == half else Vector2i(3, 12), short)
@@ -95,8 +97,8 @@ static func _many(day: Dictionary) -> String:
 	return Texts.fmt("diary_kinds", _kinds([day]).size())
 
 
-## 하루를 놓는다. inner: 쪽의 폭, lead: 점선의 줄과 날짜의 줄, short: 영어의 달을 줄여 적는다.
-static func _lay_day(day: Dictionary, db: SpeciesDB, inner: int, lead: Vector2i, short: bool) -> Dictionary:
+## 하루를 놓는다. inner: 쪽의 폭, lead: 점선의 줄과 날짜의 줄, short: 영어 날짜를 줄이는 정도(Texts.diary_day).
+static func _lay_day(day: Dictionary, db: SpeciesDB, inner: int, lead: Vector2i, short: int) -> Dictionary:
 	var y := lead.y + 17
 	var chips := []
 	var faces := []

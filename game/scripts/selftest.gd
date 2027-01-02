@@ -98,7 +98,10 @@ func run(main_node: Node) -> void:
 			["thinornis_dubius", "shallow", "act:tremble:1", ["act_tremble_water"], ["act_tremble"]],
 			["thinornis_dubius", "grass", "act:tremble:1", ["act_tremble"], ["act_tremble_water"]],
 			["limosa_lapponica", "mud", "act:worm:2", ["act_worm_mud"], ["act_worm", "act_worm_water"]],
-			["limosa_lapponica", "shallow", "act:drill:1", ["act_drill_water"], ["act_drill"]]]:
+			["limosa_lapponica", "shallow", "act:drill:1", ["act_drill_water"], ["act_drill"]],
+			["larus_canus", "water", "act:dab:1", ["act_pick_water"], ["act_pick"]],
+			["calidris_alba", "sand", "act:surf:1", ["act_surf"], ["act_surf_water"]],
+			["calidris_alba", "shallow", "act:surf:1", ["act_surf_water"], ["act_surf"]]]:
 		var one: Bird = main.spawner._make(main.db.by_id[row[0]])
 		one.kind = row[1]
 		main.sound.last_at.clear()   # 바로 앞에 낸 같은 소리는 겹치지 않게 막힌다 (SAME_SEC)
@@ -372,9 +375,26 @@ func run(main_node: Node) -> void:
 		_check(absf(comer.dur - comer.wing_at - Bird.WING_IN_SEC / comer.flap_speed()) < 0.001, "%s: 가까이서 날아와도 날개 소리가 앉는 순간에 끝난다" % comer.sp["ko"])
 		comer.queue_free()
 
+	# 바위 끝에 앉은 새는 안쪽을 보고 쪼고, 방파제 끝처럼 좁은 자리에서는 허공을 쪼지 않고 쉰다
+	var gull: Bird = main.spawner._make(main.db.by_id["larus_canus"])
+	gull.set_process(false)
+	var did := []
+	for row: Array in [["rock", 18.0, 0.0], ["rock", 18.0, 18.0], ["breakwater", 6.0, 3.0]]:   # 횃대, 너비, 선 자리
+		gull._stop()
+		gull.state = Bird.State.PERCHED
+		gull.kind = row[0]
+		gull.perch = {"kind": row[0], "id": row[0], "shape": "segment", "a": [sky.position.x, sky.position.y], "b": [sky.position.x + row[1], sky.position.y]}
+		gull.feet = sky.position + Vector2(row[2], 0.0)
+		gull.facing_left = row[2] == 0.0   # 바깥을 보고 있었다
+		var can := gull.act_options().any(func(o: Dictionary) -> bool: return o["id"] == "dab")
+		gull._begin_act("dab")
+		did.append("쉰다" if not can else "왼쪽" if gull.facing_left else "오른쪽")
+	_check(did == ["오른쪽", "왼쪽", "쉰다"], "갈매기는 바위의 왼쪽 끝과 오른쪽 끝에서 안쪽을 보고 쪼고, 방파제 끝에서는 쉰다 %s" % str(did))
+	gull.queue_free()
+
 	# 8-3. 물에 떠 있다 놀라면 날지 않고 잠수하는 새
 	if main.place == Places.HOME:   # 떠 있을 만한 물은 하천에만 있다
-		for id: String in ["aythya_ferina", "tachybaptus_ruficollis"]:
+		for id: String in ["aythya_ferina", "tachybaptus_ruficollis", "podiceps_cristatus"]:
 			await _dive(id)
 
 	# 8-4. 하늘을 맴도는 새와 머리를 아래로 두고 줄기를 내려가는 새
@@ -629,6 +649,7 @@ func run(main_node: Node) -> void:
 			main._identify(bird)
 			_check(main.bino_line == Texts.fmt("here_common", Texts.month_name(main.month)), "쌍안경: 다시 본 %s의 작은 줄 '%s'" % [bird.sp["ko"], main.bino_line])
 			at[main.place] = months
+		var who: String = bird.sp["ko"]
 		var watched: Array = bird.act_options()
 		if not watched.is_empty():   # 알아본 새가 행동하는 것을 지켜보면 도감의 그 칸에 이름이 적힌다
 			var act_id: String = watched[0]["id"]
@@ -636,6 +657,13 @@ func run(main_node: Node) -> void:
 			main.bino_aim = bird.seen_rect().get_center()
 			await _wait(0.4)
 			_check(main.collection.has_watched(bird.sp["id"], act_id), "쌍안경: %s의 행동(%s)을 지켜보면 적힌다" % [bird.sp["ko"], act_id])
+			var high := []   # 이름표가 새의 발보다 얼마나 위에 있는지 (화면 화소)
+			for i in 24:
+				await _frames(2)
+				if not is_instance_valid(bird) or bird.act.is_empty():
+					break
+				high.append(main.to_screen(bird.position).y - main.bino_ui.tag.anchor.y)
+			_check(high.is_empty() or high.max() - high.min() < main.ui_cell(), "쌍안경: %s의 그림이 바뀌어도(%s) 이름표는 그 높이에 있다 %s" % [who, act_id, str([high.min(), high.max()] if not high.is_empty() else [])])
 			main.sound.played.clear()
 		if is_instance_valid(bird) and bird.state == Bird.State.PERCHED:
 			_keep_still(bird)
@@ -877,7 +905,7 @@ func _hush() -> void:
 	main.sound.played.clear()
 
 
-## 흰죽지와 논병아리: 놀라면 경계한 뒤 잠수하는 그림 두 장을 차례로 보이고 물결만 남긴다. 편히 떠날 때는 날아간다.
+## 흰죽지와 논병아리, 뿔논병아리: 놀라면 경계한 뒤 잠수하는 그림 두 장을 차례로 보이고 물결만 남긴다. 편히 떠날 때는 날아간다.
 ## 새가 오가는 것을 멈춰 둔 동안(_birds(false)) 부른다. 화면이 느려도 그림을 하나씩 보게 손으로 움직인다.
 func _dive(id: String) -> void:
 	var b := _seat(id)
@@ -918,7 +946,7 @@ func _dive(id: String) -> void:
 	_check(not is_instance_valid(b) and rings.size() == 1 and rings[0].position == at, "%s: 있던 자리에 물결만 남는다" % who)
 	await _until(func() -> bool: return layer.get_child_count() == 0, Ripple.sec() + 3.0)
 	_check(layer.get_child_count() == 0, "%s: 물결도 사라진다" % who)
-	_heard("%s의 잠수" % who, ["sfx_dive_big" if id == "aythya_ferina" else "sfx_dive_small"], main.sound.bank.sounds.keys().filter(func(s: String) -> bool: return s.begins_with("sfx_flush") or s.begins_with("sfx_wing")))
+	_heard("%s의 잠수" % who, [{"aythya_ferina": "sfx_dive_big", "podiceps_cristatus": "sfx_dive_smooth"}.get(id, "sfx_dive_small")], main.sound.bank.sounds.keys().filter(func(s: String) -> bool: return s.begins_with("sfx_flush") or s.begins_with("sfx_wing")))
 	var calm := _seat(id)
 	if calm == null:
 		return

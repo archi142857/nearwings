@@ -318,8 +318,8 @@ func test_air_acts_count_as_flying() -> void:
 
 ## 새가 하는 행동은 빠짐없이 먹는 것, 쉬는 것, 그 밖의 것 가운데 하나다. 새 행동을 넣고 빙고 칸('먹고 마시는 새', '쉬는 새')에 빠뜨리지 않게 한다.
 func test_every_act_is_sorted() -> void:
-	var other := ["aim", "blink", "bob", "bow", "call", "caw", "chase", "climb", "crest", "crouch", "crown", "curtsy", "dance", "dash", "down", "drum", "dry", "duet", "dust", "ears", "fan", "feather", "feign", "flap", "flick", "flutter", "guard", "hide", "hop", "hover", "look", "neck", "nod", "parachute", "pause", "peer", "pellet", "perk", "pipe", "prance", "preen",
-			"pump", "quiver", "red", "roll", "sail", "salt", "salute", "scan", "scurry", "shake", "side", "sing", "skysong", "skyward", "slim", "soar", "split", "still", "stretch", "swing", "tail", "threat", "throat", "throw", "tilt", "tremble", "turn", "twitch", "wag", "whiffle", "whirr", "wipe"]
+	var other := ["aim", "bathe", "blink", "bob", "bow", "call", "caw", "chase", "climb", "crest", "crouch", "crown", "curtsy", "dance", "dash", "down", "drum", "dry", "duet", "dust", "ears", "fan", "feather", "feign", "flap", "flick", "flutter", "guard", "hide", "hop", "hover", "look", "neck", "nod", "parachute", "pause", "peer", "pellet", "perk", "pipe", "prance", "preen",
+			"pump", "quiver", "red", "roll", "sail", "salt", "salute", "scan", "scurry", "shake", "side", "sing", "skip", "skysong", "skyward", "slim", "soar", "split", "still", "stretch", "sway", "swing", "tail", "threat", "throat", "throw", "tilt", "tremble", "turn", "twitch", "wag", "whiffle", "whirr", "wipe", "yawn"]
 	var db := SpeciesDB.new()
 	db.load_file("res://data/species.json")
 	db.load_life("res://data/life.json")
@@ -328,6 +328,56 @@ func test_every_act_is_sorted() -> void:
 			var act := String(sp["act_info"][slot]["id"])
 			eq(int(act in Bingo.FEEDING) + int(act in Bingo.SLEEPY) + int(act in other), 1, "%s의 %s" % [sp["ko"], act])
 	check(Bingo.matches("feed", {"act": "hang", "slot": "common"}) and Bingo.matches("feed", {"act": "acorn", "slot": "special"}), "숲의 새가 먹이를 먹거나 묻는 사진도 '먹고 마시는 새'다")
+
+
+## 바닥을 쪼는 새의 부리 끝은 늘 횃대 위에 있다: 바위 끝에서는 안쪽을 보고 쪼고, 방파제 끝처럼 좁으면 서서 쉬기만 한다.
+func test_pecks_only_over_the_perch() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	db.load_life("res://data/life.json")
+	for set_name in Layout.SET_NAMES:
+		var can := {}   # "종 행동 장소/횃대": 횃대의 왼쪽 끝, 가운데, 오른쪽 끝에서 쪼을 수 있는 쪽들 (왼쪽 L, 오른쪽 R)
+		for place: String in Places.open():
+			var perches := Perches.new()
+			perches.load_file("%s/%s/perches.json" % [Places.dir(place), set_name])
+			for p in perches.items:
+				var r := Perches.bounds(p)
+				for sp in db.list:
+					if sp["months_at"][place].max() == 0 or not p["kind"] in sp["perches"]:
+						continue
+					for a: Dictionary in sp["acts"]:
+						if a["pecks"] and SpeciesDB.does_on(a, p):
+							can["%s %s %s/%s" % [sp["id"], a["id"], place, p["id"]]] = [0.0, 0.5, 1.0].map(func(u: float) -> String:
+								var x := r.position.x + r.size.x * u
+								return ("" if SpeciesDB.pecks_air(a, p, x, true, 0.8) else "L") + ("" if SpeciesDB.pecks_air(a, p, x, false, 0.8) else "R"))
+		var nowhere := can.keys().filter(func(k: String) -> bool: return can[k] == ["", "", ""])
+		nowhere.sort()
+		eq(nowhere, ["larus_canus dab sea/pod", "numenius_phaeopus pick tidal_flat/rock"], "%s: 쪼지 않고 쉬기만 하는 자리는 방파제 끝의 갈매기와 갯벌 바위의 중부리도요" % set_name)
+		for key: String in ["larus_canus dab sea/rock", "monticola_solitarius bash sea/rock", "parus_cinereus crack urban_river_park/bench", "passer_montanus peck urban_river_park/bench"]:
+			eq([can[key][0], can[key][2]], ["R", "L"], "%s %s: 끝에서는 안쪽을 보고 한다" % [set_name, key])
+		for key: String in ["numenius_phaeopus pick tidal_flat/mud_front", "larus_canus dab sea/sand"]:
+			eq(can[key], ["LR", "LR", "LR"], "%s %s: 펄과 모래밭은 끝 너머로도 이어진다" % [set_name, key])
+
+
+## 쌍안경 이름표는 행동하는 동안 나올 그림을 다 덮는 자리(act_rect)에 맞추니 그림이 바뀌어도 뛰지 않는다. 어느 그림도 그 밖으로 나가지 않는다.
+func test_act_rect_covers_every_picture() -> void:
+	var db := SpeciesDB.new()
+	db.load_file("res://data/species.json")
+	db.load_life("res://data/life.json")
+	for sp in db.list:
+		var stand := SpeciesDB.act_rect(sp, {}, "stand", true)
+		eq(stand, SpeciesDB.seen_from(sp["tex"]["stand"], SpeciesDB.feet_point(sp, "stand", true), true), "%s: 쉴 때는 앉은 그림" % sp["ko"])
+		for a: Dictionary in sp["acts"]:
+			var pose := "fly" if a["air"] else "stand"
+			for left: bool in [true, false]:
+				var r := SpeciesDB.act_rect(sp, a, pose, left)
+				for s: Array in a["seq"]:
+					if int(s[0]) > 0:
+						var one := SpeciesDB.seen_from(a["tex"][int(s[0]) - 1], SpeciesDB.act_point(a, left), left)
+						one.position.y -= float(s[2]) if s.size() > 2 else 0.0
+						check(r.encloses(one), "%s %s: 그림 %d이 %s 안에 있다 %s" % [sp["ko"], a["id"], int(s[0]), str(r), str(one)])
+				if a["seq"].any(func(s: Array) -> bool: return int(s[0]) == 0) and not a["air"]:
+					check(r.encloses(SpeciesDB.act_rect(sp, {}, pose, left)), "%s %s: 사이사이 나오는 앉은 그림도 덮는다" % [sp["ko"], a["id"]])
 
 
 func test_slots_and_stickers() -> void:

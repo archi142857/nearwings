@@ -137,7 +137,7 @@ ACTS = {
     "urile_pelagicus": ("preen", "gulp", ["water"], {"flap_hz": 7.5}),
     "gavia_arctica": ("flap", "side", ["water"], {"flap_hz": 7}),
     "larus_vegae": ("salt", "shell", [], {"air": True, "drop": 0.12, "pass": 0.3, "flap_hz": 3, "places": ["sea"]}),   # 갯벌의 펄에서는 조개가 깨지지 않는다
-    "monticola_solitarius": ("quiver", "bash", [], {"flap_hz": 9, "gait": "hop"}),
+    "monticola_solitarius": ("quiver", "bash", ["rock"], {"flap_hz": 9, "gait": "hop"}),
     "falco_peregrinus": ("scan", "stoop", ["water", "paddy", "mud"], {"air": True, "drop": 0.45, "rise": True, "pass": 0.5, "flap_hz": 5.5}),
     "upupa_epops": ("fan", "flip", ["grass"], {"flap_hz": 7}),
     "thinornis_dubius": ("tremble", "feign", ["shallow"], {"flap_hz": 9, "gait": "walk", "places": ["urban_river_park"]}),   # 그림에 자갈밭이 있어서 논과 펄에는 어울리지 않는다
@@ -153,9 +153,18 @@ ACTS = {
     "numenius_phaeopus": ("pick", "screw", ["mud"], {"flap_hz": 6, "places": ["tidal_flat"]}),   # 논에는 펄이 없다
     "tringa_nebularia": ("bob", "dash", ["shallow"], {"flap_hz": 6.5}),
     "anarhynchus_mongolus": ("tremble", "lunge", ["mud"], {"flap_hz": 7.5, "gait": "walk"}),
+    "larus_canus": ("dab", "bathe", ["water"], {"pass": 0.3, "flap_hz": 3.4}),
+    "larus_schistisagus": ("yawn", "ice", ["sand"], {"pass": 0.3, "flap_hz": 3}),
+    "synthliboramphus_antiquus": ("peer", "plunge", ["water"], {"flap_hz": 9}),
+    "cerorhinca_monocerata": ("shake", "wingdive", ["water"], {"flap_hz": 9}),
+    "podiceps_cristatus": ("quill", "sway", ["water"], {"flap_hz": 8}),
+    "podiceps_nigricollis": ("nap", "spring", ["water"], {"flap_hz": 9}),
+    "calidris_alba": ("skip", "surf", ["sand", "shallow"], {"flap_hz": 9, "gait": "walk"}),
 }
 # 땅을 헤치거나 두드리고, 땅에 있는 흙과 낙엽, 마른풀, 뽑은 깃털을 함께 그린 행동. 포장된 길(core/perches.gd PAVED)에서는 하지 않는다
 SOIL = {"rake", "dust", "toss", "bundle", "probe", "under", "pluck", "tremble", "rustle"}
+# 부리로 발 앞의 바닥을 쪼거나 먹이를 바닥에 내리치는 행동. 바위나 방파제 끝처럼 부리 끝이 허공에 뜨는 자리에서는 돌아서서 하고, 그래도 허공이면 하지 않는다 (core/perches.gd LEDGE)
+PECKS = {"peck", "crack", "bash", "pick", "dab"}
 POSES = ("", "_fly1", "_fly2", "_swim")
 WAYS = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"}   # 구별할 곳을 짚는 화살표가 오는 쪽 (ui/pixel_art.gd FROM)
 
@@ -203,9 +212,10 @@ def put_acts(sp: str, entry: dict, given: dict, art: Path) -> None:
         a = old.get(act, {"id": act})
         a["slot"] = slot
         a["on"] = where if slot == "special" else []
-        a.pop("soil", None)
-        if act in SOIL:
-            a["soil"] = True
+        for key, acts in (("soil", SOIL), ("pecks", PECKS)):
+            a.pop(key, None)
+            if act in acts:
+                a[key] = True
         for key in ("air", "hover", "circle", "drop", "rise", "places"):
             a.pop(key, None)
             if slot == "special" and extra.get(key):
@@ -391,7 +401,7 @@ def main() -> None:
                     "night_on: 밤에 앉는 횃대(없으면 앉던 데 다). alone: 같은 종이 둘 오지 않는 달. "
                     "looks: 철마다 다른 모습(months 그 모습인 달, 발 자리, acts 행동마다의 발끝 점, mark 그 모습일 때만 쓰는 구별 포인트). 그림은 <종>-<모습>.png처럼 따로 있다. "
                     "dive: 물에서 놀라면 날지 않고 잠수하는 새. 그 그림(<종>_dive)의 발끝 점. "
-                    "acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), places 하는 장소(없으면 어디서나), feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], "
+                    "acts: 행동(slot 흔한·대표, on 나오는 횃대(빈 칸은 어디서나), when 하는 시간대와 달(적지 않은 쪽은 아무 때나), places 하는 장소(없으면 어디서나), soil 흙이나 낙엽을 뒤져서 포장된 길에서는 안 함, pecks 바닥을 쪼아서 부리 끝이 횃대 안에 올 때만 함, feet 그림 속 발끝 점, seq [그림 번호, 밀리초, 띄우는 칸], "
                     "step 한 바퀴에 나아가는 칸(0보다 작으면 줄기를 내려간다), water 물 위 그림(<행동>_water)의 발끝 점, air 날면서, hover 떠서, circle 맴돌면서, drop 화면 높이의 몇 배를 떨어지면서, rise 떨어졌다가 다시 오르면서). tools/life_import.py가 쓴다.")
     write(DATA / "life.json", {"note": life["note"], "species": {k: life["species"][k] for k in ACTS if k in life["species"]}})
     for lang, d in dex.items():

@@ -31,7 +31,7 @@ func test_dates_and_acts() -> void:
 	Texts.lang = "ko"
 	eq([Texts.diary_month("2027-01"), Texts.diary_day("2027-01-14"), Texts.diary_day("2026-12-27")], ["2027년 1월", "1월 14일 목요일", "12월 27일 일요일"], "날짜")
 	Texts.lang = "en"
-	eq([Texts.diary_month("2027-01"), Texts.diary_day("2027-01-14"), Texts.diary_day("2026-12-27", true)], ["January 2027", "Thursday 14 January", "Sunday 27 Dec"], "영어 날짜")
+	eq([Texts.diary_month("2027-01"), Texts.diary_day("2027-01-14"), Texts.diary_day("2026-12-27", 1), Texts.diary_day("2026-12-27", 2)], ["January 2027", "Thursday 14 January", "Sunday 27 Dec", "Sun 27 Dec"], "영어 날짜")
 	_each_lang(func(lang: String) -> void:
 		for sp in db.list:
 			for slot: String in sp["act_info"]:

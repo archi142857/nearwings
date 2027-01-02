@@ -97,6 +97,10 @@ func find_spot(sp: Dictionary, inner: Rect2, only: Array = [], tries := 40) -> D
 		var from := home if i < tries / 2 and not home.is_empty() else cands   # 할 일이 있는 자리부터 보고, 거기가 찼으면 다른 데도 본다
 		var p: Dictionary = from[App.rng.randi_range(0, from.size() - 1)]
 		var at := Perches.point_on(p, App.rng, inset)
+		for more in 8:   # 바위에서는 부리가 바위에 닿을 자리에 앉는다. 방파제 끝처럼 그런 자리가 없으면 아무 데나 앉아 쉰다
+			if not SpeciesDB.pecks_only_air(sp, p, at.x, cell):
+				break
+			at = Perches.point_on(p, App.rng, inset)
 		if not p.has("face"):
 			at.y += 0.6   # 발이 가지 윗면에 살짝 걸치게
 		elif downward:   # 머리를 아래로 두고 내려가는 새는 줄기 위쪽에 앉는다. 위쪽이 가렸거나 차 있으면 점점 아래도 본다
@@ -131,7 +135,7 @@ func prewarm() -> void:
 				var bb := _spawn(view, true, act.get("on", []))
 				if bb == null:
 					continue
-				if not act.is_empty() and not SpeciesDB.does_on(act, bb.perch):   # 포장된 길에 앉았다
+				if not act.is_empty() and (not SpeciesDB.does_on(act, bb.perch) or bb._pecks_air(act, true) and bb._pecks_air(act, false)):   # 포장된 길이나, 부리가 허공에 뜨는 자리에 앉았다
 					bb.free()
 					continue
 				bb.stay = 600.0

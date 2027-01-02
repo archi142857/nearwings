@@ -1,5 +1,5 @@
 {
- "version": "2027-01-02 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭, 논밭 새 일곱, 산과 숲 겨울 새 일곱, 갯벌, 갯벌 새 일곱, 바다, 바다 새 일곱, 봄 새 둘째 일곱, 봄 갯벌 새 일곱)",
+ "version": "2027-01-02 (0.2.0: camera, bird, season, bingo, 산과 숲, 겨울 새 일곱, 겨울 새 둘째 일곱, 봄 새 일곱, 겨울 새 셋째 일곱, 논밭, 논밭 새 일곱, 산과 숲 겨울 새 일곱, 갯벌, 갯벌 새 일곱, 바다, 바다 새 일곱, 봄 새 둘째 일곱, 봄 갯벌 새 일곱, 바다 새 둘째 일곱)",
  "sample_rate": 44100,
  "buses": {
   "Master": "HardLimiter ceiling −1dB",
@@ -2526,7 +2526,7 @@
     0.128,
     0.127
    ],
-   "when": "작은 새(30cm 아래, 논병아리)가 놀라 잠수함",
+   "when": "작은 새(32cm 아래. 논병아리, 바다쇠오리, 검은목논병아리)가 놀라 잠수함",
    "sync": "잠수 첫 그림이 나올 때(0초). 0.12~0.16초에 몸이 들어간다. 이때 날갯짓 소리는 내지 않는다",
    "source": [
     "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
@@ -2556,7 +2556,7 @@
     0.149,
     0.148
    ],
-   "when": "큰 새(30cm 부터, 흰죽지)가 놀라 잠수함",
+   "when": "큰 새(32cm 부터. 흰죽지, 큰회색머리아비, 흰수염바다오리)가 놀라 잠수함",
    "sync": "잠수 첫 그림이 나올 때(0초). 0.15초에 몸이 들어가고 1.2초까지 물결이 남는다. 이때 날갯짓 소리는 내지 않는다",
    "source": [
     "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
@@ -2615,7 +2615,7 @@
     0.288,
     0.377
    ],
-   "when": "물에 떠서 몸 털기(원앙)",
+   "when": "물에 떠서 몸 털기(원앙), 머리 털기(흰수염바다오리)",
    "sync": "act_ruffle 과 같은 때. 물(water)에 떠 있으면 이것을 대신 튼다. 털린 물방울이 1.5초까지 떨어진다",
    "source": [
     "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
@@ -4937,7 +4937,7 @@
     0.024,
     0.025
    ],
-   "when": "걸으며 집어 먹기(중부리도요). 펄, 바위, 논, 땅, 풀밭에서",
+   "when": "걸으며 집어 먹기(중부리도요), 먹이 집어 먹기(갈매기). 펄, 바위, 논, 땅, 풀밭, 모래에서",
    "sync": "부리 끝이 땅에 닿은 그림마다",
    "source": [
     "녹음 '100 CC0 SFX' rubberduck (CC0)",
@@ -4969,8 +4969,8 @@
     0.007,
     0.02
    ],
-   "when": "걸으며 집어 먹기(중부리도요). 얕은 물에서",
-   "sync": "act_pick 과 같은 때. 얕은 물(shallow)에 서 있을 때 그 대신 튼다",
+   "when": "걸으며 집어 먹기(중부리도요), 먹이 집어 먹기(갈매기). 얕은 물과 물에서",
+   "sync": "act_pick 과 같은 때. 물(shallow, water)에 있을 때 그 대신 튼다",
    "source": [
     "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
     "합성 (직접 만듦)"
@@ -5046,6 +5046,372 @@
     0.32
    ],
    "added": "봄 갯벌 새 일곱"
+  },
+  {
+   "id": "act_bathe",
+   "files": [
+    "sfx/act_bathe_01.wav",
+    "sfx/act_bathe_02.wav",
+    "sfx/act_bathe_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    1.356,
+    1.355,
+    0.326
+   ],
+   "when": "물 끼얹어 씻기(갈매기)",
+   "sync": "머리를 물에 담근 첫 그림이 나올 때 한 번. 0초와 0.74초에 머리를 처박고, 0.32, 0.60, 1.06, 1.34초에 날개로 물을 치고, 1.66초에 몸을 띄운다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    2.241,
+    2.26,
+    2.281
+   ],
+   "added": "바다 새 둘째 일곱"
+  },
+  {
+   "id": "act_ice",
+   "files": [
+    "sfx/act_ice_01.wav",
+    "sfx/act_ice_02.wav",
+    "sfx/act_ice_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.8,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.152,
+    0.165,
+    0.177
+   ],
+   "when": "얼음 삼키기(큰재갈매기): 부리 끝으로 조각을 집는다",
+   "sync": "얼음 조각을 문 그림마다. 0.07초에 한 번 미끄러지고 0.15초쯤에 고쳐 문다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '42 Snow and Gravel Footsteps' Corsica_S (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.23,
+    0.245,
+    0.254
+   ],
+   "added": "바다 새 둘째 일곱"
+  },
+  {
+   "id": "act_ice_gulp",
+   "files": [
+    "sfx/act_ice_gulp_01.wav",
+    "sfx/act_ice_gulp_02.wav",
+    "sfx/act_ice_gulp_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.039,
+    0.04,
+    0.029
+   ],
+   "when": "얼음 삼키기(큰재갈매기): 고개를 젖혀 넘긴다",
+   "sync": "고개를 젖힌 그림마다. 0.25초까지 조각이 부리 안에서 구르고 0.32초에 부리를 닫는다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "녹음 '42 Snow and Gravel Footsteps' Corsica_S (CC0)",
+    "녹음 '100 CC0 metal and wood SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.364,
+    0.373,
+    0.38
+   ],
+   "added": "바다 새 둘째 일곱"
+  },
+  {
+   "id": "act_plunge",
+   "files": [
+    "sfx/act_plunge_01.wav",
+    "sfx/act_plunge_02.wav",
+    "sfx/act_plunge_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.457,
+    0.458,
+    0.456
+   ],
+   "when": "날다가 잠수하기(바다쇠오리)",
+   "sync": "떠오른 첫 그림이 나올 때 한 번. 1초에 10.5번 날갯짓하다가 0.45초에 물에 꽂히고, 0.95초에 떠오른다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.427,
+    1.424,
+    1.424
+   ],
+   "added": "바다 새 둘째 일곱"
+  },
+  {
+   "id": "act_wingdive",
+   "files": [
+    "sfx/act_wingdive_01.wav",
+    "sfx/act_wingdive_02.wav",
+    "sfx/act_wingdive_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.329,
+    0.329,
+    0.328
+   ],
+   "when": "날개 펴고 잠수하기(흰수염바다오리)",
+   "sync": "몸을 낮춘 첫 그림이 나올 때 한 번. 0.32초에 날개로 물을 차며 들고 0.87초에 떠오른다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.451,
+    1.464,
+    1.471
+   ],
+   "added": "바다 새 둘째 일곱"
+  },
+  {
+   "id": "act_nibble",
+   "files": [
+    "sfx/act_nibble_01.wav",
+    "sfx/act_nibble_02.wav",
+    "sfx/act_nibble_03.wav",
+    "sfx/act_nibble_04.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.435,
+    0.441,
+    0.447,
+    0.135
+   ],
+   "when": "깃털 삼키기(뿔논병아리): 깃을 고르다가 하나를 뽑는다",
+   "sync": "부리를 옆구리 깃에 넣은 그림마다. 깃을 훑다가 0.43초에 작은 깃 하나를 뽑는다",
+   "source": [
+    "녹음 '100 CC0 SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    0.506,
+    0.509,
+    0.514,
+    0.525
+   ],
+   "added": "바다 새 둘째 일곱"
+  },
+  {
+   "id": "act_spring",
+   "files": [
+    "sfx/act_spring_01.wav",
+    "sfx/act_spring_02.wav",
+    "sfx/act_spring_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.206,
+    0.207,
+    0.206
+   ],
+   "when": "튀어 올라 잠수하기(검은목논병아리)",
+   "sync": "튀어 오른 첫 그림이 나올 때 한 번. 0.2초에 머리부터 들고 0.75초에 떠오른다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.119,
+    1.129,
+    1.139
+   ],
+   "added": "바다 새 둘째 일곱"
+  },
+  {
+   "id": "act_skip",
+   "files": [
+    "sfx/act_skip_01.wav",
+    "sfx/act_skip_02.wav",
+    "sfx/act_skip_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.779,
+    0.789,
+    1.171
+   ],
+   "when": "한 발로 뛰기(세가락도요). 모래에서",
+   "sync": "몸을 낮춘 첫 그림이 나올 때 한 번. 0.18, 0.57, 0.96초에 차고 0.39, 0.78, 1.17초에 내려딛는다",
+   "source": [
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.327,
+    1.321,
+    1.311
+   ],
+   "added": "바다 새 둘째 일곱"
+  },
+  {
+   "id": "act_skip_water",
+   "files": [
+    "sfx/act_skip_water_01.wav",
+    "sfx/act_skip_water_02.wav",
+    "sfx/act_skip_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.5,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.396,
+    0.791,
+    0.784
+   ],
+   "when": "한 발로 뛰기(세가락도요). 얕은 물에서",
+   "sync": "act_skip 과 같은 때. 얕은 물(shallow)에 서 있을 때 그 대신 튼다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.33,
+    1.323,
+    1.33
+   ],
+   "added": "바다 새 둘째 일곱"
+  },
+  {
+   "id": "act_surf",
+   "files": [
+    "sfx/act_surf_01.wav",
+    "sfx/act_surf_02.wav",
+    "sfx/act_surf_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    1.303,
+    0.912,
+    1.202
+   ],
+   "when": "파도 따라 달리기(세가락도요). 모래에서",
+   "sync": "첫 발을 내디딘 그림이 나올 때 한 번. 0.1초마다 한 걸음씩 열여섯 걸음을 딛고 1.6초에 멈춘다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.715,
+    1.721,
+    1.71
+   ],
+   "added": "바다 새 둘째 일곱"
+  },
+  {
+   "id": "act_surf_water",
+   "files": [
+    "sfx/act_surf_water_01.wav",
+    "sfx/act_surf_water_02.wav",
+    "sfx/act_surf_water_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.4,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.906,
+    1.101,
+    1.005
+   ],
+   "when": "파도 따라 달리기(세가락도요). 얕은 물에서",
+   "sync": "act_surf 와 같은 때. 얕은 물(shallow)에 서 있을 때 그 대신 튼다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.83,
+    1.828,
+    1.831
+   ],
+   "added": "바다 새 둘째 일곱"
+  },
+  {
+   "id": "sfx_dive_smooth",
+   "files": [
+    "sfx/sfx_dive_smooth_01.wav",
+    "sfx/sfx_dive_smooth_02.wav",
+    "sfx/sfx_dive_smooth_03.wav"
+   ],
+   "bus": "Birds",
+   "volume_db": 0.0,
+   "loop": false,
+   "random_pitch_semitones": 0.6,
+   "random_volume_db": 1.0,
+   "hit_sec": [
+    0.164,
+    0.212,
+    0.233
+   ],
+   "when": "뿔논병아리가 놀라 잠수함: 튀지 않고 미끄러지듯 든다",
+   "sync": "잠수 첫 그림이 나올 때(0초). 부리부터 넣고, 0.16초부터 몸이 미끄러져 들고, 1.2초까지 물결이 남는다. 이때 날갯짓 소리는 내지 않는다",
+   "source": [
+    "녹음 '40 CC0 water / splash / slime SFX' rubberduck (CC0)",
+    "합성 (직접 만듦)"
+   ],
+   "sec": [
+    1.21,
+    1.228,
+    1.185
+   ],
+   "added": "바다 새 둘째 일곱"
   },
   {
    "id": "sfx_star_1",
@@ -7571,6 +7937,58 @@
     "act_lunge",
     2,
     "each"
+   ],
+   "dab": [
+    "act_pick",
+    1,
+    "each"
+   ],
+   "bathe": [
+    "act_bathe",
+    1,
+    "loop"
+   ],
+   "ice": [
+    [
+     "act_ice",
+     1,
+     "each"
+    ],
+    [
+     "act_ice_gulp",
+     2,
+     "each"
+    ]
+   ],
+   "plunge": [
+    "act_plunge",
+    2,
+    "loop"
+   ],
+   "wingdive": [
+    "act_wingdive",
+    1,
+    "loop"
+   ],
+   "quill": [
+    "act_nibble",
+    1,
+    "each"
+   ],
+   "spring": [
+    "act_spring",
+    1,
+    "loop"
+   ],
+   "skip": [
+    "act_skip",
+    1,
+    "loop"
+   ],
+   "surf": [
+    "act_surf",
+    1,
+    "loop"
    ]
   },
   "flush": {
@@ -7591,9 +8009,13 @@
   "dive": {
    "small": "sfx_dive_small",
    "big": "sfx_dive_big",
-   "big_from_cm": 30,
+   "big_from_cm": 32,
    "body_in_sec": 0.16,
-   "note": "놀라면 날지 않고 잠수하는 새(흰죽지, 논병아리). 잠수 첫 그림이 나올 때 한 번 튼다. 그림은 0.16초, 0.24초, 물결 1초에 맞췄다. flush 소리는 내지 않는다"
+   "note": "놀라면 날지 않고 잠수하는 새(흰죽지, 논병아리, 큰회색머리아비, 바다쇠오리, 흰수염바다오리, 뿔논병아리, 검은목논병아리). 잠수 첫 그림이 나올 때 한 번 튼다. 그림은 0.16초, 0.24초, 물결 1초에 맞췄다. 뿔논병아리(smooth_birds)는 튀지 않고 미끄러지듯 든다. flush 소리는 내지 않는다",
+   "smooth": "sfx_dive_smooth",
+   "smooth_birds": [
+    "podiceps_cristatus"
+   ]
   },
   "alert": "sfx_rustle",
   "note": "acts 는 [소리, 그 그림이 나올 때(번호), 얼마나 자주]. each 나올 때마다, loop 한 바퀴에 한 번, once 그 행동에 한 번 (core/sound_mix.gd 의 ACT_SOUND 와 같은 꼴). 없는 행동은 조용하다",
@@ -7612,7 +8034,9 @@
    "act_worm": "act_worm_water",
    "act_jab": "act_jab_water",
    "act_scurry": "act_scurry_water",
-   "act_pick": "act_pick_water"
+   "act_pick": "act_pick_water",
+   "act_skip": "act_skip_water",
+   "act_surf": "act_surf_water"
   },
   "acts_on_water_perches": [
    "water",

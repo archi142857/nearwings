@@ -82,7 +82,7 @@ static func _dot(img: Image, at: Vector2i) -> void:
 
 
 ## 도감 목록의 위 띠: 돌아가기 이름표, 제목, 찾은 수, 받은 별. 결과: img(폭 W + 1칸), back(돌아가기 자리).
-## 좁은 화면의 영어판에서는 큰 제목이 새 수를 덮는다. 그때는 작은 글씨로 적는다.
+## 좁은 화면의 영어판에서는 큰 제목이 새 수에 닿는다. 그때는 수의 빈칸을 빼고(105/105), 그래도 닿으면 제목을 작은 글씨로 적는다.
 static func list_band(W: int, found: int, total: int, stars: int) -> Dictionary:
 	var ps := PixelArt.pages(W)
 	var img := Image.create_empty(W + 1, BAND + 1, false, Image.FORMAT_RGBA8)   # 한 칸 더: 폭이 칸으로 나누어떨어지지 않아도 화면 끝까지 이어진다
@@ -97,13 +97,18 @@ static func list_band(W: int, found: int, total: int, stars: int) -> Dictionary:
 		x -= 14
 		PixelArt.put(img, FieldArt.star(true), Vector2i(x, 12))
 		x -= 10
-	var num := PixelArt.text("g9", "%d / %d" % [found, total], _c("ink_soft"))
-	x -= int(num["w"])
-	PixelArt.put_text(img, num, x, 13)
 	var title := String(Texts.get_text("dex"))
 	var left := back.end.x + 8
-	var big := left + PixelArt.ink_width("b11", title) <= x - 6
-	PixelArt.put_text(img, PixelArt.text("b11" if big else "g9", title, _c("ink")), left, 12 if big else 13)
+	var num := ""
+	var font := ""
+	for way: Array in [["%d / %d", "b11"], ["%d/%d", "b11"], ["%d / %d", "g9"], ["%d/%d", "g9"]]:
+		num = way[0] % [found, total]
+		font = way[1]
+		if left + PixelArt.ink_width(font, title) + 6 <= x - PixelArt.ink_width("g9", num):
+			break
+	x = maxi(x - PixelArt.ink_width("g9", num), left + PixelArt.ink_width(font, title) + 5)   # 백 종 넘게 찾은 가장 좁은 화면에서만 별 쪽으로 조금 다가간다
+	PixelArt.put_text(img, PixelArt.text("g9", num, _c("ink_soft")), x, 13)
+	PixelArt.put_text(img, PixelArt.text(font, title, _c("ink")), left, 12 if font == "b11" else 13)
 	return {"img": img, "back": back}
 
 

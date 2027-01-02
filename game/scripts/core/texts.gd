@@ -317,12 +317,13 @@ static func diary_month(d: String, short := false) -> String:
 	return "%s년 %d월" % [p[0], int(p[1])] if ko() else "%s %s" % [(MONTHS_EN if short else MONTHS_FULL_EN)[int(p[1]) - 1], p[0]]
 
 
-## 일지의 날(YYYY-MM-DD): '1월 14일 목요일' / 'Thursday 14 January'. short도 같다.
-static func diary_day(d: String, short := false) -> String:
+## 일지의 날(YYYY-MM-DD): '1월 14일 목요일' / 'Thursday 14 January'. short: 좁은 쪽에서 영어의 달(1, 'Thursday 14 Jan')과 요일까지(2, 'Thu 14 Jan') 줄인다.
+static func diary_day(d: String, short := 0) -> String:
 	var t := Time.get_datetime_dict_from_datetime_string(d, true)
 	if ko():
 		return "%d월 %d일 %s요일" % [t["month"], t["day"], "일월화수목금토"[t["weekday"]]]
-	return "%s %d %s" % [WEEKDAYS_EN[t["weekday"]], t["day"], (MONTHS_EN if short else MONTHS_FULL_EN)[t["month"] - 1]]
+	var weekday: String = WEEKDAYS_EN[t["weekday"]]
+	return "%s %d %s" % [weekday.left(3) if short > 1 else weekday, t["day"], (MONTHS_EN if short > 0 else MONTHS_FULL_EN)[t["month"] - 1]]
 
 
 ## 일지에 적는 행동(ID): '틈에 끼워 깨기(동고비)' / 'Hammering a nut (Eurasian Nuthatch)'. 그 종에 없는 행동이면 "".
